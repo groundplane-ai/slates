@@ -1,0 +1,38 @@
+{
+  "specVersion": "1.0",
+  "id": "spec-studio",
+  "name": "Spec & Decision Studio",
+  "version": "2.1.0",
+  "schemaVersion": "1.0",
+  "description": "Interactive visual /grill-me studio with rich Marked GFM Markdown rendering, live human note preview, decision tradeoffs, risks, and compiled implementation specs.",
+  "dataFile": "./spec-studio.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:spec-studio",
+  "vendor": [
+    {
+      "name": "marked",
+      "version": "18.4.0",
+      "license": "MIT",
+      "global": "marked",
+      "file": "marked.umd.js"
+    }
+  ],
+  "promptActions": [
+    "compile-spec",
+    "grill-me",
+    "chat-app",
+    "single",
+    "swarm"
+  ],
+  "tags": [
+    "spec",
+    "rfc",
+    "decisions",
+    "grill-me",
+    "marked",
+    "markdown",
+    "planning"
+  ],
+  "author": "agent-slates",
+  "license": "MIT"
+}

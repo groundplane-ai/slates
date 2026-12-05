@@ -1,0 +1,18 @@
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Node / temporary staging
+node_modules/
+npm-debug.log*
+yarn-error.log*
+.env
+.env.*
+
+# Local workspace slate testing / scratch
+.slates/
+.slates-local/
+*.bak

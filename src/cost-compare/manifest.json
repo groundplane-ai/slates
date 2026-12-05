@@ -1,0 +1,38 @@
+{
+  "specVersion": "1.0",
+  "id": "cost-compare",
+  "name": "Cost Comparison Studio",
+  "version": "1.0.0",
+  "schemaVersion": "1.0",
+  "description": "Interactive financial comparison & TCO analysis slate powered by Chart.js (cumulative spend trajectories, stacked monthly cost breakdowns, volume/growth sensitivity sliders, and break-even payback).",
+  "dataFile": "./cost-compare.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:cost-compare",
+  "vendor": [
+    {
+      "name": "chart.js",
+      "version": "4.6.2",
+      "license": "MIT",
+      "global": "Chart",
+      "file": "chart.umd.min.js"
+    }
+  ],
+  "promptActions": [
+    "stress-test",
+    "add-option",
+    "update-assumptions",
+    "single",
+    "chat-app"
+  ],
+  "tags": [
+    "finance",
+    "cost",
+    "tco",
+    "comparison",
+    "chartjs",
+    "charts",
+    "economics"
+  ],
+  "author": "agent-slates",
+  "license": "MIT"
+}

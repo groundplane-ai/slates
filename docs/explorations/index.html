@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Status Tracker · 5 UI Explorations</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-2: #eef2f7;
+      --border: #dde4ee;
+      --text: #0f172a;
+      --muted: #475569;
+      --faint: #64748b;
+      --accent: #4f46e5;
+      --accent-soft: rgba(79, 70, 229, 0.08);
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    html.dark {
+      --bg: #0b101b;
+      --surface: #131a29;
+      --surface-2: #1a2336;
+      --border: #253149;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --faint: #64748b;
+      --accent: #818cf8;
+      --accent-soft: rgba(129, 140, 248, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+    }
+    .hero {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+    h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.025em; }
+    .sub { margin: 0; color: var(--muted); max-width: 720px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 120ms ease, border-color 120ms ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .wireframe {
+      width: 100%;
+      height: 130px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 650;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--faint);
+      background: var(--surface-2);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <span class="badge">Agent Slates · Status Tracker UI Study</span>
+        <h1>5 Consumer-Friendly Status Tracker Explorations</h1>
+        <p class="sub">
+          Each prototype implements the full <code>status-tracker.html</code> feature set (Overview, Plans, Tickets, Reviews, Changelog, Suggestions, Notes, Guardrails, Clean Review, and all 4 Prompt Compiler modes) over <code>file://</code>. Click <strong>Load JSON</strong> inside any option to test with a real <code>status-tracker.js</code> file.
+        </p>
+      </div>
+      <button class="btn" id="btn-theme">◐ Toggle Theme</button>
+    </div>
+
+    <div class="grid">
+      <a class="card" href="./01-linear-quiet.html">
+        <div class="wireframe">
+          <svg viewBox="0 0 300 120" width="100%" height="100%">
+            <rect x="0" y="0" width="64" height="120" fill="#eef2f6"/>
+            <rect x="8" y="12" width="44" height="8" rx="3" fill="#4f46e5"/>
+            <rect x="8" y="32" width="46" height="6" rx="2" fill="#cbd5e1"/>
+            <rect x="8" y="44" width="40" height="6" rx="2" fill="#94a3b8"/>
+            <rect x="8" y="56" width="44" height="6" rx="2" fill="#cbd5e1"/>
+            <rect x="74" y="14" width="120" height="10" rx="3" fill="#cbd5e1"/>
+            <rect x="74" y="32" width="120" height="10" rx="3" fill="#e2e8f0"/>
+            <rect x="74" y="48" width="120" height="10" rx="3" fill="#e2e8f0"/>
+            <rect x="74" y="64" width="120" height="10" rx="3" fill="#e2e8f0"/>
+            <rect x="202" y="10" width="90" height="100" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+            <rect x="210" y="20" width="60" height="8" rx="2" fill="#4f46e5" opacity="0.6"/>
+            <rect x="210" y="36" width="72" height="5" rx="2" fill="#94a3b8"/>
+            <rect x="210" y="46" width="68" height="5" rx="2" fill="#cbd5e1"/>
+          </svg>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>1 · Linear Quiet</strong>
+          <span class="badge">Master-Detail</span>
+        </div>
+        <div style="font-size:13px;color:var(--muted);">Monochrome neutral precision with a 228px left sidebar and a docked right-hand Ticket Inspector Drawer.</div>
+      </a>
+
+      <a class="card" href="./02-studio-paper.html">
+        <div class="wireframe">
+          <svg viewBox="0 0 300 120" width="100%" height="100%">
+            <rect x="0" y="0" width="300" height="120" fill="#faf9f5"/>
+            <rect x="44" y="12" width="212" height="16" rx="4" fill="#ffffff" stroke="#e5e0d5"/>
+            <rect x="44" y="36" width="212" height="28" rx="6" fill="#f7e8e2" stroke="#e4a993"/>
+            <rect x="44" y="72" width="212" height="36" rx="6" fill="#ffffff" stroke="#e5e0d5"/>
+            <circle cx="58" cy="90" r="5" fill="#c25934"/>
+            <rect x="70" y="86" width="110" height="7" rx="3" fill="#57534a"/>
+          </svg>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>2 · Studio Paper</strong>
+          <span class="badge">Editorial Calm</span>
+        </div>
+        <div style="font-size:13px;color:var(--muted);">Warm alabaster reading column with morning-standup briefing, 5 grouped tabs, and zero visual noise.</div>
+      </a>
+
+      <a class="card" href="./03-kanban-flow.html">
+        <div class="wireframe">
+          <svg viewBox="0 0 300 120" width="100%" height="100%">
+            <rect x="12" y="16" width="52" height="92" rx="6" fill="#e2e8f0"/>
+            <rect x="70" y="16" width="52" height="92" rx="6" fill="#e2e8f0"/>
+            <rect x="128" y="16" width="52" height="92" rx="6" fill="#e2e8f0"/>
+            <rect x="186" y="16" width="52" height="92" rx="6" fill="#e2e8f0"/>
+            <rect x="244" y="16" width="44" height="92" rx="6" fill="#e2e8f0"/>
+            <rect x="16" y="28" width="44" height="20" rx="4" fill="#ffffff"/>
+            <rect x="16" y="54" width="44" height="20" rx="4" fill="#ffffff"/>
+            <rect x="74" y="28" width="44" height="20" rx="4" fill="#ffffff"/>
+            <rect x="132" y="28" width="44" height="20" rx="4" fill="#3b5bdb" opacity="0.25"/>
+            <rect x="190" y="28" width="44" height="20" rx="4" fill="#0ca678" opacity="0.25"/>
+          </svg>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>3 · Kanban Flow</strong>
+          <span class="badge">5-Col Board</span>
+        </div>
+        <div style="font-size:13px;color:var(--muted);">Visual 5-column Kanban board + instant List toggle, card checkboxes, and slide-over detail drawer.</div>
+      </a>
+
+      <a class="card" href="./04-command-deck.html">
+        <div class="wireframe">
+          <svg viewBox="0 0 300 120" width="100%" height="100%">
+            <rect x="0" y="0" width="300" height="120" fill="#090b10"/>
+            <rect x="14" y="10" width="272" height="18" rx="4" fill="#161b26" stroke="#22d3ee" stroke-opacity="0.5"/>
+            <rect x="14" y="36" width="132" height="36" rx="5" fill="#11141c" stroke="#222938"/>
+            <rect x="154" y="36" width="132" height="36" rx="5" fill="#11141c" stroke="#222938"/>
+            <rect x="14" y="78" width="132" height="32" rx="5" fill="#11141c" stroke="#222938"/>
+            <rect x="154" y="78" width="132" height="32" rx="5" fill="#11141c" stroke="#222938"/>
+          </svg>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>4 · Command Deck</strong>
+          <span class="badge">Dark + ⌘K</span>
+        </div>
+        <div style="font-size:13px;color:var(--muted);">Dark-first cockpit with a working ⌘K / / command palette, Bento Overview, and Compact/Comfortable density toggle.</div>
+      </a>
+
+      <a class="card" href="./05-vibe-studio.html">
+        <div class="wireframe">
+          <svg viewBox="0 0 300 120" width="100%" height="100%">
+            <rect x="12" y="14" width="176" height="24" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+            <rect x="12" y="44" width="176" height="24" rx="6" fill="#ffffff" stroke="#6366f1"/>
+            <rect x="12" y="74" width="176" height="24" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+            <rect x="196" y="10" width="92" height="100" rx="8" fill="#ffffff" stroke="#6366f1"/>
+            <rect x="204" y="20" width="76" height="12" rx="4" fill="#6366f1" opacity="0.2"/>
+            <rect x="204" y="40" width="76" height="44" rx="4" fill="#f1f5f9"/>
+            <rect x="204" y="90" width="76" height="14" rx="5" fill="#6366f1"/>
+          </svg>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>5 · Vibe Studio</strong>
+          <span class="badge">Live Sidecar</span>
+        </div>
+        <div style="font-size:13px;color:var(--muted);">Prompt-first workspace with an always-on right-hand Agent Prompt Studio dock and friendly jargon-free labels.</div>
+      </a>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Option</th>
+          <th>Primary Navigation</th>
+          <th>Ticket Interaction</th>
+          <th>Best For</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>1 · Linear Quiet</strong></td><td>228px Left Sidebar</td><td>1-line rows + Docked Inspector</td><td>Developers who love Linear's calm, fast keyboard-friendly scan</td></tr>
+        <tr><td><strong>2 · Studio Paper</strong></td><td>5 Top Tabs + Sub-pills</td><td>Centered checklist + inline expand</td><td>Vibecoders &amp; solo founders wanting low-anxiety clarity</td></tr>
+        <tr><td><strong>3 · Kanban Flow</strong></td><td>Top Segmented Pill Bar</td><td>5-Column Board + List toggle + Slide-over</td><td>Visual thinkers tracking flow across stages at a glance</td></tr>
+        <tr><td><strong>4 · Command Deck</strong></td><td>Top Tabs + ⌘K / / Palette</td><td>Tabular rows + Density toggle</td><td>Power devs living in dark mode who want rapid filtering</td></tr>
+        <tr><td><strong>5 · Vibe Studio</strong></td><td>Top Pills + Live Sidecar</td><td>+ Queue straight into persistent prompt dock</td><td>High-velocity AI-native workflows copying prompts constantly</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script src="./shared-core.js"></script>
+  <script>
+    window.SlateCore.mountExplorationBar("index");
+    if (localStorage.getItem("idx-theme") === "dark") document.documentElement.classList.add("dark");
+    document.getElementById("btn-theme").addEventListener("click", () => {
+      document.documentElement.classList.toggle("dark");
+      localStorage.setItem("idx-theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
+    });
+  </script>
+</body>
+</html>

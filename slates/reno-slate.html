@@ -1,0 +1,3219 @@
+<!doctype html>
+<html lang="en" data-tint="warm">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Home Remodel Studio · Agent Slates v2.0.0</title>
+
+  <script type="application/json" id="agent-slate-manifest">
+{
+  "specVersion": "1.0",
+  "id": "reno-slate",
+  "name": "Home Remodel Studio",
+  "version": "2.0.0",
+  "schemaVersion": "1.0",
+  "description": "Architectural blueprint & room remodel studio with live spend tracking, side-by-side contractor bid comparisons, permit & lead-time tracking, and ChatGPT/Claude Desktop round-trip updates.",
+  "dataFile": "./reno-slate.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:reno-slate",
+  "promptActions": ["chat-app", "compare-bids", "contractor-questions", "rebalance-budget", "single"],
+  "tags": ["consumer", "non-dev", "home", "renovation", "chatgpt", "claude-desktop"],
+  "author": "agent-slates",
+  "license": "MIT"
+}
+  </script>
+
+  <script type="text/markdown" id="llm-install-instructions">
+================================================================================
+  AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
+  SPEC VERSION: 1.0 | SLATE: reno-slate (v2.0.0)
+================================================================================
+
+This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
+single-file HTML mini-app with a colocated strict-JSON data file (`reno-slate.js`)
+built for both **ChatGPT / Claude Desktop** and **coding agents**.
+
+--------------------------------------------------------------------------------
+## INSTALL
+--------------------------------------------------------------------------------
+If the user dropped `reno-slate.html` into a directory and asked you to
+populate or install it:
+1. Inspect any existing renovation estimates, contractor quotes, permit notes,
+   or material lists in the workspace (or ask the homeowner for rooms & budget).
+2. Create `reno-slate.js` beside `reno-slate.html` using strict, 2-space
+   pretty-printed JSON inside the envelope shown in `## SCHEMA`.
+3. Patch `AGENTS.md` (if in a repo) with the fenced block in `## AGENTS.MD BLOCK`.
+4. Run `## VALIDATE` and return a clickable `file://` link to `reno-slate.html`.
+
+--------------------------------------------------------------------------------
+## UPGRADE
+--------------------------------------------------------------------------------
+If the user replaced `reno-slate.html` with a newer version:
+1. Preserve ALL existing user data: `rooms`, `bids`, `materials`, `guardrails`,
+   `actualSpend`, `tasks`, `permitStatus`, and `humanNote` fields.
+2. Add any missing `project.ui` or schema defaults without deleting user entries.
+3. Diff `AGENTS.md` against `## AGENTS.MD BLOCK`, run `## VALIDATE`, and summarize.
+
+--------------------------------------------------------------------------------
+## CHAT APP MODE
+--------------------------------------------------------------------------------
+If the user uploaded `reno-slate.html` or `reno-slate.json` into ChatGPT or
+Claude Desktop (no terminal access):
+1. Do NOT ask them to run shell commands or edit `AGENTS.md`.
+2. Answer their question concisely in plain English (budget tradeoffs, bid gaps,
+   contractor follow-up questions, or lead-time risks).
+3. End with ONE fenced ````json```` code block containing either a partial patch
+   such as `{ "bids": [...] }` / `{ "rooms": [...] }` / `{ "materials": [...] }`
+   (preserving matching `id`s) or the full JSON payload so the user can click
+   **Paste AI Reply** inside the browser app.
+
+--------------------------------------------------------------------------------
+## SCHEMA
+--------------------------------------------------------------------------------
+```js
+(window.__AGENT_SLATES__ ||= {})["reno-slate"] = {
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "Maple Street First-Floor Refresh",
+    "subtitle": "Kitchen, primary bath, hallway oak flooring & 200A panel upgrade",
+    "ownerName": "Alex & Jordan",
+    "currency": "USD",
+    "totalBudget": 28000,
+    "contingencyPct": 10,
+    "workspaceRoot": "/path/to/renovation",
+    "updatedAt": "2026-12-01T00:00:00Z",
+    "updatedBy": "claude",
+    "ui": {
+      "accentColor": "#2b4c7e",
+      "secondaryColor": "#c27829",
+      "surfaceTint": "warm",
+      "defaultMode": "light",
+      "density": "comfortable",
+      "title": "Home Remodel Studio",
+      "badgeText": "RM",
+      "browserTabTitle": "Maple Street Refresh · Home Remodel Studio",
+      "faviconColor": "#2b4c7e"
+    }
+  },
+  "rooms": [
+    {
+      "id": "RM-KIT",
+      "name": "Kitchen Refresh",
+      "phase": "rough-in",
+      "status": "on-track",
+      "budgetEst": 12500,
+      "actualSpend": 7850,
+      "permitStatus": "approved",
+      "tasks": [
+        { "id": "TSK-01", "text": "Confirm under-cabinet lighting rough-in", "done": true },
+        { "id": "TSK-02", "text": "Schedule quartz template measurement", "done": false }
+      ],
+      "humanNote": ""
+    }
+  ],
+  "bids": [
+    {
+      "id": "BID-01",
+      "vendor": "Apex Millwork & Counters",
+      "trade": "Cabinetry & Counters",
+      "roomId": "RM-KIT",
+      "amount": 7400,
+      "timelineWeeks": 3,
+      "status": "awarded",
+      "pros": ["Includes quartz edge fabrication and sink cutout"],
+      "cons": ["50% deposit requested at slab selection"]
+    }
+  ],
+  "materials": [
+    {
+      "id": "MAT-01",
+      "name": "Quartz Countertop Slabs (Calacatta Mist)",
+      "roomId": "RM-KIT",
+      "leadDays": 21,
+      "cost": 2950,
+      "ordered": true
+    }
+  ],
+  "guardrails": [
+    {
+      "id": "GR-01",
+      "area": "Contingency",
+      "rule": "Hold 10% contingency untouched until rough-in inspections pass.",
+      "why": "Protects against hidden plumbing or framing surprises behind walls."
+    }
+  ]
+};
+```
+
+Allowed enums:
+- `rooms[].phase`: `"planning"` | `"demo"` | `"rough-in"` | `"finish"` | `"punch-list"`
+- `rooms[].status`: `"on-track"` | `"over-budget"` | `"waiting-permit"` | `"done"`
+- `rooms[].permitStatus`: `"not-needed"` | `"pending"` | `"approved"`
+- `bids[].status`: `"comparing"` | `"shortlisted"` | `"awarded"` | `"declined"`
+- `project.ui.surfaceTint`: `"warm"` | `"neutral"` | `"cool"` | `"obsidian"`
+- `project.ui.defaultMode`: `"system"` | `"light"` | `"dark"`
+- `project.ui.density`: `"comfortable"` | `"compact"`
+
+--------------------------------------------------------------------------------
+## AGENTS.MD BLOCK
+--------------------------------------------------------------------------------
+<!-- agent-slate:reno-slate:start -->
+- **Home Remodel Studio** (`reno-slate.html` / `reno-slate.js`): On-demand renovation budget, room scope, contractor bid, and material tracker. Read `reno-slate.js` when analyzing quotes, permits, or spend; preserve IDs and validate JSON. Full schema lives in `reno-slate.html` (`#llm-install-instructions`).
+<!-- agent-slate:reno-slate:end -->
+
+--------------------------------------------------------------------------------
+## VALIDATE
+--------------------------------------------------------------------------------
+Run from the directory containing `reno-slate.js`:
+
+```bash
+node -e 'const fs=require("fs"),r=fs.readFileSync("reno-slate.js","utf8"); const d=JSON.parse(r.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/;\s*$/,"")); const rooms=new Set((d.rooms||[]).map(x=>x.id)); for(const b of d.bids||[]) if(b.roomId && !rooms.has(b.roomId)) throw new Error(b.id+" unknown roomId "+b.roomId); for(const m of d.materials||[]) if(m.roomId && !rooms.has(m.roomId)) throw new Error(m.id+" unknown roomId "+m.roomId); console.log("reno-slate.js valid ("+rooms.size+" rooms, "+(d.bids||[]).length+" bids, "+(d.materials||[]).length+" materials)");'
+```
+
+--------------------------------------------------------------------------------
+## UNINSTALL
+--------------------------------------------------------------------------------
+1. Remove the `<!-- agent-slate:reno-slate:start --> ... <!-- agent-slate:reno-slate:end -->` block from `AGENTS.md`.
+2. Confirm with the user before deleting or archiving `reno-slate.js` and `reno-slate.html`.
+================================================================================
+  </script>
+
+  <style>
+    :root {
+      --bg: #f6f4f0;
+      --surface: #ffffff;
+      --surface-2: #ede9e1;
+      --hover: #e5dfd4;
+      --border: #ddd6ca;
+      --border-strong: #c5bcb0;
+      --text: #1c222d;
+      --muted: #566071;
+      --faint: #7a8393;
+
+      --accent: #2b4c7e;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(43, 76, 126, 0.09);
+      --accent-border: rgba(43, 76, 126, 0.28);
+
+      --cedar: #c27829;
+      --cedar-soft: rgba(194, 120, 41, 0.12);
+      --cedar-border: rgba(194, 120, 41, 0.34);
+
+      --green: #1f7a4c;
+      --green-soft: rgba(31, 122, 76, 0.11);
+      --green-border: rgba(31, 122, 76, 0.3);
+      --amber: #b86b1b;
+      --amber-soft: rgba(194, 120, 41, 0.13);
+      --amber-border: rgba(194, 120, 41, 0.34);
+      --red: #be3b33;
+      --red-soft: rgba(190, 59, 51, 0.11);
+      --red-border: rgba(190, 59, 51, 0.3);
+
+      --grid-line: rgba(43, 76, 126, 0.07);
+      --shadow-sm: 0 1px 3px rgba(28, 34, 45, 0.05), 0 1px 2px rgba(28, 34, 45, 0.03);
+      --shadow-md: 0 8px 24px rgba(28, 34, 45, 0.08);
+      --shadow-lg: 0 22px 54px rgba(18, 21, 28, 0.22);
+
+      --font-sans: "Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: Georgia, Cambria, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-card: 16px;
+    }
+
+    html.dark {
+      --bg: #12151c;
+      --surface: #191e28;
+      --surface-2: #212734;
+      --hover: #293142;
+      --border: #2c3344;
+      --border-strong: #3e475d;
+      --text: #eef1f6;
+      --muted: #a4aebf;
+      --faint: #788399;
+
+      --accent: #6c96d8;
+      --accent-ink: #0d131d;
+      --accent-soft: rgba(108, 150, 216, 0.15);
+      --accent-border: rgba(108, 150, 216, 0.36);
+
+      --cedar: #e09443;
+      --cedar-soft: rgba(224, 148, 67, 0.16);
+      --cedar-border: rgba(224, 148, 67, 0.38);
+
+      --green: #4ade80;
+      --green-soft: rgba(74, 222, 128, 0.14);
+      --green-border: rgba(74, 222, 128, 0.32);
+      --amber: #f5b461;
+      --amber-soft: rgba(245, 180, 97, 0.16);
+      --amber-border: rgba(245, 180, 97, 0.36);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.15);
+      --red-border: rgba(248, 113, 113, 0.34);
+
+      --grid-line: rgba(108, 150, 216, 0.08);
+      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.42);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.68);
+    }
+
+    html[data-tint="warm"] {
+      --bg: #f6f4f0;
+      --surface: #ffffff;
+      --surface-2: #ede9e1;
+      --hover: #e5dfd4;
+      --border: #ddd6ca;
+      --border-strong: #c5bcb0;
+    }
+    html.dark[data-tint="warm"] {
+      --bg: #12151c;
+      --surface: #191e28;
+      --surface-2: #212734;
+      --hover: #293142;
+      --border: #2c3344;
+      --border-strong: #3e475d;
+    }
+    html[data-tint="neutral"] {
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --surface-2: #edeff3;
+      --hover: #e4e7ee;
+      --border: #dcdfe7;
+      --border-strong: #c2c8d4;
+    }
+    html.dark[data-tint="neutral"] {
+      --bg: #111318;
+      --surface: #181b22;
+      --surface-2: #20242e;
+      --hover: #282d39;
+      --border: #2a2f3d;
+      --border-strong: #3b4254;
+    }
+    html[data-tint="cool"] {
+      --bg: #f1f5fa;
+      --surface: #ffffff;
+      --surface-2: #e7eef7;
+      --hover: #dce6f2;
+      --border: #d2deed;
+      --border-strong: #b6c8df;
+    }
+    html.dark[data-tint="cool"] {
+      --bg: #0c111b;
+      --surface: #131b2a;
+      --surface-2: #1a2438;
+      --hover: #222f47;
+      --border: #26344f;
+      --border-strong: #374a6e;
+    }
+    html[data-tint="obsidian"] {
+      --bg: #efeff2;
+      --surface: #ffffff;
+      --surface-2: #e5e7ec;
+      --hover: #dadde4;
+      --border: #d0d4de;
+      --border-strong: #b4bac8;
+    }
+    html.dark[data-tint="obsidian"] {
+      --bg: #080a0f;
+      --surface: #10131c;
+      --surface-2: #171c29;
+      --hover: #1f2536;
+      --border: #232a3b;
+      --border-strong: #343d54;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+    }
+    button, input, select, textarea { font-family: inherit; }
+    code, pre { font-family: var(--font-mono); }
+
+    /* Top App Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--accent);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(43, 76, 126, 0.24);
+    }
+    .brand-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 780;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .nav-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    }
+    .nav-tab:hover { color: var(--text); }
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+    .nav-tab.active .tab-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .tab-badge.alert {
+      background: var(--cedar-soft);
+      color: var(--cedar);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .draft-pill {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      color: var(--green);
+      font-size: 11.5px;
+      font-weight: 650;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 620;
+      cursor: pointer;
+      transition: background 130ms ease, border-color 130ms ease, filter 130ms ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+    .btn-primary:hover { filter: brightness(1.08); background: var(--accent); border-color: var(--accent); }
+    .btn-cedar {
+      background: var(--cedar);
+      border-color: var(--cedar);
+      color: #ffffff;
+    }
+    .btn-cedar:hover { filter: brightness(1.07); background: var(--cedar); border-color: var(--cedar); }
+    .btn-soft {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .btn-soft:hover { background: var(--hover); }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+    .btn-ghost:hover { background: var(--hover); color: var(--text); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-icon { width: 35px; height: 35px; padding: 0; font-size: 16px; }
+
+    .tour-btn { position: relative; }
+    .tour-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cedar);
+      display: inline-block;
+    }
+    .tour-dot.seen { display: none; }
+
+    .input, .select, .textarea {
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      transition: border-color 130ms ease, box-shadow 130ms ease, background 130ms ease;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      background: var(--surface);
+    }
+    .chk {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+      flex: none;
+    }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+    .dot-green { background: var(--green); }
+    .dot-amber { background: var(--cedar); }
+    .dot-red { background: var(--red); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill-mono { font-family: var(--font-mono); font-size: 11px; }
+    .pill-green { border-color: var(--green-border); color: var(--green); background: var(--green-soft); }
+    .pill-amber { border-color: var(--amber-border); color: var(--amber); background: var(--amber-soft); }
+    .pill-red { border-color: var(--red-border); color: var(--red); background: var(--red-soft); }
+    .pill-accent { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+
+    /* Main Container & Demo Banner */
+    .app-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 22px 68px;
+    }
+    .demo-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 11px 16px;
+      margin-bottom: 18px;
+      border-radius: 13px;
+      background: var(--cedar-soft);
+      border: 1px solid var(--cedar-border);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .demo-banner.visible { display: flex; }
+
+    /* Blueprint Hero (#reno-hero) */
+    .reno-hero {
+      position: relative;
+      border-radius: 18px;
+      border: 1px solid var(--accent-border);
+      background-color: var(--surface);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(135deg, var(--accent-soft) 0%, transparent 55%, var(--cedar-soft) 100%);
+      background-size: 24px 24px, 24px 24px, 100% 100%;
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .hero-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+    .hero-sub {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .hero-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px 15px;
+      box-shadow: var(--shadow-sm);
+    }
+    .hero-stat-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .hero-stat-val {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-top: 4px;
+      color: var(--text);
+    }
+    .hero-stat-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .burn-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .burn-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--text);
+    }
+    .burn-track {
+      height: 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      margin: 8px 0;
+    }
+    .burn-seg-spent { background: var(--accent); height: 100%; transition: width 160ms ease; }
+    .burn-seg-over { background: var(--red); height: 100%; transition: width 160ms ease; }
+    .burn-seg-est { background: var(--cedar-soft); border-right: 1px solid var(--border-strong); height: 100%; transition: width 160ms ease; }
+    .burn-seg-cont {
+      background: repeating-linear-gradient(45deg, transparent, transparent 5px, rgba(31, 122, 76, 0.16) 5px, rgba(31, 122, 76, 0.16) 10px);
+      height: 100%;
+      transition: width 160ms ease;
+    }
+    .burn-legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Section Toolbar */
+    .section-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 760;
+      letter-spacing: -0.015em;
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .seg-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 130ms ease;
+    }
+    .seg-pill:hover { background: var(--hover); color: var(--text); }
+    .seg-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    /* Room Remodel Cards (#rooms-grid) */
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+      gap: 16px;
+    }
+    .compact .rooms-grid { gap: 12px; }
+    .room-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .compact .room-card { padding: 14px; gap: 10px; }
+    .room-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+    .room-card.over-budget { border-top: 3px solid var(--red); }
+    .room-card.waiting-permit { border-top: 3px solid var(--cedar); }
+    .room-card.done { border-top: 3px solid var(--green); }
+    .room-card.on-track { border-top: 3px solid var(--accent); }
+
+    .room-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .room-name {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 760;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+    .room-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      align-items: center;
+    }
+    .inline-select {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 620;
+      cursor: pointer;
+    }
+    .inline-select:focus { outline: none; border-color: var(--accent); }
+
+    .permit-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 620;
+      cursor: pointer;
+    }
+    .permit-btn:hover { filter: brightness(0.96); }
+    .permit-btn.approved { background: var(--green-soft); border-color: var(--green-border); color: var(--green); }
+    .permit-btn.pending { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+
+    .room-spend-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: grid;
+      gap: 8px;
+    }
+    .room-spend-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: end;
+    }
+    .field-lbl {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .money-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .money-prefix {
+      position: absolute;
+      left: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .money-input {
+      width: 100%;
+      padding: 6px 9px 6px 21px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .money-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+
+    .mini-meter {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .mini-meter-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 140ms ease;
+    }
+    .mini-meter-fill.over { background: var(--red); }
+
+    .room-tasks-box {
+      display: grid;
+      gap: 6px;
+    }
+    .task-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: background 120ms ease;
+    }
+    .task-row:hover { background: var(--surface-2); }
+    .task-row.done span { text-decoration: line-through; color: var(--faint); }
+
+    .inline-add-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .room-note {
+      width: 100%;
+      min-height: 52px;
+      resize: vertical;
+      font-size: 12.5px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+    }
+    .room-note:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+
+    /* Contractor Bids (#bids-grid) */
+    .bids-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 16px;
+    }
+    .bid-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .bid-card.awarded { border-color: var(--green-border); box-shadow: inset 4px 0 0 var(--green), var(--shadow-sm); }
+    .bid-card.shortlisted { border-color: var(--accent-border); box-shadow: inset 4px 0 0 var(--accent), var(--shadow-sm); }
+    .bid-card.declined { opacity: 0.68; }
+    .bid-price {
+      font-size: 21px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .bid-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .bid-action-btn {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+      text-align: center;
+    }
+    .bid-action-btn:hover { background: var(--hover); color: var(--text); }
+    .bid-action-btn.active-award { background: var(--green-soft); border-color: var(--green-border); color: var(--green); }
+    .bid-action-btn.active-short { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+    .bid-action-btn.active-decline { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
+    .bid-action-btn.active-compare { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+
+    /* Materials Tab */
+    .materials-summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .materials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 14px;
+    }
+    .mat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .mat-card.long-lead { border-left: 4px solid var(--red); }
+    .mat-card.mid-lead { border-left: 4px solid var(--cedar); }
+    .mat-card.ordered { border-left: 4px solid var(--green); opacity: 0.88; }
+
+    /* Modals & Settings Drawer (z-index: 75, strictly below Tour 89-92) */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: rgba(12, 16, 24, 0.5);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .backdrop.open { display: flex; }
+    .backdrop-drawer {
+      justify-content: flex-end;
+      align-items: stretch;
+      padding: 0;
+    }
+    .modal-card {
+      width: min(650px, 100%);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .settings-drawer {
+      width: min(460px, 100%);
+      height: 100%;
+      overflow-y: auto;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .drawer-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .drawer-title {
+      font-size: 11.5px;
+      font-weight: 760;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .preset-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .preset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preset-btn:hover { border-color: var(--border-strong); background: var(--hover); }
+    .preset-swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .customizer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .code-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+    .dirty-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cedar); display: none; }
+    .dirty-dot.on { display: inline-block; }
+
+    /* Ask AI Goal Cards */
+    .goal-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+    .ai-goal-card {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 130ms ease;
+      display: grid;
+      gap: 4px;
+    }
+    .ai-goal-card:hover { background: var(--hover); border-color: var(--border-strong); }
+    .ai-goal-card.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .ai-goal-title { font-size: 13.5px; font-weight: 700; }
+    .ai-goal-desc { font-size: 12px; color: var(--muted); line-height: 1.35; }
+
+    /* House Rules inside Settings */
+    .rule-item {
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--cedar);
+      border-radius: 9px;
+      background: var(--surface-2);
+      font-size: 12.5px;
+    }
+
+    /* Quick Jump Modal */
+    .cmd-modal {
+      width: min(560px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      align-self: flex-start;
+      margin-top: 56px;
+    }
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+    .cmd-item:last-child { border-bottom: 0; }
+    .cmd-item:hover { background: var(--hover); }
+
+    /* Guided Tour Overlay (strictly above Settings/AI modals) */
+    .tour-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 89;
+      display: none;
+      background: rgba(10, 14, 22, 0.56);
+    }
+    .tour-backdrop.open { display: block; }
+    .tour-backdrop.has-spot { background: transparent; }
+    .tour-spotlight {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      display: none;
+      border: 2px solid var(--cedar);
+      border-radius: 14px;
+      box-shadow: 0 0 0 9999px rgba(10, 14, 22, 0.58);
+      transition: top 160ms ease, left 160ms ease, width 160ms ease, height 160ms ease;
+    }
+    .tour-spotlight.open { display: block; }
+    .tour-card {
+      position: fixed;
+      z-index: 92;
+      width: min(370px, calc(100vw - 24px));
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--cedar-border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tour-card.open { display: flex; }
+    .tour-step-lbl { font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cedar); }
+    .tour-title { font-size: 16px; font-weight: 750; margin: 0; letter-spacing: -0.015em; }
+    .tour-body { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.5; }
+    .tour-tip { font-size: 12px; color: var(--accent); background: var(--accent-soft); padding: 7px 10px; border-radius: 9px; font-weight: 600; }
+    .tour-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
+    .tour-dots { display: flex; gap: 5px; }
+    .tour-pip { width: 7px; height: 7px; border-radius: 999px; background: var(--border-strong); transition: width 160ms ease, background 160ms ease; }
+    .tour-pip.active { width: 18px; background: var(--cedar); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+      z-index: 95;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 960px) {
+      .hero-metrics, .materials-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .goal-choice-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .header-inner { padding: 10px 14px; }
+      .app-container { padding: 14px 14px 56px; }
+      .hero-metrics, .materials-summary, .rooms-grid, .bids-grid, .materials-grid, .customizer-grid { grid-template-columns: 1fr; }
+      .room-spend-inputs { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" id="hdr-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v3" />
+            <circle cx="12" cy="8" r="2" />
+            <path d="M10.8 9.7 5 21" />
+            <path d="M13.2 9.7 19 21" />
+            <path d="M6.5 16h11" />
+          </svg>
+        </div>
+        <div class="brand-title-wrap">
+          <span class="brand-title" id="hdr-title">Home Remodel Studio</span>
+          <span class="mode-badge" id="hdr-mode-pill"><span class="dot dot-amber"></span> Sample Preview</span>
+        </div>
+      </div>
+
+      <nav class="nav-pills" aria-label="Remodel views">
+        <button type="button" class="nav-tab active" data-tab="rooms">
+          <span>Rooms</span>
+          <span class="tab-badge" id="cnt-rooms">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="bids">
+          <span>Contractor Bids</span>
+          <span class="tab-badge" id="cnt-bids">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="materials">
+          <span>Materials</span>
+          <span class="tab-badge" id="cnt-materials">0</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <span class="draft-pill" id="draft-pill" title="Automatically saved in this browser">● Saved locally</span>
+        <button type="button" class="btn btn-primary" id="btn-ask-ai">✦ Ask AI</button>
+        <button type="button" class="btn tour-btn" id="btn-start-tour" title="Interactive 30-second tour (Shortcut: ?)">? Tour <span class="tour-dot" id="tour-dot"></span></button>
+        <button type="button" class="btn btn-icon" id="btn-open-settings" title="Preferences, House Rules, Theme &amp; Save" aria-label="Open preferences">⚙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <div class="demo-banner" id="demo-banner">
+      <div>
+        <strong>Sample Remodel Studio (v2.0.0):</strong> Edit any room's actual spend directly on its card, check off punch-list tasks, compare contractor bids, or ask ChatGPT / Claude for advice—changes stay saved in your browser.
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm btn-soft" id="btn-banner-tour">Take 30s Tour</button>
+        <button type="button" class="btn btn-sm" id="btn-banner-install">Copy Coding Agent Install Prompt</button>
+      </div>
+    </div>
+
+    <div id="main-host"></div>
+  </main>
+
+  <!-- Ask AI Modal -->
+  <div class="backdrop" id="ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <h2 id="ai-modal-title" style="margin:0;font-size:18px;letter-spacing:-0.02em;">✦ Ask AI Remodel Advisor</h2>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Pick a goal, copy the prompt into ChatGPT or Claude, then paste the reply back to update your studio.</div>
+        </div>
+        <button type="button" class="btn btn-icon btn-ghost" id="btn-close-ai" aria-label="Close Ask AI">✕</button>
+      </div>
+
+      <div class="goal-choice-grid" id="prompt-modes">
+        <button type="button" class="ai-goal-card active" data-mode="compare-bids">
+          <div class="ai-goal-title">⚖️ Compare contractor quotes &amp; hidden gaps</div>
+          <div class="ai-goal-desc">Spot missing permits, waterproofing, or drywall patching across bids</div>
+        </button>
+        <button type="button" class="ai-goal-card" data-mode="contractor-questions">
+          <div class="ai-goal-title">✉️ Draft questions for contractors</div>
+          <div class="ai-goal-desc">Write clear follow-up emails on scope, draws, and schedules</div>
+        </button>
+        <button type="button" class="ai-goal-card" data-mode="rebalance-budget">
+          <div class="ai-goal-title">📐 Rebalance over-budget rooms</div>
+          <div class="ai-goal-desc">Find smart finish swaps &amp; phasing to protect your 10% contingency</div>
+        </button>
+        <button type="button" class="ai-goal-card" data-mode="chat-app">
+          <div class="ai-goal-title">🪵 Check permits &amp; long-lead risks</div>
+          <div class="ai-goal-desc">Review unordered long-lead items, inspections, and next steps</div>
+        </button>
+      </div>
+
+      <div>
+        <label class="field-lbl" for="prompt-extra">Optional note for AI (e.g. "compare Harbor vs Copperhead tile waterproofing")</label>
+        <input id="prompt-extra" class="input" style="width:100%;" placeholder="Add a question, room focus, or budget constraint…" />
+      </div>
+
+      <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;">
+        <input type="checkbox" class="chk" id="chk-include-guardrails" checked />
+        Include my contingency, permit &amp; deposit House Rules
+      </label>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span class="field-lbl" style="margin:0;">Ready-to-paste prompt</span>
+          <span id="prompt-stats" style="font-size:11.5px;color:var(--faint);"></span>
+        </div>
+        <textarea id="prompt-output" class="textarea" readonly style="width:100%;min-height:150px;font-family:var(--font-mono);font-size:11.5px;"></textarea>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-soft" id="btn-paste-reply">📋 Paste AI Reply</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" id="btn-select-prompt">Select All</button>
+          <button type="button" class="btn btn-primary" id="btn-copy-prompt">Copy Prompt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paste AI Reply Modal -->
+  <div class="backdrop" id="paste-modal" role="dialog" aria-modal="true" aria-labelledby="paste-modal-title">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <h2 id="paste-modal-title" style="margin:0;font-size:18px;letter-spacing:-0.02em;">📋 Paste AI Reply</h2>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Paste ChatGPT or Claude's reply — extracts the JSON update and merges matching rooms, bids, or materials.</div>
+        </div>
+        <button type="button" class="btn btn-icon btn-ghost" id="btn-close-paste" aria-label="Close Paste Reply">✕</button>
+      </div>
+      <textarea id="paste-input" class="textarea" style="width:100%;min-height:190px;font-family:var(--font-mono);font-size:12px;" placeholder="Paste the full ChatGPT or Claude response here…"></textarea>
+      <div id="paste-preview" class="pill" style="align-self:flex-start;">Waiting for JSON…</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn" id="btn-cancel-paste">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btn-apply-paste" disabled>Apply Update</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings, Budget & House Rules Drawer -->
+  <div class="backdrop backdrop-drawer" id="settings-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <aside class="settings-drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <h2 id="settings-title" style="margin:0;font-size:17px;letter-spacing:-0.02em;">Preferences &amp; Save</h2>
+          <div style="font-size:12px;color:var(--muted);">Customize look, total budget, house rules &amp; local file</div>
+        </div>
+        <button type="button" class="btn btn-icon btn-ghost" id="btn-close-settings" aria-label="Close preferences">✕</button>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-title">Project Budget &amp; Contingency</div>
+        <div class="customizer-grid">
+          <div>
+            <label class="field-lbl" for="proj-name">Project Name</label>
+            <input id="proj-name" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <label class="field-lbl" for="proj-owner">Homeowners</label>
+            <input id="proj-owner" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <label class="field-lbl" for="proj-budget">Total Budget ($)</label>
+            <input id="proj-budget" type="number" min="0" step="500" class="input" style="width:100%;font-family:var(--font-mono);" />
+          </div>
+          <div>
+            <label class="field-lbl" for="proj-contingency">Contingency (%)</label>
+            <input id="proj-contingency" type="number" min="0" max="50" step="1" class="input" style="width:100%;font-family:var(--font-mono);" />
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-title">Theme &amp; Studio Style</div>
+        <div class="preset-grid" id="ui-presets"></div>
+        <div class="customizer-grid">
+          <div>
+            <label class="field-lbl" for="ui-title">Studio Title</label>
+            <input id="ui-title" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <label class="field-lbl" for="ui-tab">Browser Tab Title</label>
+            <input id="ui-tab" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <label class="field-lbl" for="ui-tint">Paper Tone</label>
+            <select id="ui-tint" class="select" style="width:100%;">
+              <option value="warm">Warm Stone (#f6f4f0)</option>
+              <option value="neutral">Neutral Draft</option>
+              <option value="cool">Cool Blueprint</option>
+              <option value="obsidian">Obsidian Slate</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-lbl" for="ui-mode">Lighting</label>
+            <select id="ui-mode" class="select" style="width:100%;">
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="system">Match System</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-lbl" for="ui-density">Card Spacing</label>
+            <select id="ui-density" class="select" style="width:100%;">
+              <option value="comfortable">Comfortable</option>
+              <option value="compact">Compact</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-lbl" for="ui-accent">Blueprint Accent</label>
+            <input id="ui-accent" type="color" class="input" style="width:100%;height:34px;padding:2px;" />
+          </div>
+        </div>
+        <pre class="code-box" id="ui-json-preview"></pre>
+      </div>
+
+      <div class="drawer-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="drawer-title">Remodel House Rules</div>
+          <span class="pill pill-mono" id="rules-count-pill">0 rules</span>
+        </div>
+        <div id="rules-list" style="display:grid;gap:7px;"></div>
+        <div style="display:flex;gap:6px;">
+          <input id="new-rule-input" class="input" style="flex:1;" placeholder="Add a remodel rule (e.g., No final draw until lien waiver)…" />
+          <button type="button" class="btn btn-sm" id="btn-add-rule">+ Add</button>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-title">Save &amp; Files</div>
+        <button type="button" class="btn btn-primary" id="btn-save-js" style="justify-content:space-between;">
+          <span>💾 Save reno-slate.js</span>
+          <span class="dirty-dot" id="dirty-dot"></span>
+        </button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn btn-sm" id="btn-open-file">↑ Open / Load .js</button>
+          <button type="button" class="btn btn-sm" id="btn-export">↓ Export JSON</button>
+          <button type="button" class="btn btn-sm" id="btn-theme">◐ Toggle Light / Dark</button>
+          <button type="button" class="btn btn-sm" id="btn-reset-draft">↺ Reset Draft</button>
+        </div>
+        <input type="file" id="file-import" accept=".json,.js" style="display:none;" />
+        <button type="button" class="btn btn-sm btn-soft" id="btn-copy-install">Copy Coding Agent Install Prompt</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Cmd+K Quick Jump -->
+  <div class="backdrop" id="cmd-modal" role="dialog" aria-modal="true" aria-label="Quick Jump">
+    <div class="cmd-modal">
+      <div style="padding:10px 14px;border-bottom:1px solid var(--border);">
+        <input id="cmd-input" class="input" style="width:100%;border:0;font-size:14px;background:transparent;box-shadow:none;" placeholder="Jump to room, contractor bid, material, or action (ask ai, paste, save, tour)…" />
+      </div>
+      <div id="cmd-results" style="max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Native Guided Help Tour -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <button class="btn btn-sm btn-ghost" id="tour-close" type="button" aria-label="Close tour" style="padding:2px 7px;">✕</button>
+    </div>
+    <h3 class="tour-title" id="tour-title"></h3>
+    <p class="tour-body" id="tour-body"></p>
+    <div class="tour-tip" id="tour-tip"></div>
+    <div class="tour-footer">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm btn-ghost" id="tour-skip" type="button">Skip</button>
+        <button class="btn btn-sm" id="tour-prev" type="button">Back</button>
+        <button class="btn btn-primary btn-sm" id="tour-next" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./workspace.js"></script>
+  <script src="./reno-slate.js"></script>
+  <script>
+    (function () {
+      const MANIFEST = JSON.parse(document.getElementById("agent-slate-manifest").textContent);
+      const SLATE_ID = MANIFEST.id;
+      const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
+      const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
+      const VALID_TABS = ["rooms", "bids", "materials"];
+
+      const DEMO_DATA = {
+        schemaVersion: "1.0",
+        project: {
+          name: "Maple Street First-Floor Refresh",
+          subtitle: "Kitchen, primary bath, hallway oak flooring & 200A panel upgrade",
+          ownerName: "Alex & Jordan",
+          currency: "USD",
+          totalBudget: 28000,
+          contingencyPct: 10,
+          workspaceRoot: "/path/to/renovation",
+          updatedAt: "2026-12-01T10:30:00Z",
+          updatedBy: "demo",
+          ui: {
+            accentColor: "#2b4c7e",
+            secondaryColor: "#c27829",
+            surfaceTint: "warm",
+            defaultMode: "light",
+            density: "comfortable",
+            title: "Home Remodel Studio",
+            badgeText: "RM",
+            browserTabTitle: "Maple Street Refresh · Home Remodel Studio",
+            faviconColor: "#2b4c7e"
+          }
+        },
+        rooms: [
+          {
+            id: "RM-KIT",
+            name: "Kitchen Refresh",
+            phase: "rough-in",
+            status: "on-track",
+            budgetEst: 12500,
+            actualSpend: 7850,
+            permitStatus: "approved",
+            tasks: [
+              { id: "TSK-KIT-1", text: "Confirm under-cabinet LED dimmer rough-in location", done: true },
+              { id: "TSK-KIT-2", text: "Verify island overhang clearance (12 in) with cabinet installer", done: true },
+              { id: "TSK-KIT-3", text: "Schedule laser template after base cabinets are leveled", done: false },
+              { id: "TSK-KIT-4", text: "Confirm dishwasher air-gap / high-loop hookup", done: false }
+            ],
+            humanNote: "Cabinet boxes arrive Tuesday; keep garage clear for staging."
+          },
+          {
+            id: "RM-BATH",
+            name: "Primary Bath Tile & Vanity",
+            phase: "rough-in",
+            status: "waiting-permit",
+            budgetEst: 6800,
+            actualSpend: 2100,
+            permitStatus: "pending",
+            tasks: [
+              { id: "TSK-BATH-1", text: "Approve shower niche height and tile layout grid", done: true },
+              { id: "TSK-BATH-2", text: "Pass rough-in plumbing pressure test inspection", done: false },
+              { id: "TSK-BATH-3", text: "Flood-test shower pan membrane for 24 hours", done: false }
+            ],
+            humanNote: "Waiting on city plumbing inspector slot before closing wet wall."
+          },
+          {
+            id: "RM-ELEC",
+            name: "200A Panel & Kitchen Circuits",
+            phase: "rough-in",
+            status: "waiting-permit",
+            budgetEst: 3400,
+            actualSpend: 1200,
+            permitStatus: "pending",
+            tasks: [
+              { id: "TSK-ELEC-1", text: "Confirm utility meter pull window with electric provider", done: true },
+              { id: "TSK-ELEC-2", text: "Add dedicated 50A circuit for induction range", done: false },
+              { id: "TSK-ELEC-3", text: "Label all AFCI/GFCI breakers for final inspection", done: false }
+            ],
+            humanNote: "Ask Brightline whether utility coordination fee is included."
+          },
+          {
+            id: "RM-FLR",
+            name: "Hallway & Living Oak Refinish",
+            phase: "finish",
+            status: "over-budget",
+            budgetEst: 3100,
+            actualSpend: 3550,
+            permitStatus: "not-needed",
+            tasks: [
+              { id: "TSK-FLR-1", text: "Replace 14 sq ft of water-damaged subfloor near entry", done: true },
+              { id: "TSK-FLR-2", text: "Sand & apply waterborne sealer coat", done: true },
+              { id: "TSK-FLR-3", text: "Apply final satin topcoat & reinstall shoe molding", done: false }
+            ],
+            humanNote: "+$450 change order for subfloor patch near front door."
+          },
+          {
+            id: "RM-MUD",
+            name: "Mudroom Bench & Entry Lighting",
+            phase: "punch-list",
+            status: "done",
+            budgetEst: 1800,
+            actualSpend: 1680,
+            permitStatus: "not-needed",
+            tasks: [
+              { id: "TSK-MUD-1", text: "Anchor built-in bench cleats into wall studs", done: true },
+              { id: "TSK-MUD-2", text: "Install coat hooks & boot tray trim", done: true },
+              { id: "TSK-MUD-3", text: "Touch up scuff marks on baseboard paint", done: true }
+            ],
+            humanNote: "Completed $120 under estimate; sconces arriving next week."
+          }
+        ],
+        bids: [
+          {
+            id: "BID-01",
+            vendor: "Apex Millwork & Counters",
+            trade: "Cabinetry & Counters",
+            roomId: "RM-KIT",
+            amount: 7400,
+            timelineWeeks: 3,
+            status: "awarded",
+            pros: ["Includes quartz cutout, sink mount & scribe molding", "Local shop with 5-year hardware warranty"],
+            cons: ["Requires 50% deposit upon slab hold"]
+          },
+          {
+            id: "BID-02",
+            vendor: "Cedar & Stone Kitchen Co.",
+            trade: "Cabinetry & Counters",
+            roomId: "RM-KIT",
+            amount: 8250,
+            timelineWeeks: 4,
+            status: "declined",
+            pros: ["All-inclusive plumbing disconnect/reconnect"],
+            cons: ["$850 higher for identical slab grade", "Longer 4-week fabrication queue"]
+          },
+          {
+            id: "BID-03",
+            vendor: "Brightline Electrical LLC",
+            trade: "Electrical",
+            roomId: "RM-ELEC",
+            amount: 3350,
+            timelineWeeks: 1,
+            status: "shortlisted",
+            pros: ["Master electrician licensed in city", "Includes AFCI/GFCI breakers & whole-home surge protector"],
+            cons: ["Permit fee ($185) billed at cost", "Drywall patching around panel excluded"]
+          },
+          {
+            id: "BID-04",
+            vendor: "Northstar Spark & Panel",
+            trade: "Electrical",
+            roomId: "RM-ELEC",
+            amount: 3890,
+            timelineWeeks: 2,
+            status: "comparing",
+            pros: ["Includes city permit handling & drywall patch"],
+            cons: ["$540 more expensive", "2-week wait for crew availability"]
+          },
+          {
+            id: "BID-05",
+            vendor: "Harbor Bath & Tile Works",
+            trade: "Plumbing & Tile",
+            roomId: "RM-BATH",
+            amount: 6450,
+            timelineWeeks: 3,
+            status: "shortlisted",
+            pros: ["Schluter Kerdi waterproofing system specified in writing", "24-hour flood test included"],
+            cons: ["Vanity & faucet fixtures supplied by homeowner"]
+          },
+          {
+            id: "BID-06",
+            vendor: "Copperhead Plumbing & Remodel",
+            trade: "Plumbing & Tile",
+            roomId: "RM-BATH",
+            amount: 5900,
+            timelineWeeks: 4,
+            status: "comparing",
+            pros: ["Lowest upfront quote by $550"],
+            cons: ["Waterproofing method not itemized in quote", "No reference for large-format porcelain tile"]
+          }
+        ],
+        materials: [
+          { id: "MAT-01", name: "Quartz Countertop Slabs (Calacatta Mist)", roomId: "RM-KIT", leadDays: 21, cost: 2950, ordered: true },
+          { id: "MAT-02", name: "30\" Induction Slide-In Range", roomId: "RM-KIT", leadDays: 14, cost: 1890, ordered: true },
+          { id: "MAT-03", name: "Custom White Oak Vanity (48\")", roomId: "RM-BATH", leadDays: 35, cost: 1450, ordered: false },
+          { id: "MAT-04", name: "Matte Brass Shower Valve & Trim Kit", roomId: "RM-BATH", leadDays: 10, cost: 540, ordered: false },
+          { id: "MAT-05", name: "200A Main Breaker Panel & AFCI Kit", roomId: "RM-ELEC", leadDays: 5, cost: 780, ordered: true },
+          { id: "MAT-06", name: "Waterborne Matte Hardwood Finish (4 gal)", roomId: "RM-FLR", leadDays: 3, cost: 420, ordered: true },
+          { id: "MAT-07", name: "Semi-Flush Brass Entry Sconces (Pair)", roomId: "RM-MUD", leadDays: 28, cost: 360, ordered: false }
+        ],
+        guardrails: [
+          { id: "GR-01", area: "Contingency", rule: "Reserve 10% contingency ($2,800) untouched until all rough-in plumbing and electrical inspections pass.", why: "Covers hidden framing, subfloor, or wiring surprises behind walls." },
+          { id: "GR-02", area: "Permits & COI", rule: "Require city permit approval and verified contractor liability insurance before demo or rough-in closure.", why: "Avoids costly tear-outs and protects homeowner resale disclosures." },
+          { id: "GR-03", area: "Draw Schedule", rule: "Cap upfront deposits at 15% (or material-at-cost); hold final 15% until punch-list completion and lien waiver.", why: "Keeps leverage until inspections and finish quality are verified." },
+          { id: "GR-04", area: "Lead-Time Gate", rule: "Order any fixture or cabinetry with >14 day lead time before starting room demo.", why: "Prevents idle crew days waiting on backordered valves or vanities." }
+        ]
+      };
+
+      const UI_PRESETS = [
+        { name: "Blueprint Stone (Default)", accentColor: "#2b4c7e", secondaryColor: "#c27829", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Cedar Craftsman", accentColor: "#9a4d1a", secondaryColor: "#2b4c7e", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Sage & Plaster", accentColor: "#276749", secondaryColor: "#c27829", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Cool Drafting", accentColor: "#1d4ed8", secondaryColor: "#b45309", surfaceTint: "cool", defaultMode: "light" },
+        { name: "Midnight Blueprint", accentColor: "#6c96d8", secondaryColor: "#e09443", surfaceTint: "warm", defaultMode: "dark" },
+        { name: "Obsidian Studio", accentColor: "#38bdf8", secondaryColor: "#f59e0b", surfaceTint: "obsidian", defaultMode: "dark" }
+      ];
+
+      const state = {
+        data: null,
+        isDemo: false,
+        hasDraft: false,
+        fileHandle: null,
+        dirty: false,
+        tab: "rooms",
+        density: "comfortable",
+        bidTradeFilter: "all",
+        matFilter: "all",
+        aiOpen: false,
+        settingsOpen: false,
+        promptMode: "compare-bids",
+        includeGuardrails: true,
+        extraNote: "",
+        parsedPaste: null,
+        tourOpen: false,
+        tourIdx: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+      function esc(v) {
+        return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2300);
+      }
+      async function copyText(text, okMsg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          toast(okMsg || "Copied");
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          toast(okMsg || "Copied");
+        }
+      }
+      function fmtMoney(n) {
+        const cur = (state.data && state.data.project && state.data.project.currency) || "USD";
+        const val = Number(n) || 0;
+        try {
+          return new Intl.NumberFormat("en-US", { style: "currency", currency: cur, maximumFractionDigits: 0 }).format(val);
+        } catch {
+          return "$" + Math.round(val).toLocaleString();
+        }
+      }
+
+      function stripEnvelope(raw) {
+        return String(raw || "").trim()
+          .replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/, "")
+          .replace(/^\s*window\.STATUS_TRACKER_DATA\s*=\s*/, "")
+          .replace(/;\s*$/, "");
+      }
+      function extractJsonFromReply(rawText) {
+        const src = String(rawText || "").trim();
+        if (!src) return null;
+        const blocks = [...src.matchAll(/```(?:json|js|javascript)?\s*([\s\S]*?)```/gi)].map((m) => m[1]);
+        for (const c of blocks.concat([src])) {
+          try {
+            const p = JSON.parse(stripEnvelope(c));
+            if (p && typeof p === "object" && !Array.isArray(p)) return p;
+          } catch {}
+        }
+        const f = src.indexOf("{"), l = src.lastIndexOf("}");
+        if (f >= 0 && l > f) {
+          try {
+            const p = JSON.parse(src.slice(f, l + 1));
+            if (p && typeof p === "object" && !Array.isArray(p)) return p;
+          } catch {}
+        }
+        return null;
+      }
+      function mergeById(existingArr, patchArr) {
+        const list = (existingArr || []).map((x) => Object.assign({}, x));
+        const idxById = new Map(list.map((x, i) => [x.id, i]));
+        let added = 0, updated = 0;
+        for (const inc of patchArr || []) {
+          if (!inc || typeof inc !== "object") continue;
+          if (inc.id && idxById.has(inc.id)) {
+            const idx = idxById.get(inc.id);
+            let mergedTasks = list[idx].tasks;
+            if (Array.isArray(inc.tasks)) {
+              if (Array.isArray(list[idx].tasks) && inc.tasks.every((t) => t && t.id)) {
+                mergedTasks = mergeById(list[idx].tasks, inc.tasks).list;
+              } else {
+                mergedTasks = inc.tasks;
+              }
+            }
+            list[idx] = Object.assign({}, list[idx], inc);
+            if (mergedTasks !== undefined) list[idx].tasks = mergedTasks;
+            updated++;
+          } else {
+            list.push(inc);
+            if (inc.id) idxById.set(inc.id, list.length - 1);
+            added++;
+          }
+        }
+        return { list, added, updated };
+      }
+      function mergeIncomingPatch(currentData, incoming) {
+        const cur = JSON.parse(JSON.stringify(currentData || {}));
+        const isFull = Boolean(incoming.schemaVersion || (incoming.project && Array.isArray(incoming.rooms) && Array.isArray(incoming.bids)));
+        let added = 0, updated = 0;
+        if (isFull) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          const next = JSON.parse(JSON.stringify(incoming));
+          next.project = next.project || {};
+          if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
+          next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+          return { nextData: next, summary: `Full update (${(next.rooms || []).length} rooms, ${(next.bids || []).length} bids)` };
+        }
+        if (incoming.project) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          cur.project = Object.assign({}, cur.project || {}, incoming.project);
+          if (!incoming.project.ui && Object.keys(prevUi).length) cur.project.ui = prevUi;
+          updated++;
+        }
+        for (const key of ["rooms", "bids", "materials", "guardrails"]) {
+          if (Array.isArray(incoming[key])) {
+            const res = mergeById(cur[key], incoming[key]);
+            cur[key] = res.list;
+            added += res.added;
+            updated += res.updated;
+          }
+        }
+        cur.project = cur.project || {};
+        cur.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        return { nextData: cur, summary: `+${added} added, ${updated} updated` };
+      }
+
+      function saveBrowserDraft() {
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), data: state.data }));
+          state.hasDraft = true;
+          $("draft-pill").style.display = "inline-flex";
+        } catch {}
+      }
+      function clearBrowserDraft() {
+        try { localStorage.removeItem(DRAFT_KEY); } catch {}
+        state.hasDraft = false;
+        $("draft-pill").style.display = "none";
+      }
+      function serializeSlateJs(data) {
+        return `(window.__AGENT_SLATES__ ||= {})[${JSON.stringify(SLATE_ID)}] = ${JSON.stringify(data, null, 2)};\n`;
+      }
+      function markDirty(on) {
+        state.dirty = !!on;
+        const dd = $("dirty-dot");
+        if (dd) dd.classList.toggle("on", state.dirty);
+        if (on) saveBrowserDraft();
+      }
+
+      async function saveSlateJs() {
+        state.data.project = state.data.project || {};
+        state.data.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        const content = serializeSlateJs(state.data);
+        const fileName = `${SLATE_ID}.js`;
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          try {
+            const w = await state.fileHandle.createWritable();
+            await w.write(content);
+            await w.close();
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${state.fileHandle.name || fileName}`);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        if (typeof window.showSaveFilePicker === "function") {
+          try {
+            const h = await window.showSaveFilePicker({
+              suggestedName: fileName,
+              types: [{ description: "Agent Slate Data (.js)", accept: { "application/javascript": [".js"] } }]
+            });
+            const w = await h.createWritable();
+            await w.write(content);
+            await w.close();
+            state.fileHandle = h;
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${h.name || fileName}`);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        const blob = new Blob([content], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+        markDirty(false);
+        toast(`Downloaded ${fileName}`);
+      }
+
+      async function openSlateFile() {
+        if (typeof window.showOpenFilePicker === "function") {
+          try {
+            const [h] = await window.showOpenFilePicker({
+              types: [{ description: "Slate Data (.js / .json)", accept: { "application/javascript": [".js"], "application/json": [".json"] } }],
+              multiple: false
+            });
+            const f = await h.getFile();
+            loadFileText(await f.text(), f.name, /\.js$/i.test(f.name) ? h : null);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        $("file-import").click();
+      }
+      function loadFileText(text, fileName, handle) {
+        try {
+          state.data = JSON.parse(stripEnvelope(text));
+          state.isDemo = false;
+          state.fileHandle = handle || null;
+          markDirty(false);
+          clearBrowserDraft();
+          renderAll();
+          toast(handle ? `Connected ${fileName}` : `Loaded ${fileName}`);
+        } catch (err) {
+          toast("Could not read file: " + err.message);
+        }
+      }
+      function loadInitialData() {
+        const live = (window.__AGENT_SLATES__ || {})[SLATE_ID];
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch {}
+        if (live && typeof live === "object") {
+          const diskTime = Date.parse((live.project && live.project.updatedAt) || 0) || 0;
+          if (draft && draft.data && draft.savedAt > diskTime) {
+            state.data = draft.data;
+            state.isDemo = false;
+            state.hasDraft = true;
+          } else {
+            state.data = live;
+            state.isDemo = false;
+            if (draft) clearBrowserDraft();
+          }
+        } else if (draft && draft.data) {
+          state.data = draft.data;
+          state.isDemo = true;
+          state.hasDraft = true;
+        } else {
+          state.data = JSON.parse(JSON.stringify(DEMO_DATA));
+          state.isDemo = true;
+          state.hasDraft = false;
+        }
+        $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
+      }
+
+      function hexToRgb(hex) {
+        const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || "").trim());
+        return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
+      }
+      function updateFavicon(bg) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${bg || "#2b4c7e"}"/><path d="M32 13v7M26 22l-10 29M38 22l10 29M20 40h24" stroke="#fff" stroke-width="4.5" stroke-linecap="round" fill="none"/><circle cx="32" cy="22" r="4.5" fill="none" stroke="#fff" stroke-width="4"/></svg>`;
+        let link = document.querySelector("link[rel='icon']");
+        if (!link) {
+          link = document.createElement("link");
+          link.rel = "icon";
+          document.head.appendChild(link);
+        }
+        link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+      function mergedUi() {
+        const wsUi = (window.__AGENT_SLATES__ && window.__AGENT_SLATES__.workspace && window.__AGENT_SLATES__.workspace.ui) || {};
+        const proj = (state.data && state.data.project) || {};
+        return Object.assign({}, wsUi, proj.ui || {});
+      }
+      function applyBranding(overrideMode) {
+        const proj = (state.data && state.data.project) || {};
+        const ui = mergedUi();
+        const root = document.documentElement;
+        let savedMode = null;
+        try { savedMode = localStorage.getItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        const mode = overrideMode || savedMode || ui.defaultMode || "light";
+        const isDark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.toggle("dark", isDark);
+        root.setAttribute("data-tint", ["warm", "neutral", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "warm");
+        if (!state._densityTouched && (ui.density === "compact" || ui.density === "comfortable")) state.density = ui.density;
+        document.body.classList.toggle("compact", state.density === "compact");
+
+        const accent = ui.accentColor || ui.headerAccent || "";
+        const rgb = hexToRgb(accent);
+        if (rgb) {
+          root.style.setProperty("--accent", accent);
+          root.style.setProperty("--accent-soft", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.16 : 0.09})`);
+          root.style.setProperty("--accent-border", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.36 : 0.28})`);
+          root.style.setProperty("--grid-line", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.09 : 0.065})`);
+        } else {
+          root.style.removeProperty("--accent");
+          root.style.removeProperty("--accent-soft");
+          root.style.removeProperty("--accent-border");
+          root.style.removeProperty("--grid-line");
+        }
+
+        const sec = ui.secondaryColor || "";
+        const sRgb = hexToRgb(sec);
+        if (sRgb) {
+          root.style.setProperty("--cedar", sec);
+          root.style.setProperty("--cedar-soft", `rgba(${sRgb[0]},${sRgb[1]},${sRgb[2]},${isDark ? 0.17 : 0.12})`);
+          root.style.setProperty("--cedar-border", `rgba(${sRgb[0]},${sRgb[1]},${sRgb[2]},${isDark ? 0.38 : 0.34})`);
+        } else {
+          root.style.removeProperty("--cedar");
+          root.style.removeProperty("--cedar-soft");
+          root.style.removeProperty("--cedar-border");
+        }
+
+        $("hdr-title").textContent = ui.title || proj.name || MANIFEST.name;
+        $("hdr-mode-pill").innerHTML = state.isDemo
+          ? '<span class="dot dot-amber"></span> Sample Preview'
+          : '<span class="dot dot-green"></span> Saved File';
+        document.title = ui.browserTabTitle || `${ui.title || proj.name || "Home Remodel Studio"} · Agent Slates v${MANIFEST.version}`;
+        updateFavicon(ui.faviconColor || accent || "#2b4c7e");
+      }
+
+      // Metrics Engine
+      function computeMetrics() {
+        const d = state.data || {};
+        const proj = d.project || {};
+        const rooms = d.rooms || [];
+        const bids = d.bids || [];
+        const materials = d.materials || [];
+        const totalBudget = Number(proj.totalBudget) || 0;
+        const contingencyPct = Number(proj.contingencyPct) || 0;
+        const contingencyTotal = Math.round(totalBudget * (contingencyPct / 100));
+        const baseBudget = Math.max(0, totalBudget - contingencyTotal);
+
+        let totalEst = 0, totalActual = 0, overBudgetRooms = 0, pendingPermits = 0;
+        let totalTasks = 0, openTasks = 0;
+        for (const r of rooms) {
+          const est = Number(r.budgetEst) || 0;
+          const act = Number(r.actualSpend) || 0;
+          totalEst += est;
+          totalActual += act;
+          if (r.status === "over-budget" || act > est) overBudgetRooms++;
+          if (r.permitStatus === "pending" || r.status === "waiting-permit") pendingPermits++;
+          for (const t of r.tasks || []) {
+            totalTasks++;
+            if (!t.done) openTasks++;
+          }
+        }
+
+        const projectedTotal = rooms.reduce((acc, r) => acc + Math.max(Number(r.budgetEst) || 0, Number(r.actualSpend) || 0), 0);
+        const overBase = Math.max(0, totalActual - baseBudget);
+        const contingencyRemaining = Math.max(0, contingencyTotal - overBase);
+        const budgetRemaining = totalBudget - totalActual;
+        const pctUsed = totalBudget > 0 ? Math.round((totalActual / totalBudget) * 100) : 0;
+
+        const activeBids = bids.filter((b) => b.status === "comparing" || b.status === "shortlisted").length;
+        const awardedBids = bids.filter((b) => b.status === "awarded").length;
+        const matTotal = materials.reduce((s, m) => s + (Number(m.cost) || 0), 0);
+        const matUnordered = materials.filter((m) => !m.ordered);
+        const matLongLead = matUnordered.filter((m) => Number(m.leadDays) >= 14);
+
+        return {
+          totalBudget, contingencyPct, contingencyTotal, baseBudget,
+          totalEst, totalActual, projectedTotal, overBudgetRooms, pendingPermits,
+          contingencyRemaining, budgetRemaining, pctUsed,
+          totalTasks, openTasks, activeBids, awardedBids,
+          matTotal, matUnorderedCount: matUnordered.length, matLongLeadCount: matLongLead.length
+        };
+      }
+
+      function roomNameById(roomId) {
+        const r = (state.data.rooms || []).find((x) => x.id === roomId);
+        return r ? r.name : (roomId || "Whole House");
+      }
+
+      function renderCounts() {
+        const d = state.data;
+        const m = computeMetrics();
+        const rEl = $("cnt-rooms");
+        rEl.textContent = m.overBudgetRooms ? `${(d.rooms || []).length} · ${m.overBudgetRooms}!` : String((d.rooms || []).length);
+        rEl.className = "tab-badge" + (m.overBudgetRooms ? " alert" : "");
+
+        const bEl = $("cnt-bids");
+        bEl.textContent = m.activeBids ? `${m.activeBids} open` : String((d.bids || []).length);
+        bEl.className = "tab-badge" + (m.activeBids ? " alert" : "");
+
+        const mEl = $("cnt-materials");
+        mEl.textContent = m.matUnorderedCount ? `${m.matUnorderedCount} to order` : String((d.materials || []).length);
+        mEl.className = "tab-badge" + (m.matLongLeadCount ? " alert" : "");
+
+        document.querySelectorAll(".nav-tab[data-tab]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === state.tab);
+        });
+      }
+
+      function setTab(tab) {
+        if (!VALID_TABS.includes(tab)) tab = "rooms";
+        state.tab = tab;
+        renderCounts();
+        renderMain();
+      }
+
+      function buildHeroHtml() {
+        const d = state.data;
+        const m = computeMetrics();
+        const rooms = d.rooms || [];
+        const spentPct = m.totalBudget > 0 ? Math.min(100, Math.round((Math.min(m.totalActual, m.baseBudget) / m.totalBudget) * 100)) : 0;
+        const overPct = m.totalBudget > 0 && m.totalActual > m.baseBudget ? Math.min(100 - spentPct, Math.round(((m.totalActual - m.baseBudget) / m.totalBudget) * 100)) : 0;
+        const estRem = Math.max(0, m.totalEst - m.totalActual);
+        const estPct = m.totalBudget > 0 ? Math.min(100 - spentPct - overPct, Math.round((estRem / m.totalBudget) * 100)) : 0;
+        const contPct = Math.max(0, 100 - spentPct - overPct - estPct);
+
+        return `
+          <section class="reno-hero" id="reno-hero">
+            <div class="hero-top">
+              <div>
+                <div class="hero-kicker">
+                  <span>Architectural Blueprint</span>
+                  <span>·</span>
+                  <span>${esc(d.project.ownerName || "Homeowner")}</span>
+                </div>
+                <h1 class="hero-title">${esc(d.project.name || "Home Remodel Studio")}</h1>
+                <p class="hero-sub">${esc(d.project.subtitle || "")}</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <button type="button" class="btn btn-sm btn-soft" id="btn-hero-rebalance">📐 Rebalance Budget with AI</button>
+              </div>
+            </div>
+
+            <div class="hero-metrics">
+              <div class="hero-stat">
+                <div class="hero-stat-lbl">Total Spend vs Budget</div>
+                <div class="hero-stat-val" id="hero-spend-val" style="color:${m.totalActual > m.totalBudget ? "var(--red)" : "var(--accent)"};">${fmtMoney(m.totalActual)} <span style="font-size:14px;font-weight:600;color:var(--muted);">/ ${fmtMoney(m.totalBudget)}</span></div>
+                <div class="hero-stat-sub" id="hero-spend-sub">${m.pctUsed}% used · ${m.budgetRemaining >= 0 ? fmtMoney(m.budgetRemaining) + " remaining" : fmtMoney(Math.abs(m.budgetRemaining)) + " over cap"}</div>
+              </div>
+              <div class="hero-stat">
+                <div class="hero-stat-lbl">Contingency Buffer (${m.contingencyPct}%)</div>
+                <div class="hero-stat-val" id="hero-cont-val" style="color:${m.contingencyRemaining < m.contingencyTotal ? "var(--amber)" : "var(--green)"};">${fmtMoney(m.contingencyRemaining)}</div>
+                <div class="hero-stat-sub" id="hero-cont-sub">of ${fmtMoney(m.contingencyTotal)} safety reserve</div>
+              </div>
+              <div class="hero-stat">
+                <div class="hero-stat-lbl">Open Punch-List Tasks</div>
+                <div class="hero-stat-val" id="hero-tasks-val">${m.openTasks} open</div>
+                <div class="hero-stat-sub" id="hero-tasks-sub">${m.totalTasks - m.openTasks} of ${m.totalTasks} done across ${rooms.length} rooms</div>
+              </div>
+              <div class="hero-stat">
+                <div class="hero-stat-lbl">Pending Permits</div>
+                <div class="hero-stat-val" id="hero-permits-val" style="color:${m.pendingPermits ? "var(--cedar)" : "var(--green)"};">${m.pendingPermits} pending</div>
+                <div class="hero-stat-sub">${m.activeBids} contractor quote${m.activeBids === 1 ? "" : "s"} in review</div>
+              </div>
+            </div>
+
+            <div class="burn-wrap">
+              <div class="burn-head">
+                <span>Live Budget &amp; Contingency Burn</span>
+                <span id="hero-projected-lbl" style="font-family:var(--font-mono);color:var(--muted);">Projected: ${fmtMoney(m.projectedTotal)} / ${fmtMoney(m.totalBudget)}</span>
+              </div>
+              <div class="burn-track">
+                <div class="burn-seg-spent" id="burn-spent" style="width:${spentPct}%;"></div>
+                <div class="burn-seg-over" id="burn-over" style="width:${overPct}%;"></div>
+                <div class="burn-seg-est" id="burn-est" style="width:${estPct}%;"></div>
+                <div class="burn-seg-cont" id="burn-cont" style="width:${contPct}%;"></div>
+              </div>
+              <div class="burn-legend">
+                <span><span class="dot" style="background:var(--accent);margin-right:5px;"></span>Actual Spend (<span id="leg-spent">${fmtMoney(m.totalActual)}</span>)</span>
+                <span><span class="dot" style="background:var(--border-strong);margin-right:5px;"></span>Remaining Room Est (<span id="leg-est">${fmtMoney(estRem)}</span>)</span>
+                <span><span class="dot dot-green" style="margin-right:5px;"></span>Contingency Buffer (<span id="leg-cont">${fmtMoney(m.contingencyRemaining)}</span>)</span>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function syncHeroLive() {
+        const m = computeMetrics();
+        const rooms = (state.data && state.data.rooms) || [];
+        const spentEl = $("hero-spend-val");
+        if (!spentEl) return;
+        spentEl.style.color = m.totalActual > m.totalBudget ? "var(--red)" : "var(--accent)";
+        spentEl.innerHTML = `${fmtMoney(m.totalActual)} <span style="font-size:14px;font-weight:600;color:var(--muted);">/ ${fmtMoney(m.totalBudget)}</span>`;
+        $("hero-spend-sub").textContent = `${m.pctUsed}% used · ${m.budgetRemaining >= 0 ? fmtMoney(m.budgetRemaining) + " remaining" : fmtMoney(Math.abs(m.budgetRemaining)) + " over cap"}`;
+
+        const contEl = $("hero-cont-val");
+        contEl.style.color = m.contingencyRemaining < m.contingencyTotal ? "var(--amber)" : "var(--green)";
+        contEl.textContent = fmtMoney(m.contingencyRemaining);
+        $("hero-cont-sub").textContent = `of ${fmtMoney(m.contingencyTotal)} safety reserve`;
+
+        $("hero-tasks-val").textContent = `${m.openTasks} open`;
+        $("hero-tasks-sub").textContent = `${m.totalTasks - m.openTasks} of ${m.totalTasks} done across ${rooms.length} rooms`;
+
+        const permEl = $("hero-permits-val");
+        permEl.style.color = m.pendingPermits ? "var(--cedar)" : "var(--green)";
+        permEl.textContent = `${m.pendingPermits} pending`;
+
+        const spentPct = m.totalBudget > 0 ? Math.min(100, Math.round((Math.min(m.totalActual, m.baseBudget) / m.totalBudget) * 100)) : 0;
+        const overPct = m.totalBudget > 0 && m.totalActual > m.baseBudget ? Math.min(100 - spentPct, Math.round(((m.totalActual - m.baseBudget) / m.totalBudget) * 100)) : 0;
+        const estRem = Math.max(0, m.totalEst - m.totalActual);
+        const estPct = m.totalBudget > 0 ? Math.min(100 - spentPct - overPct, Math.round((estRem / m.totalBudget) * 100)) : 0;
+        const contPct = Math.max(0, 100 - spentPct - overPct - estPct);
+
+        $("burn-spent").style.width = `${spentPct}%`;
+        $("burn-over").style.width = `${overPct}%`;
+        $("burn-est").style.width = `${estPct}%`;
+        $("burn-cont").style.width = `${contPct}%`;
+        $("leg-spent").textContent = fmtMoney(m.totalActual);
+        $("leg-est").textContent = fmtMoney(estRem);
+        $("leg-cont").textContent = fmtMoney(m.contingencyRemaining);
+        $("hero-projected-lbl").textContent = `Projected: ${fmtMoney(m.projectedTotal)} / ${fmtMoney(m.totalBudget)}`;
+      }
+
+      function renderRoomsTab(host) {
+        const rooms = state.data.rooms || [];
+        const bids = state.data.bids || [];
+        const PHASES = [
+          { v: "planning", l: "Planning" },
+          { v: "demo", l: "Demo" },
+          { v: "rough-in", l: "Rough-In" },
+          { v: "finish", l: "Finish" },
+          { v: "punch-list", l: "Punch-List" }
+        ];
+        const STATUSES = [
+          { v: "on-track", l: "On Track" },
+          { v: "over-budget", l: "Over Budget" },
+          { v: "waiting-permit", l: "Waiting Permit" },
+          { v: "done", l: "Completed" }
+        ];
+        const PERMIT_LABELS = { "not-needed": "No Permit Needed", "pending": "Permit Pending", "approved": "Permit Approved" };
+
+        host.innerHTML = `
+          ${buildHeroHtml()}
+          <div class="section-bar">
+            <div>
+              <h2 class="section-title">Room Remodel Cards (${rooms.length})</h2>
+              <div style="font-size:12.5px;color:var(--muted);">Edit spend directly inside any card to recalculate your budget bar live.</div>
+            </div>
+          </div>
+
+          <div class="rooms-grid" id="rooms-grid">
+            ${rooms.map((r) => {
+              const est = Number(r.budgetEst) || 0;
+              const act = Number(r.actualSpend) || 0;
+              const diff = act - est;
+              const pct = est > 0 ? Math.min(100, Math.round((act / est) * 100)) : 0;
+              const tasks = r.tasks || [];
+              const doneCount = tasks.filter((t) => t.done).length;
+              const roomBids = bids.filter((b) => b.roomId === r.id);
+              const awarded = roomBids.find((b) => b.status === "awarded");
+              const permitCls = r.permitStatus === "approved" ? "approved" : r.permitStatus === "pending" ? "pending" : "";
+
+              return `
+                <article class="room-card ${esc(r.status)}" data-room-card="${esc(r.id)}">
+                  <div class="room-card-head">
+                    <div style="min-width:0;">
+                      <h3 class="room-name">${esc(r.name)}</h3>
+                      <div class="room-badges">
+                        <select class="inline-select" data-room-phase="${esc(r.id)}" aria-label="Construction phase for ${esc(r.name)}">
+                          ${PHASES.map((p) => `<option value="${p.v}" ${r.phase === p.v ? "selected" : ""}>${p.l}</option>`).join("")}
+                        </select>
+                        <select class="inline-select" data-room-status="${esc(r.id)}" aria-label="Status for ${esc(r.name)}">
+                          ${STATUSES.map((s) => `<option value="${s.v}" ${r.status === s.v ? "selected" : ""}>${s.l}</option>`).join("")}
+                        </select>
+                        <button type="button" class="permit-btn ${permitCls}" data-cycle-permit="${esc(r.id)}" title="Click to cycle permit status">
+                          ${esc(PERMIT_LABELS[r.permitStatus] || "No Permit Needed")}
+                        </button>
+                      </div>
+                    </div>
+                    <span class="pill pill-mono">${esc(r.id)}</span>
+                  </div>
+
+                  <div class="room-spend-box">
+                    <div class="room-spend-inputs">
+                      <div>
+                        <label class="field-lbl" for="act-${esc(r.id)}">Actual Spend</label>
+                        <div class="money-input-wrap">
+                          <span class="money-prefix">$</span>
+                          <input id="act-${esc(r.id)}" type="number" min="0" step="50" class="money-input" data-room-actual="${esc(r.id)}" value="${act}" />
+                        </div>
+                      </div>
+                      <div>
+                        <label class="field-lbl" for="est-${esc(r.id)}">Room Estimate</label>
+                        <div class="money-input-wrap">
+                          <span class="money-prefix">$</span>
+                          <input id="est-${esc(r.id)}" type="number" min="0" step="50" class="money-input" data-room-est="${esc(r.id)}" value="${est}" />
+                        </div>
+                      </div>
+                    </div>
+                    <div class="mini-meter">
+                      <div class="mini-meter-fill ${diff > 0 ? "over" : ""}" id="meter-${esc(r.id)}" style="width:${pct}%;"></div>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;font-size:12px;" id="var-${esc(r.id)}">
+                      <span style="color:${diff > 0 ? "var(--red)" : "var(--muted)"};font-weight:650;">
+                        ${diff > 0 ? "+" + fmtMoney(diff) + " over estimate" : fmtMoney(Math.abs(diff)) + " left in room"}
+                      </span>
+                      <span style="color:var(--faint);font-family:var(--font-mono);">${pct}%</span>
+                    </div>
+                  </div>
+
+                  <div class="room-tasks-box">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                      <span class="field-lbl" style="margin:0;">Punch-List Tasks</span>
+                      <span class="pill pill-mono" id="task-cnt-${esc(r.id)}">${doneCount}/${tasks.length} done</span>
+                    </div>
+                    <div style="display:grid;gap:5px;" id="tasks-list-${esc(r.id)}">
+                      ${tasks.map((t, idx) => `
+                        <label class="task-row ${t.done ? "done" : ""}">
+                          <input type="checkbox" class="chk" data-task-chk="${esc(r.id)}:${idx}" ${t.done ? "checked" : ""} />
+                          <span>${esc(t.text)}</span>
+                        </label>
+                      `).join("")}
+                    </div>
+                    <div class="inline-add-row">
+                      <input class="input" style="flex:1;padding:6px 9px;font-size:12.5px;" data-new-task-input="${esc(r.id)}" placeholder="Add punch-list task…" />
+                      <button type="button" class="btn btn-sm" data-add-task-btn="${esc(r.id)}">+ Add</button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                      <label class="field-lbl" for="note-${esc(r.id)}" style="margin:0;">Site &amp; Homeowner Note</label>
+                      ${awarded
+                        ? `<span class="pill pill-green" style="font-size:11px;">Awarded: ${esc(awarded.vendor)}</span>`
+                        : roomBids.length
+                          ? `<button type="button" class="btn btn-sm btn-ghost" data-goto-bids="1" style="padding:2px 6px;font-size:11.5px;">${roomBids.length} quotes →</button>`
+                          : ""}
+                    </div>
+                    <textarea id="note-${esc(r.id)}" class="room-note" data-room-note="${esc(r.id)}" placeholder="Delivery dates, inspector notes, change orders…">${esc(r.humanNote || "")}</textarea>
+                  </div>
+                </article>
+              `;
+            }).join("")}
+          </div>
+        `;
+
+        const heroBtn = $("btn-hero-rebalance");
+        if (heroBtn) heroBtn.onclick = () => { state.promptMode = "rebalance-budget"; openAiModal(true); };
+      }
+
+      function syncRoomCardLive(room) {
+        const est = Number(room.budgetEst) || 0;
+        const act = Number(room.actualSpend) || 0;
+        const diff = act - est;
+        const pct = est > 0 ? Math.min(100, Math.round((act / est) * 100)) : 0;
+        const meter = $(`meter-${room.id}`);
+        if (meter) {
+          meter.style.width = `${pct}%`;
+          meter.classList.toggle("over", diff > 0);
+        }
+        const varEl = $(`var-${room.id}`);
+        if (varEl) {
+          varEl.innerHTML = `
+            <span style="color:${diff > 0 ? "var(--red)" : "var(--muted)"};font-weight:650;">
+              ${diff > 0 ? "+" + fmtMoney(diff) + " over estimate" : fmtMoney(Math.abs(diff)) + " left in room"}
+            </span>
+            <span style="color:var(--faint);font-family:var(--font-mono);">${pct}%</span>
+          `;
+        }
+        syncHeroLive();
+        renderCounts();
+      }
+
+      function renderBidsTab(host) {
+        const bids = state.data.bids || [];
+        const trades = ["all", ...Array.from(new Set(bids.map((b) => b.trade).filter(Boolean)))];
+        const filtered = state.bidTradeFilter === "all" ? bids : bids.filter((b) => b.trade === state.bidTradeFilter);
+
+        host.innerHTML = `
+          <div class="section-bar">
+            <div>
+              <h2 class="section-title">Contractor Quotes (${bids.length})</h2>
+              <div style="font-size:12.5px;color:var(--muted);">Compare bids side by side by trade and shortlist, award, or decline with one click.</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="btn-bids-questions">✉️ Draft Questions</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-bids-compare">⚖️ Compare Quotes with AI</button>
+            </div>
+          </div>
+
+          <div class="filter-pills" id="bid-trade-filters" style="margin-bottom:16px;">
+            ${trades.map((tr) => `
+              <button type="button" class="seg-pill ${state.bidTradeFilter === tr ? "active" : ""}" data-trade-filter="${esc(tr)}">
+                ${tr === "all" ? "All Trades (" + bids.length + ")" : esc(tr)}
+              </button>
+            `).join("")}
+          </div>
+
+          <div class="bids-grid" id="bids-grid">
+            ${filtered.map((b) => {
+              const statusCls = b.status === "awarded" ? "pill-green" : b.status === "shortlisted" ? "pill-accent" : b.status === "comparing" ? "pill-amber" : "";
+              return `
+                <article class="bid-card ${esc(b.status)}">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                      <div>
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+                          <span class="pill ${statusCls}" style="text-transform:capitalize;">${esc(b.status)}</span>
+                          <span class="pill pill-mono">${esc(b.id)}</span>
+                        </div>
+                        <h3 style="margin:0;font-size:16px;font-weight:760;">${esc(b.vendor)}</h3>
+                        <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">${esc(b.trade)} · ${esc(roomNameById(b.roomId))}</div>
+                      </div>
+                      <div style="text-align:right;flex-shrink:0;">
+                        <div class="bid-price">${fmtMoney(b.amount)}</div>
+                        <div style="font-size:12px;color:var(--faint);">${Number(b.timelineWeeks) || 0} wk timeline</div>
+                      </div>
+                    </div>
+
+                    <div style="margin-top:12px;display:grid;gap:5px;font-size:12.5px;">
+                      ${(b.pros || []).map((p) => `<div style="color:var(--green);">+ ${esc(p)}</div>`).join("")}
+                      ${(b.cons || []).map((c) => `<div style="color:var(--amber);">− ${esc(c)}</div>`).join("")}
+                    </div>
+                  </div>
+
+                  <div class="bid-actions">
+                    <button type="button" class="bid-action-btn ${b.status === "shortlisted" ? "active-short" : ""}" data-bid-status="${esc(b.id)}:shortlisted">Shortlist</button>
+                    <button type="button" class="bid-action-btn ${b.status === "awarded" ? "active-award" : ""}" data-bid-status="${esc(b.id)}:awarded">Award ✓</button>
+                    <button type="button" class="bid-action-btn ${b.status === "comparing" ? "active-compare" : ""}" data-bid-status="${esc(b.id)}:comparing">Compare</button>
+                    <button type="button" class="bid-action-btn ${b.status === "declined" ? "active-decline" : ""}" data-bid-status="${esc(b.id)}:declined">Decline</button>
+                  </div>
+                </article>
+              `;
+            }).join("")}
+          </div>
+        `;
+
+        $("bid-trade-filters").onclick = (e) => {
+          const btn = e.target.closest("[data-trade-filter]");
+          if (!btn) return;
+          state.bidTradeFilter = btn.getAttribute("data-trade-filter");
+          renderMain();
+        };
+        $("btn-bids-compare").onclick = () => { state.promptMode = "compare-bids"; openAiModal(true); };
+        $("btn-bids-questions").onclick = () => { state.promptMode = "contractor-questions"; openAiModal(true); };
+      }
+
+      function renderMaterialsTab(host) {
+        const materials = state.data.materials || [];
+        const m = computeMetrics();
+        const orderedCost = materials.filter((x) => x.ordered).reduce((s, x) => s + (Number(x.cost) || 0), 0);
+        const remainingCost = m.matTotal - orderedCost;
+
+        const filtered = materials.filter((mat) => {
+          if (state.matFilter === "pending") return !mat.ordered;
+          if (state.matFilter === "long-lead") return !mat.ordered && Number(mat.leadDays) >= 14;
+          if (state.matFilter === "ordered") return !!mat.ordered;
+          return true;
+        });
+
+        host.innerHTML = `
+          <div class="materials-summary">
+            <div class="hero-stat">
+              <div class="hero-stat-lbl">Total Finishes &amp; Fixtures</div>
+              <div class="hero-stat-val">${fmtMoney(m.matTotal)}</div>
+              <div class="hero-stat-sub">${materials.length} items specified</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-lbl">Ordered</div>
+              <div class="hero-stat-val" style="color:var(--green);">${fmtMoney(orderedCost)}</div>
+              <div class="hero-stat-sub">${materials.length - m.matUnorderedCount} confirmed</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-lbl">Left to Order</div>
+              <div class="hero-stat-val" style="color:${remainingCost ? "var(--amber)" : "var(--green)"};">${fmtMoney(remainingCost)}</div>
+              <div class="hero-stat-sub">${m.matUnorderedCount} pending items</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-lbl">Long-Lead Risks</div>
+              <div class="hero-stat-val" style="color:${m.matLongLeadCount ? "var(--red)" : "var(--green)"};">${m.matLongLeadCount}</div>
+              <div class="hero-stat-sub">Unordered &ge;14 day lead time</div>
+            </div>
+          </div>
+
+          <div class="section-bar">
+            <div class="filter-pills" id="mat-filters">
+              <button type="button" class="seg-pill ${state.matFilter === "all" ? "active" : ""}" data-mat-filter="all">All (${materials.length})</button>
+              <button type="button" class="seg-pill ${state.matFilter === "pending" ? "active" : ""}" data-mat-filter="pending">To Order (${m.matUnorderedCount})</button>
+              <button type="button" class="seg-pill ${state.matFilter === "long-lead" ? "active" : ""}" data-mat-filter="long-lead">Long Lead (${m.matLongLeadCount})</button>
+              <button type="button" class="seg-pill ${state.matFilter === "ordered" ? "active" : ""}" data-mat-filter="ordered">Ordered (${materials.length - m.matUnorderedCount})</button>
+            </div>
+            <button type="button" class="btn btn-sm btn-soft" id="btn-mat-risks">🪵 Check Lead-Time Risks with AI</button>
+          </div>
+
+          <div class="materials-grid" id="materials-grid">
+            ${filtered.map((mat) => {
+              const days = Number(mat.leadDays) || 0;
+              const isLong = !mat.ordered && days >= 21;
+              const isMid = !mat.ordered && days >= 14 && days < 21;
+              const cardCls = mat.ordered ? "ordered" : isLong ? "long-lead" : isMid ? "mid-lead" : "";
+              const leadPillCls = isLong ? "pill-red" : isMid ? "pill-amber" : "";
+
+              return `
+                <article class="mat-card ${cardCls}">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;">
+                      <span class="pill pill-mono ${leadPillCls}">
+                        ${days}d lead${isLong ? " · Long Lead — Order Now" : isMid ? " · Order Soon" : ""}
+                      </span>
+                      <span style="font-family:var(--font-mono);font-size:16px;font-weight:780;">${fmtMoney(mat.cost)}</span>
+                    </div>
+                    <h3 style="margin:0;font-size:15px;font-weight:740;${mat.ordered ? "text-decoration:line-through;color:var(--faint);" : ""}">${esc(mat.name)}</h3>
+                    <div style="font-size:12px;color:var(--muted);margin-top:3px;">${esc(roomNameById(mat.roomId))} · <span style="font-family:var(--font-mono);">${esc(mat.id)}</span></div>
+                  </div>
+
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border);">
+                    <span class="pill ${mat.ordered ? "pill-green" : "pill-amber"}">${mat.ordered ? "Ordered" : "Pending Order"}</span>
+                    <button type="button" class="btn btn-sm ${mat.ordered ? "btn-soft" : "btn-primary"}" data-mat-toggle="${esc(mat.id)}">
+                      ${mat.ordered ? "Ordered ✓" : "Mark Ordered"}
+                    </button>
+                  </div>
+                </article>
+              `;
+            }).join("")}
+          </div>
+        `;
+
+        $("mat-filters").onclick = (e) => {
+          const btn = e.target.closest("[data-mat-filter]");
+          if (!btn) return;
+          state.matFilter = btn.getAttribute("data-mat-filter");
+          renderMain();
+        };
+        $("btn-mat-risks").onclick = () => { state.promptMode = "chat-app"; openAiModal(true); };
+      }
+
+      function renderMain() {
+        const host = $("main-host");
+        if (state.tab === "rooms") renderRoomsTab(host);
+        else if (state.tab === "bids") renderBidsTab(host);
+        else renderMaterialsTab(host);
+      }
+
+      // Settings Drawer Sync
+      function renderSettingsDrawer() {
+        const d = state.data;
+        const proj = d.project || {};
+        const ui = mergedUi();
+
+        $("proj-name").value = proj.name || "";
+        $("proj-owner").value = proj.ownerName || "";
+        $("proj-budget").value = Number(proj.totalBudget) || 0;
+        $("proj-contingency").value = Number(proj.contingencyPct) || 10;
+
+        $("ui-title").value = ui.title || proj.name || "";
+        $("ui-tab").value = ui.browserTabTitle || "";
+        $("ui-tint").value = ["warm", "neutral", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "warm";
+        $("ui-mode").value = ["light", "dark", "system"].includes(ui.defaultMode) ? ui.defaultMode : "light";
+        $("ui-density").value = ["comfortable", "compact"].includes(ui.density) ? ui.density : "comfortable";
+        $("ui-accent").value = /^#[0-9a-f]{6}$/i.test(ui.accentColor || "") ? ui.accentColor : "#2b4c7e";
+
+        $("ui-presets").innerHTML = UI_PRESETS.map((p, idx) => `
+          <button type="button" class="preset-btn" data-ui-preset="${idx}">
+            <span class="preset-swatch" style="background:${esc(p.accentColor)};"></span>
+            <span>${esc(p.name)}</span>
+          </button>
+        `).join("");
+
+        $("ui-json-preview").textContent = JSON.stringify({ ui: proj.ui || {} }, null, 2);
+
+        const rules = d.guardrails || [];
+        $("rules-count-pill").textContent = `${rules.length} rule${rules.length === 1 ? "" : "s"}`;
+        $("rules-list").innerHTML = rules.map((g) => `
+          <div class="rule-item">
+            <div style="font-weight:700;font-size:12px;color:var(--cedar);">${esc(g.area)}</div>
+            <div style="margin-top:2px;">${esc(g.rule)}</div>
+            ${g.why ? `<div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${esc(g.why)}</div>` : ""}
+          </div>
+        `).join("") || `<div style="font-size:12.5px;color:var(--faint);">No house rules added yet.</div>`;
+      }
+
+      function openSettings(open) {
+        state.settingsOpen = open;
+        if (open) renderSettingsDrawer();
+        $("settings-backdrop").classList.toggle("open", open);
+      }
+
+      // Ask AI Prompt Builder
+      function buildInstallPrompt() {
+        return `Read \`reno-slate.html\` (\`<script id="llm-install-instructions">\`) and follow \`## INSTALL\`: populate \`reno-slate.js\` with real rooms, contractor bids, and materials, validate JSON, and return a clickable \`file://\` link.`;
+      }
+
+      function compilePrompt() {
+        const d = state.data;
+        const m = computeMetrics();
+        const rooms = d.rooms || [];
+        const bids = d.bids || [];
+        const lines = [];
+
+        if (state.promptMode === "compare-bids") {
+          lines.push(`# Compare Contractor Bids — ${d.project.name || "Home Remodel"}`, "");
+          lines.push("Compare these contractor quotes apples-to-apples: flag hidden exclusions (permits, waterproofing, disposal, drywall patching), weigh timeline vs price, and recommend which bid to shortlist or decline.");
+          lines.push("End with ONE fenced `json` code block containing updated `bids` (preserving matching `id`s, e.g., `status`, `pros`, `cons`) so I can click **Paste AI Reply**.");
+          if (state.extraNote.trim()) lines.push("", "## Focus", state.extraNote.trim());
+          lines.push("", "## Contractor Quotes (JSON)", "```json", JSON.stringify({ bids, rooms }, null, 2), "```");
+        } else if (state.promptMode === "contractor-questions") {
+          lines.push(`# Draft Contractor Follow-Up Questions — ${d.project.name || "Home Remodel"}`, "");
+          lines.push("Write clear, homeowner-friendly follow-up questions/emails for my shortlisted or comparing contractors covering scope exclusions, permit fees, waterproofing/code specs, lead times, and draw milestones.");
+          lines.push("If any bid `cons` or room `humanNote` fields should be updated with open questions, end with ONE fenced `json` code block preserving matching `id`s.");
+          if (state.extraNote.trim()) lines.push("", "## Focus", state.extraNote.trim());
+          lines.push("", "## Quotes & Room Scope (JSON)", "```json", JSON.stringify({ bids, rooms }, null, 2), "```");
+        } else if (state.promptMode === "rebalance-budget") {
+          lines.push(`# Rebalance Remodel Budget & Contingency — ${d.project.name || "Home Remodel"}`, "");
+          lines.push(`Total cap: ${fmtMoney(m.totalBudget)} | Spent: ${fmtMoney(m.totalActual)} | Contingency remaining: ${fmtMoney(m.contingencyRemaining)} | Projected total: ${fmtMoney(m.projectedTotal)}.`);
+          lines.push("Recommend practical scope adjustments, finish swaps, or phasing options to protect our contingency reserve, and end with ONE fenced `json` code block updating `rooms` (`budgetEst`/`humanNote`) or `materials` if helpful.");
+          if (state.extraNote.trim()) lines.push("", "## Priorities", state.extraNote.trim());
+          lines.push("", "## Rooms & Materials (JSON)", "```json", JSON.stringify({ project: { totalBudget: d.project.totalBudget, contingencyPct: d.project.contingencyPct }, rooms, materials: d.materials }, null, 2), "```");
+        } else {
+          lines.push(`# Permit & Long-Lead Risk Check — ${d.project.name || "Home Remodel"}`, "");
+          lines.push(`Budget: ${fmtMoney(m.totalActual)} spent of ${fmtMoney(m.totalBudget)} (${d.project.contingencyPct || 10}% contingency = ${fmtMoney(m.contingencyTotal)}).`);
+          lines.push("Review my pending permits, unordered long-lead materials, and open punch-list tasks in plain English and flag any sequencing risks.");
+          lines.push("End with ONE fenced `json` code block containing updated `rooms`, `bids`, or `materials` (preserving matching `id`s) so I can click **Paste AI Reply**.");
+          if (state.extraNote.trim()) lines.push("", "## My Question / Notes", state.extraNote.trim());
+          lines.push("", "## Current Remodel Data (JSON)", "```json", JSON.stringify({ project: { totalBudget: d.project.totalBudget, contingencyPct: d.project.contingencyPct }, rooms, bids, materials: d.materials }, null, 2), "```");
+        }
+
+        if (state.includeGuardrails && (d.guardrails || []).length) {
+          lines.push("", "## Remodel House Rules");
+          d.guardrails.forEach((g) => lines.push(`- **${g.area}:** ${g.rule}`));
+        }
+        return lines.join("\n");
+      }
+
+      function syncPromptOutput() {
+        const text = compilePrompt();
+        $("prompt-output").value = text;
+        $("prompt-stats").textContent = `${(state.data.rooms || []).length} rooms · ${(state.data.bids || []).length} bids · ${text.length.toLocaleString()} chars`;
+      }
+
+      function openAiModal(open) {
+        state.aiOpen = open;
+        if (open) {
+          $("prompt-modes").querySelectorAll("[data-mode]").forEach((b) => {
+            b.classList.toggle("active", b.dataset.mode === state.promptMode);
+          });
+          syncPromptOutput();
+        }
+        $("ai-modal").classList.toggle("open", open);
+      }
+
+      function openPasteModal() {
+        $("paste-input").value = "";
+        state.parsedPaste = null;
+        $("paste-preview").textContent = "Waiting for JSON…";
+        $("paste-preview").className = "pill";
+        $("btn-apply-paste").disabled = true;
+        $("paste-modal").classList.add("open");
+        setTimeout(() => $("paste-input").focus(), 20);
+      }
+
+      // Quick Jump (Cmd+K)
+      function renderCmdResults(q) {
+        const d = state.data;
+        const term = String(q || "").trim().toLowerCase();
+        const entries = [
+          { label: "Ask AI: Compare Contractor Quotes", kind: "action", act: "compare" },
+          { label: "Ask AI: Draft Contractor Questions", kind: "action", act: "questions" },
+          { label: "Ask AI: Rebalance Over-Budget Rooms", kind: "action", act: "rebalance" },
+          { label: "Paste AI Reply", kind: "action", act: "paste" },
+          { label: "Open Preferences & Save reno-slate.js", kind: "action", act: "settings" },
+          { label: "Save reno-slate.js", kind: "action", act: "save" },
+          { label: "Toggle Light / Dark", kind: "action", act: "theme" },
+          { label: "Start 30s Guided Tour (?)", kind: "action", act: "tour" }
+        ];
+        (d.rooms || []).forEach((r) => entries.push({ label: `${r.name} (${fmtMoney(r.actualSpend)} / ${fmtMoney(r.budgetEst)})`, kind: "room", id: r.id }));
+        (d.bids || []).forEach((b) => entries.push({ label: `${b.vendor} — ${fmtMoney(b.amount)} (${b.status})`, kind: "bid", id: b.id }));
+        (d.materials || []).forEach((m) => entries.push({ label: `${m.name} (${m.leadDays}d lead)`, kind: "material", id: m.id }));
+        const list = term ? entries.filter((x) => x.label.toLowerCase().includes(term)) : entries.slice(0, 10);
+        $("cmd-results").innerHTML = list.slice(0, 12).map((x) => `
+          <div class="cmd-item" data-cmd-kind="${esc(x.kind)}" data-cmd-id="${esc(x.id || "")}" data-cmd-act="${esc(x.act || "")}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.label)}</span>
+            <span class="pill">${esc(x.kind)}</span>
+          </div>
+        `).join("") || `<div style="padding:14px;color:var(--faint);">No matches</div>`;
+      }
+      function openCmd() {
+        renderCmdResults("");
+        $("cmd-modal").classList.add("open");
+        $("cmd-input").value = "";
+        setTimeout(() => $("cmd-input").focus(), 20);
+      }
+
+      function renderAll() {
+        $("demo-banner").classList.toggle("visible", state.isDemo);
+        applyBranding();
+        renderCounts();
+        renderMain();
+        if (state.settingsOpen) renderSettingsDrawer();
+        if (state.aiOpen) syncPromptOutput();
+      }
+
+      // Direct Canvas Event Delegation
+      document.addEventListener("click", (e) => {
+        const nav = e.target.closest(".nav-tab[data-tab]");
+        if (nav) { setTab(nav.dataset.tab); return; }
+
+        const permBtn = e.target.closest("[data-cycle-permit]");
+        if (permBtn) {
+          const rid = permBtn.getAttribute("data-cycle-permit");
+          const room = (state.data.rooms || []).find((r) => r.id === rid);
+          if (room) {
+            const order = ["not-needed", "pending", "approved"];
+            const next = order[(order.indexOf(room.permitStatus || "not-needed") + 1) % order.length];
+            room.permitStatus = next;
+            markDirty(true);
+            renderCounts();
+            renderMain();
+          }
+          return;
+        }
+
+        const addTaskBtn = e.target.closest("[data-add-task-btn]");
+        if (addTaskBtn) {
+          const rid = addTaskBtn.getAttribute("data-add-task-btn");
+          const room = (state.data.rooms || []).find((r) => r.id === rid);
+          const inp = document.querySelector(`[data-new-task-input="${rid}"]`);
+          const txt = (inp && inp.value || "").trim();
+          if (room && txt) {
+            room.tasks = room.tasks || [];
+            room.tasks.push({ id: `TSK-${rid}-${Date.now().toString().slice(-4)}`, text: txt, done: false });
+            markDirty(true);
+            renderCounts();
+            renderMain();
+          }
+          return;
+        }
+
+        const gotoBids = e.target.closest("[data-goto-bids]");
+        if (gotoBids) { setTab("bids"); return; }
+
+        const bidSt = e.target.closest("[data-bid-status]");
+        if (bidSt) {
+          const [bidId, newStatus] = bidSt.getAttribute("data-bid-status").split(":");
+          const bid = (state.data.bids || []).find((b) => b.id === bidId);
+          if (bid) {
+            bid.status = newStatus;
+            markDirty(true);
+            renderCounts();
+            renderMain();
+          }
+          return;
+        }
+
+        const matTog = e.target.closest("[data-mat-toggle]");
+        if (matTog) {
+          const matId = matTog.getAttribute("data-mat-toggle");
+          const mat = (state.data.materials || []).find((x) => x.id === matId);
+          if (mat) {
+            mat.ordered = !mat.ordered;
+            markDirty(true);
+            renderCounts();
+            renderMain();
+          }
+          return;
+        }
+
+        const cmd = e.target.closest(".cmd-item");
+        if (cmd) {
+          $("cmd-modal").classList.remove("open");
+          const kind = cmd.dataset.cmdKind;
+          if (kind === "action") {
+            const act = cmd.dataset.cmdAct;
+            if (act === "compare") { state.promptMode = "compare-bids"; openAiModal(true); }
+            else if (act === "questions") { state.promptMode = "contractor-questions"; openAiModal(true); }
+            else if (act === "rebalance") { state.promptMode = "rebalance-budget"; openAiModal(true); }
+            else if (act === "paste") openPasteModal();
+            else if (act === "settings") openSettings(true);
+            else if (act === "save") saveSlateJs();
+            else if (act === "theme") $("btn-theme").click();
+            else if (act === "tour") startTour();
+          } else if (kind === "room") {
+            setTab("rooms");
+          } else if (kind === "bid") {
+            setTab("bids");
+          } else if (kind === "material") {
+            setTab("materials");
+          }
+        }
+      });
+
+      document.addEventListener("input", (e) => {
+        const actInp = e.target.closest("[data-room-actual]");
+        if (actInp) {
+          const rid = actInp.getAttribute("data-room-actual");
+          const room = (state.data.rooms || []).find((r) => r.id === rid);
+          if (room) {
+            room.actualSpend = Math.max(0, Number(actInp.value) || 0);
+            markDirty(true);
+            syncRoomCardLive(room);
+          }
+          return;
+        }
+        const estInp = e.target.closest("[data-room-est]");
+        if (estInp) {
+          const rid = estInp.getAttribute("data-room-est");
+          const room = (state.data.rooms || []).find((r) => r.id === rid);
+          if (room) {
+            room.budgetEst = Math.max(0, Number(estInp.value) || 0);
+            markDirty(true);
+            syncRoomCardLive(room);
+          }
+          return;
+        }
+        const noteInp = e.target.closest("[data-room-note]");
+        if (noteInp) {
+          const rid = noteInp.getAttribute("data-room-note");
+          const room = (state.data.rooms || []).find((r) => r.id === rid);
+          if (room) {
+            room.humanNote = noteInp.value;
+            markDirty(true);
+          }
+        }
+      });
+
+      document.addEventListener("change", (e) => {
+        const phaseSel = e.target.closest("[data-room-phase]");
+        if (phaseSel) {
+          const rid = phaseSel.getAttribute("data-room-phase");
+          const room = (state.data.rooms || []).find((r) => r.id === rid);
+          if (room) { room.phase = phaseSel.value; markDirty(true); }
+          return;
+        }
+        const statusSel = e.target.closest("[data-room-status]");
+        if (statusSel) {
+          const rid = statusSel.getAttribute("data-room-status");
+          const room = (state.data.rooms || []).find((r) => r.id === rid);
+          if (room) { room.status = statusSel.value; markDirty(true); renderCounts(); renderMain(); }
+          return;
+        }
+        const taskChk = e.target.closest("[data-task-chk]");
+        if (taskChk) {
+          const [rid, idxStr] = taskChk.getAttribute("data-task-chk").split(":");
+          const room = (state.data.rooms || []).find((r) => r.id === rid);
+          const idx = Number(idxStr);
+          if (room && room.tasks && room.tasks[idx]) {
+            room.tasks[idx].done = !!taskChk.checked;
+            markDirty(true);
+            const row = taskChk.closest(".task-row");
+            if (row) row.classList.toggle("done", !!taskChk.checked);
+            const doneCount = room.tasks.filter((t) => t.done).length;
+            const cntEl = $(`task-cnt-${rid}`);
+            if (cntEl) cntEl.textContent = `${doneCount}/${room.tasks.length} done`;
+            syncHeroLive();
+          }
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const newTaskInp = e.target.closest("[data-new-task-input]");
+        if (newTaskInp && e.key === "Enter") {
+          e.preventDefault();
+          const rid = newTaskInp.getAttribute("data-new-task-input");
+          const btn = document.querySelector(`[data-add-task-btn="${rid}"]`);
+          if (btn) btn.click();
+          return;
+        }
+      });
+
+      // Header & Modals Bindings
+      $("btn-ask-ai").onclick = () => openAiModal(true);
+      $("btn-close-ai").onclick = () => openAiModal(false);
+      $("ai-modal").onclick = (e) => { if (e.target === $("ai-modal")) openAiModal(false); };
+      $("prompt-modes").onclick = (e) => {
+        const card = e.target.closest("[data-mode]");
+        if (!card) return;
+        state.promptMode = card.dataset.mode;
+        $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x === card));
+        syncPromptOutput();
+      };
+      $("chk-include-guardrails").onchange = (e) => { state.includeGuardrails = e.target.checked; syncPromptOutput(); };
+      $("prompt-extra").oninput = (e) => { state.extraNote = e.target.value; syncPromptOutput(); };
+      $("btn-select-prompt").onclick = () => $("prompt-output").select();
+      $("btn-copy-prompt").onclick = () => copyText($("prompt-output").value, "Prompt copied");
+
+      $("btn-paste-reply").onclick = () => { openAiModal(false); openPasteModal(); };
+      $("btn-close-paste").onclick = $("btn-cancel-paste").onclick = () => $("paste-modal").classList.remove("open");
+      $("paste-modal").onclick = (e) => { if (e.target === $("paste-modal")) $("paste-modal").classList.remove("open"); };
+      $("paste-input").oninput = (e) => {
+        const obj = extractJsonFromReply(e.target.value);
+        if (!obj) {
+          state.parsedPaste = null;
+          $("paste-preview").textContent = "No valid JSON object found yet…";
+          $("paste-preview").className = "pill pill-amber";
+          $("btn-apply-paste").disabled = true;
+          return;
+        }
+        const merged = mergeIncomingPatch(state.data, obj);
+        state.parsedPaste = merged;
+        $("paste-preview").textContent = `Ready · ${merged.summary}`;
+        $("paste-preview").className = "pill pill-green";
+        $("btn-apply-paste").disabled = false;
+      };
+      $("btn-apply-paste").onclick = () => {
+        if (!state.parsedPaste) return;
+        state.data = state.parsedPaste.nextData;
+        markDirty(true);
+        $("paste-modal").classList.remove("open");
+        renderAll();
+        toast(`Applied (${state.parsedPaste.summary})`);
+      };
+
+      // Settings Drawer Bindings
+      $("btn-open-settings").onclick = () => openSettings(true);
+      $("btn-close-settings").onclick = () => openSettings(false);
+      $("settings-backdrop").onclick = (e) => { if (e.target === $("settings-backdrop")) openSettings(false); };
+
+      const setUiKey = (key, val, overrideMode) => {
+        state.data.project = state.data.project || {};
+        state.data.project.ui = state.data.project.ui || {};
+        state.data.project.ui[key] = val;
+        if (key === "accentColor") {
+          state.data.project.ui.headerAccent = val;
+          state.data.project.ui.faviconColor = val;
+        }
+        markDirty(true);
+        applyBranding(overrideMode);
+        $("ui-json-preview").textContent = JSON.stringify({ ui: state.data.project.ui }, null, 2);
+      };
+      $("ui-title").oninput = (e) => setUiKey("title", e.target.value);
+      $("ui-tab").oninput = (e) => setUiKey("browserTabTitle", e.target.value);
+      $("ui-tint").onchange = (e) => setUiKey("surfaceTint", e.target.value);
+      $("ui-mode").onchange = (e) => {
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, e.target.value); } catch {}
+        setUiKey("defaultMode", e.target.value, e.target.value);
+      };
+      $("ui-density").onchange = (e) => { state._densityTouched = false; setUiKey("density", e.target.value); };
+      $("ui-accent").oninput = (e) => setUiKey("accentColor", e.target.value);
+      $("ui-presets").onclick = (e) => {
+        const b = e.target.closest("[data-ui-preset]");
+        if (!b) return;
+        const p = UI_PRESETS[Number(b.dataset.uiPreset)];
+        if (!p) return;
+        const cur = (state.data.project = state.data.project || {}).ui = state.data.project.ui || {};
+        Object.assign(cur, {
+          accentColor: p.accentColor,
+          secondaryColor: p.secondaryColor,
+          faviconColor: p.accentColor,
+          surfaceTint: p.surfaceTint,
+          defaultMode: p.defaultMode
+        });
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, p.defaultMode); } catch {}
+        markDirty(true);
+        applyBranding(p.defaultMode);
+        renderSettingsDrawer();
+      };
+
+      $("proj-name").oninput = (e) => { state.data.project.name = e.target.value; markDirty(true); applyBranding(); renderMain(); };
+      $("proj-owner").oninput = (e) => { state.data.project.ownerName = e.target.value; markDirty(true); renderMain(); };
+      $("proj-budget").oninput = (e) => { state.data.project.totalBudget = Math.max(0, Number(e.target.value) || 0); markDirty(true); renderMain(); };
+      $("proj-contingency").oninput = (e) => { state.data.project.contingencyPct = Math.max(0, Number(e.target.value) || 0); markDirty(true); renderMain(); };
+
+      const addRule = () => {
+        const txt = ($("new-rule-input").value || "").trim();
+        if (!txt) return;
+        state.data.guardrails = state.data.guardrails || [];
+        state.data.guardrails.push({
+          id: `GR-${String(state.data.guardrails.length + 1).padStart(2, "0")}`,
+          area: "House Rule",
+          rule: txt,
+          why: ""
+        });
+        $("new-rule-input").value = "";
+        markDirty(true);
+        renderSettingsDrawer();
+        toast("Rule added");
+      };
+      $("btn-add-rule").onclick = addRule;
+      $("new-rule-input").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); addRule(); } };
+
+      $("btn-save-js").onclick = saveSlateJs;
+      $("btn-open-file").onclick = openSlateFile;
+      $("btn-export").onclick = () => {
+        const blob = new Blob([JSON.stringify(state.data, null, 2) + "\n"], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "reno-slate.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      };
+      $("btn-theme").onclick = () => {
+        const dark = document.documentElement.classList.toggle("dark");
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, dark ? "dark" : "light"); } catch {}
+        applyBranding(dark ? "dark" : "light");
+        if (state.settingsOpen) renderSettingsDrawer();
+      };
+      $("btn-reset-draft").onclick = () => { clearBrowserDraft(); loadInitialData(); renderAll(); toast("Draft reset"); };
+      $("btn-copy-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      $("btn-banner-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      $("file-import").onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => loadFileText(r.result, f.name, null);
+        r.readAsText(f);
+        e.target.value = "";
+      };
+
+      $("cmd-modal").onclick = (e) => { if (e.target === $("cmd-modal")) $("cmd-modal").classList.remove("open"); };
+      $("cmd-input").oninput = (e) => renderCmdResults(e.target.value);
+
+      // 6 Guided Tour Steps
+      const TOUR_STEPS = [
+        {
+          title: "Welcome to Remodel Studio",
+          body: "Your offline architectural blueprint & remodel workspace for tracking room budgets, contractor quotes, permits, and finishes—plus collaborating with ChatGPT or Claude.",
+          tip: "Replay this tour anytime via ? Tour or pressing ?.",
+          target: null,
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Blueprint Budget & Contingency Hero",
+          body: "See total actual spend against your remodel cap, remaining 10% contingency buffer, open punch-list tasks, and pending permits at a glance.",
+          tip: "The burn bar updates live as you edit any room card below.",
+          tab: "rooms",
+          target: "#reno-hero",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Interactive Room Remodel Cards",
+          body: "Update actual spend, switch construction phases or permit pills, check off punch-list tasks, and jot homeowner notes directly on each room card.",
+          tip: "All edits auto-save locally in your browser.",
+          tab: "rooms",
+          target: "#rooms-grid",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Side-by-Side Contractor Quotes",
+          body: "Filter quotes by trade, compare pros, watch-outs, and timelines side by side, and click Shortlist, Award, or Decline in one tap.",
+          tip: "Awarded contractors automatically appear on their room cards.",
+          tab: "bids",
+          target: "#bids-grid",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Ask AI to Compare Quotes",
+          body: "Open Ask AI to generate ready-to-paste prompts for ChatGPT or Claude—spot hidden bid gaps, draft contractor emails, or paste replies straight back in.",
+          tip: "No terminal required — Paste AI Reply merges updates by id.",
+          target: "#btn-ask-ai",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Themes, Budget & Direct Save",
+          body: "Switch studio color themes, adjust your total budget or contingency %, review House Rules, or save directly back to reno-slate.js.",
+          tip: "Press Done or Esc to finish the tour.",
+          target: "#ui-presets",
+          ai: false,
+          settings: true
+        }
+      ];
+
+      function initTourBadge() {
+        let seen = false;
+        try { seen = localStorage.getItem(TOUR_KEY) === "1"; } catch {}
+        const dot = $("tour-dot");
+        if (dot) dot.classList.toggle("seen", seen);
+      }
+
+      function positionTourCard(rect, hasSpot) {
+        const card = $("tour-card");
+        const cw = card.offsetWidth || 360;
+        const ch = card.offsetHeight || 200;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let top, left;
+        if (hasSpot) {
+          const pad = 12;
+          const below = vh - (rect.bottom + pad);
+          const above = rect.top - pad;
+          const rightSpace = vw - (rect.right + pad);
+          const leftSpace = rect.left - pad;
+          if (rect.height > vh * 0.55 && leftSpace >= cw) {
+            top = Math.max(12, Math.min(vh - ch - 12, rect.top + 16));
+            left = rect.left - cw - pad;
+          } else if (rect.height > vh * 0.55 && rightSpace >= cw) {
+            top = Math.max(12, Math.min(vh - ch - 12, rect.top + 16));
+            left = rect.right + pad;
+          } else {
+            top = below >= ch || below >= above ? rect.bottom + pad : rect.top - ch - pad;
+            left = rect.left;
+          }
+        } else {
+          top = Math.round((vh - ch) / 2);
+          left = Math.round((vw - cw) / 2);
+        }
+        top = Math.max(12, Math.min(vh - ch - 12, top));
+        left = Math.max(12, Math.min(vw - cw - 12, left));
+        card.style.top = `${top}px`;
+        card.style.left = `${left}px`;
+      }
+
+      function renderTourStep() {
+        if (!state.tourOpen) return;
+        const step = TOUR_STEPS[state.tourIdx] || TOUR_STEPS[0];
+        if (step.tab && state.tab !== step.tab) setTab(step.tab);
+        openSettings(!!step.settings);
+        openAiModal(!!step.ai);
+
+        const targetEl = step.target ? document.querySelector(step.target) : null;
+        if (targetEl && typeof targetEl.scrollIntoView === "function") {
+          targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+        const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+        const hasSpot = !!(rect && rect.width > 0 && rect.height > 0);
+
+        const backdrop = $("tour-backdrop");
+        const spot = $("tour-spotlight");
+        const card = $("tour-card");
+        backdrop.classList.add("open");
+        backdrop.classList.toggle("has-spot", hasSpot);
+
+        if (hasSpot) {
+          const pad = 5;
+          spot.style.top = `${Math.max(2, rect.top - pad)}px`;
+          spot.style.left = `${Math.max(2, rect.left - pad)}px`;
+          spot.style.width = `${rect.width + pad * 2}px`;
+          spot.style.height = `${rect.height + pad * 2}px`;
+          spot.classList.add("open");
+        } else {
+          spot.classList.remove("open");
+        }
+
+        $("tour-step-lbl").textContent = `Step ${state.tourIdx + 1} of ${TOUR_STEPS.length}`;
+        $("tour-title").textContent = step.title;
+        $("tour-body").textContent = step.body;
+        $("tour-tip").textContent = step.tip || "";
+        $("tour-tip").style.display = step.tip ? "block" : "none";
+        $("tour-dots").innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-pip ${i === state.tourIdx ? "active" : ""}"></span>`).join("");
+        $("tour-prev").disabled = state.tourIdx === 0;
+        $("tour-next").textContent = state.tourIdx === TOUR_STEPS.length - 1 ? "Done" : "Next";
+
+        card.classList.add("open");
+        positionTourCard(rect, hasSpot);
+      }
+
+      function startTour() {
+        $("cmd-modal").classList.remove("open");
+        $("paste-modal").classList.remove("open");
+        state.tourOpen = true;
+        state.tourIdx = 0;
+        renderTourStep();
+      }
+
+      function endTour(markSeen) {
+        state.tourOpen = false;
+        $("tour-backdrop").classList.remove("open", "has-spot");
+        $("tour-spotlight").classList.remove("open");
+        $("tour-card").classList.remove("open");
+        openSettings(false);
+        openAiModal(false);
+        if (markSeen) {
+          try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+          initTourBadge();
+        }
+      }
+
+      $("btn-start-tour").onclick = startTour;
+      $("btn-banner-tour").onclick = startTour;
+      $("tour-close").onclick = () => endTour(true);
+      $("tour-skip").onclick = () => endTour(true);
+      $("tour-backdrop").onclick = () => endTour(true);
+      $("tour-prev").onclick = () => { if (state.tourIdx > 0) { state.tourIdx -= 1; renderTourStep(); } };
+      $("tour-next").onclick = () => {
+        if (state.tourIdx < TOUR_STEPS.length - 1) { state.tourIdx += 1; renderTourStep(); }
+        else { endTour(true); toast("Tour complete — press ? anytime to replay"); }
+      };
+      window.addEventListener("resize", () => { if (state.tourOpen) renderTourStep(); });
+
+      document.addEventListener("keydown", (e) => {
+        const active = document.activeElement;
+        const inField = active && /INPUT|TEXTAREA|SELECT/.test(active.tagName);
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          endTour(false);
+          openCmd();
+          return;
+        }
+        if (state.tourOpen) {
+          if (e.key === "Escape") { e.preventDefault(); endTour(true); return; }
+          if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("tour-next").click(); return; }
+          if (e.key === "ArrowLeft") { e.preventDefault(); $("tour-prev").click(); return; }
+        }
+        if (e.key === "/" && !inField) { e.preventDefault(); openCmd(); }
+        else if (e.key === "?" && !inField) { e.preventDefault(); startTour(); }
+        else if (e.key === "Escape") {
+          $("cmd-modal").classList.remove("open");
+          $("paste-modal").classList.remove("open");
+          openAiModal(false);
+          openSettings(false);
+        }
+      });
+
+      loadInitialData();
+      initTourBadge();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

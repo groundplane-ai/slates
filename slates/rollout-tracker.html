@@ -1,0 +1,1913 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Migration &amp; Rollout Runbook · Agent Slates v1</title>
+
+  <script type="application/json" id="agent-slate-manifest">
+{
+  "specVersion": "1.0",
+  "id": "rollout-tracker",
+  "name": "Migration & Rollout Runbook",
+  "version": "1.0.0",
+  "schemaVersion": "1.0",
+  "description": "Zero-downtime migration and cutover runbook for phased rollouts, soak telemetry, dev/stg/prod parity, and rollback drills.",
+  "dataFile": "./rollout-tracker.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:rollout-tracker",
+  "promptActions": ["preflight-check", "execute-phase", "rollback-plan", "single", "chat-app"],
+  "tags": ["migration", "rollout", "cutover", "ops", "runbook"],
+  "author": "agent-slates",
+  "license": "MIT"
+}
+  </script>
+
+  <script type="text/markdown" id="llm-install-instructions">
+================================================================================
+  AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
+  SPEC VERSION: 1.0 | SLATE: rollout-tracker (v1.0.0)
+================================================================================
+
+This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
+single-file HTML app with a colocated strict-JSON data file (`rollout-tracker.js`).
+
+--------------------------------------------------------------------------------
+## INSTALL
+--------------------------------------------------------------------------------
+If the user dropped `rollout-tracker.html` into a repository or `.slates/` and
+asked you to install it:
+1. Inspect active database migrations, feature flags, infra runbooks, cutover
+   checklists, and environment configs (`dev`/`stg`/`prod`). Never leave
+   placeholder text.
+2. Create `rollout-tracker.js` beside `rollout-tracker.html` using strict,
+   2-space pretty-printed JSON inside the envelope shown in `## SCHEMA`.
+3. Patch `AGENTS.md` (create if missing) with the fenced block in
+   `## AGENTS.MD BLOCK` (`activation: "on-demand"`, 1–4 lines).
+4. Run `## VALIDATE` and return a clickable `file://` link to `rollout-tracker.html`.
+
+--------------------------------------------------------------------------------
+## UPGRADE
+--------------------------------------------------------------------------------
+If the user replaced `rollout-tracker.html` with a newer version and asked to
+"check rollout-tracker for updates":
+1. Preserve ALL existing `phases` (including `status`, `envs`, `soakElapsedHours`,
+   `checks[].done`, `evidence`, `humanNote`), `envParity`, `guardrails`, and
+   `project.ui` customizations. Never reset user progress or evidence.
+2. Add any missing `project.ui` or schema fields with sensible defaults.
+3. Diff the `AGENTS.md` fenced block against `## AGENTS.MD BLOCK`, run
+   `## VALIDATE`, and summarize what changed.
+
+--------------------------------------------------------------------------------
+## CHAT APP MODE
+--------------------------------------------------------------------------------
+If the user uploaded `rollout-tracker.html` or `rollout-tracker.json` into a
+chat assistant without filesystem access:
+1. Reply with a concise plain-English pre-flight assessment, soak verdict, or
+   rollback readiness summary.
+2. End with ONE fenced ````json```` code block containing either
+   `{ "phases": [...], "envParity": [...] }` or the full JSON payload preserving
+   existing `id`s so the user can click **Paste AI Reply** inside
+   `rollout-tracker.html`.
+
+--------------------------------------------------------------------------------
+## SCHEMA
+--------------------------------------------------------------------------------
+```js
+(window.__AGENT_SLATES__ ||= {})["rollout-tracker"] = {
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "Billing Ledger v2",
+    "subtitle": "Zero-Downtime Postgres Cutover",
+    "ownerName": "Owner",
+    "workspaceRoot": "/absolute/path/to/repo",
+    "updatedAt": "2026-12-01T12:00:00Z",
+    "updatedBy": "claude",
+    "ui": {
+      "title": "Rollout Runbook",
+      "badgeText": "MR",
+      "browserTabTitle": "Billing Ledger v2 · Rollout Runbook",
+      "accentColor": "#0284c7",
+      "sidebarColor": "#0c1a27",
+      "surfaceTint": "cool",
+      "defaultMode": "light",
+      "density": "comfortable",
+      "faviconColor": "#0284c7"
+    }
+  },
+  "phases": [
+    {
+      "id": "dual-write",
+      "order": 1,
+      "title": "Phase 1: Dual-Write Trigger & Shadow Schema",
+      "kind": "dual-write",
+      "status": "done",
+      "envs": { "dev": "done", "stg": "done", "prod": "done" },
+      "soakTargetHours": 24,
+      "soakElapsedHours": 24,
+      "rollbackTrigger": "Write p99 > 25ms or trigger error rate > 0.01%",
+      "checks": [
+        { "id": "DW-1", "label": "Deploy additive ledger_v2 table & trigger", "done": true }
+      ],
+      "evidence": "Applied migration 20261128_ledger_dual_write with zero lock waits.",
+      "humanNote": ""
+    }
+  ],
+  "envParity": [
+    {
+      "id": "PAR-01",
+      "item": "Schema DDL & Concurrent Indexes",
+      "dev": "v2.4",
+      "stg": "v2.4",
+      "prod": "v2.4",
+      "status": "synced",
+      "note": "All environments on migration 20261128_ledger_dual_write."
+    }
+  ],
+  "guardrails": [
+    {
+      "id": "GR-01",
+      "area": "Reversibility",
+      "rule": "Never drop legacy tables or triggers until 72h post-cutover soak completes cleanly.",
+      "why": "Preserves instant read-flag rollback without data loss."
+    }
+  ]
+};
+```
+
+Allowed enums:
+- `phases[].kind`: `"dual-write"` | `"backfill"` | `"soak"` | `"cutover"` | `"drop"`
+- `phases[].status` and `phases[].envs.{dev,stg,prod}`: `"done"` | `"active"` | `"pending"` | `"blocked"`
+- `envParity[].status`: `"synced"` | `"drift"` | `"pending"`
+- `project.ui.surfaceTint`: `"neutral"` | `"warm"` | `"cool"` | `"obsidian"`
+- `project.ui.defaultMode`: `"system"` | `"light"` | `"dark"`
+- `project.ui.density`: `"comfortable"` | `"compact"`
+
+--------------------------------------------------------------------------------
+## AGENTS.MD BLOCK
+--------------------------------------------------------------------------------
+<!-- agent-slate:rollout-tracker:start -->
+- **Migration & Rollout Runbook** (`rollout-tracker.html` / `rollout-tracker.js`): On-demand cutover and rollout state ledger. Read `rollout-tracker.js` before executing migrations, backfills, parity checks, or rollbacks; update phase checks, soak evidence, and parity status then validate JSON.
+<!-- agent-slate:rollout-tracker:end -->
+
+--------------------------------------------------------------------------------
+## VALIDATE
+--------------------------------------------------------------------------------
+Run from the directory containing `rollout-tracker.js`:
+
+```bash
+node -e 'const fs=require("fs"),r=fs.readFileSync("rollout-tracker.js","utf8"); const d=JSON.parse(r.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/;\s*$/,"")); const pIds=new Set(), validSt=new Set(["done","active","pending","blocked"]); for(const p of d.phases||[]){ if(pIds.has(p.id)) throw new Error("Duplicate phase: "+p.id); pIds.add(p.id); if(!validSt.has(p.status)) throw new Error(p.id+" invalid status: "+p.status); } console.log("rollout-tracker.js valid ("+pIds.size+" phases, "+(d.envParity||[]).length+" parity items)");'
+```
+
+--------------------------------------------------------------------------------
+## UNINSTALL
+--------------------------------------------------------------------------------
+1. Remove the `<!-- agent-slate:rollout-tracker:start --> ... <!-- agent-slate:rollout-tracker:end -->` block from `AGENTS.md`.
+2. Confirm with the user before deleting or archiving `rollout-tracker.js` and `rollout-tracker.html`.
+================================================================================
+  </script>
+
+  <style>
+    :root {
+      --bg: #f8f9fb; --surface: #ffffff; --surface-2: #f3f4f7; --hover: #eff1f5;
+      --border: #e5e7eb; --border-strong: #d1d5db; --text: #111827; --muted: #4b5563; --faint: #6b7280;
+      --accent: #0284c7; --accent-soft: rgba(2,132,199,0.1); --accent-border: rgba(2,132,199,0.28);
+      --sb-bg: var(--surface); --sb-text: var(--text); --sb-muted: var(--muted); --sb-faint: var(--faint);
+      --sb-border: var(--border); --sb-hover: var(--hover); --sb-active-bg: var(--accent-soft); --sb-active-text: var(--accent);
+      --green: #16a34a; --green-soft: rgba(22,163,74,0.1);
+      --amber: #d97706; --amber-soft: rgba(217,119,6,0.12);
+      --red: #dc2626; --red-soft: rgba(220,38,38,0.1);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.04); --shadow-lg: 0 18px 44px rgba(0,0,0,0.16);
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    html.dark {
+      --bg: #0c0d10; --surface: #13151a; --surface-2: #191c23; --hover: #1e222b;
+      --border: #23262f; --border-strong: #323644; --text: #f3f4f6; --muted: #9ca3af; --faint: #6b7280;
+      --accent: #38bdf8; --accent-soft: rgba(56,189,248,0.14); --accent-border: rgba(56,189,248,0.34);
+      --green: #4ade80; --green-soft: rgba(74,222,128,0.14);
+      --amber: #fbbf24; --amber-soft: rgba(251,191,36,0.14);
+      --red: #f87171; --red-soft: rgba(248,113,113,0.14);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.3); --shadow-lg: 0 22px 52px rgba(0,0,0,0.58);
+    }
+    html[data-tint="warm"] { --bg: #faf9f5; --surface: #ffffff; --surface-2: #f3f1ea; --hover: #ece8dd; --border: #e5e0d5; --border-strong: #cfc7b6; }
+    html.dark[data-tint="warm"] { --bg: #161513; --surface: #1e1c19; --surface-2: #26231f; --hover: #2f2b25; --border: #322e28; --border-strong: #464038; }
+    html[data-tint="cool"] { --bg: #f3f6fa; --surface: #ffffff; --surface-2: #eef2f7; --hover: #e5ebf3; --border: #dce3ee; --border-strong: #c2cde0; }
+    html.dark[data-tint="cool"] { --bg: #090d16; --surface: #111726; --surface-2: #172033; --hover: #1e2940; --border: #232f48; --border-strong: #344466; }
+    html[data-tint="obsidian"] { --bg: #f4f5f7; --surface: #ffffff; --surface-2: #eceef2; --hover: #e2e5eb; --border: #d8dde6; --border-strong: #bcc4d2; }
+    html.dark[data-tint="obsidian"] { --bg: #07080c; --surface: #0e1017; --surface-2: #141822; --hover: #1a202d; --border: #1f2534; --border-strong: #2e364c; }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 13.5px; line-height: 1.5; font-variant-numeric: tabular-nums; min-height: 100vh; }
+    code, pre { font-family: var(--font-mono); }
+
+    .app-shell { display: grid; grid-template-columns: 228px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      background: var(--sb-bg); color: var(--sb-text); border-right: 1px solid var(--sb-border);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 14px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto; border-top: 3px solid var(--accent);
+    }
+    .sidebar.sb-custom-dark { --sb-text: #f8fafc; --sb-muted: #cbd5e1; --sb-faint: #94a3b8; --sb-border: rgba(255,255,255,0.14); --sb-hover: rgba(255,255,255,0.1); --sb-active-bg: rgba(255,255,255,0.16); --sb-active-text: #ffffff; }
+    .sidebar.sb-custom-light { --sb-text: #0f172a; --sb-muted: #334155; --sb-faint: #64748b; --sb-border: rgba(15,23,42,0.14); --sb-hover: rgba(15,23,42,0.08); --sb-active-bg: rgba(15,23,42,0.12); --sb-active-text: #0f172a; }
+
+    .sb-brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px 10px; }
+    .sb-logo { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 12px; flex: none; }
+    .sb-title { font-weight: 700; font-size: 14px; line-height: 1.2; }
+    .sb-ver { font-size: 11px; color: var(--sb-faint); font-family: var(--font-mono); margin-top: 1px; }
+    .cmd-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 9px; margin: 4px 0 10px; border-radius: 6px; border: 1px solid var(--sb-border);
+      background: transparent; color: var(--sb-muted); font-family: inherit; font-size: 12px; cursor: pointer;
+    }
+    .cmd-btn:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .kbd { font-family: var(--font-mono); font-size: 10.5px; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--sb-border); color: var(--sb-faint); }
+    .sb-group-lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sb-faint); padding: 8px 8px 4px; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 9px; border: 0; border-radius: 6px; background: transparent; color: var(--sb-muted);
+      font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; text-align: left;
+    }
+    .nav-btn:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .nav-btn.active { background: var(--sb-active-bg); color: var(--sb-active-text); font-weight: 600; }
+    .nav-count { font-size: 11px; font-family: var(--font-mono); color: var(--sb-faint); }
+    .nav-alert { background: var(--amber-soft); color: var(--amber); padding: 1px 6px; border-radius: 999px; font-weight: 650; }
+    .nav-danger { background: var(--red-soft); color: var(--red); padding: 1px 6px; border-radius: 999px; font-weight: 650; }
+    .sb-footer { border-top: 1px solid var(--sb-border); padding-top: 10px; display: grid; gap: 5px; }
+    .sb-util {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%;
+      padding: 6px 9px; border: 1px solid var(--sb-border); border-radius: 6px; background: transparent;
+      color: var(--sb-muted); font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .sb-util:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .sb-util-accent { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .sb-util-accent:hover { filter: brightness(1.08); background: var(--accent); color: #fff; }
+    .dirty-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); display: none; }
+    .dirty-dot.on { display: inline-block; }
+
+    .workspace { display: flex; flex-direction: column; min-width: 0; padding-bottom: 84px; }
+    .topbar {
+      height: 50px; padding: 0 22px; border-bottom: 1px solid var(--border); background: var(--surface);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 30;
+    }
+    .topbar h1 { margin: 0; font-size: 14.5px; font-weight: 650; }
+    .topbar-sub { font-size: 12px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .content { padding: 20px 24px; max-width: 1280px; width: 100%; }
+    .content.full-bleed { padding: 0; max-width: none; }
+
+    .demo-banner {
+      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      margin: 14px 24px 0; padding: 10px 14px; border-radius: 8px;
+      background: var(--amber-soft); border: 1px solid rgba(217,119,6,0.32); color: var(--amber); font-size: 13px;
+    }
+    .demo-banner.visible { display: flex; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-family: inherit; font-size: 12.5px; font-weight: 550; cursor: pointer;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-accent:hover { filter: brightness(1.07); background: var(--accent); }
+    .btn-sm { padding: 3px 9px; font-size: 12px; }
+
+    .input, .select, .textarea {
+      padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-family: inherit; font-size: 12.5px;
+    }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-sm); }
+    .panel-pad { padding: 16px 18px; }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+    .dot-green { background: var(--green); }
+    .dot-amber { background: var(--amber); }
+    .dot-red { background: var(--red); }
+    .dot-accent { background: var(--accent); }
+    .dot-neutral { background: var(--faint); }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 5px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+      font-size: 11.5px; font-weight: 500; white-space: nowrap;
+    }
+    .pill-mono { font-family: var(--font-mono); font-size: 11px; }
+    .pill-amber { border-color: rgba(217,119,6,0.35); color: var(--amber); background: var(--amber-soft); }
+    .pill-green { border-color: rgba(22,163,74,0.35); color: var(--green); background: var(--green-soft); }
+    .pill-red { border-color: rgba(220,38,38,0.35); color: var(--red); background: var(--red-soft); }
+    .pill-accent { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+
+    .metric-strip {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px;
+      background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 16px;
+    }
+    .metric-cell { background: var(--surface); padding: 14px 16px; }
+    .metric-lbl { font-size: 11.5px; color: var(--faint); font-weight: 500; }
+    .metric-val { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
+    .metric-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    /* 5-Stage Cutover Pipeline Stepper */
+    .stepper {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px;
+    }
+    .step-card {
+      position: relative; border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+      background: var(--surface-2); cursor: pointer; text-align: left; font-family: inherit; color: var(--text);
+      transition: border-color 120ms ease, background 120ms ease, transform 120ms ease;
+    }
+    .step-card:hover { border-color: var(--border-strong); background: var(--hover); transform: translateY(-1px); }
+    .step-card.is-active { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
+    .step-card.is-done { border-color: rgba(22,163,74,0.35); }
+    .step-card.is-blocked { border-color: rgba(220,38,38,0.45); background: var(--red-soft); }
+
+    /* Split Master-Detail */
+    .split-layout { display: grid; grid-template-columns: minmax(0, 1fr) 460px; min-height: calc(100vh - 50px); }
+    .split-master { border-right: 1px solid var(--border); display: flex; flex-direction: column; min-width: 0; }
+    .filter-strip { padding: 10px 18px; border-bottom: 1px solid var(--border); background: var(--surface); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .status-tabs { padding: 7px 18px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 4px; background: var(--bg); }
+    .seg-tab {
+      border: 1px solid transparent; background: transparent; color: var(--muted); padding: 4px 9px;
+      border-radius: 5px; font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .seg-tab:hover { color: var(--text); background: var(--hover); }
+    .seg-tab.active { background: var(--surface); border-color: var(--border); color: var(--text); font-weight: 600; box-shadow: var(--shadow-sm); }
+
+    .rows-host { background: var(--surface); flex: 1; }
+    .phase-row {
+      display: grid; grid-template-columns: 20px 14px 76px minmax(0, 1fr) auto;
+      align-items: center; gap: 10px; padding: 11px 18px; border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    .rows-host.compact .phase-row { padding: 7px 18px; font-size: 12.5px; }
+    .phase-row:hover { background: var(--hover); }
+    .phase-row.focused { background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
+
+    .inspector { background: var(--surface); padding: 18px 20px; overflow-y: auto; position: sticky; top: 50px; max-height: calc(100vh - 50px); }
+    .insp-block { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .insp-lbl { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.05em; color: var(--faint); margin-bottom: 5px; }
+
+    .env-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .env-box {
+      border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; background: var(--surface-2);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+
+    .soak-bar { height: 7px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; }
+    .soak-fill { height: 100%; background: var(--accent); transition: width 160ms ease; }
+    .soak-fill.done { background: var(--green); }
+
+    .check-item {
+      display: flex; align-items: flex-start; gap: 9px; padding: 8px 10px; border: 1px solid var(--border);
+      border-radius: 7px; background: var(--surface-2); cursor: pointer;
+    }
+    .check-item:hover { border-color: var(--border-strong); }
+    .check-item.done { opacity: 0.85; }
+    .check-item.done .check-lbl { text-decoration: line-through; color: var(--muted); }
+
+    .parity-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .parity-table th {
+      text-align: left; font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--faint); padding: 10px 12px; border-bottom: 1px solid var(--border); background: var(--surface-2);
+    }
+    .parity-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .parity-table tr:hover td { background: var(--hover); }
+
+    .chk { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+    .code-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px;
+      font-family: var(--font-mono); font-size: 11.5px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .customizer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+
+    .studio-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(9, 10, 15, 0.35); display: none; justify-content: flex-end; }
+    .studio-backdrop.open { display: flex; }
+    .studio-drawer {
+      width: min(460px, 100%); height: 100%; background: var(--surface); border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg); padding: 16px 18px; display: flex; flex-direction: column; gap: 11px; overflow-y: auto;
+    }
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .q-chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 5px;
+      background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent);
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    }
+    .q-chip button { border: 0; background: transparent; color: inherit; cursor: pointer; padding: 0; font-size: 13px; line-height: 1; }
+    .mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .prompt-area {
+      flex: 1; min-height: 220px; width: 100%; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5;
+      padding: 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); resize: vertical;
+    }
+    .floating-bar {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(130%); z-index: 60;
+      background: #111827; color: #f9fafb; border: 1px solid rgba(255,255,255,0.14); border-radius: 999px;
+      padding: 7px 10px 7px 16px; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 12px; transition: transform 160ms ease;
+    }
+    .floating-bar.visible { transform: translateX(-50%) translateY(0); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 85; background: rgba(9, 10, 15, 0.55); backdrop-filter: blur(2px);
+      display: none; align-items: flex-start; justify-content: center; padding: 64px 20px 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .cmd-modal { width: min(620px, 100%); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; box-shadow: var(--shadow-lg); overflow: hidden; }
+    .cmd-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px; cursor: pointer; border-bottom: 1px solid var(--border); }
+    .cmd-item:last-child { border-bottom: 0; }
+    .cmd-item:hover { background: var(--hover); }
+
+    .tour-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; flex-shrink: 0; }
+    .tour-dot.seen { display: none; }
+    .tour-backdrop { position: fixed; inset: 0; z-index: 89; display: none; background: rgba(9, 10, 15, 0.56); }
+    .tour-backdrop.open { display: block; }
+    .tour-backdrop.has-spot { background: transparent; }
+    .tour-spotlight {
+      position: fixed; z-index: 90; pointer-events: none; display: none;
+      border: 2px solid var(--accent); border-radius: 8px;
+      box-shadow: 0 0 0 9999px rgba(9, 10, 15, 0.56);
+      transition: top 160ms ease, left 160ms ease, width 160ms ease, height 160ms ease;
+    }
+    .tour-spotlight.open { display: block; }
+    .tour-card {
+      position: fixed; z-index: 92; display: none; width: min(350px, calc(100vw - 24px));
+      background: var(--surface); border: 1px solid var(--accent-border); border-radius: 10px;
+      box-shadow: var(--shadow-lg); padding: 14px 16px;
+    }
+    .tour-card.open { display: grid; gap: 8px; }
+    .tour-step-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+    .tour-dots { display: flex; align-items: center; gap: 5px; }
+    .tour-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+    .tour-pip.active { background: var(--accent); width: 14px; border-radius: 999px; }
+
+    .toast {
+      position: fixed; top: 58px; right: 20px; z-index: 95; background: #111827; color: #f9fafb;
+      border-radius: 7px; padding: 8px 14px; font-size: 12.5px; font-weight: 550; box-shadow: var(--shadow-lg);
+      opacity: 0; pointer-events: none; transition: opacity 140ms ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 960px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--sb-border); }
+      .split-layout { grid-template-columns: 1fr; }
+      .inspector { position: static; max-height: none; border-top: 1px solid var(--border); }
+      .metric-strip, .grid-2, .stepper { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <div class="sb-brand">
+          <div class="sb-logo" id="hdr-mark">MR</div>
+          <div style="min-width:0;">
+            <div class="sb-title" id="hdr-title">Rollout Runbook</div>
+            <div class="sb-ver" id="hdr-ver">demo · v1.0.0</div>
+          </div>
+        </div>
+
+        <button class="cmd-btn" id="btn-open-cmd" type="button">
+          <span>Quick Jump…</span>
+          <span class="kbd">⌘K /</span>
+        </button>
+
+        <div class="sb-group-lbl">Cutover Runbook</div>
+        <button class="nav-btn active" data-tab="overview"><span>Overview</span></button>
+        <button class="nav-btn" data-tab="phases"><span>Phases</span><span class="nav-count" id="cnt-phases">0</span></button>
+        <button class="nav-btn" data-tab="parity"><span>Parity Matrix</span><span class="nav-count" id="cnt-parity">0</span></button>
+        <button class="nav-btn" data-tab="rollback"><span>Rollback Drills</span><span class="nav-count" id="cnt-rollback">0</span></button>
+        <button class="nav-btn" data-tab="schema"><span>Schema &amp; Theme</span></button>
+      </div>
+
+      <div class="sb-footer">
+        <button class="sb-util sb-util-accent" id="btn-preflight-check"><span>✦ Run Pre-Flight Check</span></button>
+        <button class="sb-util" id="btn-paste-reply"><span>📋 Paste AI Reply</span></button>
+        <button class="sb-util" id="btn-save-js" title="Save rollout-tracker.js directly">
+          <span>💾 Save rollout-tracker.js</span>
+          <span class="dirty-dot" id="dirty-dot"></span>
+        </button>
+        <button class="sb-util" id="btn-reload"><span>↻ Reload data</span></button>
+        <button class="sb-util" id="btn-open-file"><span>↑ Open / Load .js</span></button>
+        <input type="file" id="file-import" accept=".json,.js" style="display:none;" />
+        <button class="sb-util" id="btn-export"><span>↓ Export JSON</span></button>
+        <button class="sb-util" id="btn-theme"><span>◐ Toggle Theme</span></button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <h1 id="view-title">Overview</h1>
+          <span class="topbar-sub" id="hdr-sub">Loading…</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="pill pill-mono" id="draft-pill" style="display:none;">Draft saved <button type="button" id="btn-reset-draft" style="border:0;background:transparent;color:var(--accent);cursor:pointer;font-size:11px;padding:0 0 0 4px;">Reset</button></span>
+          <span class="pill pill-mono" id="hdr-mode-pill">Demo</span>
+          <button class="btn btn-sm" id="btn-start-tour" type="button" title="Interactive 30-second tour (Shortcut: ?)">? Tour <span class="tour-dot" id="tour-dot"></span></button>
+          <button class="btn btn-accent btn-sm" id="btn-toggle-studio">Prompt Studio (<span id="studio-count">0</span>)</button>
+        </div>
+      </header>
+
+      <div class="demo-banner" id="demo-banner">
+        <div>
+          <strong>Demo Preview</strong> — Inspect the 5-stage Postgres cutover pipeline, verify soak checks &amp; env parity, then compile a Pre-Flight or Rollback prompt.
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button class="btn btn-sm" id="btn-banner-tour" type="button">Take 30s Tour</button>
+          <button class="btn btn-accent btn-sm" id="btn-copy-install">Copy Install Prompt</button>
+        </div>
+      </div>
+
+      <main class="content" id="main-host"></main>
+    </div>
+  </div>
+
+  <div class="floating-bar" id="selection-bar">
+    <span style="font-size:12.5px;font-weight:600;" id="sel-summary">0 queued</span>
+    <button type="button" class="btn btn-sm" style="background:transparent;color:#d1d5db;border-color:rgba(255,255,255,0.22);" id="btn-clear-sel">Clear</button>
+    <button type="button" class="btn btn-sm btn-accent" id="btn-open-studio-bar">Open Prompt Studio →</button>
+  </div>
+
+  <!-- Collapsible Right-Hand Agent Prompt Studio Drawer -->
+  <div class="studio-backdrop" id="studio-backdrop">
+    <aside class="studio-drawer" role="dialog" aria-modal="true" aria-label="Agent Prompt Studio">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+        <div>
+          <strong style="font-size:14.5px;">Agent Prompt Studio</strong>
+          <div style="font-size:11.5px;color:var(--faint);" id="prompt-stats">Ready</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm" id="btn-studio-paste">📋 Paste Reply</button>
+          <button class="btn btn-sm" id="btn-close-studio">✕</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12px;font-weight:600;color:var(--muted);">Queued phases / parity items</span>
+        <button class="btn btn-sm" id="btn-drawer-clear">Clear</button>
+      </div>
+      <div class="chips-wrap" id="sel-chips"></div>
+
+      <div>
+        <div style="font-size:11.5px;font-weight:650;color:var(--muted);margin-bottom:5px;">Prompt Action</div>
+        <div class="mode-grid" id="prompt-modes">
+          <button class="seg-tab active" data-mode="preflight-check">✦ Pre-Flight Check</button>
+          <button class="seg-tab" data-mode="execute-phase">▶ Execute Phase</button>
+          <button class="seg-tab" data-mode="rollback-plan">↩ Rollback Plan</button>
+          <button class="seg-tab" data-mode="single">Single Agent Run</button>
+          <button class="seg-tab" data-mode="chat-app" style="grid-column:span 2;">💬 Chat App (ChatGPT / Claude Desktop)</button>
+        </div>
+      </div>
+
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;">
+        <input type="checkbox" class="chk" id="chk-include-guardrails" checked /> Include safety guardrails &amp; parity state
+      </label>
+
+      <input id="prompt-extra" class="input" placeholder="Optional constraints (e.g., cap backfill at 5k rows/sec)…" />
+      <textarea id="prompt-output" class="prompt-area" spellcheck="false"></textarea>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" id="btn-select-prompt">Select All</button>
+        <button class="btn btn-accent" style="flex:1;justify-content:center;" id="btn-copy-prompt">Copy Prompt</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Paste AI Reply Modal -->
+  <div class="modal-backdrop" id="paste-modal" role="dialog" aria-modal="true">
+    <div class="cmd-modal" style="padding:16px 18px;display:grid;gap:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <strong style="font-size:15px;">Paste AI Reply (ChatGPT / Claude)</strong>
+          <div style="font-size:12px;color:var(--muted);">Paste the reply — extracts the fenced <code>json</code> block and merges matching phase &amp; parity IDs.</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-paste">✕</button>
+      </div>
+      <textarea id="paste-input" class="textarea" style="width:100%;min-height:190px;font-family:var(--font-mono);font-size:12px;" placeholder="Paste ChatGPT or Claude's reply here…"></textarea>
+      <div id="paste-preview" class="pill" style="justify-self:start;">Waiting for JSON…</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" id="btn-cancel-paste">Cancel</button>
+        <button class="btn btn-accent" id="btn-apply-paste" disabled>Apply Update</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cmd+K Command Palette -->
+  <div class="modal-backdrop" id="cmd-modal" role="dialog" aria-modal="true">
+    <div class="cmd-modal">
+      <div style="padding:10px 14px;border-bottom:1px solid var(--border);">
+        <input id="cmd-input" class="input" style="width:100%;border:0;font-size:13.5px;" placeholder="Jump to phase, parity item, or action (preflight, rollback, paste, save, tour)…" />
+      </div>
+      <div id="cmd-results" style="max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Native Guided Help Tour -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <button class="btn btn-sm" id="tour-close" type="button" aria-label="Close tour" style="padding:2px 7px;">✕</button>
+    </div>
+    <div id="tour-title" style="font-size:14px;font-weight:700;color:var(--text);"></div>
+    <div id="tour-body" style="font-size:12.5px;color:var(--muted);line-height:1.45;"></div>
+    <div id="tour-tip" style="font-size:11.5px;color:var(--accent);font-family:var(--font-mono);background:var(--accent-soft);padding:5px 8px;border-radius:6px;"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" id="tour-skip" type="button">Skip</button>
+        <button class="btn btn-sm" id="tour-prev" type="button">Back</button>
+        <button class="btn btn-accent btn-sm" id="tour-next" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./workspace.js"></script>
+  <script src="./rollout-tracker.js"></script>
+  <script>
+    (function () {
+      const MANIFEST = JSON.parse(document.getElementById("agent-slate-manifest").textContent);
+      const SLATE_ID = MANIFEST.id;
+      const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
+      const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
+      const VALID_TABS = ["overview", "phases", "parity", "rollback", "schema"];
+
+      const DEMO_DATA = {
+        schemaVersion: "1.0",
+        project: {
+          name: "Billing Ledger v2",
+          subtitle: "Zero-Downtime Postgres Cutover · ledger_entries -> ledger_v2",
+          ownerName: "Maya",
+          workspaceRoot: "/Users/maya/code/billing-core",
+          updatedAt: "2026-12-01T12:00:00Z",
+          updatedBy: "claude",
+          ui: {
+            accentColor: "#0284c7",
+            sidebarColor: "#0c1a27",
+            surfaceTint: "cool",
+            defaultMode: "light",
+            density: "comfortable",
+            title: "Rollout Runbook",
+            badgeText: "MR",
+            faviconColor: "#0284c7",
+            browserTabTitle: "Billing Ledger v2 · Rollout Runbook"
+          }
+        },
+        phases: [
+          {
+            id: "dual-write",
+            order: 1,
+            title: "Phase 1: Dual-Write Trigger & Shadow Schema",
+            kind: "dual-write",
+            status: "done",
+            envs: { dev: "done", stg: "done", prod: "done" },
+            soakTargetHours: 24,
+            soakElapsedHours: 24,
+            rollbackTrigger: "Insert/update p99 > 25ms or trigger exception rate > 0.01% over 5m",
+            checks: [
+              { id: "DW-01", label: "Deploy additive ledger_v2 table & concurrent composite index (account_id, posted_at)", done: true },
+              { id: "DW-02", label: "Enable idempotent PL/pgSQL dual-write trigger on ledger_entries", done: true },
+              { id: "DW-03", label: "Confirm zero lock_timeout aborts across prod primary", done: true }
+            ],
+            evidence: "Migration 20261126_ledger_v2_dual_write applied cleanly; 24h prod p99 delta +0.6ms, 0 trigger errors.",
+            humanNote: "Trigger skips rows already carrying v2_synced=true to stay idempotent during retries."
+          },
+          {
+            id: "backfill",
+            order: 2,
+            title: "Phase 2: Chunked Historical Backfill (142.8M rows)",
+            kind: "backfill",
+            status: "done",
+            envs: { dev: "done", stg: "done", prod: "done" },
+            soakTargetHours: 12,
+            soakElapsedHours: 12,
+            rollbackTrigger: "Replica lag > 1500ms or dead-tuple bloat > 15% on primary",
+            checks: [
+              { id: "BF-01", label: "Run keyset cursor worker at 4,000 rows/batch with 50ms adaptive sleep", done: true },
+              { id: "BF-02", label: "Verify range checksums (SUM(amount_cents), COUNT(*)) per 1M-row shard", done: true },
+              { id: "BF-03", label: "Run VACUUM ANALYZE ledger_v2 post-backfill", done: true }
+            ],
+            evidence: "142,884,120 rows copied in 6h 42m; max replica lag observed 410ms; SHA-256 shard parity 100%.",
+            humanNote: "Keep backfill cursor script in ops/migrations/backfill_ledger_v2.ts for audit."
+          },
+          {
+            id: "soak",
+            order: 3,
+            title: "Phase 3: Shadow-Read Parity & 48h Soak Window",
+            kind: "soak",
+            status: "active",
+            envs: { dev: "done", stg: "done", prod: "active" },
+            soakTargetHours: 48,
+            soakElapsedHours: 36,
+            rollbackTrigger: "Shadow-read mismatch > 0 rows/min or statement_timeout rate > 0.05%",
+            checks: [
+              { id: "SK-01", label: "Mirror 25% of prod statement reads asynchronously to ledger_v2", done: true },
+              { id: "SK-02", label: "Confirm p99 read latency on ledger_v2 <= ledger_entries (currently 8.4ms vs 11.2ms)", done: true },
+              { id: "SK-03", label: "Reconcile 14 rounding-edge tax_cents diffs reported on multi-currency refunds", done: false },
+              { id: "SK-04", label: "Complete remaining 12h of 48h continuous zero-mismatch soak", done: false }
+            ],
+            evidence: "36h/48h elapsed in prod. 14 multi-currency refund rows flagged in PAR-03; patch PR-812 staged.",
+            humanNote: "Do not advance LEDGER_V2_READ_PCT past 0% until SK-03 hits 0 diffs for 12 consecutive hours."
+          },
+          {
+            id: "cutover",
+            order: 4,
+            title: "Phase 4: Progressive Read & Primary Write Cutover",
+            kind: "cutover",
+            status: "pending",
+            envs: { dev: "done", stg: "active", prod: "pending" },
+            soakTargetHours: 72,
+            soakElapsedHours: 0,
+            rollbackTrigger: "Any billing reconciliation diff > $0.01 or 5xx spike > 0.2% on /v2/invoices",
+            checks: [
+              { id: "CT-01", label: "Ramp LEDGER_V2_READ_PCT 0% -> 10% -> 50% -> 100% over 4h", done: false },
+              { id: "CT-02", label: "Flip application primary writes to ledger_v2 with reverse sync trigger", done: false },
+              { id: "CT-03", label: "Verify Stripe webhook + nightly settlement batch against ledger_v2", done: false }
+            ],
+            evidence: "Staging canary at 50% read traffic; awaiting Phase 3 soak sign-off for prod window.",
+            humanNote: "Schedule prod cutover Tuesday 14:00 UTC with billing on-call + DBA paired."
+          },
+          {
+            id: "drop",
+            order: 5,
+            title: "Phase 5: Retract Dual-Write Triggers & Drop Legacy Table",
+            kind: "drop",
+            status: "pending",
+            envs: { dev: "pending", stg: "pending", prod: "pending" },
+            soakTargetHours: 24,
+            soakElapsedHours: 0,
+            rollbackTrigger: "Any legacy table reference detected in pg_stat_statements during 72h hold",
+            checks: [
+              { id: "DR-01", label: "Verify zero queries hitting ledger_entries in pg_stat_statements for 72h", done: false },
+              { id: "DR-02", label: "Take cold logical snapshot of ledger_entries to encrypted S3 archive", done: false },
+              { id: "DR-03", label: "Drop dual-write trigger & rename ledger_entries -> ledger_entries_retired", done: false }
+            ],
+            evidence: "Pending 72h post-cutover hold.",
+            humanNote: "Rename first and wait 24h before issuing final DROP TABLE."
+          }
+        ],
+        envParity: [
+          { id: "PAR-01", item: "Schema DDL & Concurrent Indexes (ledger_v2)", dev: "v2.4", stg: "v2.4", prod: "v2.4", status: "synced", note: "All 3 environments match migration 20261126_ledger_v2_dual_write." },
+          { id: "PAR-02", item: "Dual-Write Trigger & Deadlock Guard", dev: "active", stg: "active", prod: "active", status: "synced", note: "lock_timeout=150ms configured uniformly across primary pools." },
+          { id: "PAR-03", item: "Multi-Currency Refund Rounding Patch", dev: "v2.4.1", stg: "v2.4.1", prod: "v2.4.0", status: "drift", note: "Prod missing PR-812 rounding fix; caused 14 shadow-read diffs in Phase 3." },
+          { id: "PAR-04", item: "Feature Flag LEDGER_V2_READ_PCT", dev: "100%", stg: "50%", prod: "0%", status: "synced", note: "Expected progressive rollout posture prior to Phase 4 cutover." },
+          { id: "PAR-05", item: "PgBouncer Pool & Statement Timeout", dev: "5s / 200", stg: "5s / 400", prod: "5s / 800", status: "synced", note: "Pool sizing scaled per tier; timeout parity verified." },
+          { id: "PAR-06", item: "Nightly Reconciliation Cron (v2 Checksum)", dev: "enabled", stg: "enabled", prod: "pending", status: "pending", note: "Enable prod alert route to #ops-billing-cutover before Phase 4." }
+        ],
+        guardrails: [
+          { id: "GR-01", area: "Zero-Downtime", rule: "All schema DDL must execute with lock_timeout <= 200ms and CONCURRENTLY for indexes.", why: "Prevents checkout & invoice writes from queuing behind AccessExclusiveLock." },
+          { id: "GR-02", area: "Reversibility", rule: "Keep dual-write and reverse-sync triggers active for at least 72h after 100% cutover.", why: "Allows single-flag rollback (LEDGER_V2_READ_PCT=0) without losing post-cutover rows." },
+          { id: "GR-03", area: "Replica Health", rule: "Auto-pause backfill workers whenever Postgres read-replica lag exceeds 1,500ms.", why: "Protects customer dashboard reads and analytics replicas from lag spikes." },
+          { id: "GR-04", area: "Data Integrity", rule: "Never advance from soak to cutover while any PAR-* parity item is in drift.", why: "Eliminates silent ledger discrepancy during progressive read ramp." }
+        ]
+      };
+
+      const UI_PRESETS = [
+        { name: "Runbook Sky", accentColor: "#0284c7", sidebarColor: "#0c1a27", surfaceTint: "cool", defaultMode: "light" },
+        { name: "Linear Indigo", accentColor: "#4f46e5", sidebarColor: "", surfaceTint: "neutral", defaultMode: "system" },
+        { name: "Warm Paper", accentColor: "#c25934", sidebarColor: "", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Deep Emerald", accentColor: "#0d9488", sidebarColor: "#0b352c", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Obsidian Cyan", accentColor: "#0891b2", sidebarColor: "#090b10", surfaceTint: "obsidian", defaultMode: "dark" },
+        { name: "Crimson Ops", accentColor: "#e11d48", sidebarColor: "#3b1024", surfaceTint: "neutral", defaultMode: "light" }
+      ];
+
+      const ROLLBACK_CMDS = {
+        "dual-write": [
+          "BEGIN; SET LOCAL lock_timeout = '150ms';",
+          "DROP TRIGGER IF EXISTS trg_ledger_entries_dual_write ON ledger_entries;",
+          "COMMIT; -- Verifies primary writes resume without shadow trigger overhead"
+        ],
+        "backfill": [
+          "kill -TERM $(pgrep -f backfill_ledger_v2)",
+          "SELECT count(*), max(id) FROM ledger_v2 WHERE backfill_batch_id IS NOT NULL;"
+        ],
+        "soak": [
+          "flagctl set LEDGER_V2_SHADOW_READ_PCT=0 --env=prod",
+          "psql -c \"SELECT count(*) FROM ledger_parity_diffs WHERE created_at > now() - interval '15 minutes';\""
+        ],
+        "cutover": [
+          "flagctl set LEDGER_V2_READ_PCT=0 LEDGER_V2_WRITE_PRIMARY=false --env=prod",
+          "psql -c \"SELECT now() - max(updated_at) AS reverse_sync_lag FROM ledger_entries;\""
+        ],
+        "drop": [
+          "ALTER TABLE ledger_entries_retired RENAME TO ledger_entries;",
+          "psql -c \"SELECT relname, n_live_tup FROM pg_stat_user_tables WHERE relname LIKE 'ledger%';\""
+        ]
+      };
+
+      const state = {
+        data: null, isDemo: false, hasDraft: false, fileHandle: null, dirty: false,
+        tab: "overview", statusFilter: "all", search: "", focusedId: null, density: "comfortable",
+        selected: new Set(), studioOpen: false, promptMode: "preflight-check", includeGuardrails: true, extraNote: "", parsedPaste: null,
+        tourOpen: false, tourIdx: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+      function esc(v) { return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+      function toast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2300); }
+      async function copyText(text, okMsg) {
+        try { await navigator.clipboard.writeText(text); toast(okMsg || "Copied"); }
+        catch { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); toast(okMsg || "Copied"); }
+      }
+
+      function stripEnvelope(raw) {
+        return String(raw || "").trim()
+          .replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/, "")
+          .replace(/^\s*window\.STATUS_TRACKER_DATA\s*=\s*/, "").replace(/;\s*$/, "");
+      }
+      function extractJsonFromReply(rawText) {
+        const src = String(rawText || "").trim();
+        if (!src) return null;
+        const blocks = [...src.matchAll(/```(?:json|js|javascript)?\s*([\s\S]*?)```/gi)].map((m) => m[1]);
+        for (const c of blocks.concat([src])) {
+          try { const p = JSON.parse(stripEnvelope(c)); if (p && typeof p === "object" && !Array.isArray(p)) return p; } catch {}
+        }
+        const f = src.indexOf("{"), l = src.lastIndexOf("}");
+        if (f >= 0 && l > f) { try { const p = JSON.parse(src.slice(f, l + 1)); if (p && typeof p === "object" && !Array.isArray(p)) return p; } catch {} }
+        return null;
+      }
+      function mergeById(existingArr, patchArr) {
+        const list = (existingArr || []).map((x) => Object.assign({}, x));
+        const idxById = new Map(list.map((x, i) => [x.id, i]));
+        let added = 0, updated = 0;
+        for (const inc of patchArr || []) {
+          if (!inc || typeof inc !== "object") continue;
+          if (inc.id && idxById.has(inc.id)) {
+            const idx = idxById.get(inc.id);
+            const merged = Object.assign({}, list[idx], inc);
+            if (inc.envs && list[idx].envs) merged.envs = Object.assign({}, list[idx].envs, inc.envs);
+            if (Array.isArray(inc.checks) && Array.isArray(list[idx].checks)) {
+              merged.checks = mergeById(list[idx].checks, inc.checks).list;
+            }
+            list[idx] = merged;
+            updated++;
+          } else {
+            list.push(inc);
+            if (inc.id) idxById.set(inc.id, list.length - 1);
+            added++;
+          }
+        }
+        return { list, added, updated };
+      }
+      function mergeIncomingPatch(currentData, incoming) {
+        const cur = JSON.parse(JSON.stringify(currentData || {}));
+        const isFull = Boolean(incoming.schemaVersion || (incoming.project && Array.isArray(incoming.phases) && Array.isArray(incoming.envParity)));
+        let added = 0, updated = 0;
+        if (isFull) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          const next = JSON.parse(JSON.stringify(incoming));
+          next.project = next.project || {};
+          if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
+          next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+          return { nextData: next, summary: `Full replacement (${(next.phases || []).length} phases)` };
+        }
+        if (incoming.project) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          cur.project = Object.assign({}, cur.project || {}, incoming.project);
+          if (!incoming.project.ui && Object.keys(prevUi).length) cur.project.ui = prevUi;
+        }
+        for (const key of ["phases", "envParity", "guardrails"]) {
+          if (Array.isArray(incoming[key])) {
+            const res = mergeById(cur[key], incoming[key]);
+            cur[key] = res.list;
+            added += res.added;
+            updated += res.updated;
+          }
+        }
+        cur.project = cur.project || {};
+        cur.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        return { nextData: cur, summary: `+${added} added, ${updated} updated` };
+      }
+
+      function saveBrowserDraft() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), data: state.data })); state.hasDraft = true; $("draft-pill").style.display = "inline-flex"; } catch {} }
+      function clearBrowserDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch {} state.hasDraft = false; $("draft-pill").style.display = "none"; }
+      function serializeSlateJs(data) { return `(window.__AGENT_SLATES__ ||= {})[${JSON.stringify(SLATE_ID)}] = ${JSON.stringify(data, null, 2)};\n`; }
+      function markDirty(on) { state.dirty = !!on; $("dirty-dot").classList.toggle("on", state.dirty); if (on) saveBrowserDraft(); }
+
+      async function saveSlateJs() {
+        state.data.project = state.data.project || {};
+        state.data.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        const content = serializeSlateJs(state.data);
+        const fileName = `${SLATE_ID}.js`;
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          try { const w = await state.fileHandle.createWritable(); await w.write(content); await w.close(); markDirty(false); clearBrowserDraft(); toast(`Saved directly to ${state.fileHandle.name || fileName}`); return; }
+          catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        if (typeof window.showSaveFilePicker === "function") {
+          try { const h = await window.showSaveFilePicker({ suggestedName: fileName, types: [{ description: "Agent Slate Data (.js)", accept: { "application/javascript": [".js"] } }] }); const w = await h.createWritable(); await w.write(content); await w.close(); state.fileHandle = h; markDirty(false); clearBrowserDraft(); toast(`Saved directly to ${h.name || fileName}`); return; }
+          catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        const blob = new Blob([content], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = fileName; a.click(); URL.revokeObjectURL(url);
+        markDirty(false); toast(`Downloaded ${fileName}`);
+      }
+
+      async function openSlateFile() {
+        if (typeof window.showOpenFilePicker === "function") {
+          try { const [h] = await window.showOpenFilePicker({ types: [{ description: "Slate Data (.js / .json)", accept: { "application/javascript": [".js"], "application/json": [".json"] } }], multiple: false }); const f = await h.getFile(); loadFileText(await f.text(), f.name, /\.js$/i.test(f.name) ? h : null); return; }
+          catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        $("file-import").click();
+      }
+      function loadFileText(text, fileName, handle) {
+        try { state.data = JSON.parse(stripEnvelope(text)); state.isDemo = false; state.fileHandle = handle || null; markDirty(false); clearBrowserDraft(); renderAll(); toast(handle ? `Connected ${fileName}` : `Loaded ${fileName}`); }
+        catch (err) { toast("Invalid file: " + err.message); }
+      }
+      function loadInitialData() {
+        const live = (window.__AGENT_SLATES__ || {})[SLATE_ID];
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch {}
+        if (live && typeof live === "object") {
+          const diskTime = Date.parse((live.project && live.project.updatedAt) || 0) || 0;
+          if (draft && draft.data && draft.savedAt > diskTime) { state.data = draft.data; state.isDemo = false; state.hasDraft = true; }
+          else { state.data = live; state.isDemo = false; if (draft) clearBrowserDraft(); }
+        } else if (draft && draft.data) { state.data = draft.data; state.isDemo = true; state.hasDraft = true; }
+        else { state.data = JSON.parse(JSON.stringify(DEMO_DATA)); state.isDemo = true; state.hasDraft = false; }
+        $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
+      }
+
+      function hexToRgb(hex) { const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || "").trim()); return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null; }
+      function hexLuminance(hex) { const rgb = hexToRgb(hex); if (!rgb) return null; const [r, g, b] = rgb.map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
+      function updateFavicon(text, bg) {
+        const label = (text || "MR").slice(0, 3).toUpperCase(); const fs = label.length === 1 ? 34 : label.length === 2 ? 26 : 20;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${bg || "#0284c7"}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-weight="900" font-size="${fs}">${esc(label)}</text></svg>`;
+        let link = document.querySelector("link[rel='icon']"); if (!link) { link = document.createElement("link"); link.rel = "icon"; document.head.appendChild(link); }
+        link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+      function mergedUi() { const wsUi = (window.__AGENT_SLATES__ && window.__AGENT_SLATES__.workspace && window.__AGENT_SLATES__.workspace.ui) || {}; const proj = (state.data && state.data.project) || {}; return Object.assign({}, wsUi, proj.ui || {}); }
+      function applyBranding(overrideMode) {
+        const proj = (state.data && state.data.project) || {}; const ui = mergedUi(); const root = document.documentElement;
+        let savedMode = null; try { savedMode = localStorage.getItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        const mode = overrideMode || savedMode || ui.defaultMode || "light";
+        const isDark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.toggle("dark", isDark);
+        root.setAttribute("data-tint", ["neutral","warm","cool","obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "cool");
+        if (!state._densityTouched && (ui.density === "compact" || ui.density === "comfortable")) state.density = ui.density;
+        const accent = ui.accentColor || ui.headerAccent || ""; const rgb = hexToRgb(accent);
+        if (rgb) { root.style.setProperty("--accent", accent); root.style.setProperty("--accent-soft", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.16 : 0.1})`); root.style.setProperty("--accent-border", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.36 : 0.28})`); }
+        else { root.style.removeProperty("--accent"); root.style.removeProperty("--accent-soft"); root.style.removeProperty("--accent-border"); }
+        const sb = $("sidebar"); const sbColor = ui.sidebarColor !== undefined ? ui.sidebarColor : (ui.headerColor || "");
+        sb.classList.remove("sb-custom-dark", "sb-custom-light");
+        if (sbColor && hexToRgb(sbColor)) { sb.style.setProperty("--sb-bg", sbColor); const lum = hexLuminance(sbColor); sb.classList.add(lum !== null && lum > 0.48 ? "sb-custom-light" : "sb-custom-dark"); }
+        else sb.style.removeProperty("--sb-bg");
+        const badge = (ui.badgeText || "MR").slice(0, 3).toUpperCase();
+        $("hdr-mark").textContent = badge;
+        $("hdr-title").textContent = ui.title || proj.name || MANIFEST.name;
+        $("hdr-ver").textContent = state.isDemo ? `demo · v${MANIFEST.version}` : `${MANIFEST.id} · v${MANIFEST.version}`;
+        $("hdr-sub").textContent = `${proj.subtitle || MANIFEST.description}`;
+        $("hdr-mode-pill").innerHTML = state.isDemo ? '<span class="dot dot-amber"></span> Demo Preview' : '<span class="dot dot-green"></span> Live';
+        document.title = ui.browserTabTitle || `${ui.title || proj.name || "Rollout"} · Rollout Runbook`;
+        updateFavicon(badge, ui.faviconColor || accent || "#0284c7");
+      }
+
+      function statusMeta(st) {
+        if (st === "done" || st === "synced") return { cls: "pill-green", dot: "dot-green", label: st };
+        if (st === "active") return { cls: "pill-accent", dot: "dot-accent", label: "active" };
+        if (st === "blocked" || st === "drift") return { cls: "pill-red", dot: "dot-red", label: st };
+        return { cls: "", dot: "dot-neutral", label: st || "pending" };
+      }
+
+      function computeMetrics() {
+        const d = state.data || {};
+        const phases = (d.phases || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+        const parity = d.envParity || [];
+        const activePhase = phases.find((p) => p.status === "blocked") || phases.find((p) => p.status === "active") || phases.find((p) => p.status === "pending") || phases[phases.length - 1];
+        const syncedCount = parity.filter((p) => p.status === "synced").length;
+        const parityPct = parity.length ? Math.round((syncedCount / parity.length) * 100) : 100;
+        const driftCount = parity.filter((p) => p.status === "drift").length;
+        const blockedPhases = phases.filter((p) => p.status === "blocked").length;
+        const blockers = blockedPhases + driftCount;
+        const totalTarget = phases.reduce((s, p) => s + Number(p.soakTargetHours || 0), 0);
+        const totalElapsed = phases.reduce((s, p) => s + Math.min(Number(p.soakElapsedHours || 0), Number(p.soakTargetHours || 0)), 0);
+        const soakPct = totalTarget ? Math.round((totalElapsed / totalTarget) * 100) : 0;
+        return { phases, parity, activePhase, syncedCount, parityPct, driftCount, blockedPhases, blockers, totalTarget, totalElapsed, soakPct };
+      }
+
+      function renderCounts() {
+        const m = computeMetrics();
+        const phEl = $("cnt-phases");
+        if (m.blockedPhases) {
+          phEl.textContent = `${m.blockedPhases} blocked`;
+          phEl.className = "nav-count nav-danger";
+        } else {
+          const activeCnt = m.phases.filter((p) => p.status === "active").length;
+          phEl.textContent = activeCnt ? `${activeCnt} active` : String(m.phases.length);
+          phEl.className = "nav-count" + (activeCnt ? " nav-alert" : "");
+        }
+        const paEl = $("cnt-parity");
+        paEl.textContent = m.driftCount ? `${m.driftCount} drift` : String(m.parity.length);
+        paEl.className = "nav-count" + (m.driftCount ? " nav-danger" : "");
+        $("cnt-rollback").textContent = m.phases.length;
+        document.querySelectorAll(".nav-btn[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+      }
+
+      function setTab(tab) {
+        if (!VALID_TABS.includes(tab)) tab = "overview";
+        state.tab = tab;
+        renderCounts();
+        renderMain();
+      }
+
+      function getFilteredPhases() {
+        const phases = (state.data.phases || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+        return phases.filter((p) => {
+          if (state.statusFilter !== "all" && p.status !== state.statusFilter) return false;
+          if (state.search.trim()) {
+            const q = state.search.trim().toLowerCase();
+            const hay = [p.id, p.title, p.kind, p.evidence, p.humanNote, p.rollbackTrigger, (p.checks || []).map((c) => c.label).join(" ")].join(" ").toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderPhaseRowsOnly() {
+        const host = $("phase-rows-host");
+        if (!host) return;
+        host.className = "rows-host " + (state.density === "compact" ? "compact" : "");
+        const items = getFilteredPhases();
+        if (!items.length) { host.innerHTML = `<div style="padding:32px;text-align:center;color:var(--faint);">No phases match current filter.</div>`; return; }
+        if (!state.focusedId || !items.some((x) => x.id === state.focusedId)) state.focusedId = items[0].id;
+        host.innerHTML = items.map((p) => {
+          const sm = statusMeta(p.status);
+          const doneChks = (p.checks || []).filter((c) => c.done).length;
+          const totChks = (p.checks || []).length;
+          return `
+            <div class="phase-row ${state.focusedId === p.id ? "focused" : ""}" data-focus-phase="${esc(p.id)}">
+              <input type="checkbox" class="chk phase-chk" data-id="${esc(p.id)}" ${state.selected.has(p.id) ? "checked" : ""} />
+              <span class="dot ${sm.dot}"></span>
+              <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--faint);">${esc(p.order || "")}·${esc(p.kind || p.id)}</span>
+              <div style="min-width:0;">
+                <div style="font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(p.title)}</div>
+                <div style="font-size:11.5px;color:var(--faint);">${doneChks}/${totChks} checks · soak ${Number(p.soakElapsedHours || 0)}h/${Number(p.soakTargetHours || 0)}h</div>
+              </div>
+              <span class="pill ${sm.cls}">${esc(sm.label)}</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderPhaseInspector() {
+        const host = $("phase-inspector-host");
+        if (!host) return;
+        const phases = (state.data.phases || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+        const p = phases.find((x) => x.id === state.focusedId) || phases[0];
+        if (!p) { host.innerHTML = `<div style="color:var(--faint);">Select a phase to inspect.</div>`; return; }
+        const queued = state.selected.has(p.id);
+        const targetH = Math.max(1, Number(p.soakTargetHours || 0));
+        const elapsedH = Math.max(0, Number(p.soakElapsedHours || 0));
+        const soakPct = Math.min(100, Math.round((elapsedH / targetH) * 100));
+        const envs = p.envs || { dev: "pending", stg: "pending", prod: "pending" };
+        const checks = p.checks || [];
+        const doneCount = checks.filter((c) => c.done).length;
+
+        host.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span class="pill pill-mono">Phase ${esc(p.order || "")}</span>
+              <span class="pill pill-accent">${esc(p.kind || p.id)}</span>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <select class="select" id="insp-phase-status" style="padding:3px 8px;font-size:12px;">
+                ${["done","active","pending","blocked"].map((s) => `<option value="${s}" ${p.status === s ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+              <button class="btn btn-sm ${queued ? "btn-accent" : ""}" data-toggle-queue="${esc(p.id)}">${queued ? "✓ Queued" : "+ Queue"}</button>
+            </div>
+          </div>
+
+          <h2 style="margin:10px 0 4px;font-size:15.5px;line-height:1.35;">${esc(p.title)}</h2>
+
+          <div class="insp-block">
+            <div class="insp-lbl">Environment Status (dev / stg / prod)</div>
+            <div class="env-grid">
+              ${["dev","stg","prod"].map((env) => {
+                const st = envs[env] || "pending";
+                const em = statusMeta(st);
+                return `
+                  <div class="env-box">
+                    <div style="display:flex;align-items:center;gap:5px;">
+                      <span class="dot ${em.dot}"></span>
+                      <span style="font-family:var(--font-mono);font-size:11.5px;font-weight:650;text-transform:uppercase;">${env}</span>
+                    </div>
+                    <select class="select" data-env-phase="${esc(p.id)}" data-env-key="${env}" style="padding:2px 5px;font-size:11px;">
+                      ${["done","active","pending","blocked"].map((s) => `<option value="${s}" ${st === s ? "selected" : ""}>${s}</option>`).join("")}
+                    </select>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <div class="insp-block">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span class="insp-lbl" style="margin:0;">Soak Progress</span>
+              <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;">${elapsedH}h / ${Number(p.soakTargetHours || 0)}h (${soakPct}%)</span>
+            </div>
+            <div class="soak-bar"><div class="soak-fill ${soakPct >= 100 ? "done" : ""}" style="width:${soakPct}%;"></div></div>
+            <div style="display:flex;align-items:center;gap:6px;margin-top:8px;">
+              <span style="font-size:11.5px;color:var(--muted);">Elapsed hrs:</span>
+              <input type="number" min="0" step="1" id="insp-soak-elapsed" class="input" style="width:76px;padding:3px 7px;" value="${elapsedH}" />
+              <button type="button" class="btn btn-sm" id="btn-soak-plus4">+4h</button>
+              <button type="button" class="btn btn-sm" id="btn-soak-complete">Mark Soak Done</button>
+            </div>
+          </div>
+
+          <div class="insp-block">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span class="insp-lbl" style="margin:0;">Verification Checks (${doneCount}/${checks.length})</span>
+              <button type="button" class="btn btn-sm" data-queue-execute="${esc(p.id)}">▶ Execute Prompt</button>
+            </div>
+            <div style="display:grid;gap:6px;">
+              ${checks.map((c) => `
+                <label class="check-item ${c.done ? "done" : ""}">
+                  <input type="checkbox" class="chk phase-check-toggle" data-phase-id="${esc(p.id)}" data-check-id="${esc(c.id)}" ${c.done ? "checked" : ""} />
+                  <div style="min-width:0;flex:1;">
+                    <div class="check-lbl" style="font-size:12.5px;font-weight:500;">${esc(c.label)}</div>
+                    <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--faint);">${esc(c.id)}</div>
+                  </div>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="insp-block">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+              <span class="insp-lbl" style="margin:0;">Rollback Trigger</span>
+              <button type="button" class="btn btn-sm" data-queue-rollback="${esc(p.id)}">↩ Queue Rollback Drill</button>
+            </div>
+            <div class="pill pill-amber" style="white-space:normal;display:block;padding:7px 9px;line-height:1.4;">${esc(p.rollbackTrigger || "Not specified")}</div>
+          </div>
+
+          <div class="insp-block">
+            <div class="insp-lbl">Evidence &amp; Telemetry Log (auto-saved)</div>
+            <textarea id="insp-evidence" class="textarea" style="width:100%;min-height:60px;" placeholder="Paste verification query counts, p99 latency, or migration logs…">${esc(p.evidence || "")}</textarea>
+          </div>
+
+          <div class="insp-block">
+            <div class="insp-lbl">Operator Note (auto-saved)</div>
+            <textarea id="insp-human-note" class="textarea" style="width:100%;min-height:54px;" placeholder="Add cutover timing or handoff constraint…">${esc(p.humanNote || "")}</textarea>
+          </div>
+        `;
+
+        $("insp-phase-status").onchange = (e) => {
+          p.status = e.target.value;
+          markDirty(true); renderCounts(); renderPhaseRowsOnly(); syncPromptOutput();
+        };
+        $("insp-soak-elapsed").oninput = (e) => {
+          p.soakElapsedHours = Math.max(0, Number(e.target.value) || 0);
+          markDirty(true); renderPhaseRowsOnly(); renderPhaseInspector(); syncPromptOutput();
+        };
+        $("btn-soak-plus4").onclick = () => {
+          p.soakElapsedHours = Number(p.soakElapsedHours || 0) + 4;
+          markDirty(true); renderPhaseRowsOnly(); renderPhaseInspector(); syncPromptOutput();
+        };
+        $("btn-soak-complete").onclick = () => {
+          p.soakElapsedHours = Number(p.soakTargetHours || p.soakElapsedHours || 0);
+          markDirty(true); renderPhaseRowsOnly(); renderPhaseInspector(); syncPromptOutput();
+          toast(`${p.id} soak target reached`);
+        };
+        $("insp-evidence").oninput = (e) => { p.evidence = e.target.value; markDirty(true); syncPromptOutput(); };
+        $("insp-human-note").oninput = (e) => { p.humanNote = e.target.value; markDirty(true); syncPromptOutput(); };
+      }
+
+      function renderMain() {
+        const d = state.data;
+        const host = $("main-host");
+        host.classList.toggle("full-bleed", state.tab === "phases");
+        const m = computeMetrics();
+
+        if (state.tab === "overview") {
+          $("view-title").textContent = "Overview";
+          const curPh = m.activePhase;
+          const curTitle = curPh ? `Phase ${curPh.order} · ${curPh.kind}` : "—";
+          const donePhases = m.phases.filter((p) => p.status === "done").length;
+
+          host.innerHTML = `
+            <div class="metric-strip">
+              <div class="metric-cell">
+                <div class="metric-lbl">Current Phase</div>
+                <div class="metric-val" style="color:var(--accent);">${esc(curTitle)}</div>
+                <div class="metric-sub">${donePhases} of ${m.phases.length} phases complete</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-lbl">Prod Parity %</div>
+                <div class="metric-val" style="color:${m.driftCount ? "var(--amber)" : "var(--green)"};">${m.parityPct}%</div>
+                <div class="metric-sub">${m.syncedCount} of ${m.parity.length} items synced</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-lbl">Soak Progress</div>
+                <div class="metric-val">${m.soakPct}%</div>
+                <div class="metric-sub">${m.totalElapsed}h / ${m.totalTarget}h across phases</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-lbl">Active Blockers</div>
+                <div class="metric-val" style="color:${m.blockers ? "var(--red)" : "var(--green)"};">${m.blockers}</div>
+                <div class="metric-sub">${m.blockedPhases} blocked phase · ${m.driftCount} parity drift</div>
+              </div>
+            </div>
+
+            <div class="panel panel-pad" style="margin-bottom:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+                <div>
+                  <h2 style="margin:0;font-size:15.5px;">5-Stage Cutover Pipeline</h2>
+                  <div style="font-size:12px;color:var(--muted);">Click any stage to open its checks, soak telemetry, and environment status in Phases.</div>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm" id="btn-ov-phases">Inspect Phases →</button>
+                  <button class="btn btn-accent btn-sm" id="btn-ov-preflight">✦ Run Pre-Flight Check</button>
+                </div>
+              </div>
+              <div class="stepper">
+                ${m.phases.map((p) => {
+                  const sm = statusMeta(p.status);
+                  const chks = p.checks || [];
+                  const doneChks = chks.filter((c) => c.done).length;
+                  const cls = p.status === "active" ? "is-active" : p.status === "done" ? "is-done" : p.status === "blocked" ? "is-blocked" : "";
+                  return `
+                    <button type="button" class="step-card ${cls}" data-jump-phase="${esc(p.id)}">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+                        <span style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--faint);">0${esc(p.order)} · ${esc(p.kind)}</span>
+                        <span class="pill ${sm.cls}">${esc(sm.label)}</span>
+                      </div>
+                      <div style="font-weight:650;font-size:12.5px;line-height:1.3;margin-bottom:8px;">${esc(p.title.replace(/^Phase \d+:\s*/i, ""))}</div>
+                      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-family:var(--font-mono);">
+                        <span>${doneChks}/${chks.length} checks</span>
+                        <span>${Number(p.soakElapsedHours || 0)}h/${Number(p.soakTargetHours || 0)}h</span>
+                      </div>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="panel panel-pad">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <span style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--faint);">Pending Checks &amp; Parity Drift</span>
+                  <button class="btn btn-sm" id="btn-ov-parity">View Parity →</button>
+                </div>
+                <div style="display:grid;gap:7px;">
+                  ${m.parity.filter((x) => x.status !== "synced").map((x) => {
+                    const sm = statusMeta(x.status);
+                    return `
+                      <div style="padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);display:flex;justify-content:space-between;gap:8px;align-items:center;">
+                        <div style="min-width:0;">
+                          <div style="font-weight:600;font-size:12.5px;">${esc(x.id)} · ${esc(x.item)}</div>
+                          <div style="font-size:11.5px;color:var(--muted);">${esc(x.note)}</div>
+                        </div>
+                        <span class="pill ${sm.cls}">${esc(x.status)}</span>
+                      </div>
+                    `;
+                  }).join("") || `<div style="color:var(--green);">All environment parity checks synced!</div>`}
+                </div>
+              </div>
+              <div class="panel panel-pad">
+                <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--faint);margin-bottom:8px;">Safety Guardrails (${(d.guardrails || []).length})</div>
+                <div style="display:grid;gap:7px;">
+                  ${(d.guardrails || []).map((g) => `
+                    <div style="padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);">
+                      <div style="display:flex;gap:6px;align-items:center;margin-bottom:2px;">
+                        <span class="pill pill-mono">${esc(g.id)}</span>
+                        <span class="pill pill-accent">${esc(g.area)}</span>
+                      </div>
+                      <div style="font-size:12.5px;font-weight:550;">${esc(g.rule)}</div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+          `;
+          $("btn-ov-phases").onclick = () => setTab("phases");
+          $("btn-ov-parity").onclick = () => setTab("parity");
+          $("btn-ov-preflight").onclick = () => { state.promptMode = "preflight-check"; openStudio(true); };
+        } else if (state.tab === "phases") {
+          $("view-title").textContent = "Phases";
+          host.innerHTML = `
+            <div class="split-layout">
+              <div class="split-master">
+                <div class="status-tabs" id="phase-pills">
+                  ${[["all","All"],["active","Active"],["done","Done"],["pending","Pending"],["blocked","Blocked"]].map(([k,l]) => `<button class="seg-tab ${state.statusFilter === k ? "active" : ""}" data-status="${k}">${l}</button>`).join("")}
+                </div>
+                <div class="filter-strip">
+                  <input id="phase-search" class="input" style="flex:1;min-width:180px;" placeholder="Filter phases, checks, or evidence…" value="${esc(state.search)}" />
+                  <button class="btn btn-sm" id="btn-density">Density: ${state.density === "compact" ? "Compact" : "Comfortable"}</button>
+                </div>
+                <div class="rows-host" id="phase-rows-host"></div>
+              </div>
+              <aside class="inspector" id="phase-inspector-host"></aside>
+            </div>
+          `;
+          renderPhaseRowsOnly();
+          renderPhaseInspector();
+          $("phase-search").oninput = (e) => { state.search = e.target.value; renderPhaseRowsOnly(); renderPhaseInspector(); };
+          $("btn-density").onclick = (e) => { state._densityTouched = true; state.density = state.density === "compact" ? "comfortable" : "compact"; e.target.textContent = "Density: " + (state.density === "compact" ? "Compact" : "Comfortable"); renderPhaseRowsOnly(); };
+          $("phase-pills").onclick = (e) => { const b = e.target.closest("[data-status]"); if (!b) return; state.statusFilter = b.dataset.status; $("phase-pills").querySelectorAll("[data-status]").forEach((x) => x.classList.toggle("active", x === b)); renderPhaseRowsOnly(); renderPhaseInspector(); };
+        } else if (state.tab === "parity") {
+          $("view-title").textContent = "Environment Parity Matrix";
+          host.innerHTML = `
+            <div class="panel" style="overflow:hidden;">
+              <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <div>
+                  <h2 style="margin:0;font-size:15.5px;">Dev / Staging / Prod Parity Matrix</h2>
+                  <div style="font-size:12px;color:var(--muted);">Toggle item parity inline or queue drifted items for pre-flight verification.</div>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm" id="btn-queue-drifts">Queue Drifts</button>
+                  <button class="btn btn-accent btn-sm" id="btn-parity-preflight">✦ Pre-Flight Check</button>
+                </div>
+              </div>
+              <div style="overflow-x:auto;">
+                <table class="parity-table">
+                  <thead>
+                    <tr>
+                      <th style="width:36px;"></th>
+                      <th>ID &amp; Component</th>
+                      <th>Dev</th>
+                      <th>Staging</th>
+                      <th>Prod</th>
+                      <th>Status</th>
+                      <th>Verification Note</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${m.parity.map((row) => {
+                      const sm = statusMeta(row.status);
+                      return `
+                        <tr>
+                          <td><input type="checkbox" class="chk parity-chk" data-id="${esc(row.id)}" ${state.selected.has(row.id) ? "checked" : ""} /></td>
+                          <td>
+                            <div style="font-family:var(--font-mono);font-size:11px;color:var(--faint);">${esc(row.id)}</div>
+                            <div style="font-weight:600;">${esc(row.item)}</div>
+                          </td>
+                          <td><span class="pill pill-mono">${esc(row.dev)}</span></td>
+                          <td><span class="pill pill-mono">${esc(row.stg)}</span></td>
+                          <td><span class="pill pill-mono">${esc(row.prod)}</span></td>
+                          <td>
+                            <select class="select" data-parity-status="${esc(row.id)}" style="padding:3px 7px;font-size:12px;">
+                              ${["synced","drift","pending"].map((s) => `<option value="${s}" ${row.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                            </select>
+                            <span class="dot ${sm.dot}" style="margin-left:6px;"></span>
+                          </td>
+                          <td style="color:var(--muted);max-width:340px;">${esc(row.note)}</td>
+                        </tr>
+                      `;
+                    }).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+          $("btn-queue-drifts").onclick = () => {
+            const drifts = m.parity.filter((r) => r.status !== "synced");
+            if (!drifts.length) { toast("No parity drifts to queue"); return; }
+            drifts.forEach((r) => state.selected.add(r.id));
+            renderMain(); renderSelectionUI();
+            toast(`Queued ${drifts.length} parity item(s)`);
+          };
+          $("btn-parity-preflight").onclick = () => { state.promptMode = "preflight-check"; openStudio(true); };
+        } else if (state.tab === "rollback") {
+          $("view-title").textContent = "Rollback Drills";
+          host.innerHTML = `
+            <div class="panel panel-pad" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+              <div>
+                <h2 style="margin:0;font-size:15.5px;">Phase Rollback Triggers &amp; Verification Drills</h2>
+                <div style="font-size:12.5px;color:var(--muted);">Every migration phase keeps an explicit trigger threshold and single-step revert commands.</div>
+              </div>
+              <button class="btn btn-accent btn-sm" id="btn-full-rollback-drill">↩ Queue Rollback Drill</button>
+            </div>
+            <div style="display:grid;gap:12px;">
+              ${m.phases.map((p) => {
+                const sm = statusMeta(p.status);
+                const cmds = ROLLBACK_CMDS[p.kind] || ROLLBACK_CMDS[p.id] || [`# Verify rollback state for ${p.id}`];
+                return `
+                  <div class="panel panel-pad" style="border-left:3px solid ${p.status === "blocked" ? "var(--red)" : p.status === "active" ? "var(--accent)" : "var(--amber)"};">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                        <span class="pill pill-mono">Phase ${esc(p.order)} · ${esc(p.kind)}</span>
+                        <span class="pill ${sm.cls}">${esc(p.status)}</span>
+                        <strong>${esc(p.title)}</strong>
+                      </div>
+                      <button class="btn btn-sm" data-queue-rollback="${esc(p.id)}">↩ Queue Rollback Drill</button>
+                    </div>
+                    <div style="font-size:12.5px;margin-bottom:8px;">
+                      <span style="font-weight:650;color:var(--amber);">Trigger:</span> ${esc(p.rollbackTrigger)}
+                    </div>
+                    <div class="insp-lbl">Verification &amp; Revert Commands</div>
+                    <pre class="code-box" style="margin:0;">${esc(cmds.join("\n"))}</pre>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `;
+          $("btn-full-rollback-drill").onclick = () => {
+            const active = m.activePhase;
+            if (active) state.selected.add(active.id);
+            state.promptMode = "rollback-plan";
+            openStudio(true);
+          };
+        } else if (state.tab === "schema") {
+          $("view-title").textContent = "Schema & Theme";
+          const ui = mergedUi();
+          const valCmd = `node -e 'const fs=require("fs"),r=fs.readFileSync("rollout-tracker.js","utf8"); JSON.parse(r.replace(/^\\s*\\(window\\.__AGENT_SLATES__\\s*\\|\\|=\\s*\\{\\}\\)\\[[^\\]]+\\]\\s*=\\s*/,"").replace(/;\\s*$/,"")); console.log("rollout-tracker.js valid");'`;
+          host.innerHTML = `
+            <div class="panel panel-pad" style="margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+                <div>
+                  <h2 style="margin:0;font-size:15.5px;">Theme &amp; Identity Customizer (<code>project.ui</code>)</h2>
+                  <p style="margin:3px 0 0;font-size:12.5px;color:var(--muted);">Customize colors, tint, default mode, and density per runbook.</p>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm" id="btn-copy-ui-json">Copy project.ui JSON</button>
+                  <button class="btn btn-accent btn-sm" id="btn-save-ui-js">💾 Save rollout-tracker.js</button>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;" id="ui-presets">
+                ${UI_PRESETS.map((p, idx) => `<button class="btn btn-sm" data-ui-preset="${idx}">${esc(p.name)}</button>`).join("")}
+              </div>
+              <div class="customizer-grid" style="margin-bottom:12px;">
+                <div><div class="insp-lbl">Title</div><input id="ui-title" class="input" style="width:100%;" value="${esc(ui.title || d.project.name || "")}" /></div>
+                <div><div class="insp-lbl">Browser Tab</div><input id="ui-tab" class="input" style="width:100%;" value="${esc(ui.browserTabTitle || "")}" /></div>
+                <div><div class="insp-lbl">Badge</div><input id="ui-badge" class="input" style="width:100%;" maxlength="3" value="${esc(ui.badgeText || "")}" /></div>
+                <div><div class="insp-lbl">Surface Tint</div><select id="ui-tint" class="select" style="width:100%;">${["neutral","warm","cool","obsidian"].map((v) => `<option value="${v}" ${(ui.surfaceTint || "cool") === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+                <div><div class="insp-lbl">Default Mode</div><select id="ui-mode" class="select" style="width:100%;">${["system","light","dark"].map((v) => `<option value="${v}" ${(ui.defaultMode || "light") === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+                <div><div class="insp-lbl">Density</div><select id="ui-density" class="select" style="width:100%;">${["comfortable","compact"].map((v) => `<option value="${v}" ${(ui.density || "comfortable") === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+                <div><div class="insp-lbl">Accent Color</div><input id="ui-accent" type="color" class="input" style="width:100%;height:34px;padding:2px;" value="${esc(/^#[0-9a-f]{6}$/i.test(ui.accentColor || ui.headerAccent || "") ? (ui.accentColor || ui.headerAccent) : "#0284c7")}" /></div>
+                <div><div class="insp-lbl">Sidebar Color</div><div style="display:flex;gap:5px;"><input id="ui-sidebar" type="color" class="input" style="flex:1;height:34px;padding:2px;" value="${esc(/^#[0-9a-f]{6}$/i.test(ui.sidebarColor || ui.headerColor || "") ? (ui.sidebarColor || ui.headerColor) : "#0c1a27")}" /><button class="btn btn-sm" id="btn-sb-neutral">Neutral</button></div></div>
+              </div>
+              <pre class="code-box" id="ui-json-preview"></pre>
+            </div>
+            <div class="panel panel-pad" style="margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                <div><h2 style="margin:0;font-size:15.5px;">Manifest (Spec v${esc(MANIFEST.specVersion)})</h2><div style="font-size:12px;color:var(--muted);">Activation: <code>${esc(MANIFEST.activation)}</code></div></div>
+                <button class="btn btn-sm" id="btn-schema-install">Copy Install Prompt</button>
+              </div>
+              <pre class="code-box">${esc(JSON.stringify(MANIFEST, null, 2))}</pre>
+            </div>
+            <div class="panel panel-pad"><h2 style="margin:0 0 6px;font-size:15.5px;">Validation One-Liner</h2><pre class="code-box">${esc(valCmd)}</pre></div>
+          `;
+          const syncUiPreview = () => { const p = state.data.project = state.data.project || {}; p.ui = p.ui || {}; $("ui-json-preview").textContent = JSON.stringify({ ui: p.ui }, null, 2); };
+          syncUiPreview();
+          const setUiKey = (key, val, overrideMode) => {
+            state.data.project = state.data.project || {}; state.data.project.ui = state.data.project.ui || {};
+            state.data.project.ui[key] = val;
+            if (key === "accentColor") { state.data.project.ui.headerAccent = val; state.data.project.ui.faviconColor = val; }
+            if (key === "sidebarColor") state.data.project.ui.headerColor = val;
+            markDirty(true); applyBranding(overrideMode); syncUiPreview();
+          };
+          $("ui-title").oninput = (e) => setUiKey("title", e.target.value);
+          $("ui-tab").oninput = (e) => setUiKey("browserTabTitle", e.target.value);
+          $("ui-badge").oninput = (e) => setUiKey("badgeText", e.target.value);
+          $("ui-tint").onchange = (e) => setUiKey("surfaceTint", e.target.value);
+          $("ui-mode").onchange = (e) => setUiKey("defaultMode", e.target.value, e.target.value);
+          $("ui-density").onchange = (e) => { state._densityTouched = false; setUiKey("density", e.target.value); };
+          $("ui-accent").oninput = (e) => setUiKey("accentColor", e.target.value);
+          $("ui-sidebar").oninput = (e) => setUiKey("sidebarColor", e.target.value);
+          $("btn-sb-neutral").onclick = () => setUiKey("sidebarColor", "");
+          $("ui-presets").onclick = (e) => {
+            const b = e.target.closest("[data-ui-preset]"); if (!b) return;
+            const p = UI_PRESETS[Number(b.dataset.uiPreset)]; if (!p) return;
+            const cur = (state.data.project = state.data.project || {}).ui = state.data.project.ui || {};
+            Object.assign(cur, { accentColor: p.accentColor, headerAccent: p.accentColor, faviconColor: p.accentColor, sidebarColor: p.sidebarColor, headerColor: p.sidebarColor, surfaceTint: p.surfaceTint, defaultMode: p.defaultMode });
+            markDirty(true); applyBranding(p.defaultMode); renderMain();
+          };
+          $("btn-copy-ui-json").onclick = () => copyText($("ui-json-preview").textContent, "project.ui JSON copied");
+          $("btn-save-ui-js").onclick = saveSlateJs;
+          $("btn-schema-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+        }
+      }
+
+      function buildInstallPrompt() {
+        return `Read \`rollout-tracker.html\` (\`<script id="llm-install-instructions">\`) and follow \`## INSTALL\` completely for this repo: inspect migrations, feature flags, and env parity, create \`rollout-tracker.js\`, patch \`AGENTS.md\`, validate JSON, and return a clickable \`file://\` link.`;
+      }
+
+      function compilePrompt() {
+        const d = state.data;
+        const phases = (d.phases || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+        const parity = d.envParity || [];
+        const selPhases = state.selected.size ? phases.filter((x) => state.selected.has(x.id)) : phases;
+        const selParity = state.selected.size ? parity.filter((x) => state.selected.has(x.id)) : parity;
+        const lines = [];
+
+        if (state.promptMode === "chat-app") {
+          lines.push(`# ${(d.project && d.project.name) || "Rollout Runbook"} — ChatGPT / Claude Desktop`, "");
+          lines.push("Review the migration phases and dev/stg/prod parity state below. I am using a browser app without filesystem access.");
+          lines.push("1. Give a brief plain-English readiness verdict and highlight any blockers or drift.");
+          lines.push("2. End with ONE fenced `json` code block containing updated `phases` and/or `envParity` (preserving `id`s) so I can click **Paste AI Reply**.");
+          if (state.extraNote.trim()) lines.push("", "## Notes", state.extraNote.trim());
+          lines.push("", "## Rollout Snapshot (JSON)", "```json", JSON.stringify({ phases: selPhases, envParity: selParity }, null, 2), "```");
+          return lines.join("\n");
+        }
+
+        if (state.promptMode === "preflight-check") {
+          lines.push(`# Migration Pre-Flight Readiness Check — ${(d.project && d.project.name) || "Rollout"}`, "", `Workspace root: \`${(d.project && d.project.workspaceRoot) || "."}\``, `Runbook ledger: \`rollout-tracker.js\``, "", "## Instructions");
+          lines.push("1. Audit every active/pending phase check, soak progress, and dev/stg/prod parity drift below.");
+          lines.push("2. Verify lock timeouts, backfill throttling, and rollback triggers in the codebase before advancing cutover.");
+          lines.push("3. Return a GO / NO-GO checklist and update `rollout-tracker.js` with concrete evidence.");
+        } else if (state.promptMode === "execute-phase") {
+          lines.push(`# Execute Migration Phase — ${(d.project && d.project.name) || "Rollout"}`, "", `Workspace root: \`${(d.project && d.project.workspaceRoot) || "."}\``, `Runbook ledger: \`rollout-tracker.js\``, "", "## Instructions");
+          lines.push("1. Execute the unchecked steps for the targeted phase(s) in strict order, verifying zero lock contention or parity drift.");
+          lines.push("2. Record exact query outputs, latency metrics, and completed checks back into `rollout-tracker.js`.");
+        } else if (state.promptMode === "rollback-plan") {
+          lines.push(`# Rollback Drill & Verification Plan — ${(d.project && d.project.name) || "Rollout"}`, "", `Workspace root: \`${(d.project && d.project.workspaceRoot) || "."}\``, "", "## Protocol");
+          lines.push("1. Validate every rollback trigger threshold and test the revert commands in staging (or dry-run) without data loss.");
+          lines.push("2. Confirm post-revert row integrity, reverse-sync lag, and alerting; log drill evidence in `rollout-tracker.js`.");
+        } else {
+          lines.push(`# Single-Agent Cutover Run — ${(d.project && d.project.name) || "Rollout"}`, "", `Workspace root: \`${(d.project && d.project.workspaceRoot) || "."}\``, "", "## Protocol");
+          lines.push("Work through the queued rollout phases and parity items below, run verification tests, and update `rollout-tracker.js`.");
+        }
+
+        if (state.extraNote.trim()) lines.push("", "## Constraints from Operator", state.extraNote.trim());
+        lines.push("", `## Phases (${selPhases.length})`);
+        selPhases.forEach((p) => {
+          const envs = p.envs || {};
+          lines.push("", `### Phase ${p.order || ""}: ${p.title} (${p.id})`);
+          lines.push(`- **Status:** ${p.status} | **Envs:** dev=${envs.dev || "pending"}, stg=${envs.stg || "pending"}, prod=${envs.prod || "pending"}`);
+          lines.push(`- **Soak:** ${Number(p.soakElapsedHours || 0)}h / ${Number(p.soakTargetHours || 0)}h`);
+          lines.push(`- **Rollback Trigger:** ${p.rollbackTrigger || "—"}`);
+          (p.checks || []).forEach((c) => lines.push(`  - [${c.done ? "x" : " "}] ${c.id}: ${c.label}`));
+          if (p.evidence) lines.push(`- **Evidence:** ${p.evidence}`);
+          if (p.humanNote) lines.push(`- **Operator Note:** ${p.humanNote}`);
+        });
+
+        if (state.includeGuardrails) {
+          if (selParity.length) {
+            lines.push("", `## Environment Parity (${selParity.length})`);
+            selParity.forEach((r) => lines.push(`- **${r.id} [${r.status}]:** ${r.item} (dev=${r.dev}, stg=${r.stg}, prod=${r.prod}) — ${r.note}`));
+          }
+          if ((d.guardrails || []).length) {
+            lines.push("", "## Safety Guardrails (Do Not Violate)");
+            d.guardrails.forEach((g) => lines.push(`- **${g.id} [${g.area}]:** ${g.rule}`));
+          }
+        }
+        return lines.join("\n");
+      }
+
+      function syncPromptOutput() {
+        const text = compilePrompt();
+        $("prompt-output").value = text;
+        $("prompt-stats").textContent = `${state.selected.size ? state.selected.size + " queued" : "All phases"} · ${text.length.toLocaleString()} chars`;
+      }
+
+      function renderSelectionUI() {
+        const ids = Array.from(state.selected);
+        $("studio-count").textContent = ids.length ? `${ids.length} queued` : "0";
+        $("selection-bar").classList.toggle("visible", ids.length > 0 && !state.studioOpen);
+        $("sel-summary").textContent = `${ids.length} queued`;
+        $("sel-chips").innerHTML = ids.length
+          ? ids.map((id) => `<span class="q-chip">${esc(id)} <button type="button" data-unqueue="${esc(id)}">×</button></span>`).join("")
+          : `<span style="font-size:12px;color:var(--faint);">All phases included by default, or check specific phases/parity items.</span>`;
+        syncPromptOutput();
+      }
+
+      function openStudio(open) {
+        state.studioOpen = open;
+        $("studio-backdrop").classList.toggle("open", open);
+        $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x.dataset.mode === state.promptMode));
+        renderSelectionUI();
+      }
+
+      function openPasteModal() {
+        $("paste-input").value = ""; state.parsedPaste = null;
+        $("paste-preview").textContent = "Waiting for JSON…"; $("paste-preview").className = "pill";
+        $("btn-apply-paste").disabled = true; $("paste-modal").classList.add("open");
+        setTimeout(() => $("paste-input").focus(), 20);
+      }
+
+      function renderCmdResults(q) {
+        const d = state.data; const term = String(q || "").trim().toLowerCase();
+        const entries = [
+          { label: "Action: Run Pre-Flight Check", kind: "action", act: "preflight" },
+          { label: "Action: Compile Rollback Drill Plan", kind: "action", act: "rollback" },
+          { label: "Action: Paste AI Reply (ChatGPT / Claude)", kind: "action", act: "paste" },
+          { label: "Action: Save rollout-tracker.js", kind: "action", act: "save" },
+          { label: "Action: Toggle Theme", kind: "action", act: "theme" },
+          { label: "Action: Start Help Tour (?)", kind: "action", act: "tour" }
+        ];
+        (d.phases || []).forEach((p) => entries.push({ label: `Phase ${p.order || ""} (${p.id}) — ${p.title}`, kind: "phase", id: p.id }));
+        (d.envParity || []).forEach((r) => entries.push({ label: `${r.id} [${r.status}] — ${r.item}`, kind: "parity", id: r.id }));
+        const list = term ? entries.filter((x) => x.label.toLowerCase().includes(term)) : entries.slice(0, 12);
+        $("cmd-results").innerHTML = list.slice(0, 12).map((x) => `
+          <div class="cmd-item" data-cmd-kind="${esc(x.kind)}" data-cmd-id="${esc(x.id || "")}" data-cmd-act="${esc(x.act || "")}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.label)}</span>
+            <span class="pill">${esc(x.kind)}</span>
+          </div>
+        `).join("") || `<div style="padding:14px;color:var(--faint);">No matches</div>`;
+      }
+      function openCmd() { renderCmdResults(""); $("cmd-modal").classList.add("open"); $("cmd-input").value = ""; setTimeout(() => $("cmd-input").focus(), 20); }
+
+      function renderAll() {
+        $("demo-banner").classList.toggle("visible", state.isDemo);
+        applyBranding();
+        renderCounts();
+        renderMain();
+        renderSelectionUI();
+      }
+
+      document.addEventListener("click", (e) => {
+        const nav = e.target.closest(".nav-btn[data-tab]"); if (nav) { setTab(nav.dataset.tab); return; }
+        if (e.target.matches(".phase-chk") || e.target.matches(".parity-chk")) {
+          e.stopPropagation();
+          const id = e.target.dataset.id;
+          if (e.target.checked) state.selected.add(id); else state.selected.delete(id);
+          renderSelectionUI();
+          if (state.tab === "phases") renderPhaseInspector();
+          return;
+        }
+        const focusRow = e.target.closest("[data-focus-phase]");
+        if (focusRow && !e.target.closest("input, button")) {
+          state.focusedId = focusRow.getAttribute("data-focus-phase");
+          document.querySelectorAll(".phase-row").forEach((r) => r.classList.toggle("focused", r === focusRow));
+          renderPhaseInspector();
+          return;
+        }
+        const jumpPhase = e.target.closest("[data-jump-phase]");
+        if (jumpPhase) { state.focusedId = jumpPhase.getAttribute("data-jump-phase"); state.statusFilter = "all"; setTab("phases"); return; }
+        const tq = e.target.closest("[data-toggle-queue]");
+        if (tq) {
+          const id = tq.getAttribute("data-toggle-queue");
+          if (state.selected.has(id)) state.selected.delete(id); else state.selected.add(id);
+          renderSelectionUI(); renderPhaseRowsOnly(); renderPhaseInspector();
+          return;
+        }
+        const unq = e.target.closest("[data-unqueue]");
+        if (unq) {
+          state.selected.delete(unq.getAttribute("data-unqueue"));
+          renderSelectionUI();
+          if (state.tab === "phases") { renderPhaseRowsOnly(); renderPhaseInspector(); }
+          else if (state.tab === "parity") renderMain();
+          return;
+        }
+        const qExec = e.target.closest("[data-queue-execute]");
+        if (qExec) {
+          const id = qExec.getAttribute("data-queue-execute");
+          state.selected.add(id);
+          state.promptMode = "execute-phase";
+          openStudio(true);
+          return;
+        }
+        const qRoll = e.target.closest("[data-queue-rollback]");
+        if (qRoll) {
+          const id = qRoll.getAttribute("data-queue-rollback");
+          state.selected.add(id);
+          state.promptMode = "rollback-plan";
+          openStudio(true);
+          return;
+        }
+        const cmd = e.target.closest(".cmd-item");
+        if (cmd) {
+          $("cmd-modal").classList.remove("open");
+          const kind = cmd.dataset.cmdKind;
+          if (kind === "action") {
+            if (cmd.dataset.cmdAct === "preflight") { state.promptMode = "preflight-check"; openStudio(true); }
+            else if (cmd.dataset.cmdAct === "rollback") { state.promptMode = "rollback-plan"; openStudio(true); }
+            else if (cmd.dataset.cmdAct === "paste") openPasteModal();
+            else if (cmd.dataset.cmdAct === "save") saveSlateJs();
+            else if (cmd.dataset.cmdAct === "theme") $("btn-theme").click();
+            else if (cmd.dataset.cmdAct === "tour") startTour();
+          } else if (kind === "phase") { state.focusedId = cmd.dataset.cmdId; state.statusFilter = "all"; setTab("phases"); }
+          else if (kind === "parity") setTab("parity");
+        }
+      });
+
+      document.addEventListener("change", (e) => {
+        if (e.target.matches(".phase-check-toggle")) {
+          const pid = e.target.getAttribute("data-phase-id");
+          const cid = e.target.getAttribute("data-check-id");
+          const p = (state.data.phases || []).find((x) => x.id === pid);
+          const c = p && (p.checks || []).find((x) => x.id === cid);
+          if (c) {
+            c.done = e.target.checked;
+            markDirty(true); renderCounts(); renderPhaseRowsOnly(); renderPhaseInspector(); syncPromptOutput();
+          }
+        } else if (e.target.matches("[data-env-phase]")) {
+          const pid = e.target.getAttribute("data-env-phase");
+          const env = e.target.getAttribute("data-env-key");
+          const p = (state.data.phases || []).find((x) => x.id === pid);
+          if (p) {
+            p.envs = p.envs || {};
+            p.envs[env] = e.target.value;
+            markDirty(true); renderPhaseInspector(); syncPromptOutput();
+          }
+        } else if (e.target.matches("[data-parity-status]")) {
+          const id = e.target.getAttribute("data-parity-status");
+          const row = (state.data.envParity || []).find((x) => x.id === id);
+          if (row) {
+            row.status = e.target.value;
+            markDirty(true); renderCounts(); renderMain(); syncPromptOutput();
+          }
+        }
+      });
+
+      $("btn-theme").onclick = () => { const dark = document.documentElement.classList.toggle("dark"); try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, dark ? "dark" : "light"); } catch {} applyBranding(dark ? "dark" : "light"); };
+      $("btn-reload").onclick = () => { const s = document.createElement("script"); s.src = `./rollout-tracker.js?t=${Date.now()}`; s.onload = () => { loadInitialData(); renderAll(); toast("Reloaded"); }; s.onerror = () => toast("No ./rollout-tracker.js found (Demo)"); document.body.appendChild(s); };
+      $("btn-save-js").onclick = saveSlateJs;
+      $("btn-open-file").onclick = openSlateFile;
+      $("btn-reset-draft").onclick = () => { clearBrowserDraft(); loadInitialData(); renderAll(); toast("Draft cleared"); };
+      $("btn-copy-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      $("btn-export").onclick = () => { const blob = new Blob([JSON.stringify(state.data, null, 2) + "\n"], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "rollout-tracker.json"; a.click(); URL.revokeObjectURL(a.href); };
+      $("file-import").onchange = (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => loadFileText(r.result, f.name, null); r.readAsText(f); e.target.value = ""; };
+
+      $("btn-preflight-check").onclick = () => { state.promptMode = "preflight-check"; openStudio(true); };
+      $("btn-toggle-studio").onclick = () => openStudio(!state.studioOpen);
+      $("btn-open-studio-bar").onclick = () => openStudio(true);
+      $("btn-close-studio").onclick = () => openStudio(false);
+      $("studio-backdrop").onclick = (e) => { if (e.target === $("studio-backdrop")) openStudio(false); };
+      $("btn-clear-sel").onclick = $("btn-drawer-clear").onclick = () => {
+        state.selected.clear(); renderSelectionUI();
+        if (state.tab === "phases") { renderPhaseRowsOnly(); renderPhaseInspector(); }
+        else if (state.tab === "parity") renderMain();
+      };
+      $("prompt-modes").onclick = (e) => { const b = e.target.closest("[data-mode]"); if (!b) return; state.promptMode = b.dataset.mode; $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x === b)); syncPromptOutput(); };
+      $("chk-include-guardrails").onchange = (e) => { state.includeGuardrails = e.target.checked; syncPromptOutput(); };
+      $("prompt-extra").oninput = (e) => { state.extraNote = e.target.value; syncPromptOutput(); };
+      $("btn-select-prompt").onclick = () => $("prompt-output").select();
+      $("btn-copy-prompt").onclick = () => copyText($("prompt-output").value, "Prompt copied");
+
+      $("btn-paste-reply").onclick = $("btn-studio-paste").onclick = openPasteModal;
+      $("btn-close-paste").onclick = $("btn-cancel-paste").onclick = () => $("paste-modal").classList.remove("open");
+      $("paste-modal").onclick = (e) => { if (e.target === $("paste-modal")) $("paste-modal").classList.remove("open"); };
+      $("paste-input").oninput = (e) => {
+        const obj = extractJsonFromReply(e.target.value);
+        if (!obj) { state.parsedPaste = null; $("paste-preview").textContent = "No valid JSON object found yet…"; $("paste-preview").className = "pill pill-amber"; $("btn-apply-paste").disabled = true; return; }
+        const merged = mergeIncomingPatch(state.data, obj);
+        state.parsedPaste = merged; $("paste-preview").textContent = `Valid JSON detected · ${merged.summary}`; $("paste-preview").className = "pill pill-green"; $("btn-apply-paste").disabled = false;
+      };
+      $("btn-apply-paste").onclick = () => { if (!state.parsedPaste) return; state.data = state.parsedPaste.nextData; markDirty(true); $("paste-modal").classList.remove("open"); renderAll(); toast(`Applied (${state.parsedPaste.summary})`); };
+
+      $("btn-open-cmd").onclick = openCmd;
+      $("cmd-modal").onclick = (e) => { if (e.target === $("cmd-modal")) $("cmd-modal").classList.remove("open"); };
+      $("cmd-input").oninput = (e) => renderCmdResults(e.target.value);
+
+      const TOUR_STEPS = [
+        {
+          title: "Welcome to Rollout Runbook",
+          body: "An offline-safe cutover workspace for tracking zero-downtime migration phases, soak telemetry, dev/stg/prod parity, and rollback drills.",
+          tip: "Works with coding agents and standalone ChatGPT / Claude Desktop (? replays tour).",
+          target: null,
+          studio: false
+        },
+        {
+          title: "5-Stage Cutover Pipeline",
+          body: "Monitor Current Phase, Prod Parity %, Soak Progress, and Active Blockers at a glance, then jump directly into any stage of the pipeline.",
+          tip: "Click any stage card below the metrics to inspect its checks.",
+          tab: "overview",
+          target: ".metric-strip",
+          studio: false
+        },
+        {
+          title: "Verify Checks, Soak & Evidence",
+          body: "Toggle per-environment statuses (dev/stg/prod), advance soak hours, check off verification items, and record live telemetry evidence.",
+          tip: "Every edit auto-saves locally as a browser draft until you save rollout-tracker.js.",
+          tab: "phases",
+          target: "#phase-inspector-host",
+          studio: false
+        },
+        {
+          title: "Environment Parity Matrix",
+          body: "Compare schema DDL, feature flags, and patches across dev, staging, and prod. Flag any drift inline or queue items for pre-flight checks.",
+          tip: "Guardrail GR-04 blocks cutover while any PAR-* item is in drift.",
+          tab: "parity",
+          target: "#main-host",
+          studio: false
+        },
+        {
+          title: "Compile Pre-Flight or Execute Prompt",
+          body: "Launch Prompt Studio in Pre-Flight Check, Execute Phase, Rollback Plan, Single Agent, or Chat App mode with your queued phases and guardrails.",
+          tip: "Use Paste AI Reply to merge fenced JSON updates returned by any LLM.",
+          target: "#btn-preflight-check",
+          studio: false
+        },
+        {
+          title: "Customize Theme & Guardrails",
+          body: "Pick a built-in color preset or tune accent, sidebar, tint, and density in project.ui, then save directly to rollout-tracker.js.",
+          tip: "Press Done or Esc to finish this tour.",
+          tab: "schema",
+          target: "#ui-presets",
+          studio: false
+        }
+      ];
+
+      function initTourBadge() {
+        let seen = false;
+        try { seen = localStorage.getItem(TOUR_KEY) === "1"; } catch {}
+        const dot = $("tour-dot");
+        if (dot) dot.classList.toggle("seen", seen);
+      }
+
+      function positionTourCard(rect, hasSpot) {
+        const card = $("tour-card");
+        const cw = card.offsetWidth || 340;
+        const ch = card.offsetHeight || 190;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let top, left;
+        if (hasSpot) {
+          const pad = 12;
+          const below = vh - (rect.bottom + pad);
+          const above = rect.top - pad;
+          top = below >= ch || below >= above ? rect.bottom + pad : rect.top - ch - pad;
+          left = rect.left;
+        } else {
+          top = Math.round((vh - ch) / 2);
+          left = Math.round((vw - cw) / 2);
+        }
+        top = Math.max(12, Math.min(vh - ch - 12, top));
+        left = Math.max(12, Math.min(vw - cw - 12, left));
+        card.style.top = `${top}px`;
+        card.style.left = `${left}px`;
+      }
+
+      function renderTourStep() {
+        if (!state.tourOpen) return;
+        const step = TOUR_STEPS[state.tourIdx] || TOUR_STEPS[0];
+        if (step.tab && state.tab !== step.tab) setTab(step.tab);
+        if (typeof step.studio === "boolean" && state.studioOpen !== step.studio) openStudio(step.studio);
+
+        const targetEl = step.target ? document.querySelector(step.target) : null;
+        if (targetEl && typeof targetEl.scrollIntoView === "function") targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+        const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+        const hasSpot = !!(rect && rect.width > 0 && rect.height > 0);
+
+        const backdrop = $("tour-backdrop");
+        const spot = $("tour-spotlight");
+        const card = $("tour-card");
+        backdrop.classList.add("open");
+        backdrop.classList.toggle("has-spot", hasSpot);
+
+        if (hasSpot) {
+          const pad = 4;
+          spot.style.top = `${Math.max(2, rect.top - pad)}px`;
+          spot.style.left = `${Math.max(2, rect.left - pad)}px`;
+          spot.style.width = `${rect.width + pad * 2}px`;
+          spot.style.height = `${rect.height + pad * 2}px`;
+          spot.classList.add("open");
+        } else {
+          spot.classList.remove("open");
+        }
+
+        $("tour-step-lbl").textContent = `Step ${state.tourIdx + 1} of ${TOUR_STEPS.length}`;
+        $("tour-title").textContent = step.title;
+        $("tour-body").textContent = step.body;
+        $("tour-tip").textContent = step.tip || "";
+        $("tour-tip").style.display = step.tip ? "block" : "none";
+        $("tour-dots").innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-pip ${i === state.tourIdx ? "active" : ""}"></span>`).join("");
+        $("tour-prev").disabled = state.tourIdx === 0;
+        $("tour-next").textContent = state.tourIdx === TOUR_STEPS.length - 1 ? "Done" : "Next";
+
+        card.classList.add("open");
+        positionTourCard(rect, hasSpot);
+      }
+
+      function startTour() {
+        $("cmd-modal").classList.remove("open");
+        $("paste-modal").classList.remove("open");
+        state.tourOpen = true;
+        state.tourIdx = 0;
+        renderTourStep();
+      }
+
+      function endTour(markSeen) {
+        state.tourOpen = false;
+        $("tour-backdrop").classList.remove("open", "has-spot");
+        $("tour-spotlight").classList.remove("open");
+        $("tour-card").classList.remove("open");
+        if (markSeen) {
+          try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+          initTourBadge();
+        }
+      }
+
+      $("btn-start-tour").onclick = startTour;
+      $("btn-banner-tour").onclick = startTour;
+      $("tour-close").onclick = () => endTour(true);
+      $("tour-skip").onclick = () => endTour(true);
+      $("tour-backdrop").onclick = () => endTour(true);
+      $("tour-prev").onclick = () => { if (state.tourIdx > 0) { state.tourIdx -= 1; renderTourStep(); } };
+      $("tour-next").onclick = () => {
+        if (state.tourIdx < TOUR_STEPS.length - 1) { state.tourIdx += 1; renderTourStep(); }
+        else { endTour(true); toast("Tour complete — press ? anytime to replay"); }
+      };
+      window.addEventListener("resize", () => { if (state.tourOpen) renderTourStep(); });
+
+      document.addEventListener("keydown", (e) => {
+        const inField = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); endTour(false); openCmd(); return; }
+        if (state.tourOpen) {
+          if (e.key === "Escape") { e.preventDefault(); endTour(true); return; }
+          if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("tour-next").click(); return; }
+          if (e.key === "ArrowLeft") { e.preventDefault(); $("tour-prev").click(); return; }
+        }
+        if (e.key === "/" && !inField) { e.preventDefault(); openCmd(); }
+        else if (e.key === "?" && !inField) { e.preventDefault(); startTour(); }
+        else if (e.key === "Escape") { $("cmd-modal").classList.remove("open"); $("paste-modal").classList.remove("open"); openStudio(false); }
+      });
+
+      loadInitialData();
+      initTourBadge();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

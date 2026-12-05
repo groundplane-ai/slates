@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Shipyard · Kanban Flow</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #eef2f6;
+      --hover: #e7ecf3;
+      --border: #dfe5ee;
+      --border-strong: #c8d2e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --faint: #64748b;
+      --indigo: #3b5bdb;
+      --indigo-soft: rgba(59, 91, 219, 0.1);
+      --indigo-border: rgba(59, 91, 219, 0.28);
+      --emerald: #0ca678;
+      --emerald-soft: rgba(12, 166, 120, 0.11);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --red: #e03131;
+      --red-soft: rgba(224, 49, 49, 0.11);
+      --violet: #7048e8;
+      --shadow-card: 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 20px 44px rgba(15, 23, 42, 0.18);
+      --radius: 12px;
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html.dark {
+      --bg: #0f141c;
+      --surface: #171e2b;
+      --surface-2: #1e2636;
+      --hover: #242e42;
+      --border: #283246;
+      --border-strong: #374561;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --faint: #64748b;
+      --indigo: #748ffc;
+      --indigo-soft: rgba(116, 143, 252, 0.14);
+      --indigo-border: rgba(116, 143, 252, 0.32);
+      --emerald: #20c997;
+      --emerald-soft: rgba(32, 201, 151, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --red: #ff6b6b;
+      --red-soft: rgba(255, 107, 107, 0.14);
+      --violet: #b197fc;
+      --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-lg: 0 24px 54px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 88px;
+    }
+    code { font-family: var(--font-mono); font-size: 0.9em; }
+
+    /* Single-row Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--indigo), var(--emerald));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 12px;
+    }
+    .seg-nav {
+      display: inline-flex;
+      gap: 3px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    .nav-pill {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-pill:hover { color: var(--text); }
+    .nav-pill.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-card);
+    }
+    .hdr-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--hover); }
+    .btn-primary {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.07); background: var(--indigo); }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .chip-mono { font-family: var(--font-mono); }
+    .chip-indigo { background: var(--indigo-soft); color: var(--indigo); border-color: var(--indigo-border); }
+    .chip-emerald { background: var(--emerald-soft); color: var(--emerald); border-color: rgba(12,166,120,0.3); }
+    .chip-amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(217,119,6,0.3); }
+    .chip-red { background: var(--red-soft); color: var(--red); border-color: rgba(224,49,49,0.3); }
+
+    .input, .select {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+    }
+    .input:focus, .select:focus { outline: none; border-color: var(--indigo); }
+
+    .main-wrap {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 18px 22px;
+    }
+
+    /* Board Toolbar & Columns */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(240px, 1fr));
+      gap: 12px;
+      overflow-x: auto;
+      align-items: start;
+      padding-bottom: 8px;
+    }
+    .col {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      min-height: 420px;
+    }
+    .col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .col-cards { display: grid; gap: 9px; }
+
+    .k-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      transition: transform 110ms ease, border-color 110ms ease;
+    }
+    .k-card:hover { transform: translateY(-1px); border-color: var(--border-strong); }
+    .k-card.selected { border-color: var(--indigo); box-shadow: 0 0 0 2px var(--indigo-soft); }
+    .k-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+    .k-title {
+      font-weight: 650;
+      font-size: 13px;
+      line-height: 1.38;
+      margin-bottom: 8px;
+    }
+    .k-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .chk { width: 15px; height: 15px; accent-color: var(--indigo); cursor: pointer; margin: 0; }
+
+    /* Slide-over Detail Sheet */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: min(460px, 100%);
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Floating Bar & Modals */
+    .floating-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(130%);
+      z-index: 60;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 14px;
+      padding: 9px 14px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 160ms ease;
+    }
+    .floating-bar.visible { transform: translateX(-50%) translateY(0); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 85;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(820px, 100%);
+      max-height: 88vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head, .modal-foot {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-foot { border-bottom: 0; border-top: 1px solid var(--border); background: var(--surface-2); }
+    .modal-body { padding: 16px 18px; overflow-y: auto; display: grid; gap: 12px; }
+    .prompt-area {
+      width: 100%;
+      min-height: 280px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      resize: vertical;
+    }
+    .toast {
+      position: fixed;
+      top: 64px;
+      right: 20px;
+      z-index: 95;
+      background: #0f172a;
+      color: #fff;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" id="hdr-badge">SY</div>
+      <div>
+        <div style="font-weight:750;font-size:15px;line-height:1.15;" id="hdr-title">Shipyard</div>
+        <div style="font-size:11.5px;color:var(--faint);" id="hdr-sub">prod — · head —</div>
+      </div>
+    </div>
+
+    <nav class="seg-nav" id="main-nav">
+      <button class="nav-pill active" data-tab="board">Board <span class="chip" id="cnt-board">0</span></button>
+      <button class="nav-pill" data-tab="overview">Overview</button>
+      <button class="nav-pill" data-tab="plans">Plans <span class="chip" id="cnt-plans">0</span></button>
+      <button class="nav-pill" data-tab="reviews">Reviews <span class="chip" id="cnt-reviews">0</span></button>
+      <button class="nav-pill" data-tab="releases">Releases <span class="chip" id="cnt-releases">0</span></button>
+      <button class="nav-pill" data-tab="memory">Memory <span class="chip" id="cnt-memory">0</span></button>
+    </nav>
+
+    <div class="hdr-actions">
+      <button class="btn btn-primary btn-sm" id="btn-clean-review">✦ Clean Review</button>
+      <button class="btn btn-sm" id="btn-reload">↻</button>
+      <label class="btn btn-sm" style="cursor:pointer;">↑ Load<input type="file" id="file-import" accept=".json,.js" style="display:none;" /></label>
+      <button class="btn btn-sm" id="btn-export">↓ Export</button>
+      <button class="btn btn-sm" id="btn-theme">◐</button>
+    </div>
+  </header>
+
+  <main class="main-wrap" id="main-host"></main>
+
+  <div class="drawer-backdrop" id="detail-drawer">
+    <div class="drawer" id="detail-drawer-body"></div>
+  </div>
+
+  <div class="floating-bar" id="selection-bar">
+    <span style="font-size:13px;font-weight:600;" id="sel-summary">0 selected</span>
+    <button class="btn btn-sm" style="background:transparent;color:#cbd5e1;border-color:rgba(255,255,255,0.2);" id="btn-clear-sel">Clear</button>
+    <button class="btn btn-sm btn-primary" id="btn-open-harness">Generate Prompt →</button>
+  </div>
+
+  <!-- Harness Modal -->
+  <div class="modal-backdrop" id="harness-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <strong style="font-size:15px;">Prompt Compiler</strong>
+          <div style="font-size:12px;color:var(--faint);" id="harness-stats">Ready</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-harness">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
+          <div class="seg-nav" id="harness-modes">
+            <button class="nav-pill active" data-mode="single">Single Agent</button>
+            <button class="nav-pill" data-mode="swarm">Swarm</button>
+            <button class="nav-pill" data-mode="cross-harness">Cross-Harness Boss</button>
+            <button class="nav-pill" data-mode="audit">Plan Only</button>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);">
+            <input type="checkbox" class="chk" id="chk-include-notes" checked /> Include hazards &amp; invariants
+          </label>
+        </div>
+        <div id="harness-delegates-row" style="display:none;padding:10px 12px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);font-size:12px;">
+          <div style="font-weight:650;margin-bottom:6px;">External worker harnesses</div>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;">
+            <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" class="chk" id="chk-del-codex" checked /> Codex</label>
+            <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" class="chk" id="chk-del-claude" checked /> Claude</label>
+            <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" class="chk" id="chk-del-agy" checked /> Antigravity</label>
+            <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" class="chk" id="chk-del-worktree" checked /> Git worktree</label>
+          </div>
+        </div>
+        <input id="harness-extra" class="input" placeholder="Optional constraints for the agent…" />
+        <textarea id="harness-output" class="prompt-area" spellcheck="false"></textarea>
+      </div>
+      <div class="modal-foot">
+        <span style="font-size:12px;color:var(--faint);">Zero-server prompt compiler</span>
+        <button class="btn btn-primary" id="btn-copy-harness">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Review Modal -->
+  <div class="modal-backdrop" id="review-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <strong style="font-size:15px;">Clean Zero-Base Review</strong>
+          <div style="font-size:12px;color:var(--faint);" id="review-stats">Ready</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-review">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;">
+          <div class="seg-nav" id="review-kinds">
+            <button class="nav-pill active" data-rev-kind="comprehensive">Comprehensive</button>
+            <button class="nav-pill" data-rev-kind="security">Security</button>
+            <button class="nav-pill" data-rev-kind="ui">UI / UX</button>
+            <button class="nav-pill" data-rev-kind="architecture">Architecture</button>
+          </div>
+          <div class="seg-nav" id="review-exec">
+            <button class="nav-pill active" data-rev-exec="parallel">Parallel</button>
+            <button class="nav-pill" data-rev-exec="single">Single</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;" id="review-repos"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);">
+          <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" class="chk" id="chk-rev-live" checked /> Live telemetry check</label>
+          <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" class="chk" id="chk-rev-artifact" checked /> Save .ai-artifacts report</label>
+          <label style="display:inline-flex;align-items:center;gap:5px;">Supersedes <select id="rev-supersedes" class="select"></select></label>
+        </div>
+        <input id="review-extra" class="input" placeholder="Optional extra focus…" />
+        <textarea id="review-output" class="prompt-area" spellcheck="false"></textarea>
+      </div>
+      <div class="modal-foot">
+        <span style="font-size:12px;color:var(--faint);">Creates review entry + tickets</span>
+        <button class="btn btn-primary" id="btn-copy-review">Copy Review Prompt</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./demo-data.js"></script>
+  <script src="./shared-core.js"></script>
+  <script>
+    (function () {
+      const C = window.SlateCore;
+      C.mountExplorationBar("03");
+
+      const state = {
+        data: C.getInitialData(),
+        tab: "board",
+        boardView: "kanban", // kanban | list
+        filter: { repo: "all", priority: "all", q: "" },
+        selected: new Map(),
+        drawerTicketId: null,
+        harness: { mode: "single", includeNotes: true, extraNote: "", delegateHarnesses: { codex: true, claude: true, agy: true }, delegateWorktree: true },
+        review: { kind: "comprehensive", exec: "parallel", repos: null, includeLive: true, writeArtifact: true, supersedes: "", extra: "" }
+      };
+
+      if (localStorage.getItem("kf-theme") === "dark") document.documentElement.classList.add("dark");
+
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2000);
+      }
+
+      function toggleSelect(kind, id) {
+        const key = `${kind}:${id}`;
+        if (state.selected.has(key)) state.selected.delete(key);
+        else state.selected.set(key, { kind, id });
+        renderSelectionBar();
+        syncCheckboxes();
+      }
+
+      function syncCheckboxes() {
+        document.querySelectorAll("[data-sel-key]").forEach((cb) => {
+          const k = cb.getAttribute("data-sel-key");
+          const on = state.selected.has(k);
+          cb.checked = on;
+          const card = cb.closest(".k-card");
+          if (card) card.classList.toggle("selected", on);
+        });
+      }
+
+      function renderSelectionBar() {
+        const bar = document.getElementById("selection-bar");
+        const n = state.selected.size;
+        bar.classList.toggle("visible", n > 0);
+        document.getElementById("sel-summary").textContent = `${n} card${n === 1 ? "" : "s"} selected`;
+      }
+
+      function renderHeader() {
+        const d = state.data;
+        const p = d.project || {};
+        document.getElementById("hdr-badge").textContent = ((p.ui && p.ui.badgeText) || p.name || "S").slice(0, 2).toUpperCase();
+        document.getElementById("hdr-title").textContent = p.name || "Project";
+        document.getElementById("hdr-sub").textContent = `prod ${p.liveProdVersion || "—"} · head ${p.currentHeadVersion || "—"}`;
+
+        document.getElementById("cnt-board").textContent = (d.tickets || []).filter((t) => C.isActiveStatus(t.status)).length;
+        document.getElementById("cnt-plans").textContent = (d.plans || []).length;
+        document.getElementById("cnt-reviews").textContent = (d.reviews || []).length;
+        document.getElementById("cnt-releases").textContent = (d.changelog || []).length;
+        document.getElementById("cnt-memory").textContent = (d.suggestions || []).length + (d.agentNotes || []).length + (d.invariants || []).length;
+        document.querySelectorAll("#main-nav .nav-pill").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+      }
+
+      function getFilteredBoardTickets() {
+        const f = state.filter;
+        const q = f.q.trim().toLowerCase();
+        return (state.data.tickets || []).filter((t) => {
+          if (f.repo !== "all" && t.repo !== f.repo) return false;
+          if (f.priority !== "all" && t.priority !== f.priority) return false;
+          if (q) {
+            const hay = [t.id, t.title, t.repo, t.type, (t.tags || []).join(" ")].join(" ").toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderBoardBodyOnly() {
+        const host = document.getElementById("board-body-host");
+        if (!host) return;
+        const items = getFilteredBoardTickets();
+        const owner = C.ownerLabel(state.data);
+
+        if (state.boardView === "list") {
+          host.innerHTML = `
+            <div style="display:grid;gap:8px;">
+              ${items.map((t) => {
+                const sm = C.getStatusMeta(t.status, owner);
+                const selKey = `ticket:${t.id}`;
+                return `
+                  <div class="k-card ${state.selected.has(selKey) ? "selected" : ""}" data-open-ticket="${C.esc(t.id)}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                    <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                      <input type="checkbox" class="chk" data-sel-key="${C.esc(selKey)}" ${state.selected.has(selKey) ? "checked" : ""} />
+                      <span class="chip chip-mono">${C.esc(t.id)}</span>
+                      <span style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${C.esc(t.title)}</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;flex:none;">
+                      <span class="chip ${sm.tone === "amber" ? "chip-amber" : sm.tone === "green" ? "chip-emerald" : "chip-indigo"}">${C.esc(sm.label)}</span>
+                      <span class="chip">${C.esc(t.priority)}</span>
+                      <span class="chip chip-mono">${C.esc(t.repo)}</span>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `;
+          return;
+        }
+
+        const columns = [
+          { key: "needs", title: `Needs ${owner}`, tone: "chip-amber", match: (t) => C.isNeedsHuman(t.status) },
+          { key: "in-progress", title: "In Progress", tone: "chip-indigo", match: (t) => t.status === "in-progress" },
+          { key: "todo", title: "Todo", tone: "", match: (t) => t.status === "todo" || t.status === "backlog" },
+          { key: "in-review", title: "In Review", tone: "chip-indigo", match: (t) => t.status === "in-review" },
+          { key: "done", title: "Waiting & Done", tone: "chip-emerald", match: (t) => t.status === "waiting" || t.status === "done" || t.status === "canceled" }
+        ];
+
+        host.innerHTML = `
+          <div class="board-grid">
+            ${columns.map((col) => {
+              const colItems = items.filter(col.match);
+              return `
+                <div class="col">
+                  <div class="col-head">
+                    <span>${C.esc(col.title)}</span>
+                    <span class="chip ${col.tone}">${colItems.length}</span>
+                  </div>
+                  <div class="col-cards">
+                    ${colItems.map((t) => {
+                      const selKey = `ticket:${t.id}`;
+                      const pCls = t.priority === "P0" ? "chip-red" : t.priority === "P1" ? "chip-amber" : "";
+                      return `
+                        <div class="k-card ${state.selected.has(selKey) ? "selected" : ""}" data-open-ticket="${C.esc(t.id)}">
+                          <div class="k-card-top">
+                            <div style="display:flex;align-items:center;gap:6px;">
+                              <input type="checkbox" class="chk" data-sel-key="${C.esc(selKey)}" ${state.selected.has(selKey) ? "checked" : ""} />
+                              <span class="chip chip-mono">${C.esc(t.id)}</span>
+                            </div>
+                            <span class="chip ${pCls}">${C.esc(t.priority)}</span>
+                          </div>
+                          <div class="k-title">${C.esc(t.title)}</div>
+                          <div class="k-foot">
+                            <span class="chip chip-mono">${C.esc(t.repo)}</span>
+                            ${t.agent && t.agent !== "unassigned" ? `<span class="chip">${C.esc(t.agent)}</span>` : ""}
+                          </div>
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      function openDrawer(ticketId) {
+        const t = (state.data.tickets || []).find((x) => x.id === ticketId);
+        if (!t) return;
+        state.drawerTicketId = ticketId;
+        const sm = C.getStatusMeta(t.status, C.ownerLabel(state.data));
+        document.getElementById("detail-drawer-body").innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span class="chip chip-mono">${C.esc(t.id)}</span>
+              <span class="chip chip-indigo">${C.esc(sm.label)}</span>
+              <span class="chip">${C.esc(t.priority)}</span>
+            </div>
+            <button class="btn btn-sm" id="btn-close-drawer">✕</button>
+          </div>
+          <h2 style="margin:0;font-size:17px;line-height:1.35;">${C.esc(t.title)}</h2>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <span class="chip chip-mono">${C.esc(t.repo)}</span>
+            <span class="chip">${C.esc(t.type)}</span>
+            <span class="chip">agent: ${C.esc(t.agent || "unassigned")}</span>
+          </div>
+          <div class="card" style="padding:12px;">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--faint);margin-bottom:4px;">Next Step</div>
+            <div>${C.esc(t.nextStep)}</div>
+          </div>
+          <div>
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--faint);margin-bottom:4px;">Context</div>
+            <div style="color:var(--muted);">${C.esc(t.context)}</div>
+          </div>
+          <div>
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--faint);margin-bottom:4px;">Done When</div>
+            <div style="color:var(--muted);">${C.esc(t.doneWhen)}</div>
+          </div>
+          ${(t.links && t.links.length) ? `
+            <div>
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--faint);margin-bottom:4px;">Files</div>
+              <div style="display:flex;flex-wrap:wrap;gap:5px;">${t.links.map((l) => `<span class="chip chip-mono">${C.esc(l)}</span>`).join("")}</div>
+            </div>
+          ` : ""}
+          ${(t.comments && t.comments.length) ? `
+            <div>
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--faint);margin-bottom:6px;">Comments</div>
+              <div style="display:grid;gap:6px;">
+                ${t.comments.map((c) => `<div class="card" style="padding:10px;font-size:12.5px;"><strong>${C.esc(c.author)}</strong> · ${C.fmtShortDate(c.at)}<div style="margin-top:3px;">${C.esc(c.text)}</div></div>`).join("")}
+              </div>
+            </div>
+          ` : ""}
+          <div style="margin-top:auto;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:8px;">
+            <button class="btn btn-primary" style="flex:1;justify-content:center;" data-quick-harness="ticket:${C.esc(t.id)}">Generate Agent Prompt</button>
+          </div>
+        `;
+        document.getElementById("detail-drawer").classList.add("open");
+      }
+
+      function renderMain() {
+        const d = state.data;
+        const host = document.getElementById("main-host");
+        if (state.tab === "board") {
+          const repos = [...new Set((d.tickets || []).map((t) => t.repo).filter(Boolean))].sort();
+          const f = state.filter;
+          host.innerHTML = `
+            <div class="toolbar">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1;">
+                <input id="bf-search" class="input" style="min-width:210px;flex:0 1 280px;" placeholder="Filter cards…" value="${C.esc(f.q)}" />
+                <select id="bf-repo" class="select">
+                  <option value="all">All repos</option>
+                  ${repos.map((r) => `<option value="${C.esc(r)}" ${f.repo === r ? "selected" : ""}>${C.esc(r)}</option>`).join("")}
+                </select>
+                <select id="bf-prio" class="select">
+                  <option value="all">All priorities</option>
+                  ${["P0", "P1", "P2", "P3"].map((p) => `<option value="${p}" ${f.priority === p ? "selected" : ""}>${p}</option>`).join("")}
+                </select>
+              </div>
+              <div class="seg-nav" id="view-toggle">
+                <button class="nav-pill ${state.boardView === "kanban" ? "active" : ""}" data-bview="kanban">Board</button>
+                <button class="nav-pill ${state.boardView === "list" ? "active" : ""}" data-bview="list">List</button>
+              </div>
+            </div>
+            <div id="board-body-host"></div>
+          `;
+          renderBoardBodyOnly();
+          document.getElementById("bf-search").addEventListener("input", (e) => { state.filter.q = e.target.value; renderBoardBodyOnly(); });
+          document.getElementById("bf-repo").addEventListener("change", (e) => { state.filter.repo = e.target.value; renderBoardBodyOnly(); });
+          document.getElementById("bf-prio").addEventListener("change", (e) => { state.filter.priority = e.target.value; renderBoardBodyOnly(); });
+          document.getElementById("view-toggle").addEventListener("click", (e) => {
+            const b = e.target.closest("[data-bview]");
+            if (!b) return;
+            state.boardView = b.dataset.bview;
+            document.querySelectorAll("#view-toggle [data-bview]").forEach((x) => x.classList.toggle("active", x === b));
+            renderBoardBodyOnly();
+          });
+        } else if (state.tab === "overview") {
+          const ov = d.overview || {};
+          host.innerHTML = `
+            <div class="card" style="margin-bottom:14px;">
+              <h2 style="margin:0 0 6px;font-size:18px;">${C.esc(ov.headline)}</h2>
+              <p style="margin:0 0 10px;color:var(--muted);">${C.esc(ov.summary)}</p>
+              <ul style="margin:0;padding-left:18px;">
+                ${(ov.highlights || []).map((h) => `<li>${C.esc(h)}</li>`).join("")}
+              </ul>
+            </div>
+            <div class="grid-3" style="margin-bottom:14px;">
+              ${(ov.environments || []).map((e) => `
+                <div class="card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                    <strong>${C.esc(e.name)}</strong>
+                    <span class="chip chip-mono ${e.status === "healthy" ? "chip-emerald" : "chip-amber"}">${C.esc(e.version)}</span>
+                  </div>
+                  <div style="font-size:12.5px;color:var(--muted);">${C.esc(e.notes)}</div>
+                </div>
+              `).join("")}
+            </div>
+            <div class="grid-3">
+              ${(ov.repositories || []).map((r) => `
+                <div class="card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                    <strong>${C.esc(r.name)}</strong>
+                    <span class="chip chip-mono">${C.esc(r.tag)}</span>
+                  </div>
+                  <div style="font-size:12.5px;color:var(--muted);">${C.esc(r.summary)}</div>
+                </div>
+              `).join("")}
+            </div>
+          `;
+        } else if (state.tab === "plans") {
+          host.innerHTML = `
+            <div class="grid-2">
+              ${(d.plans || []).map((p) => {
+                const selKey = `plan:${p.id}`;
+                return `
+                  <div class="card">
+                    <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
+                      <div style="display:flex;gap:8px;align-items:flex-start;">
+                        <input type="checkbox" class="chk" data-sel-key="${C.esc(selKey)}" ${state.selected.has(selKey) ? "checked" : ""} style="margin-top:4px;" />
+                        <div>
+                          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px;">
+                            <span class="chip chip-mono chip-indigo">${C.esc(p.id)}</span>
+                            <span class="chip">${C.esc(p.status)}</span>
+                            <span class="chip">${C.esc(p.target)}</span>
+                          </div>
+                          <h3 style="margin:0;font-size:15.5px;">${C.esc(p.title)}</h3>
+                        </div>
+                      </div>
+                      <button class="btn btn-sm" data-quick-harness="${C.esc(selKey)}">Prompt</button>
+                    </div>
+                    <p style="margin:8px 0;color:var(--muted);">${C.esc(p.goal)}</p>
+                    <div style="height:6px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin-bottom:10px;">
+                      <div style="height:100%;width:${Number(p.progress) || 0}%;background:linear-gradient(90deg,var(--indigo),var(--emerald));"></div>
+                    </div>
+                    <div style="display:grid;gap:4px;font-size:12.5px;">
+                      ${(p.milestones || []).map((m) => `<div>${m.status === "done" ? "✓" : m.status === "in-progress" ? "●" : "○"} ${C.esc(m.title)}</div>`).join("")}
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `;
+        } else if (state.tab === "reviews") {
+          host.innerHTML = `
+            <div style="display:grid;gap:14px;">
+              ${(d.reviews || []).map((r) => `
+                <div class="card">
+                  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+                    <div>
+                      <span class="chip chip-mono chip-indigo">${C.esc(r.id)}</span>
+                      <span class="chip">${C.esc(r.status)}</span>
+                      <span class="chip chip-mono">${C.esc(r.date)}</span>
+                      <h3 style="margin:6px 0 0;font-size:16px;">${C.esc(r.title)}</h3>
+                    </div>
+                    <button class="btn btn-sm" data-rerun-review="${C.esc(r.id)}">✦ Re-Review</button>
+                  </div>
+                  <div style="font-weight:650;margin-bottom:4px;">${C.esc(r.verdict)}</div>
+                  <p style="margin:0 0 8px;color:var(--muted);">${C.esc(r.summary)}</p>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    ${(r.ticketIds || []).map((id) => `<button class="btn btn-sm" data-open-ticket="${C.esc(id)}">${C.esc(id)}</button>`).join("")}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          `;
+        } else if (state.tab === "releases") {
+          host.innerHTML = `
+            <div style="display:grid;gap:12px;">
+              ${(d.changelog || []).map((c) => `
+                <div class="card">
+                  <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                    <div style="display:flex;gap:8px;align-items:center;">
+                      <span class="chip chip-mono ${c.status === "prod" ? "chip-emerald" : "chip-amber"}">${C.esc(c.version)}</span>
+                      <strong>${C.esc(c.title)}</strong>
+                    </div>
+                    <span class="chip chip-mono">${C.esc(c.date)}</span>
+                  </div>
+                  <p style="margin:0 0 8px;color:var(--muted);">${C.esc(c.summary)}</p>
+                  <ul style="margin:0;padding-left:18px;font-size:12.5px;">
+                    ${(c.highlights || []).map((h) => `<li>${C.esc(h)}</li>`).join("")}
+                  </ul>
+                </div>
+              `).join("")}
+            </div>
+          `;
+        } else if (state.tab === "memory") {
+          host.innerHTML = `
+            <div class="grid-2" style="margin-bottom:16px;">
+              ${(d.suggestions || []).map((s) => {
+                const selKey = `suggestion:${s.id}`;
+                return `
+                  <div class="card">
+                    <div style="display:flex;justify-content:space-between;gap:8px;">
+                      <div style="display:flex;gap:8px;align-items:flex-start;">
+                        <input type="checkbox" class="chk" data-sel-key="${C.esc(selKey)}" ${state.selected.has(selKey) ? "checked" : ""} style="margin-top:3px;" />
+                        <div>
+                          <span class="chip chip-mono">${C.esc(s.id)}</span>
+                          <span class="chip chip-emerald">Impact: ${C.esc(s.impact)}</span>
+                          <h4 style="margin:6px 0 4px;">${C.esc(s.title)}</h4>
+                        </div>
+                      </div>
+                      <button class="btn btn-sm" data-quick-harness="${C.esc(selKey)}">Prompt</button>
+                    </div>
+                    <p style="margin:4px 0 0;font-size:12.5px;color:var(--muted);">${C.esc(s.rationale)}</p>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+            <div class="grid-2">
+              <div class="card">
+                <h3 style="margin:0 0 10px;">Cross-Agent Notes</h3>
+                <div style="display:grid;gap:8px;">
+                  ${(d.agentNotes || []).map((n) => `
+                    <div style="padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);">
+                      <div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:4px;">
+                        <strong>${C.esc(n.title)}</strong>
+                        <span class="chip ${n.category === "hazard" ? "chip-red" : ""}">${C.esc(n.category)}</span>
+                      </div>
+                      <div style="font-size:12.5px;color:var(--muted);">${C.esc(n.body)}</div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+              <div class="card">
+                <h3 style="margin:0 0 10px;">Hard Guardrails</h3>
+                <div style="display:grid;gap:8px;">
+                  ${(d.invariants || []).map((inv) => `
+                    <div style="padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);">
+                      <div style="margin-bottom:3px;"><span class="chip chip-mono">${C.esc(inv.id)}</span> <span class="chip">${C.esc(inv.area)}</span></div>
+                      <div style="font-weight:600;font-size:12.5px;">${C.esc(inv.rule)}</div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      function openHarnessModal() {
+        if (!state.selected.size) { toast("Select at least one card first"); return; }
+        document.getElementById("harness-delegates-row").style.display = state.harness.mode === "cross-harness" ? "block" : "none";
+        const out = C.buildHarnessPrompt(state.data, state.selected.values(), state.harness);
+        document.getElementById("harness-output").value = out;
+        document.getElementById("harness-stats").textContent = `${state.selected.size} selected · ${out.length.toLocaleString()} chars`;
+        document.getElementById("harness-modal").classList.add("open");
+      }
+
+      function syncReviewOutput() {
+        const out = C.buildCleanReviewPrompt(state.data, state.review);
+        document.getElementById("review-output").value = out;
+        document.getElementById("review-stats").textContent = `${C.nextReviewId(state.data)} · ${out.length.toLocaleString()} chars`;
+      }
+
+      function openReviewModal(supersedesId) {
+        const d = state.data || {};
+        const repos = ((d.overview && d.overview.repositories) || []).map((r) => r.name);
+        if (!state.review.repos) state.review.repos = repos.slice();
+        if (typeof supersedesId === "string") state.review.supersedes = supersedesId;
+        document.getElementById("review-repos").innerHTML = repos.map((r) => `
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;">
+            <input type="checkbox" class="chk" data-rev-repo="${C.esc(r)}" ${state.review.repos.includes(r) ? "checked" : ""} /> ${C.esc(r)}
+          </label>
+        `).join("");
+        document.getElementById("rev-supersedes").innerHTML = `<option value="">None</option>` + (d.reviews || []).map((r) => `<option value="${C.esc(r.id)}" ${state.review.supersedes === r.id ? "selected" : ""}>${C.esc(r.id)}</option>`).join("");
+        syncReviewOutput();
+        document.getElementById("review-modal").classList.add("open");
+      }
+
+      function renderAll() {
+        renderHeader();
+        renderMain();
+        renderSelectionBar();
+      }
+
+      document.addEventListener("click", (e) => {
+        const nav = e.target.closest("#main-nav .nav-pill[data-tab]");
+        if (nav) { state.tab = nav.dataset.tab; renderHeader(); renderMain(); return; }
+        if (e.target.matches("[data-sel-key]")) {
+          e.stopPropagation();
+          const [kind, id] = e.target.getAttribute("data-sel-key").split(":");
+          toggleSelect(kind, id);
+          return;
+        }
+        const quick = e.target.closest("[data-quick-harness]");
+        if (quick) {
+          e.stopPropagation();
+          const [kind, id] = quick.getAttribute("data-quick-harness").split(":");
+          state.selected.clear();
+          state.selected.set(`${kind}:${id}`, { kind, id });
+          renderSelectionBar();
+          syncCheckboxes();
+          openHarnessModal();
+          return;
+        }
+        const openTk = e.target.closest("[data-open-ticket]");
+        if (openTk && !e.target.closest("input")) {
+          openDrawer(openTk.getAttribute("data-open-ticket"));
+          return;
+        }
+        if (e.target.id === "btn-close-drawer" || e.target.id === "detail-drawer") {
+          document.getElementById("detail-drawer").classList.remove("open");
+          return;
+        }
+        const rerun = e.target.closest("[data-rerun-review]");
+        if (rerun) openReviewModal(rerun.getAttribute("data-rerun-review"));
+      });
+
+      document.getElementById("btn-theme").addEventListener("click", () => {
+        document.documentElement.classList.toggle("dark");
+        localStorage.setItem("kf-theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
+      });
+      document.getElementById("btn-reload").addEventListener("click", () => { state.data = C.getInitialData(); renderAll(); toast("Reloaded"); });
+      document.getElementById("btn-export").addEventListener("click", () => { C.downloadJson(state.data, "status-tracker.json"); toast("Exported JSON"); });
+      document.getElementById("file-import").addEventListener("change", async (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        try { state.data = C.parseTrackerFile(await f.text()); state.selected.clear(); renderAll(); toast(`Loaded ${f.name}`); }
+        catch (err) { toast("Invalid file: " + err.message); }
+        e.target.value = "";
+      });
+      document.getElementById("btn-clear-sel").addEventListener("click", () => { state.selected.clear(); renderSelectionBar(); syncCheckboxes(); });
+      document.getElementById("btn-open-harness").addEventListener("click", openHarnessModal);
+      document.getElementById("btn-close-harness").addEventListener("click", () => document.getElementById("harness-modal").classList.remove("open"));
+      document.getElementById("harness-modes").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-mode]");
+        if (!b) return;
+        state.harness.mode = b.dataset.mode;
+        document.querySelectorAll("#harness-modes [data-mode]").forEach((x) => x.classList.toggle("active", x === b));
+        openHarnessModal();
+      });
+      document.getElementById("chk-include-notes").addEventListener("change", (e) => { state.harness.includeNotes = e.target.checked; openHarnessModal(); });
+      document.getElementById("chk-del-codex").addEventListener("change", (e) => { state.harness.delegateHarnesses.codex = e.target.checked; openHarnessModal(); });
+      document.getElementById("chk-del-claude").addEventListener("change", (e) => { state.harness.delegateHarnesses.claude = e.target.checked; openHarnessModal(); });
+      document.getElementById("chk-del-agy").addEventListener("change", (e) => { state.harness.delegateHarnesses.agy = e.target.checked; openHarnessModal(); });
+      document.getElementById("chk-del-worktree").addEventListener("change", (e) => { state.harness.delegateWorktree = e.target.checked; openHarnessModal(); });
+      document.getElementById("harness-extra").addEventListener("input", (e) => {
+        state.harness.extraNote = e.target.value;
+        document.getElementById("harness-output").value = C.buildHarnessPrompt(state.data, state.selected.values(), state.harness);
+      });
+      document.getElementById("btn-copy-harness").addEventListener("click", () => {
+        C.copyToClipboard(document.getElementById("harness-output").value).then(() => toast("Prompt copied"));
+      });
+
+      document.getElementById("btn-clean-review").addEventListener("click", () => openReviewModal());
+      document.getElementById("btn-close-review").addEventListener("click", () => document.getElementById("review-modal").classList.remove("open"));
+      document.getElementById("review-kinds").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-rev-kind]");
+        if (!b) return;
+        state.review.kind = b.dataset.revKind;
+        document.querySelectorAll("#review-kinds [data-rev-kind]").forEach((x) => x.classList.toggle("active", x === b));
+        syncReviewOutput();
+      });
+      document.getElementById("review-exec").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-rev-exec]");
+        if (!b) return;
+        state.review.exec = b.dataset.revExec;
+        document.querySelectorAll("#review-exec [data-rev-exec]").forEach((x) => x.classList.toggle("active", x === b));
+        syncReviewOutput();
+      });
+      document.getElementById("review-repos").addEventListener("change", () => {
+        state.review.repos = [...document.querySelectorAll("#review-repos [data-rev-repo]:checked")].map((x) => x.getAttribute("data-rev-repo"));
+        syncReviewOutput();
+      });
+      document.getElementById("chk-rev-live").addEventListener("change", (e) => { state.review.includeLive = e.target.checked; syncReviewOutput(); });
+      document.getElementById("chk-rev-artifact").addEventListener("change", (e) => { state.review.writeArtifact = e.target.checked; syncReviewOutput(); });
+      document.getElementById("rev-supersedes").addEventListener("change", (e) => { state.review.supersedes = e.target.value; syncReviewOutput(); });
+      document.getElementById("review-extra").addEventListener("input", (e) => { state.review.extra = e.target.value; syncReviewOutput(); });
+      document.getElementById("btn-copy-review").addEventListener("click", () => {
+        C.copyToClipboard(document.getElementById("review-output").value).then(() => toast("Review prompt copied"));
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          document.getElementById("detail-drawer").classList.remove("open");
+          document.getElementById("harness-modal").classList.remove("open");
+          document.getElementById("review-modal").classList.remove("open");
+        }
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

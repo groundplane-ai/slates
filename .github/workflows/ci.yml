@@ -1,0 +1,50 @@
+name: Agent Slates CI & Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Validate Slates & Harness Compatibility
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Validate starter-slate.html and all slates/*.html
+        run: node scripts/validate-slate.mjs starter-slate.html slates/*.html
+      - name: Run cross-harness & vendored round-trip smoke tests
+        run: node scripts/test-harness-compat.mjs
+
+  pages:
+    name: Build & Deploy Static Gallery to GitHub Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Build static gallery with self-contained slate copies
+        run: node scripts/build-gallery.mjs --copy-slates --repo-url "https://github.com/${{ github.repository }}"
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

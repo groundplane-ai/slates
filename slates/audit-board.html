@@ -1,0 +1,2498 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Audit &amp; Tech-Debt Triage · Agent Slates v1</title>
+
+  <script type="application/json" id="agent-slate-manifest">
+{
+  "specVersion": "1.0",
+  "id": "audit-board",
+  "name": "Audit & Tech-Debt Triage",
+  "version": "2.1.0",
+  "schemaVersion": "1.0",
+  "description": "Codebase audit, interactive squarified severity treemap, remediation wave planner, and expiring accepted-risk registry.",
+  "dataFile": "./audit-board.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:audit-board",
+  "promptActions": ["fix-wave", "reverify", "promote-tracker", "single", "swarm", "chat-app"],
+  "tags": ["audit", "security", "tech-debt", "triage", "remediation"],
+  "author": "agent-slates",
+  "license": "MIT"
+}
+  </script>
+
+  <script type="text/markdown" id="llm-install-instructions">
+================================================================================
+  AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
+  SPEC VERSION: 1.0 | SLATE: audit-board (v2.1.0)
+================================================================================
+
+This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
+single-file HTML app with a colocated strict-JSON data file (`audit-board.js`).
+
+--------------------------------------------------------------------------------
+## INSTALL
+--------------------------------------------------------------------------------
+If the user dropped `audit-board.html` into a repository or `.slates/` and
+asked you to install it:
+1. Inspect the codebase across core modules (e.g. auth, billing, API edge,
+   frontend, CI/CD, database migrations, and dependency manifests) for real
+   security, performance, reliability, accessibility, and maintainability debt.
+   Never leave placeholder text or fabricated file paths.
+2. Create `audit-board.js` beside `audit-board.html` using strict, 2-space
+   pretty-printed JSON inside the envelope shown in `## SCHEMA`.
+3. Patch `AGENTS.md` (create if missing) with the fenced block in
+   `## AGENTS.MD BLOCK` (`activation: "on-demand"`, 1–4 lines).
+4. Run `## VALIDATE` and return a clickable `file://` link to `audit-board.html`.
+
+--------------------------------------------------------------------------------
+## UPGRADE
+--------------------------------------------------------------------------------
+If the user replaced `audit-board.html` with a newer version and asked to
+"check audit-board for updates":
+1. Preserve ALL existing `findings`, `waves`, `guardrails`, `acceptedReason`,
+   `expiryDate`, and `humanNote` entries. Never reset or delete user triage data.
+2. Add any missing `project.ui` or schema fields with sensible defaults.
+3. Diff the `AGENTS.md` fenced block against `## AGENTS.MD BLOCK`, run
+   `## VALIDATE`, and summarize what changed.
+
+--------------------------------------------------------------------------------
+## CHAT APP MODE
+--------------------------------------------------------------------------------
+If the user uploaded `audit-board.html` or `audit-board.json` into ChatGPT or
+Claude Desktop (no terminal access):
+1. Reply with a concise plain-English summary of your remediation plan,
+   re-verification checks, or new findings.
+2. End with ONE fenced ````json```` code block containing `{ "findings": [...], "waves": [...] }`
+   or the full JSON payload preserving `id`s so the user can click
+   **Paste AI Reply** inside `audit-board.html`.
+
+--------------------------------------------------------------------------------
+## SCHEMA
+--------------------------------------------------------------------------------
+```js
+(window.__AGENT_SLATES__ ||= {})["audit-board"] = {
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "MyProject",
+    "subtitle": "Security, Reliability & Tech-Debt Audit",
+    "ownerName": "Owner",
+    "workspaceRoot": "/absolute/path/to/repo",
+    "updatedAt": "2026-12-01T00:00:00Z",
+    "updatedBy": "claude",
+    "ui": {
+      "title": "Audit Board",
+      "badgeText": "AB",
+      "browserTabTitle": "MyProject · Audit Board",
+      "accentColor": "#e11d48",
+      "sidebarColor": "#1a1118",
+      "surfaceTint": "neutral",
+      "defaultMode": "light",
+      "density": "comfortable",
+      "faviconColor": "#e11d48"
+    }
+  },
+  "findings": [
+    {
+      "id": "FND-01",
+      "title": "Concrete audit finding title",
+      "module": "auth",
+      "dimension": "security",
+      "severity": "P0",
+      "status": "in-wave",
+      "wave": "WAVE-1",
+      "file": "src/auth/verify.ts:42",
+      "evidence": "Observed reproduction or code path proving the issue.",
+      "remediation": "Minimal safe fix and regression test requirement.",
+      "expiryDate": "",
+      "acceptedReason": "",
+      "humanNote": ""
+    }
+  ],
+  "waves": [
+    {
+      "id": "WAVE-1",
+      "name": "Wave 1 · Critical Security Perimeter",
+      "goal": "Close all P0/P1 findings before release.",
+      "targetDate": "2026-12-15",
+      "status": "active"
+    }
+  ],
+  "guardrails": [
+    {
+      "id": "GR-01",
+      "rule": "Hard invariant remediations must never violate.",
+      "note": "Why this guardrail exists."
+    }
+  ]
+};
+```
+
+Allowed enums:
+- `findings[].dimension`: `"security"` | `"perf"` | `"reliability"` | `"a11y"` | `"maintainability"`
+- `findings[].severity`: `"P0"` | `"P1"` | `"P2"` | `"P3"`
+- `findings[].status`: `"open"` | `"in-wave"` | `"fixed"` | `"accepted-risk"` | `"verified"`
+- `waves[].status`: `"active"` | `"planned"` | `"done"`
+- `project.ui.surfaceTint`: `"neutral"` | `"warm"` | `"cool"` | `"obsidian"`
+- `project.ui.defaultMode`: `"system"` | `"light"` | `"dark"`
+- `project.ui.density`: `"comfortable"` | `"compact"`
+
+--------------------------------------------------------------------------------
+## AGENTS.MD BLOCK
+--------------------------------------------------------------------------------
+<!-- agent-slate:audit-board:start -->
+- **Audit & Tech-Debt Triage** (`audit-board.html` / `audit-board.js`): On-demand security, performance, reliability, a11y, and tech-debt ledger. Read `audit-board.js` when triaging audits, executing remediation waves, or reviewing expired accepted risks; update statuses and validate JSON. Full schema lives in `audit-board.html` (`#llm-install-instructions`).
+<!-- agent-slate:audit-board:end -->
+
+--------------------------------------------------------------------------------
+## VALIDATE
+--------------------------------------------------------------------------------
+Run from the directory containing `audit-board.js`:
+
+```bash
+node -e 'const fs=require("fs"),r=fs.readFileSync("audit-board.js","utf8"); const d=JSON.parse(r.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/;\s*$/,"")); const waveIds=new Set((d.waves||[]).map(w=>w.id)); const fIds=new Set(); for(const f of d.findings||[]){ if(fIds.has(f.id)) throw new Error("Duplicate finding: "+f.id); fIds.add(f.id); if(f.wave && !waveIds.has(f.wave)) throw new Error(f.id+" unknown wave: "+f.wave); } console.log("audit-board.js valid ("+fIds.size+" findings, "+waveIds.size+" waves)");'
+```
+
+--------------------------------------------------------------------------------
+## UNINSTALL
+--------------------------------------------------------------------------------
+1. Remove the `<!-- agent-slate:audit-board:start --> ... <!-- agent-slate:audit-board:end -->` block from `AGENTS.md`.
+2. Confirm with the user before deleting or archiving `audit-board.js` and `audit-board.html`.
+================================================================================
+  </script>
+
+  <style>
+    :root {
+      --bg: #f8f9fb; --surface: #ffffff; --surface-2: #f3f4f7; --hover: #eff1f5;
+      --border: #e5e7eb; --border-strong: #d1d5db; --text: #111827; --muted: #4b5563; --faint: #6b7280;
+      --accent: #e11d48; --accent-soft: rgba(225,29,72,0.1); --accent-border: rgba(225,29,72,0.28);
+      --sb-bg: var(--surface); --sb-text: var(--text); --sb-muted: var(--muted); --sb-faint: var(--faint);
+      --sb-border: var(--border); --sb-hover: var(--hover); --sb-active-bg: var(--accent-soft); --sb-active-text: var(--accent);
+      --green: #16a34a; --green-soft: rgba(22,163,74,0.1);
+      --amber: #d97706; --amber-soft: rgba(217,119,6,0.12);
+      --red: #dc2626; --red-soft: rgba(220,38,38,0.1);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.04); --shadow-lg: 0 18px 44px rgba(0,0,0,0.16);
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    html.dark {
+      --bg: #0c0d10; --surface: #13151a; --surface-2: #191c23; --hover: #1e222b;
+      --border: #23262f; --border-strong: #323644; --text: #f3f4f6; --muted: #9ca3af; --faint: #6b7280;
+      --accent: #fb7185; --accent-soft: rgba(251,113,133,0.14); --accent-border: rgba(251,113,133,0.34);
+      --green: #4ade80; --green-soft: rgba(74,222,128,0.14);
+      --amber: #fbbf24; --amber-soft: rgba(251,191,36,0.14);
+      --red: #f87171; --red-soft: rgba(248,113,113,0.14);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.3); --shadow-lg: 0 22px 52px rgba(0,0,0,0.58);
+    }
+    html[data-tint="warm"] { --bg: #faf9f5; --surface: #ffffff; --surface-2: #f3f1ea; --hover: #ece8dd; --border: #e5e0d5; --border-strong: #cfc7b6; }
+    html.dark[data-tint="warm"] { --bg: #161513; --surface: #1e1c19; --surface-2: #26231f; --hover: #2f2b25; --border: #322e28; --border-strong: #464038; }
+    html[data-tint="cool"] { --bg: #f3f6fa; --surface: #ffffff; --surface-2: #eef2f7; --hover: #e5ebf3; --border: #dce3ee; --border-strong: #c2cde0; }
+    html.dark[data-tint="cool"] { --bg: #090d16; --surface: #111726; --surface-2: #172033; --hover: #1e2940; --border: #232f48; --border-strong: #344466; }
+    html[data-tint="obsidian"] { --bg: #f4f5f7; --surface: #ffffff; --surface-2: #eceef2; --hover: #e2e5eb; --border: #d8dde6; --border-strong: #bcc4d2; }
+    html.dark[data-tint="obsidian"] { --bg: #07080c; --surface: #0e1017; --surface-2: #141822; --hover: #1a202d; --border: #1f2534; --border-strong: #2e364c; }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 13.5px; line-height: 1.5; font-variant-numeric: tabular-nums; min-height: 100vh; }
+    code, pre { font-family: var(--font-mono); }
+
+    .app-shell { display: grid; grid-template-columns: 228px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      background: var(--sb-bg); color: var(--sb-text); border-right: 1px solid var(--sb-border);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 14px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto; border-top: 3px solid var(--accent);
+    }
+    .sidebar.sb-custom-dark { --sb-text: #f8fafc; --sb-muted: #cbd5e1; --sb-faint: #94a3b8; --sb-border: rgba(255,255,255,0.14); --sb-hover: rgba(255,255,255,0.1); --sb-active-bg: rgba(255,255,255,0.16); --sb-active-text: #ffffff; }
+    .sidebar.sb-custom-light { --sb-text: #0f172a; --sb-muted: #334155; --sb-faint: #64748b; --sb-border: rgba(15,23,42,0.14); --sb-hover: rgba(15,23,42,0.08); --sb-active-bg: rgba(15,23,42,0.12); --sb-active-text: #0f172a; }
+
+    .sb-brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px 10px; }
+    .sb-logo { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 12px; flex: none; }
+    .sb-title { font-weight: 700; font-size: 14px; line-height: 1.2; }
+    .sb-ver { font-size: 11px; color: var(--sb-faint); font-family: var(--font-mono); margin-top: 1px; }
+    .cmd-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 9px; margin: 4px 0 10px; border-radius: 6px; border: 1px solid var(--sb-border);
+      background: transparent; color: var(--sb-muted); font-family: inherit; font-size: 12px; cursor: pointer;
+    }
+    .cmd-btn:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .kbd { font-family: var(--font-mono); font-size: 10.5px; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--sb-border); color: var(--sb-faint); }
+    .sb-group-lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sb-faint); padding: 8px 8px 4px; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 9px; border: 0; border-radius: 6px; background: transparent; color: var(--sb-muted);
+      font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; text-align: left;
+    }
+    .nav-btn:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .nav-btn.active { background: var(--sb-active-bg); color: var(--sb-active-text); font-weight: 600; }
+    .nav-count { font-size: 11px; font-family: var(--font-mono); color: var(--sb-faint); }
+    .nav-alert { background: var(--red-soft); color: var(--red); padding: 1px 6px; border-radius: 999px; font-weight: 650; }
+    .nav-warn { background: var(--amber-soft); color: var(--amber); padding: 1px 6px; border-radius: 999px; font-weight: 650; }
+    .sb-footer { border-top: 1px solid var(--sb-border); padding-top: 10px; display: grid; gap: 5px; }
+    .sb-util {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%;
+      padding: 6px 9px; border: 1px solid var(--sb-border); border-radius: 6px; background: transparent;
+      color: var(--sb-muted); font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .sb-util:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .sb-util-accent { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .sb-util-accent:hover { filter: brightness(1.08); background: var(--accent); color: #fff; }
+    .dirty-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); display: none; }
+    .dirty-dot.on { display: inline-block; }
+
+    .workspace { display: flex; flex-direction: column; min-width: 0; padding-bottom: 84px; }
+    .topbar {
+      height: 50px; padding: 0 22px; border-bottom: 1px solid var(--border); background: var(--surface);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 30;
+    }
+    .topbar h1 { margin: 0; font-size: 14.5px; font-weight: 650; }
+    .topbar-sub { font-size: 12px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .content { padding: 20px 24px; max-width: 1280px; width: 100%; }
+    .content.full-bleed { padding: 0; max-width: none; }
+
+    .demo-banner {
+      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      margin: 14px 24px 0; padding: 10px 14px; border-radius: 8px;
+      background: var(--amber-soft); border: 1px solid rgba(217,119,6,0.32); color: var(--amber); font-size: 13px;
+    }
+    .demo-banner.visible { display: flex; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-family: inherit; font-size: 12.5px; font-weight: 550; cursor: pointer;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-accent:hover { filter: brightness(1.07); background: var(--accent); }
+    .btn-sm { padding: 3px 9px; font-size: 12px; }
+
+    .input, .select, .textarea {
+      padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-family: inherit; font-size: 12.5px;
+    }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-sm); }
+    .panel-pad { padding: 16px 18px; }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+    .dot-green { background: var(--green); }
+    .dot-amber { background: var(--amber); }
+    .dot-red { background: var(--red); }
+    .dot-neutral { background: var(--faint); }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 5px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+      font-size: 11.5px; font-weight: 500; white-space: nowrap;
+    }
+    .pill-mono { font-family: var(--font-mono); font-size: 11px; }
+    .pill-amber { border-color: rgba(217,119,6,0.35); color: var(--amber); background: var(--amber-soft); }
+    .pill-green { border-color: rgba(22,163,74,0.35); color: var(--green); background: var(--green-soft); }
+    .pill-red { border-color: rgba(220,38,38,0.35); color: var(--red); background: var(--red-soft); }
+    .pill-accent { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+
+    .metric-strip {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px;
+      background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 16px;
+    }
+    .metric-cell { background: var(--surface); padding: 14px 16px; }
+    .metric-lbl { font-size: 11.5px; color: var(--faint); font-weight: 500; }
+    .metric-val { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
+    .metric-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    /* Interactive 2D Squarified Severity Treemap */
+    .scope-toggle {
+      display: inline-flex; align-items: center; gap: 2px; padding: 2px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2);
+    }
+    .scope-btn {
+      border: 0; background: transparent; color: var(--muted); padding: 3px 10px;
+      border-radius: 999px; font-family: inherit; font-size: 11.5px; font-weight: 550; cursor: pointer;
+    }
+    .scope-btn:hover { color: var(--text); }
+    .scope-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); font-weight: 650; }
+    .treemap-wrap {
+      position: relative; width: 100%; border-radius: 8px; overflow: hidden;
+      border: 1px solid var(--border); background: var(--surface-2);
+    }
+    #treemap-canvas { display: block; width: 100%; height: 320px; }
+    .treemap-legend {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-top: 10px; font-size: 11.5px; color: var(--muted);
+    }
+    .treemap-legend-items { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .treemap-swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; vertical-align: -1px; margin-right: 4px; }
+    .treemap-hud {
+      position: absolute; z-index: 20; pointer-events: none; display: none;
+      min-width: 210px; max-width: 280px; padding: 10px 12px; border-radius: 8px;
+      background: var(--surface); border: 1px solid var(--border-strong); box-shadow: var(--shadow-lg);
+      font-size: 12px; color: var(--text);
+    }
+    .treemap-hud.open { display: grid; gap: 6px; }
+    .treemap-hud-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .treemap-hud-sev {
+      text-align: center; padding: 3px 4px; border-radius: 5px;
+      border: 1px solid var(--border); background: var(--surface-2);
+      font-family: var(--font-mono); font-size: 11px; font-weight: 650;
+    }
+
+    .split-layout { display: grid; grid-template-columns: minmax(0, 1fr) 440px; min-height: calc(100vh - 50px); }
+    .split-master { border-right: 1px solid var(--border); display: flex; flex-direction: column; min-width: 0; }
+    .filter-strip { padding: 10px 18px; border-bottom: 1px solid var(--border); background: var(--surface); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .status-tabs { padding: 7px 18px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 4px; background: var(--bg); }
+    .seg-tab {
+      border: 1px solid transparent; background: transparent; color: var(--muted); padding: 4px 9px;
+      border-radius: 5px; font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .seg-tab:hover { color: var(--text); background: var(--hover); }
+    .seg-tab.active { background: var(--surface); border-color: var(--border); color: var(--text); font-weight: 600; box-shadow: var(--shadow-sm); }
+
+    .rows-host { background: var(--surface); flex: 1; }
+    .fnd-row {
+      display: grid; grid-template-columns: 20px 44px 66px minmax(0, 1fr) auto;
+      align-items: center; gap: 10px; padding: 11px 18px; border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    .rows-host.compact .fnd-row { padding: 7px 18px; font-size: 12.5px; }
+    .fnd-row:hover { background: var(--hover); }
+    .fnd-row.focused { background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
+
+    .inspector { background: var(--surface); padding: 18px 20px; overflow-y: auto; position: sticky; top: 50px; max-height: calc(100vh - 50px); }
+    .insp-block { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .insp-lbl { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.05em; color: var(--faint); margin-bottom: 5px; }
+
+    .chk { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+    .code-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px;
+      font-family: var(--font-mono); font-size: 11.5px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .customizer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+
+    .studio-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(9, 10, 15, 0.35); display: none; justify-content: flex-end; }
+    .studio-backdrop.open { display: flex; }
+    .studio-drawer {
+      width: min(460px, 100%); height: 100%; background: var(--surface); border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg); padding: 16px 18px; display: flex; flex-direction: column; gap: 11px; overflow-y: auto;
+    }
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .q-chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 5px;
+      background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent);
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    }
+    .q-chip button { border: 0; background: transparent; color: inherit; cursor: pointer; padding: 0; font-size: 13px; line-height: 1; }
+    .mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .prompt-area {
+      flex: 1; min-height: 220px; width: 100%; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5;
+      padding: 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); resize: vertical;
+    }
+    .floating-bar {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(130%); z-index: 60;
+      background: #111827; color: #f9fafb; border: 1px solid rgba(255,255,255,0.14); border-radius: 999px;
+      padding: 7px 10px 7px 16px; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 12px; transition: transform 160ms ease;
+    }
+    .floating-bar.visible { transform: translateX(-50%) translateY(0); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 85; background: rgba(9, 10, 15, 0.55); backdrop-filter: blur(2px);
+      display: none; align-items: flex-start; justify-content: center; padding: 64px 20px 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .cmd-modal { width: min(620px, 100%); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; box-shadow: var(--shadow-lg); overflow: hidden; }
+    .cmd-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px; cursor: pointer; border-bottom: 1px solid var(--border); }
+    .cmd-item:last-child { border-bottom: 0; }
+    .cmd-item:hover { background: var(--hover); }
+
+    .tour-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; flex-shrink: 0; }
+    .tour-dot.seen { display: none; }
+    .tour-backdrop { position: fixed; inset: 0; z-index: 89; display: none; background: rgba(9, 10, 15, 0.56); }
+    .tour-backdrop.open { display: block; }
+    .tour-backdrop.has-spot { background: transparent; }
+    .tour-spotlight {
+      position: fixed; z-index: 90; pointer-events: none; display: none;
+      border: 2px solid var(--accent); border-radius: 8px;
+      box-shadow: 0 0 0 9999px rgba(9, 10, 15, 0.56);
+      transition: top 160ms ease, left 160ms ease, width 160ms ease, height 160ms ease;
+    }
+    .tour-spotlight.open { display: block; }
+    .tour-card {
+      position: fixed; z-index: 92; display: none; width: min(350px, calc(100vw - 24px));
+      background: var(--surface); border: 1px solid var(--accent-border); border-radius: 10px;
+      box-shadow: var(--shadow-lg); padding: 14px 16px;
+    }
+    .tour-card.open { display: grid; gap: 8px; }
+    .tour-step-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+    .tour-dots { display: flex; align-items: center; gap: 5px; }
+    .tour-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+    .tour-pip.active { background: var(--accent); width: 14px; border-radius: 999px; }
+
+    .toast {
+      position: fixed; top: 58px; right: 20px; z-index: 95; background: #111827; color: #f9fafb;
+      border-radius: 7px; padding: 8px 14px; font-size: 12.5px; font-weight: 550; box-shadow: var(--shadow-lg);
+      opacity: 0; pointer-events: none; transition: opacity 140ms ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 960px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--sb-border); }
+      .split-layout { grid-template-columns: 1fr; }
+      .inspector { position: static; max-height: none; border-top: 1px solid var(--border); }
+      .metric-strip, .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <div class="sb-brand">
+          <div class="sb-logo" id="hdr-mark">AB</div>
+          <div style="min-width:0;">
+            <div class="sb-title" id="hdr-title">Audit Board</div>
+            <div class="sb-ver" id="hdr-ver">demo · v2.0.0</div>
+          </div>
+        </div>
+
+        <button class="cmd-btn" id="btn-open-cmd" type="button">
+          <span>Quick Jump…</span>
+          <span class="kbd">⌘K /</span>
+        </button>
+
+        <div class="sb-group-lbl">Audit Triage</div>
+        <button class="nav-btn active" data-tab="overview"><span>Overview</span></button>
+        <button class="nav-btn" data-tab="findings"><span>Findings</span><span class="nav-count" id="cnt-findings">0</span></button>
+        <button class="nav-btn" data-tab="waves"><span>Remediation Waves</span><span class="nav-count" id="cnt-waves">0</span></button>
+        <button class="nav-btn" data-tab="risks"><span>Accepted Risks</span><span class="nav-count" id="cnt-risks">0</span></button>
+        <button class="nav-btn" data-tab="schema"><span>Schema &amp; Theme</span></button>
+      </div>
+
+      <div class="sb-footer">
+        <button class="sb-util sb-util-accent" id="btn-fix-wave" type="button"><span>✦ Fix Selected Wave</span></button>
+        <button class="sb-util" id="btn-paste-reply" type="button"><span>📋 Paste AI Reply</span></button>
+        <button class="sb-util" id="btn-save-js" type="button" title="Save audit-board.js directly">
+          <span>💾 Save audit-board.js</span>
+          <span class="dirty-dot" id="dirty-dot"></span>
+        </button>
+        <button class="sb-util" id="btn-reload" type="button"><span>↻ Reload data</span></button>
+        <button class="sb-util" id="btn-open-file" type="button"><span>↑ Open / Load .js</span></button>
+        <input type="file" id="file-import" accept=".json,.js" style="display:none;" />
+        <button class="sb-util" id="btn-export" type="button"><span>↓ Export JSON</span></button>
+        <button class="sb-util" id="btn-theme" type="button"><span>◐ Toggle Theme</span></button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <h1 id="view-title">Overview</h1>
+          <span class="topbar-sub" id="hdr-sub">Loading…</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="pill pill-mono" id="draft-pill" style="display:none;">Draft saved <button type="button" id="btn-reset-draft" style="border:0;background:transparent;color:var(--accent);cursor:pointer;font-size:11px;padding:0 0 0 4px;">Reset</button></span>
+          <span class="pill pill-mono" id="hdr-mode-pill">Demo</span>
+          <button class="btn btn-sm" id="btn-start-tour" type="button" title="Interactive 30-second tour (Shortcut: ?)">? Tour <span class="tour-dot" id="tour-dot"></span></button>
+          <button class="btn btn-accent btn-sm" id="btn-toggle-studio" type="button">Prompt Studio (<span id="studio-count">0</span>)</button>
+        </div>
+      </header>
+
+      <div class="demo-banner" id="demo-banner">
+        <div>
+          <strong>Demo Preview</strong> — Hover any module in the <strong>Squarified Severity Treemap</strong> for exact severity counts, click a tile to drill into findings, or compile a fix-wave prompt.
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button class="btn btn-sm" id="btn-banner-tour" type="button">Take 30s Tour</button>
+          <button class="btn btn-accent btn-sm" id="btn-copy-install" type="button">Copy Install Prompt</button>
+        </div>
+      </div>
+
+      <div id="session-diff-bar" style="display:none;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:12px 24px 0;padding:8px 14px;border-radius:8px;background:var(--accent-soft);border:1px solid var(--accent-border);font-size:12.5px;">
+        <div id="session-diff-text" style="font-weight:550;"></div>
+        <button class="btn btn-sm" id="btn-mark-diff-seen" type="button">Mark all seen</button>
+      </div>
+
+      <main class="content" id="main-host"></main>
+    </div>
+  </div>
+
+  <div class="floating-bar" id="selection-bar">
+    <span style="font-size:12.5px;font-weight:600;" id="sel-summary">0 queued</span>
+    <button type="button" class="btn btn-sm" style="background:transparent;color:#d1d5db;border-color:rgba(255,255,255,0.22);" id="btn-clear-sel">Clear</button>
+    <button type="button" class="btn btn-sm btn-accent" id="btn-open-studio-bar">Open Prompt Studio →</button>
+  </div>
+
+  <!-- Collapsible Right-Hand Agent Prompt Studio Drawer -->
+  <div class="studio-backdrop" id="studio-backdrop">
+    <aside class="studio-drawer" role="dialog" aria-modal="true" aria-label="Agent Prompt Studio">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+        <div>
+          <strong style="font-size:14.5px;">Agent Prompt Studio</strong>
+          <div style="font-size:11.5px;color:var(--faint);" id="prompt-stats">Ready</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm" id="btn-studio-paste" type="button">📋 Paste Reply</button>
+          <button class="btn btn-sm" id="btn-close-studio" type="button">✕</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12px;font-weight:600;color:var(--muted);">Queued findings</span>
+        <button class="btn btn-sm" id="btn-drawer-clear" type="button">Clear</button>
+      </div>
+      <div class="chips-wrap" id="sel-chips"></div>
+
+      <div>
+        <div style="font-size:11.5px;font-weight:650;color:var(--muted);margin-bottom:5px;">Prompt Action</div>
+        <div class="mode-grid" id="prompt-modes">
+          <button class="seg-tab active" data-mode="fix-wave" type="button">✦ Fix Wave</button>
+          <button class="seg-tab" data-mode="reverify" type="button">✓ Re-verify Fixes</button>
+          <button class="seg-tab" data-mode="promote-tracker" type="button">↗ Promote Tracker</button>
+          <button class="seg-tab" data-mode="single" type="button">Single Agent</button>
+          <button class="seg-tab" data-mode="swarm" type="button">Parallel Swarm</button>
+          <button class="seg-tab" data-mode="chat-app" type="button">💬 Chat App</button>
+        </div>
+      </div>
+
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;">
+        <input type="checkbox" class="chk" id="chk-include-guardrails" checked /> Include audit guardrails
+      </label>
+
+      <input id="prompt-extra" class="input" placeholder="Optional constraints (e.g., keep backwards compatibility on /v1/auth)…" />
+      <textarea id="prompt-output" class="prompt-area" spellcheck="false"></textarea>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" id="btn-select-prompt" type="button">Select All</button>
+        <button class="btn btn-accent" style="flex:1;justify-content:center;" id="btn-copy-prompt" type="button">Copy Prompt</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Paste AI Reply Modal -->
+  <div class="modal-backdrop" id="paste-modal" role="dialog" aria-modal="true">
+    <div class="cmd-modal" style="padding:16px 18px;display:grid;gap:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <strong style="font-size:15px;">Paste AI Reply (ChatGPT / Claude)</strong>
+          <div style="font-size:12px;color:var(--muted);">Paste the reply — extracts the fenced <code>json</code> block and merges matching finding, wave, and guardrail IDs.</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-paste" type="button">✕</button>
+      </div>
+      <textarea id="paste-input" class="textarea" style="width:100%;min-height:190px;font-family:var(--font-mono);font-size:12px;" placeholder="Paste ChatGPT or Claude's reply here…"></textarea>
+      <div id="paste-preview" class="pill" style="justify-self:start;">Waiting for JSON…</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" id="btn-cancel-paste" type="button">Cancel</button>
+        <button class="btn btn-accent" id="btn-apply-paste" type="button" disabled>Apply Update</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cmd+K Command Palette -->
+  <div class="modal-backdrop" id="cmd-modal" role="dialog" aria-modal="true">
+    <div class="cmd-modal">
+      <div style="padding:10px 14px;border-bottom:1px solid var(--border);">
+        <input id="cmd-input" class="input" style="width:100%;border:0;font-size:13.5px;" placeholder="Jump to finding, wave, module, or action (fix-wave, reverify, paste, save, tour)…" />
+      </div>
+      <div id="cmd-results" style="max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Native Guided Help Tour -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <button class="btn btn-sm" id="tour-close" type="button" aria-label="Close tour" style="padding:2px 7px;">✕</button>
+    </div>
+    <div id="tour-title" style="font-size:14px;font-weight:700;color:var(--text);"></div>
+    <div id="tour-body" style="font-size:12.5px;color:var(--muted);line-height:1.45;"></div>
+    <div id="tour-tip" style="font-size:11.5px;color:var(--accent);font-family:var(--font-mono);background:var(--accent-soft);padding:5px 8px;border-radius:6px;"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" id="tour-skip" type="button">Skip</button>
+        <button class="btn btn-sm" id="tour-prev" type="button">Back</button>
+        <button class="btn btn-accent btn-sm" id="tour-next" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./workspace.js"></script>
+  <script src="./audit-board.js"></script>
+  <script>
+    (function () {
+      const MANIFEST = JSON.parse(document.getElementById("agent-slate-manifest").textContent);
+      const SLATE_ID = MANIFEST.id;
+      const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
+      const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
+      const SEEN_KEY = `agent-slate-seen:${SLATE_ID}`;
+      const VALID_TABS = ["overview", "findings", "waves", "risks", "schema"];
+      const SEVERITIES = ["P0", "P1", "P2", "P3"];
+      const DIMENSIONS = ["security", "perf", "reliability", "a11y", "maintainability"];
+      const STATUSES = ["open", "in-wave", "fixed", "accepted-risk", "verified"];
+
+      const DEMO_DATA = {
+        schemaVersion: "1.0",
+        project: {
+          name: "Meridian Cloud",
+          subtitle: "Q4 Security, Reliability & Tech-Debt Audit",
+          ownerName: "Dana",
+          workspaceRoot: "/Users/dana/code/meridian",
+          updatedAt: "2026-12-01T10:30:00Z",
+          updatedBy: "claude",
+          ui: {
+            accentColor: "#e11d48",
+            sidebarColor: "#1a1118",
+            surfaceTint: "neutral",
+            defaultMode: "light",
+            density: "comfortable",
+            title: "Audit Board",
+            badgeText: "AB",
+            browserTabTitle: "Meridian Cloud · Audit Board",
+            faviconColor: "#e11d48"
+          }
+        },
+        waves: [
+          {
+            id: "WAVE-1",
+            name: "Wave 1 · Critical Auth & Billing Perimeter",
+            goal: "Eliminate P0/P1 authentication bypass, Stripe webhook parsing order, and SSRF gaps prior to Q4 SOC2 re-test.",
+            targetDate: "2026-12-10",
+            status: "active"
+          },
+          {
+            id: "WAVE-2",
+            name: "Wave 2 · API Edge Resilience & Frontend A11y",
+            goal: "Resolve PgBouncer pool exhaustion, main-bundle hydration bloat, and keyboard focus traps.",
+            targetDate: "2026-12-22",
+            status: "planned"
+          },
+          {
+            id: "WAVE-3",
+            name: "Wave 3 · CI Supply-Chain & OIDC Baseline",
+            goal: "Pin GitHub Actions to commit SHAs and add jitter to OIDC JWKS discovery caching.",
+            targetDate: "2026-11-20",
+            status: "done"
+          }
+        ],
+        findings: [
+          {
+            id: "FND-01",
+            title: "JWT refresh endpoint falls back to unsigned decode when JWKS_URL is unset",
+            module: "auth",
+            dimension: "security",
+            severity: "P0",
+            status: "in-wave",
+            wave: "WAVE-1",
+            file: "services/auth/src/tokens/verifyRefresh.ts:48",
+            evidence: "Non-production branch falls through to jwt.decode() without signature verification if JWKS_URL env var is empty in staging.",
+            remediation: "Remove jwt.decode() fallback, enforce EdDSA/RS256 algorithm allowlist, and fail fast at boot when JWKS_URL is absent.",
+            expiryDate: "",
+            acceptedReason: "",
+            humanNote: "Block staging promotion until env validation test passes."
+          },
+          {
+            id: "FND-02",
+            title: "Stripe webhook handler parses JSON before raw-body HMAC verification",
+            module: "billing",
+            dimension: "security",
+            severity: "P0",
+            status: "open",
+            wave: "WAVE-1",
+            file: "services/billing/src/routes/stripeWebhook.ts:29",
+            evidence: "Global JSON middleware runs before /webhooks/stripe; handler re-serializes req.body and skips verification when rawBody is undefined.",
+            remediation: "Mount express.raw({ type: 'application/json' }) ahead of global JSON parser for /webhooks/stripe and fail closed on missing signature.",
+            expiryDate: "",
+            acceptedReason: "",
+            humanNote: ""
+          },
+          {
+            id: "FND-03",
+            title: "Outbound webhook tester permits RFC1918 and cloud metadata (169.254.169.254) SSRF",
+            module: "api-edge",
+            dimension: "security",
+            severity: "P1",
+            status: "in-wave",
+            wave: "WAVE-1",
+            file: "services/api-edge/src/validators/urlSafety.ts:63",
+            evidence: "URL validator only checks hostname === 'localhost'; DNS rebinding and IPv4-mapped IPv6 addresses reach internal IMDS.",
+            remediation: "Resolve DNS prior to socket connect, block loopback/link-local/RFC1918/ULA ranges on resolved IPs, and disable redirects.",
+            expiryDate: "",
+            acceptedReason: "",
+            humanNote: "Include ::ffff:169.254.169.254 in regression test suite."
+          },
+          {
+            id: "FND-04",
+            title: "Invoice retry worker lacks idempotency key on ledger debit mutation",
+            module: "billing",
+            dimension: "reliability",
+            severity: "P1",
+            status: "fixed",
+            wave: "WAVE-1",
+            file: "services/billing/src/workers/invoiceRetry.ts:112",
+            evidence: "Dead-letter queue replays after Redis timeouts created 4 duplicate usage charges during November incident INC-214.",
+            remediation: "Compute deterministic idempotencyKey (invoiceId:attemptCycle) and enforce UNIQUE index on billing_ledger(idempotency_key).",
+            expiryDate: "",
+            acceptedReason: "",
+            humanNote: "PR #842 merged; needs staging DLQ replay verification before marking verified."
+          },
+          {
+            id: "FND-05",
+            title: "Unbounded Promise.all fan-out exhausts PgBouncer pool under burst traffic",
+            module: "api-edge",
+            dimension: "perf",
+            severity: "P1",
+            status: "open",
+            wave: "WAVE-2",
+            file: "services/api-edge/src/handlers/batchUsage.ts:74",
+            evidence: "Single enterprise tenant request with 250 projects opens 250 concurrent DB queries, spiking p99 latency from 45ms to 4.8s.",
+            remediation: "Consolidate into a single SQL UNNEST query or bound concurrency with p-limit(8).",
+            expiryDate: "",
+            acceptedReason: "",
+            humanNote: ""
+          },
+          {
+            id: "FND-06",
+            title: "Command drawer traps keyboard focus after Escape on nested filter popover",
+            module: "frontend",
+            dimension: "a11y",
+            severity: "P2",
+            status: "open",
+            wave: "WAVE-2",
+            file: "apps/web/src/components/CommandDrawer.tsx:139",
+            evidence: "Focus trap sentinel captures Tab after inner popover unmounts without returning focus to the opener button.",
+            remediation: "Restore focus via opener ref on close and add Playwright keyboard + axe-core regression spec.",
+            expiryDate: "",
+            acceptedReason: "",
+            humanNote: ""
+          },
+          {
+            id: "FND-07",
+            title: "Login route eagerly bundles 480KB syntax highlighter via shared barrel export",
+            module: "frontend",
+            dimension: "perf",
+            severity: "P2",
+            status: "in-wave",
+            wave: "WAVE-2",
+            file: "apps/web/src/routes/LoginPage.tsx:12",
+            evidence: "Barrel import from @meridian/ui pulls prismjs + 40 language grammars into entry chunk, adding 390ms mobile TBT.",
+            remediation: "Split code viewer behind React.lazy() and replace barrel re-export with explicit 4-language import.",
+            expiryDate: "",
+            acceptedReason: "",
+            humanNote: ""
+          },
+          {
+            id: "FND-08",
+            title: "Legacy SHA-256 API key lookup branch still active for pre-2025 CLI tokens",
+            module: "auth",
+            dimension: "maintainability",
+            severity: "P2",
+            status: "accepted-risk",
+            wave: "",
+            file: "services/auth/src/middleware/apiKeyAuth.ts:88",
+            evidence: "14 enterprise CI integrations still send un-prefixed v1 tokens; dual lookup adds 180 LOC and divergent cache invalidation.",
+            remediation: "Confirm remaining 14 orgs migrated to mrd_v2_ keys and delete legacy SHA-256 fallback path.",
+            expiryDate: "2026-11-01",
+            acceptedReason: "Temporary migration grace period granted through Oct 31 while Acme and Globex rotated CI secrets.",
+            humanNote: "OVERDUE: Audit v1 token telemetry and schedule removal."
+          },
+          {
+            id: "FND-09",
+            title: "Pull-request CI skips Safari WebKit download assertions due to runner flake",
+            module: "ci",
+            dimension: "maintainability",
+            severity: "P3",
+            status: "accepted-risk",
+            wave: "",
+            file: ".github/workflows/ci.yml:164",
+            evidence: "WebKit shard has a 12% flake rate on blob download timing; currently runs on nightly main cron only.",
+            remediation: "Stub download stream deterministically in Playwright WebKit fixture and re-enable on PR gate.",
+            expiryDate: "2027-01-15",
+            acceptedReason: "Deferred past Q4 release freeze to keep PR CI median duration under 6 minutes.",
+            humanNote: "Revisit in January sprint."
+          },
+          {
+            id: "FND-10",
+            title: "Release workflow referenced third-party GitHub Actions by mutable @v4 tags",
+            module: "ci",
+            dimension: "security",
+            severity: "P1",
+            status: "verified",
+            wave: "WAVE-3",
+            file: ".github/workflows/release.yml:22",
+            evidence: "7 release workflow actions with packages:write permissions were pinned to floating major tags.",
+            remediation: "Pin every uses: reference to immutable 40-char commit SHAs and enable Dependabot actions PRs.",
+            expiryDate: "",
+            acceptedReason: "",
+            humanNote: "Verified with actionlint & workflow run #1904."
+          },
+          {
+            id: "FND-11",
+            title: "OIDC JWKS discovery cache lacked jitter causing thundering herd on key rotation",
+            module: "auth",
+            dimension: "reliability",
+            severity: "P3",
+            status: "verified",
+            wave: "WAVE-3",
+            file: "services/auth/src/oidc/jwksCache.ts:41",
+            evidence: "Synchronized 15-minute TTL expiry triggered 400 concurrent IdP discovery fetches during rotation drill.",
+            remediation: "Add +/- 20% TTL jitter and background stale-while-revalidate refresh.",
+            expiryDate: "",
+            acceptedReason: "",
+            humanNote: "Verified under k6 rotation soak test."
+          }
+        ],
+        guardrails: [
+          {
+            id: "GR-01",
+            rule: "Never weaken auth checks, CSRF origins, or webhook signature verification to fix failing tests.",
+            note: "Security boundaries remain fail-closed across dev, staging, and production."
+          },
+          {
+            id: "GR-02",
+            rule: "Every P0/P1 remediation must add a regression test that fails before the fix and passes after.",
+            note: "Required before promoting a finding from fixed to verified."
+          },
+          {
+            id: "GR-03",
+            rule: "Accepted risks must carry a concrete acceptedReason and expiryDate <= 90 days; expired risks require immediate re-triage.",
+            note: "Prevents permanent security or reliability waivers."
+          }
+        ]
+      };
+
+      const UI_PRESETS = [
+        { name: "Rose Security", accentColor: "#e11d48", sidebarColor: "#1a1118", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Linear Indigo", accentColor: "#4f46e5", sidebarColor: "", surfaceTint: "neutral", defaultMode: "system" },
+        { name: "Warm Paper", accentColor: "#c25934", sidebarColor: "", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Deep Emerald", accentColor: "#0d9488", sidebarColor: "#0b352c", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Navy Classic", accentColor: "#2b50d8", sidebarColor: "#10203d", surfaceTint: "cool", defaultMode: "light" },
+        { name: "Obsidian Cyan", accentColor: "#0891b2", sidebarColor: "#090b10", surfaceTint: "obsidian", defaultMode: "dark" }
+      ];
+
+      const state = {
+        data: null, isDemo: false, hasDraft: false, fileHandle: null, dirty: false,
+        tab: "overview",
+        filters: { dimension: "all", severity: "all", status: "all", module: "all", search: "" },
+        treemapScope: "all", _treemapRects: [], _hoveredModule: null,
+        focusedId: null, density: "comfortable",
+        selected: new Set(), studioOpen: false, promptMode: "fix-wave", includeGuardrails: true, extraNote: "", parsedPaste: null,
+        changedMap: new Map(),
+        tourOpen: false, tourIdx: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+      function esc(v) { return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+      function toast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2300); }
+      async function copyText(text, okMsg) {
+        try { await navigator.clipboard.writeText(text); toast(okMsg || "Copied"); }
+        catch { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); toast(okMsg || "Copied"); }
+      }
+
+      function todayIsoDate() {
+        return new Date().toISOString().slice(0, 10);
+      }
+      function isRiskExpired(f) {
+        if (!f || f.status !== "accepted-risk" || !f.expiryDate) return false;
+        return String(f.expiryDate) < todayIsoDate();
+      }
+      function riskDaysDelta(f) {
+        if (!f || !f.expiryDate) return null;
+        const exp = Date.parse(f.expiryDate + "T00:00:00Z");
+        const now = Date.parse(todayIsoDate() + "T00:00:00Z");
+        if (Number.isNaN(exp) || Number.isNaN(now)) return null;
+        return Math.round((exp - now) / 86400000);
+      }
+
+      function sevPillClass(sev) {
+        if (sev === "P0") return "pill-red";
+        if (sev === "P1") return "pill-amber";
+        if (sev === "P2") return "pill-accent";
+        return "";
+      }
+      function statusPillClass(st) {
+        if (st === "verified") return "pill-green";
+        if (st === "fixed") return "pill-accent";
+        if (st === "accepted-risk") return "pill-amber";
+        if (st === "in-wave") return "pill-amber";
+        return "pill-red";
+      }
+
+      function stripEnvelope(raw) {
+        return String(raw || "").trim()
+          .replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/, "")
+          .replace(/^\s*window\.STATUS_TRACKER_DATA\s*=\s*/, "").replace(/;\s*$/, "");
+      }
+      function extractJsonFromReply(rawText) {
+        const src = String(rawText || "").trim();
+        if (!src) return null;
+        const blocks = [...src.matchAll(/```(?:json|js|javascript)?\s*([\s\S]*?)```/gi)].map((m) => m[1]);
+        for (const c of blocks.concat([src])) {
+          try { const p = JSON.parse(stripEnvelope(c)); if (p && typeof p === "object" && !Array.isArray(p)) return p; } catch {}
+        }
+        const f = src.indexOf("{"), l = src.lastIndexOf("}");
+        if (f >= 0 && l > f) { try { const p = JSON.parse(src.slice(f, l + 1)); if (p && typeof p === "object" && !Array.isArray(p)) return p; } catch {} }
+        return null;
+      }
+      function mergeById(existingArr, patchArr) {
+        const list = (existingArr || []).map((x) => Object.assign({}, x));
+        const idxById = new Map(list.map((x, i) => [x.id, i]));
+        let added = 0, updated = 0;
+        for (const inc of patchArr || []) {
+          if (!inc || typeof inc !== "object") continue;
+          if (inc.id && idxById.has(inc.id)) { const idx = idxById.get(inc.id); list[idx] = Object.assign({}, list[idx], inc); updated++; }
+          else { list.push(inc); if (inc.id) idxById.set(inc.id, list.length - 1); added++; }
+        }
+        return { list, added, updated };
+      }
+      function mergeIncomingPatch(currentData, incoming) {
+        const cur = JSON.parse(JSON.stringify(currentData || {}));
+        const isFull = Boolean(incoming.schemaVersion || (incoming.project && Array.isArray(incoming.findings)));
+        let added = 0, updated = 0;
+        if (isFull) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          const next = JSON.parse(JSON.stringify(incoming));
+          next.project = next.project || {};
+          if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
+          next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+          return { nextData: next, summary: `Full replacement (${(next.findings || []).length} findings)` };
+        }
+        if (incoming.project) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          cur.project = Object.assign({}, cur.project || {}, incoming.project);
+          if (!incoming.project.ui && Object.keys(prevUi).length) cur.project.ui = prevUi;
+        }
+        for (const key of ["findings", "waves", "guardrails"]) {
+          if (Array.isArray(incoming[key])) {
+            const res = mergeById(cur[key], incoming[key]);
+            cur[key] = res.list;
+            added += res.added;
+            updated += res.updated;
+          }
+        }
+        cur.project = cur.project || {};
+        cur.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        return { nextData: cur, summary: `+${added} added, ${updated} updated` };
+      }
+
+      function saveBrowserDraft() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), data: state.data })); state.hasDraft = true; $("draft-pill").style.display = "inline-flex"; } catch {} }
+      function clearBrowserDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch {} state.hasDraft = false; $("draft-pill").style.display = "none"; }
+      function serializeSlateJs(data) { return `(window.__AGENT_SLATES__ ||= {})[${JSON.stringify(SLATE_ID)}] = ${JSON.stringify(data, null, 2)};\n`; }
+      function markDirty(on) { state.dirty = !!on; $("dirty-dot").classList.toggle("on", state.dirty); if (on) saveBrowserDraft(); }
+
+      async function saveSlateJs() {
+        state.data.project = state.data.project || {};
+        state.data.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        const content = serializeSlateJs(state.data);
+        const fileName = `${SLATE_ID}.js`;
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          try { const w = await state.fileHandle.createWritable(); await w.write(content); await w.close(); markDirty(false); clearBrowserDraft(); toast(`Saved directly to ${state.fileHandle.name || fileName}`); return; }
+          catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        if (typeof window.showSaveFilePicker === "function") {
+          try { const h = await window.showSaveFilePicker({ suggestedName: fileName, types: [{ description: "Agent Slate Data (.js)", accept: { "application/javascript": [".js"] } }] }); const w = await h.createWritable(); await w.write(content); await w.close(); state.fileHandle = h; markDirty(false); clearBrowserDraft(); toast(`Saved directly to ${h.name || fileName}`); return; }
+          catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        try {
+          const blob = new Blob([content], { type: "application/javascript" });
+          const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = fileName; a.click(); URL.revokeObjectURL(url);
+          markDirty(false); toast(`Downloaded ${fileName}`);
+        } catch {
+          await copyText(content, `Copied ${fileName} envelope`);
+        }
+      }
+
+      async function openSlateFile() {
+        if (typeof window.showOpenFilePicker === "function") {
+          try { const [h] = await window.showOpenFilePicker({ types: [{ description: "Slate Data (.js / .json)", accept: { "application/javascript": [".js"], "application/json": [".json"] } }], multiple: false }); const f = await h.getFile(); loadFileText(await f.text(), f.name, /\.js$/i.test(f.name) ? h : null); return; }
+          catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        $("file-import").click();
+      }
+      function loadFileText(text, fileName, handle) {
+        try { state.data = JSON.parse(stripEnvelope(text)); state.isDemo = false; state.fileHandle = handle || null; markDirty(false); clearBrowserDraft(); renderAll(); toast(handle ? `Connected ${fileName}` : `Loaded ${fileName}`); }
+        catch (err) { toast("Invalid file: " + err.message); }
+      }
+      function loadInitialData() {
+        const live = (window.__AGENT_SLATES__ || {})[SLATE_ID];
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch {}
+        if (live && typeof live === "object") {
+          const diskTime = Date.parse((live.project && live.project.updatedAt) || 0) || 0;
+          if (draft && draft.data && draft.savedAt > diskTime) { state.data = draft.data; state.isDemo = false; state.hasDraft = true; }
+          else { state.data = live; state.isDemo = false; if (draft) clearBrowserDraft(); }
+        } else if (draft && draft.data) { state.data = draft.data; state.isDemo = true; state.hasDraft = true; }
+        else { state.data = JSON.parse(JSON.stringify(DEMO_DATA)); state.isDemo = true; state.hasDraft = false; }
+        $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
+        refreshSessionDiff();
+      }
+
+      function computeRecordSnapshots(data) {
+        const snap = {};
+        for (const f of (data && data.findings) || []) {
+          if (f && f.id) snap[`finding:${f.id}`] = `${f.status || ""}|${f.severity || ""}|${f.wave || ""}|${f.title || ""}|${f.humanNote || ""}`;
+        }
+        return snap;
+      }
+      function refreshSessionDiff() {
+        const curr = computeRecordSnapshots(state.data);
+        let prev = null;
+        try { prev = JSON.parse(localStorage.getItem(SEEN_KEY) || "null"); } catch {}
+        if (!prev || typeof prev !== "object") {
+          try { localStorage.setItem(SEEN_KEY, JSON.stringify(curr)); } catch {}
+          state.changedMap = new Map();
+          return;
+        }
+        const next = new Map();
+        for (const [k, fp] of Object.entries(curr)) {
+          if (!(k in prev)) next.set(k, "new");
+          else if (prev[k] !== fp) next.set(k, "updated");
+        }
+        state.changedMap = next;
+      }
+      function markAllChangesSeen() {
+        const curr = computeRecordSnapshots(state.data);
+        try { localStorage.setItem(SEEN_KEY, JSON.stringify(curr)); } catch {}
+        state.changedMap = new Map();
+        renderSessionDiffBar();
+        renderMain();
+        toast("Marked all changes seen");
+      }
+      function renderSessionDiffBar() {
+        const bar = $("session-diff-bar");
+        if (!bar) return;
+        const vals = Array.from(state.changedMap.values());
+        if (!vals.length) { bar.style.display = "none"; return; }
+        const nNew = vals.filter((v) => v === "new").length;
+        const nUpd = vals.filter((v) => v === "updated").length;
+        const parts = [];
+        if (nNew) parts.push(`${nNew} new`);
+        if (nUpd) parts.push(`${nUpd} updated`);
+        $("session-diff-text").innerHTML = `✦ <strong>${vals.length} changed</strong> since last visit (${parts.join(", ")})`;
+        bar.style.display = "flex";
+      }
+
+      function hexToRgb(hex) { const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || "").trim()); return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null; }
+      function hexLuminance(hex) { const rgb = hexToRgb(hex); if (!rgb) return null; const [r, g, b] = rgb.map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
+      function updateFavicon(text, bg) {
+        const label = (text || "AB").slice(0, 3).toUpperCase(); const fs = label.length === 1 ? 34 : label.length === 2 ? 26 : 20;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${bg || "#e11d48"}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-weight="900" font-size="${fs}">${esc(label)}</text></svg>`;
+        let link = document.querySelector("link[rel='icon']"); if (!link) { link = document.createElement("link"); link.rel = "icon"; document.head.appendChild(link); }
+        link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+      function mergedUi() { const wsUi = (window.__AGENT_SLATES__ && window.__AGENT_SLATES__.workspace && window.__AGENT_SLATES__.workspace.ui) || {}; const proj = (state.data && state.data.project) || {}; return Object.assign({}, wsUi, proj.ui || {}); }
+      function applyBranding(overrideMode) {
+        const proj = (state.data && state.data.project) || {}; const ui = mergedUi(); const root = document.documentElement;
+        let savedMode = null; try { savedMode = localStorage.getItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        const mode = overrideMode || savedMode || ui.defaultMode || "light";
+        const isDark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.toggle("dark", isDark);
+        root.setAttribute("data-tint", ["neutral","warm","cool","obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "neutral");
+        if (!state._densityTouched && (ui.density === "compact" || ui.density === "comfortable")) state.density = ui.density;
+        const accent = ui.accentColor || ui.headerAccent || ""; const rgb = hexToRgb(accent);
+        if (rgb) { root.style.setProperty("--accent", accent); root.style.setProperty("--accent-soft", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.16 : 0.1})`); root.style.setProperty("--accent-border", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.36 : 0.28})`); }
+        else { root.style.removeProperty("--accent"); root.style.removeProperty("--accent-soft"); root.style.removeProperty("--accent-border"); }
+        const sb = $("sidebar"); const sbColor = ui.sidebarColor !== undefined ? ui.sidebarColor : (ui.headerColor || "");
+        sb.classList.remove("sb-custom-dark", "sb-custom-light");
+        if (sbColor && hexToRgb(sbColor)) { sb.style.setProperty("--sb-bg", sbColor); const lum = hexLuminance(sbColor); sb.classList.add(lum !== null && lum > 0.48 ? "sb-custom-light" : "sb-custom-dark"); }
+        else sb.style.removeProperty("--sb-bg");
+        const badge = (ui.badgeText || "AB").slice(0, 3).toUpperCase();
+        $("hdr-mark").textContent = badge;
+        $("hdr-title").textContent = ui.title || proj.name || MANIFEST.name;
+        $("hdr-ver").textContent = state.isDemo ? `demo · v${MANIFEST.version}` : `${MANIFEST.id} · v${MANIFEST.version}`;
+        $("hdr-sub").textContent = `${proj.subtitle || MANIFEST.description}`;
+        $("hdr-mode-pill").innerHTML = state.isDemo ? '<span class="dot dot-amber"></span> Demo Preview' : '<span class="dot dot-green"></span> Live';
+        document.title = ui.browserTabTitle || `${ui.title || proj.name || "Project"} · Audit Board`;
+        updateFavicon(badge, ui.faviconColor || accent || "#e11d48");
+      }
+
+      function renderCounts() {
+        const d = state.data;
+        const findings = d.findings || [];
+        const openCount = findings.filter((f) => f.status === "open" || f.status === "in-wave").length;
+        const fcEl = $("cnt-findings");
+        fcEl.textContent = openCount ? `${openCount} open` : String(findings.length);
+        fcEl.className = "nav-count" + (openCount ? " nav-warn" : "");
+
+        $("cnt-waves").textContent = (d.waves || []).length;
+
+        const risks = findings.filter((f) => f.status === "accepted-risk");
+        const expired = risks.filter(isRiskExpired).length;
+        const rcEl = $("cnt-risks");
+        rcEl.textContent = expired ? `${expired} expired` : String(risks.length);
+        rcEl.className = "nav-count" + (expired ? " nav-alert" : "");
+
+        document.querySelectorAll(".nav-btn[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+      }
+
+      function syncHash() {
+        const targetHash = `#${state.tab}`;
+        if (location.hash !== targetHash) {
+          try { history.replaceState(null, "", targetHash); } catch { location.hash = targetHash; }
+        }
+      }
+
+      function readInitialHashTab() {
+        const h = (location.hash || "").replace(/^#/, "").trim();
+        if (VALID_TABS.includes(h)) state.tab = h;
+      }
+
+      function setTab(tab) {
+        if (!VALID_TABS.includes(tab)) tab = "overview";
+        state.tab = tab;
+        syncHash();
+        renderCounts();
+        renderMain();
+      }
+
+      function getDistinctModules() {
+        const set = new Set((state.data.findings || []).map((f) => f.module).filter(Boolean));
+        return Array.from(set);
+      }
+
+      function getFilteredFindings() {
+        const flt = state.filters;
+        return (state.data.findings || []).filter((f) => {
+          if (flt.dimension !== "all" && f.dimension !== flt.dimension) return false;
+          if (flt.severity !== "all" && f.severity !== flt.severity) return false;
+          if (flt.status !== "all" && f.status !== flt.status) return false;
+          if (flt.module !== "all" && f.module !== flt.module) return false;
+          if (flt.search.trim()) {
+            const q = flt.search.trim().toLowerCase();
+            const hay = [f.id, f.title, f.module, f.dimension, f.severity, f.status, f.wave, f.file, f.evidence, f.remediation, f.humanNote].join(" ").toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderFindingRowsOnly() {
+        const host = $("finding-rows-host");
+        if (!host) return;
+        host.className = "rows-host " + (state.density === "compact" ? "compact" : "");
+        const items = getFilteredFindings();
+        if (!items.length) {
+          host.innerHTML = `<div style="padding:36px;text-align:center;color:var(--faint);">No findings match the current filters. <button class="btn btn-sm" id="btn-empty-clear" style="margin-left:8px;">Clear Filters</button></div>`;
+          const clr = $("btn-empty-clear");
+          if (clr) clr.onclick = clearFindingFilters;
+          return;
+        }
+        if (!state.focusedId || !items.some((x) => x.id === state.focusedId)) state.focusedId = items[0].id;
+        host.innerHTML = items.map((f) => {
+          const chg = state.changedMap.get(`finding:${f.id}`);
+          return `
+          <div class="fnd-row ${state.focusedId === f.id ? "focused" : ""}" data-focus-fnd="${esc(f.id)}">
+            <input type="checkbox" class="chk fnd-chk" data-id="${esc(f.id)}" ${state.selected.has(f.id) ? "checked" : ""} />
+            <span class="pill pill-mono ${sevPillClass(f.severity)}" style="justify-content:center;">${esc(f.severity)}</span>
+            <span style="font-family:var(--font-mono);font-size:12px;color:var(--faint);">${esc(f.id)}</span>
+            <div style="min-width:0;">
+              <div style="font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(f.title)}</div>
+              <div style="font-size:11.5px;color:var(--faint);font-family:var(--font-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(f.module)} · ${esc(f.dimension)}${f.wave ? " · " + esc(f.wave) : ""}</div>
+            </div>
+            <div style="display:flex;gap:5px;align-items:center;">
+              ${chg ? `<span class="pill ${chg === "new" ? "pill-green" : "pill-accent"}">✦ ${chg === "new" ? "New" : "Updated"}</span>` : ""}
+              <span class="pill ${statusPillClass(f.status)}">${esc(f.status)}${isRiskExpired(f) ? " !" : ""}</span>
+            </div>
+          </div>
+        `;
+        }).join("");
+      }
+
+      function renderFindingInspector() {
+        const host = $("finding-inspector-host");
+        if (!host) return;
+        const f = (state.data.findings || []).find((x) => x.id === state.focusedId) || getFilteredFindings()[0] || (state.data.findings || [])[0];
+        if (!f) { host.innerHTML = `<div style="color:var(--faint);">Select a finding to inspect evidence and assign remediation.</div>`; return; }
+        const queued = state.selected.has(f.id);
+        const waves = state.data.waves || [];
+        const expired = isRiskExpired(f);
+        host.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <span class="pill pill-mono">${esc(f.id)}</span>
+              <span class="pill ${sevPillClass(f.severity)}">${esc(f.severity)}</span>
+              <span class="pill">${esc(f.module)}</span>
+              <span class="pill">${esc(f.dimension)}</span>
+            </div>
+            <button class="btn btn-sm ${queued ? "btn-accent" : ""}" data-toggle-queue="${esc(f.id)}" type="button">${queued ? "✓ Queued" : "+ Queue"}</button>
+          </div>
+          <h2 style="margin:12px 0 8px;font-size:15.5px;line-height:1.35;">${esc(f.title)}</h2>
+          <div style="font-family:var(--font-mono);font-size:11.5px;color:var(--accent);background:var(--accent-soft);padding:5px 8px;border-radius:6px;word-break:break-all;">${esc(f.file || "No file location recorded")}</div>
+
+          <div class="insp-block" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div>
+              <div class="insp-lbl">Status</div>
+              <select id="insp-status" class="select" style="width:100%;">
+                ${STATUSES.map((s) => `<option value="${s}" ${f.status === s ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <div class="insp-lbl">Remediation Wave</div>
+              <select id="insp-wave" class="select" style="width:100%;">
+                <option value="">Unassigned</option>
+                ${waves.map((w) => `<option value="${esc(w.id)}" ${f.wave === w.id ? "selected" : ""}>${esc(w.id)} · ${esc(w.status)}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+
+          <div class="insp-block">
+            <div class="insp-lbl">Evidence</div>
+            <div class="code-box" style="font-family:var(--font-sans);font-size:12.5px;line-height:1.5;">${esc(f.evidence || "—")}</div>
+          </div>
+
+          <div class="insp-block">
+            <div class="insp-lbl">Suggested Remediation</div>
+            <div style="font-size:12.5px;color:var(--text);line-height:1.5;">${esc(f.remediation || "—")}</div>
+          </div>
+
+          ${f.status === "accepted-risk" || f.expiryDate || f.acceptedReason ? `
+            <div class="insp-block">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                <div class="insp-lbl" style="margin:0;">Accepted-Risk Governance</div>
+                ${expired ? `<span class="pill pill-red">EXPIRED (${esc(f.expiryDate)})</span>` : (f.expiryDate ? `<span class="pill pill-amber">Expires ${esc(f.expiryDate)}</span>` : "")}
+              </div>
+              <div style="display:grid;gap:8px;">
+                <div>
+                  <div style="font-size:11.5px;color:var(--faint);margin-bottom:3px;">Expiry Date (YYYY-MM-DD)</div>
+                  <input id="insp-expiry" type="date" class="input" style="width:100%;" value="${esc(f.expiryDate || "")}" />
+                </div>
+                <div>
+                  <div style="font-size:11.5px;color:var(--faint);margin-bottom:3px;">Accepted Reason</div>
+                  <textarea id="insp-accepted-reason" class="textarea" style="width:100%;min-height:54px;" placeholder="Justification and compensating controls…">${esc(f.acceptedReason || "")}</textarea>
+                </div>
+              </div>
+            </div>
+          ` : ""}
+
+          <div class="insp-block">
+            <div class="insp-lbl">Triage / Engineer Note (auto-saved)</div>
+            <textarea id="insp-human-note" class="textarea" style="width:100%;min-height:66px;" placeholder="Add verification criteria, rollout constraints, or PR link…">${esc(f.humanNote || "")}</textarea>
+          </div>
+        `;
+
+        $("insp-status").onchange = (e) => {
+          f.status = e.target.value;
+          markDirty(true);
+          renderCounts();
+          renderFindingRowsOnly();
+          renderFindingInspector();
+          syncPromptOutput();
+        };
+        $("insp-wave").onchange = (e) => {
+          f.wave = e.target.value;
+          if (f.wave && f.status === "open") f.status = "in-wave";
+          markDirty(true);
+          renderCounts();
+          renderFindingRowsOnly();
+          renderFindingInspector();
+          syncPromptOutput();
+        };
+        if ($("insp-expiry")) {
+          $("insp-expiry").onchange = (e) => { f.expiryDate = e.target.value; markDirty(true); renderCounts(); renderFindingRowsOnly(); renderFindingInspector(); syncPromptOutput(); };
+        }
+        if ($("insp-accepted-reason")) {
+          $("insp-accepted-reason").oninput = (e) => { f.acceptedReason = e.target.value; markDirty(true); syncPromptOutput(); };
+        }
+        $("insp-human-note").oninput = (e) => { f.humanNote = e.target.value; markDirty(true); syncPromptOutput(); };
+      }
+
+      function clearFindingFilters() {
+        state.filters = { dimension: "all", severity: "all", status: "all", module: "all", search: "" };
+        if (state.tab === "findings") renderMain();
+      }
+
+      function buildTreemapModules() {
+        const all = (state.data && state.data.findings) || [];
+        const scoped = state.treemapScope === "open"
+          ? all.filter((f) => f.status === "open" || f.status === "in-wave")
+          : all;
+        const byMod = new Map();
+        for (const f of scoped) {
+          const mod = f.module || "unassigned";
+          let rec = byMod.get(mod);
+          if (!rec) {
+            rec = { module: mod, total: 0, counts: { P0: 0, P1: 0, P2: 0, P3: 0 }, openCount: 0, fixedCount: 0, acceptedCount: 0 };
+            byMod.set(mod, rec);
+          }
+          rec.total += 1;
+          if (rec.counts[f.severity] !== undefined) rec.counts[f.severity] += 1;
+          if (f.status === "open" || f.status === "in-wave") rec.openCount += 1;
+          else if (f.status === "fixed" || f.status === "verified") rec.fixedCount += 1;
+          else if (f.status === "accepted-risk") rec.acceptedCount += 1;
+        }
+        return Array.from(byMod.values()).map((rec) => {
+          const maxSev = rec.counts.P0 ? "P0" : rec.counts.P1 ? "P1" : rec.counts.P2 ? "P2" : "P3";
+          const weightScore = (rec.counts.P0 * 16 + rec.counts.P1 * 6 + rec.counts.P2 * 2 + rec.counts.P3) / Math.max(1, rec.total);
+          return Object.assign(rec, { maxSev, weightScore });
+        }).sort((a, b) => (b.total - a.total) || (b.weightScore - a.weightScore) || a.module.localeCompare(b.module));
+      }
+
+      function computeSquarifiedTreemap(items, x, y, w, h) {
+        if (!items.length || w <= 0 || h <= 0) return [];
+        const totalVal = items.reduce((s, it) => s + it.total, 0);
+        if (totalVal <= 0) return [];
+        const totalArea = w * h;
+        const remaining = items.map((it) => Object.assign({}, it, { _area: (it.total / totalVal) * totalArea }));
+        const rect = { x, y, w, h };
+        const out = [];
+
+        function worstAspect(row, shortSide) {
+          if (!row.length || shortSide <= 0) return Infinity;
+          let sum = 0, minA = Infinity, maxA = 0;
+          for (const it of row) {
+            sum += it._area;
+            if (it._area < minA) minA = it._area;
+            if (it._area > maxA) maxA = it._area;
+          }
+          if (sum <= 0 || minA <= 0) return Infinity;
+          const s2 = shortSide * shortSide;
+          const sum2 = sum * sum;
+          return Math.max((s2 * maxA) / sum2, sum2 / (s2 * minA));
+        }
+
+        function layoutRow(row) {
+          const sum = row.reduce((s, it) => s + it._area, 0);
+          if (sum <= 0) return;
+          if (rect.w >= rect.h) {
+            const stripW = rect.h > 0 ? sum / rect.h : 0;
+            let cy = rect.y;
+            for (const it of row) {
+              const ih = stripW > 0 ? it._area / stripW : 0;
+              out.push(Object.assign({}, it, { x: rect.x, y: cy, w: stripW, h: ih }));
+              cy += ih;
+            }
+            rect.x += stripW;
+            rect.w = Math.max(0, rect.w - stripW);
+          } else {
+            const stripH = rect.w > 0 ? sum / rect.w : 0;
+            let cx = rect.x;
+            for (const it of row) {
+              const iw = stripH > 0 ? it._area / stripH : 0;
+              out.push(Object.assign({}, it, { x: cx, y: rect.y, w: iw, h: stripH }));
+              cx += iw;
+            }
+            rect.y += stripH;
+            rect.h = Math.max(0, rect.h - stripH);
+          }
+        }
+
+        const row = [];
+        while (remaining.length) {
+          const next = remaining[0];
+          const shortSide = Math.min(rect.w, rect.h);
+          if (!row.length || worstAspect(row.concat(next), shortSide) <= worstAspect(row, shortSide)) {
+            row.push(remaining.shift());
+          } else {
+            layoutRow(row);
+            row.length = 0;
+          }
+        }
+        if (row.length) layoutRow(row);
+        return out;
+      }
+
+      function roundRectPath(ctx, x, y, w, h, r) {
+        const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.lineTo(x + w - rad, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+        ctx.lineTo(x + w, y + h - rad);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+        ctx.lineTo(x + rad, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+        ctx.lineTo(x, y + rad);
+        ctx.quadraticCurveTo(x, y, x + rad, y);
+        ctx.closePath();
+      }
+
+      function fitCanvasText(ctx, text, maxW) {
+        if (maxW <= 8) return "";
+        if (ctx.measureText(text).width <= maxW) return text;
+        let s = text;
+        while (s.length > 1 && ctx.measureText(s + "…").width > maxW) s = s.slice(0, -1);
+        return s.length > 1 ? s + "…" : s;
+      }
+
+      function treemapPalette(sev, isDark, isHovered) {
+        const palettes = isDark ? {
+          P0: { fill: isHovered ? "#4f1928" : "#3b1420", border: isHovered ? "#fda4af" : "#e11d48", strip: "#fb7185", title: "#fff1f2", sub: "#fda4af", pillBg: "#e11d48", pillFg: "#ffffff" },
+          P1: { fill: isHovered ? "#4a3112" : "#38240e", border: isHovered ? "#fde68a" : "#d97706", strip: "#fbbf24", title: "#fef3c7", sub: "#fcd34d", pillBg: "#d97706", pillFg: "#ffffff" },
+          P2: { fill: isHovered ? "#25295a" : "#1c1f45", border: isHovered ? "#a5b4fc" : "#6366f1", strip: "#818cf8", title: "#e0e7ff", sub: "#a5b4fc", pillBg: "#4f46e5", pillFg: "#ffffff" },
+          P3: { fill: isHovered ? "#27303f" : "#1d2330", border: isHovered ? "#cbd5e1" : "#64748b", strip: "#94a3b8", title: "#f1f5f9", sub: "#94a3b8", pillBg: "#475569", pillFg: "#ffffff" }
+        } : {
+          P0: { fill: isHovered ? "#fecdd3" : "#ffe4e6", border: isHovered ? "#be123c" : "#f43f5e", strip: "#e11d48", title: "#881337", sub: "#9f1239", pillBg: "#dc2626", pillFg: "#ffffff" },
+          P1: { fill: isHovered ? "#fde68a" : "#fef3c7", border: isHovered ? "#b45309" : "#f59e0b", strip: "#d97706", title: "#78350f", sub: "#92400e", pillBg: "#d97706", pillFg: "#ffffff" },
+          P2: { fill: isHovered ? "#c7d2fe" : "#e0e7ff", border: isHovered ? "#4338ca" : "#6366f1", strip: "#4f46e5", title: "#1e1b4b", sub: "#3730a3", pillBg: "#4f46e5", pillFg: "#ffffff" },
+          P3: { fill: isHovered ? "#e2e8f0" : "#f1f5f9", border: isHovered ? "#475569" : "#94a3b8", strip: "#64748b", title: "#0f172a", sub: "#475569", pillBg: "#64748b", pillFg: "#ffffff" }
+        };
+        return palettes[sev] || palettes.P3;
+      }
+
+      function renderTreemap() {
+        const canvas = $("treemap-canvas");
+        const wrap = $("treemap-wrap");
+        if (!canvas || !wrap) return;
+        const rect = wrap.getBoundingClientRect();
+        const cw = Math.max(260, Math.floor(rect.width));
+        const ch = window.innerWidth <= 960 ? 270 : 320;
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        canvas.width = Math.round(cw * dpr);
+        canvas.height = Math.round(ch * dpr);
+        canvas.style.height = ch + "px";
+
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const isDark = document.documentElement.classList.contains("dark");
+        ctx.fillStyle = isDark ? "#13151a" : "#f3f4f7";
+        ctx.fillRect(0, 0, cw, ch);
+
+        const modules = buildTreemapModules();
+        if (!modules.length) {
+          state._treemapRects = [];
+          ctx.fillStyle = isDark ? "#9ca3af" : "#4b5563";
+          ctx.font = "550 13px Inter, -apple-system, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(
+            state.treemapScope === "open"
+              ? "No open findings across modules — switch to Scope: All Findings."
+              : "No findings recorded yet.",
+            cw / 2,
+            ch / 2
+          );
+          return;
+        }
+
+        const rects = computeSquarifiedTreemap(modules, 6, 6, cw - 12, ch - 12);
+        state._treemapRects = rects;
+
+        for (const r of rects) {
+          const tx = r.x + 2;
+          const ty = r.y + 2;
+          const tw = Math.max(0, r.w - 4);
+          const th = Math.max(0, r.h - 4);
+          if (tw < 4 || th < 4) continue;
+
+          const isHovered = state._hoveredModule === r.module;
+          const pal = treemapPalette(r.maxSev, isDark, isHovered);
+
+          ctx.save();
+          roundRectPath(ctx, tx, ty, tw, th, 6);
+          ctx.fillStyle = pal.fill;
+          ctx.fill();
+          ctx.clip();
+
+          // Top severity heat strip
+          ctx.fillStyle = pal.strip;
+          ctx.fillRect(tx, ty, tw, 3);
+
+          const padX = tw < 90 ? 7 : 11;
+          const padY = th < 60 ? 7 : 10;
+          const innerW = tw - padX * 2;
+
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+
+          if (tw >= 46 && th >= 26) {
+            ctx.fillStyle = pal.title;
+            ctx.font = `700 ${tw < 95 ? 11.5 : 13}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+            const nameTxt = fitCanvasText(ctx, r.module, innerW);
+            ctx.fillText(nameTxt, tx + padX, ty + padY + 2);
+          }
+
+          if (tw >= 64 && th >= 46) {
+            ctx.fillStyle = pal.sub;
+            ctx.font = "550 11.5px Inter, -apple-system, sans-serif";
+            const cntTxt = fitCanvasText(ctx, `${r.total} ${r.total === 1 ? "finding" : "findings"}`, innerW);
+            ctx.fillText(cntTxt, tx + padX, ty + padY + 20);
+          }
+
+          // Micro-pills (P0 / P1 or maxSev) inside boxes that fit
+          if (tw >= 86 && th >= 72) {
+            const pills = [];
+            if (r.counts.P0 > 0) pills.push({ label: `${r.counts.P0} P0`, bg: isDark ? "#e11d48" : "#dc2626", fg: "#ffffff" });
+            if (r.counts.P1 > 0) pills.push({ label: `${r.counts.P1} P1`, bg: isDark ? "#d97706" : "#b45309", fg: "#ffffff" });
+            if (!pills.length) pills.push({ label: r.maxSev, bg: pal.pillBg, fg: pal.pillFg });
+
+            let px = tx + padX;
+            const py = ty + padY + 40;
+            ctx.font = "700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+            for (const p of pills) {
+              const pw = ctx.measureText(p.label).width + 10;
+              if (px + pw > tx + tw - padX) break;
+              roundRectPath(ctx, px, py, pw, 18, 4);
+              ctx.fillStyle = p.bg;
+              ctx.fill();
+              ctx.fillStyle = p.fg;
+              ctx.textBaseline = "middle";
+              ctx.fillText(p.label, px + 5, py + 9.5);
+              px += pw + 5;
+            }
+          }
+
+          if (tw >= 132 && th >= 102) {
+            ctx.textBaseline = "bottom";
+            ctx.fillStyle = pal.sub;
+            ctx.font = "500 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+            const meta = fitCanvasText(ctx, `${r.openCount} open · ${r.fixedCount} fixed`, innerW);
+            ctx.fillText(meta, tx + padX, ty + th - 8);
+          }
+
+          ctx.restore();
+
+          roundRectPath(ctx, tx, ty, tw, th, 6);
+          ctx.strokeStyle = pal.border;
+          ctx.lineWidth = isHovered ? 2 : 1;
+          ctx.stroke();
+        }
+      }
+
+      function findTreemapTile(mx, my) {
+        const rects = state._treemapRects || [];
+        for (const r of rects) {
+          if (mx >= r.x + 2 && mx <= r.x + r.w - 2 && my >= r.y + 2 && my <= r.y + r.h - 2) return r;
+        }
+        return null;
+      }
+
+      function showTreemapHud(tile, mx, my) {
+        const hud = $("treemap-tooltip");
+        const wrap = $("treemap-wrap");
+        if (!hud || !wrap) return;
+        hud.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <strong style="font-family:var(--font-mono);font-size:13px;">${esc(tile.module)}</strong>
+            <span class="pill pill-mono">${tile.total} ${tile.total === 1 ? "finding" : "findings"}</span>
+          </div>
+          <div class="treemap-hud-grid">
+            <div class="treemap-hud-sev" style="${tile.counts.P0 ? "color:var(--red);border-color:rgba(220,38,38,0.35);background:var(--red-soft);" : "color:var(--faint);"}">P0: ${tile.counts.P0}</div>
+            <div class="treemap-hud-sev" style="${tile.counts.P1 ? "color:var(--amber);border-color:rgba(217,119,6,0.35);background:var(--amber-soft);" : "color:var(--faint);"}">P1: ${tile.counts.P1}</div>
+            <div class="treemap-hud-sev" style="${tile.counts.P2 ? "color:var(--accent);border-color:var(--accent-border);background:var(--accent-soft);" : "color:var(--faint);"}">P2: ${tile.counts.P2}</div>
+            <div class="treemap-hud-sev" style="${tile.counts.P3 ? "color:var(--text);" : "color:var(--faint);"}">P3: ${tile.counts.P3}</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted);">
+            <span>Open/In-Wave: <strong>${tile.openCount}</strong></span>
+            <span>Fixed/Verified: <strong>${tile.fixedCount}</strong></span>
+          </div>
+          ${tile.acceptedCount ? `<div style="font-size:11px;color:var(--amber);">Accepted Risk: ${tile.acceptedCount}</div>` : ""}
+          <div style="font-size:11px;color:var(--accent);font-weight:600;">Click module to filter Findings →</div>
+        `;
+        hud.classList.add("open");
+        const wrapW = wrap.clientWidth;
+        const wrapH = wrap.clientHeight;
+        const hudW = hud.offsetWidth || 225;
+        const hudH = hud.offsetHeight || 110;
+        let left = mx + 14;
+        let top = my + 14;
+        if (left + hudW > wrapW - 8) left = Math.max(8, mx - hudW - 14);
+        if (top + hudH > wrapH - 8) top = Math.max(8, my - hudH - 14);
+        hud.style.left = left + "px";
+        hud.style.top = top + "px";
+      }
+
+      function renderMain() {
+        const d = state.data;
+        const host = $("main-host");
+        host.classList.toggle("full-bleed", state.tab === "findings");
+        const findings = d.findings || [];
+        const waves = d.waves || [];
+        const activeWaves = waves.filter((w) => w.status === "active");
+        const activeWaveIds = new Set(activeWaves.map((w) => w.id));
+
+        if (state.tab === "overview") {
+          $("view-title").textContent = "Overview";
+          const openCritical = findings.filter((f) => (f.severity === "P0" || f.severity === "P1") && (f.status === "open" || f.status === "in-wave"));
+          const activeWaveItems = findings.filter((f) => activeWaveIds.has(f.wave));
+          const activeWaveDone = activeWaveItems.filter((f) => f.status === "fixed" || f.status === "verified").length;
+          const acceptedRisks = findings.filter((f) => f.status === "accepted-risk");
+          const expiredRisks = acceptedRisks.filter(isRiskExpired);
+          const verifiedFindings = findings.filter((f) => f.status === "verified");
+          const fixedPending = findings.filter((f) => f.status === "fixed");
+
+          host.innerHTML = `
+            <div class="metric-strip">
+              <div class="metric-cell">
+                <div class="metric-lbl">Open P0/P1 Findings</div>
+                <div class="metric-val" style="color:${openCritical.length ? "var(--red)" : "var(--green)"};">${openCritical.length}</div>
+                <div class="metric-sub">${findings.filter((f) => f.severity === "P0" && (f.status === "open" || f.status === "in-wave")).length} P0 · ${findings.filter((f) => f.severity === "P1" && (f.status === "open" || f.status === "in-wave")).length} P1 unresolved</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-lbl">Active Remediation Wave Items</div>
+                <div class="metric-val" style="color:var(--accent);">${activeWaveItems.length}</div>
+                <div class="metric-sub">${activeWaves.length} active wave · ${activeWaveDone}/${activeWaveItems.length} fixed or verified</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-lbl">Accepted Risks / Expired</div>
+                <div class="metric-val" style="color:${expiredRisks.length ? "var(--red)" : "var(--amber)"};">${acceptedRisks.length} <span style="font-size:15px;">/ ${expiredRisks.length} exp</span></div>
+                <div class="metric-sub">${expiredRisks.length ? "Expired risk requires immediate re-triage" : "All accepted risks within expiry window"}</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-lbl">Verified Fixed</div>
+                <div class="metric-val" style="color:var(--green);">${verifiedFindings.length}</div>
+                <div class="metric-sub">${fixedPending.length} fixed awaiting re-verify</div>
+              </div>
+            </div>
+
+            <div class="panel panel-pad" style="margin-bottom:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+                <div>
+                  <h2 style="margin:0;font-size:15.5px;">Module Severity Treemap</h2>
+                  <div style="font-size:12px;color:var(--muted);">Squarified 2D canvas by module volume &amp; max severity. Hover for P0–P3 breakdown; click any tile to filter Findings.</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <div class="scope-toggle" id="treemap-scope-toggle" role="group" aria-label="Treemap finding scope">
+                    <button type="button" class="scope-btn ${state.treemapScope === "all" ? "active" : ""}" data-tm-scope="all">Scope: All Findings</button>
+                    <button type="button" class="scope-btn ${state.treemapScope === "open" ? "active" : ""}" data-tm-scope="open">Open Only</button>
+                  </div>
+                  <button class="btn btn-sm" id="btn-ov-findings" type="button">All Findings (${findings.length}) →</button>
+                  <button class="btn btn-accent btn-sm" id="btn-ov-fix-wave" type="button">✦ Fix Active Wave</button>
+                </div>
+              </div>
+              <div class="treemap-wrap" id="treemap-wrap">
+                <canvas id="treemap-canvas" aria-label="Module severity treemap"></canvas>
+                <div class="treemap-hud" id="treemap-tooltip" role="status" aria-live="polite"></div>
+              </div>
+              <div class="treemap-legend">
+                <div class="treemap-legend-items">
+                  <span><span class="treemap-swatch" style="background:#e11d48;"></span>P0 Crimson</span>
+                  <span><span class="treemap-swatch" style="background:#d97706;"></span>P1 Amber</span>
+                  <span><span class="treemap-swatch" style="background:#4f46e5;"></span>P2 Indigo</span>
+                  <span><span class="treemap-swatch" style="background:#64748b;"></span>P3 Muted Slate</span>
+                </div>
+                <span>Area = findings count · Click module tile to inspect</span>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="panel panel-pad">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--faint);">Remediation Waves (${waves.length})</div>
+                  <button class="btn btn-sm" id="btn-ov-waves" type="button">Manage Waves →</button>
+                </div>
+                <div style="display:grid;gap:8px;">
+                  ${waves.map((w) => {
+                    const wf = findings.filter((f) => f.wave === w.id);
+                    const done = wf.filter((f) => f.status === "fixed" || f.status === "verified").length;
+                    const pct = wf.length ? Math.round((done / wf.length) * 100) : 0;
+                    return `
+                      <div style="padding:9px 11px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+                          <strong style="font-size:13px;">${esc(w.name)}</strong>
+                          <span class="pill ${w.status === "done" ? "pill-green" : w.status === "active" ? "pill-accent" : ""}">${esc(w.status)} · ${pct}%</span>
+                        </div>
+                        <div style="height:5px;border-radius:999px;background:var(--border);overflow:hidden;">
+                          <div style="height:100%;width:${pct}%;background:var(--accent);"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+
+              <div class="panel panel-pad">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--faint);">Accepted-Risk Watch (${acceptedRisks.length})</div>
+                  <button class="btn btn-sm" id="btn-ov-risks" type="button">Open Registry →</button>
+                </div>
+                <div style="display:grid;gap:8px;">
+                  ${acceptedRisks.map((r) => {
+                    const exp = isRiskExpired(r);
+                    return `
+                      <div style="padding:9px 11px;border:1px solid ${exp ? "rgba(220,38,38,0.35)" : "var(--border)"};border-radius:6px;background:${exp ? "var(--red-soft)" : "var(--surface-2)"};display:flex;justify-content:space-between;gap:8px;align-items:center;">
+                        <div style="min-width:0;">
+                          <div style="font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.id)} · ${esc(r.title)}</div>
+                          <div style="font-size:11.5px;color:${exp ? "var(--red)" : "var(--muted)"};">${exp ? "EXPIRED " : "Expires "}${esc(r.expiryDate || "unset")}</div>
+                        </div>
+                        <button class="btn btn-sm" data-jump-fnd="${esc(r.id)}" type="button">Inspect</button>
+                      </div>
+                    `;
+                  }).join("") || `<div style="color:var(--faint);">No accepted risks logged.</div>`}
+                </div>
+              </div>
+            </div>
+          `;
+
+          $("btn-ov-findings").onclick = () => setTab("findings");
+          $("btn-ov-waves").onclick = () => setTab("waves");
+          $("btn-ov-risks").onclick = () => setTab("risks");
+          $("btn-ov-fix-wave").onclick = () => queueActiveWaveAndOpen();
+
+          state._hoveredModule = null;
+          renderTreemap();
+
+          $("treemap-scope-toggle").onclick = (e) => {
+            const btn = e.target.closest("[data-tm-scope]");
+            if (!btn) return;
+            state.treemapScope = btn.dataset.tmScope;
+            $("treemap-scope-toggle").querySelectorAll("[data-tm-scope]").forEach((b) => b.classList.toggle("active", b === btn));
+            state._hoveredModule = null;
+            const hud = $("treemap-tooltip");
+            if (hud) hud.classList.remove("open");
+            renderTreemap();
+          };
+
+          const tmCanvas = $("treemap-canvas");
+          tmCanvas.onmousemove = (e) => {
+            const r = tmCanvas.getBoundingClientRect();
+            const mx = e.clientX - r.left;
+            const my = e.clientY - r.top;
+            const hit = findTreemapTile(mx, my);
+            if (hit) {
+              tmCanvas.style.cursor = "pointer";
+              if (state._hoveredModule !== hit.module) {
+                state._hoveredModule = hit.module;
+                renderTreemap();
+              }
+              showTreemapHud(hit, mx, my);
+            } else {
+              tmCanvas.style.cursor = "default";
+              const hud = $("treemap-tooltip");
+              if (hud) hud.classList.remove("open");
+              if (state._hoveredModule !== null) {
+                state._hoveredModule = null;
+                renderTreemap();
+              }
+            }
+          };
+          tmCanvas.onmouseleave = () => {
+            tmCanvas.style.cursor = "default";
+            const hud = $("treemap-tooltip");
+            if (hud) hud.classList.remove("open");
+            if (state._hoveredModule !== null) {
+              state._hoveredModule = null;
+              renderTreemap();
+            }
+          };
+          tmCanvas.onclick = (e) => {
+            const r = tmCanvas.getBoundingClientRect();
+            const hit = findTreemapTile(e.clientX - r.left, e.clientY - r.top);
+            if (!hit) return;
+            state.filters.module = hit.module;
+            state.filters.severity = "all";
+            state.filters.dimension = "all";
+            state.filters.status = "all";
+            state.filters.search = "";
+            setTab("findings");
+          };
+        } else if (state.tab === "findings") {
+          $("view-title").textContent = "Findings";
+          const modules = getDistinctModules();
+          const flt = state.filters;
+          host.innerHTML = `
+            <div class="split-layout">
+              <div class="split-master">
+                <div class="status-tabs" id="fnd-status-pills">
+                  ${[["all","All"],["open","Open"],["in-wave","In Wave"],["fixed","Fixed"],["accepted-risk","Accepted Risk"],["verified","Verified"]].map(([k,l]) => `<button class="seg-tab ${flt.status === k ? "active" : ""}" data-flt-status="${k}" type="button">${l}</button>`).join("")}
+                </div>
+                <div class="filter-strip">
+                  <input id="fnd-search" class="input" style="flex:1;min-width:150px;" placeholder="Search findings, file, evidence…" value="${esc(flt.search)}" />
+                  <select id="flt-module" class="select" aria-label="Filter by module">
+                    <option value="all">All modules</option>
+                    ${modules.map((m) => `<option value="${esc(m)}" ${flt.module === m ? "selected" : ""}>${esc(m)}</option>`).join("")}
+                  </select>
+                  <select id="flt-dimension" class="select" aria-label="Filter by dimension">
+                    <option value="all">All dimensions</option>
+                    ${DIMENSIONS.map((dim) => `<option value="${dim}" ${flt.dimension === dim ? "selected" : ""}>${dim}</option>`).join("")}
+                  </select>
+                  <select id="flt-severity" class="select" aria-label="Filter by severity">
+                    <option value="all">All severities</option>
+                    ${SEVERITIES.map((s) => `<option value="${s}" ${flt.severity === s ? "selected" : ""}>${s}</option>`).join("")}
+                  </select>
+                  <select id="flt-status" class="select" aria-label="Filter by status">
+                    <option value="all">All statuses</option>
+                    ${STATUSES.map((s) => `<option value="${s}" ${flt.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                  </select>
+                  <button class="btn btn-sm" id="btn-clear-filters" type="button">Clear Filters</button>
+                  <button class="btn btn-sm" id="btn-density" type="button">${state.density === "compact" ? "Compact" : "Comfortable"}</button>
+                </div>
+                <div class="rows-host" id="finding-rows-host"></div>
+              </div>
+              <aside class="inspector" id="finding-inspector-host"></aside>
+            </div>
+          `;
+          renderFindingRowsOnly();
+          renderFindingInspector();
+
+          $("fnd-search").oninput = (e) => { state.filters.search = e.target.value; renderFindingRowsOnly(); renderFindingInspector(); };
+          $("flt-module").onchange = (e) => { state.filters.module = e.target.value; renderFindingRowsOnly(); renderFindingInspector(); };
+          $("flt-dimension").onchange = (e) => { state.filters.dimension = e.target.value; renderFindingRowsOnly(); renderFindingInspector(); };
+          $("flt-severity").onchange = (e) => { state.filters.severity = e.target.value; renderFindingRowsOnly(); renderFindingInspector(); };
+          $("flt-status").onchange = (e) => {
+            state.filters.status = e.target.value;
+            $("fnd-status-pills").querySelectorAll("[data-flt-status]").forEach((b) => b.classList.toggle("active", b.dataset.fltStatus === state.filters.status));
+            renderFindingRowsOnly();
+            renderFindingInspector();
+          };
+          $("fnd-status-pills").onclick = (e) => {
+            const b = e.target.closest("[data-flt-status]");
+            if (!b) return;
+            state.filters.status = b.dataset.fltStatus;
+            $("flt-status").value = state.filters.status;
+            $("fnd-status-pills").querySelectorAll("[data-flt-status]").forEach((x) => x.classList.toggle("active", x === b));
+            renderFindingRowsOnly();
+            renderFindingInspector();
+          };
+          $("btn-clear-filters").onclick = clearFindingFilters;
+          $("btn-density").onclick = (e) => {
+            state._densityTouched = true;
+            state.density = state.density === "compact" ? "comfortable" : "compact";
+            e.target.textContent = state.density === "compact" ? "Compact" : "Comfortable";
+            renderFindingRowsOnly();
+          };
+        } else if (state.tab === "waves") {
+          $("view-title").textContent = "Remediation Waves";
+          host.innerHTML = `
+            <div style="display:grid;gap:14px;">
+              ${waves.map((w) => {
+                const wf = findings.filter((f) => f.wave === w.id);
+                const openWf = wf.filter((f) => f.status === "open" || f.status === "in-wave");
+                const doneWf = wf.filter((f) => f.status === "fixed" || f.status === "verified");
+                const pct = wf.length ? Math.round((doneWf.length / wf.length) * 100) : 0;
+                const breakdown = STATUSES.map((s) => {
+                  const c = wf.filter((f) => f.status === s).length;
+                  return c ? `<span class="pill ${statusPillClass(s)}">${c} ${s}</span>` : "";
+                }).filter(Boolean).join("");
+
+                return `
+                  <div class="panel panel-pad" style="border-left:3px solid ${w.status === "active" ? "var(--accent)" : w.status === "done" ? "var(--green)" : "var(--border-strong)"};">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
+                      <div>
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                          <span class="pill pill-mono">${esc(w.id)}</span>
+                          <span class="pill ${w.status === "done" ? "pill-green" : w.status === "active" ? "pill-accent" : ""}">${esc(w.status)}</span>
+                          <span class="pill pill-mono">Target ${esc(w.targetDate || "TBD")}</span>
+                        </div>
+                        <h2 style="margin:0;font-size:15.5px;">${esc(w.name)}</h2>
+                        <p style="margin:4px 0 0;color:var(--muted);font-size:13px;">${esc(w.goal)}</p>
+                      </div>
+                      <div style="display:flex;gap:6px;align-items:center;">
+                        <select class="select" data-wave-status="${esc(w.id)}" style="padding:4px 8px;font-size:12px;">
+                          ${["active","planned","done"].map((s) => `<option value="${s}" ${w.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                        </select>
+                        <button class="btn btn-accent btn-sm" data-queue-wave="${esc(w.id)}" type="button">✦ Queue Wave (${openWf.length || wf.length})</button>
+                      </div>
+                    </div>
+
+                    <div style="display:flex;align-items:center;gap:10px;margin:10px 0;">
+                      <div style="flex:1;height:7px;border-radius:999px;background:var(--surface-2);overflow:hidden;">
+                        <div style="height:100%;width:${pct}%;background:${w.status === "done" ? "var(--green)" : "var(--accent)"};"></div>
+                      </div>
+                      <span style="font-family:var(--font-mono);font-size:12px;font-weight:700;">${pct}% (${doneWf.length}/${wf.length})</span>
+                    </div>
+
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">${breakdown || `<span class="pill">No findings assigned</span>`}</div>
+
+                    ${wf.length ? `
+                      <div style="display:grid;gap:6px;">
+                        ${wf.map((f) => `
+                          <div style="padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                              <span class="pill pill-mono ${sevPillClass(f.severity)}">${esc(f.severity)}</span>
+                              <span class="pill pill-mono">${esc(f.id)}</span>
+                              <span style="font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(f.title)}</span>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:6px;">
+                              <span class="pill ${statusPillClass(f.status)}">${esc(f.status)}</span>
+                              <button class="btn btn-sm" data-jump-fnd="${esc(f.id)}" type="button">Inspect</button>
+                            </div>
+                          </div>
+                        `).join("")}
+                      </div>
+                    ` : ""}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `;
+        } else if (state.tab === "risks") {
+          $("view-title").textContent = "Accepted Risks";
+          const risks = findings.filter((f) => f.status === "accepted-risk");
+          const sortedRisks = risks.slice().sort((a, b) => (a.expiryDate || "9999").localeCompare(b.expiryDate || "9999"));
+          const expiredCount = sortedRisks.filter(isRiskExpired).length;
+
+          host.innerHTML = `
+            <div class="panel panel-pad" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+              <div>
+                <h2 style="margin:0;font-size:15.5px;">Accepted-Risk Registry</h2>
+                <div style="font-size:12.5px;color:var(--muted);">Tracks temporary risk waivers with mandatory expiry dates. Expired waivers trigger red alarms for re-triage or re-verification.</div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                ${expiredCount ? `<span class="pill pill-red">${expiredCount} Expired Alarm${expiredCount > 1 ? "s" : ""}</span>` : `<span class="pill pill-green">0 Expired</span>`}
+                <button class="btn btn-sm" id="btn-reverify-all-risks" type="button">✓ Re-verify Expired</button>
+              </div>
+            </div>
+
+            <div style="display:grid;gap:10px;">
+              ${sortedRisks.map((r) => {
+                const exp = isRiskExpired(r);
+                const delta = riskDaysDelta(r);
+                const expiryBadge = exp
+                  ? `<span class="pill pill-red">EXPIRED · ${Math.abs(delta)}d overdue (${esc(r.expiryDate)})</span>`
+                  : r.expiryDate
+                    ? `<span class="pill pill-amber">Upcoming · ${delta === 0 ? "today" : `in ${delta}d`} (${esc(r.expiryDate)})</span>`
+                    : `<span class="pill pill-red">Missing expiryDate</span>`;
+                return `
+                  <div class="panel panel-pad" style="border-left:3px solid ${exp ? "var(--red)" : "var(--amber)"};">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                      <div>
+                        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px;">
+                          <span class="pill pill-mono">${esc(r.id)}</span>
+                          <span class="pill ${sevPillClass(r.severity)}">${esc(r.severity)}</span>
+                          <span class="pill">${esc(r.module)}</span>
+                          ${expiryBadge}
+                        </div>
+                        <strong style="font-size:14.5px;">${esc(r.title)}</strong>
+                        <div style="font-family:var(--font-mono);font-size:11.5px;color:var(--faint);margin-top:2px;">${esc(r.file)}</div>
+                      </div>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <button class="btn btn-sm" data-reopen-risk="${esc(r.id)}" type="button">↺ Re-open</button>
+                        <button class="btn btn-accent btn-sm" data-reverify-risk="${esc(r.id)}" type="button">✓ Re-verify</button>
+                      </div>
+                    </div>
+                    <div style="font-size:12.5px;color:var(--text);margin-bottom:5px;"><strong>Accepted Reason:</strong> ${esc(r.acceptedReason || "No reason recorded.")}</div>
+                    <div style="font-size:12px;color:var(--muted);"><strong>Evidence:</strong> ${esc(r.evidence)}</div>
+                    ${r.humanNote ? `<div style="font-size:12px;color:var(--accent);margin-top:5px;"><strong>Note:</strong> ${esc(r.humanNote)}</div>` : ""}
+                  </div>
+                `;
+              }).join("") || `<div class="panel panel-pad" style="color:var(--green);">No active accepted-risk waivers.</div>`}
+            </div>
+          `;
+
+          $("btn-reverify-all-risks").onclick = () => {
+            const targets = sortedRisks.filter(isRiskExpired);
+            const list = targets.length ? targets : sortedRisks;
+            if (!list.length) { toast("No accepted risks to re-verify"); return; }
+            state.selected.clear();
+            list.forEach((r) => state.selected.add(r.id));
+            state.promptMode = "reverify";
+            openStudio(true);
+          };
+        } else if (state.tab === "schema") {
+          $("view-title").textContent = "Schema & Theme";
+          const ui = mergedUi();
+          const valCmd = `node -e 'const fs=require("fs"),r=fs.readFileSync("audit-board.js","utf8"); const d=JSON.parse(r.replace(/^\\s*\\(window\\.__AGENT_SLATES__\\s*\\|\\|=\\s*\\{\\}\\)\\[[^\\]]+\\]\\s*=\\s*/,"").replace(/;\\s*$/,"")); const waveIds=new Set((d.waves||[]).map(w=>w.id)); const fIds=new Set(); for(const f of d.findings||[]){ if(fIds.has(f.id)) throw new Error("Duplicate finding: "+f.id); fIds.add(f.id); if(f.wave && !waveIds.has(f.wave)) throw new Error(f.id+" unknown wave: "+f.wave); } console.log("audit-board.js valid ("+fIds.size+" findings, "+waveIds.size+" waves)");'`;
+          host.innerHTML = `
+            <div class="panel panel-pad" style="margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+                <div>
+                  <h2 style="margin:0;font-size:15.5px;">Theme &amp; Identity Customizer (<code>project.ui</code>)</h2>
+                  <p style="margin:3px 0 0;font-size:12.5px;color:var(--muted);">Customize colors, tint, default mode, and density per project.</p>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm" id="btn-copy-ui-json" type="button">Copy project.ui JSON</button>
+                  <button class="btn btn-accent btn-sm" id="btn-save-ui-js" type="button">💾 Save audit-board.js</button>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;" id="ui-presets">
+                ${UI_PRESETS.map((p, idx) => `<button class="btn btn-sm" data-ui-preset="${idx}" type="button">${esc(p.name)}</button>`).join("")}
+              </div>
+              <div class="customizer-grid" style="margin-bottom:12px;">
+                <div><div class="insp-lbl">Title</div><input id="ui-title" class="input" style="width:100%;" value="${esc(ui.title || d.project.name || "")}" /></div>
+                <div><div class="insp-lbl">Browser Tab</div><input id="ui-tab" class="input" style="width:100%;" value="${esc(ui.browserTabTitle || "")}" /></div>
+                <div><div class="insp-lbl">Badge</div><input id="ui-badge" class="input" style="width:100%;" maxlength="3" value="${esc(ui.badgeText || "")}" /></div>
+                <div><div class="insp-lbl">Surface Tint</div><select id="ui-tint" class="select" style="width:100%;">${["neutral","warm","cool","obsidian"].map((v) => `<option value="${v}" ${(ui.surfaceTint || "neutral") === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+                <div><div class="insp-lbl">Default Mode</div><select id="ui-mode" class="select" style="width:100%;">${["system","light","dark"].map((v) => `<option value="${v}" ${(ui.defaultMode || "light") === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+                <div><div class="insp-lbl">Density</div><select id="ui-density" class="select" style="width:100%;">${["comfortable","compact"].map((v) => `<option value="${v}" ${(ui.density || "comfortable") === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+                <div><div class="insp-lbl">Accent Color</div><input id="ui-accent" type="color" class="input" style="width:100%;height:34px;padding:2px;" value="${esc(/^#[0-9a-f]{6}$/i.test(ui.accentColor || ui.headerAccent || "") ? (ui.accentColor || ui.headerAccent) : "#e11d48")}" /></div>
+                <div><div class="insp-lbl">Sidebar Color</div><div style="display:flex;gap:5px;"><input id="ui-sidebar" type="color" class="input" style="flex:1;height:34px;padding:2px;" value="${esc(/^#[0-9a-f]{6}$/i.test(ui.sidebarColor || ui.headerColor || "") ? (ui.sidebarColor || ui.headerColor) : "#1a1118")}" /><button class="btn btn-sm" id="btn-sb-neutral" type="button">Neutral</button></div></div>
+              </div>
+              <pre class="code-box" id="ui-json-preview"></pre>
+            </div>
+            <div class="panel panel-pad" style="margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                <div><h2 style="margin:0;font-size:15.5px;">Manifest (Spec v${esc(MANIFEST.specVersion)})</h2><div style="font-size:12px;color:var(--muted);">Activation: <code>${esc(MANIFEST.activation)}</code></div></div>
+                <button class="btn btn-sm" id="btn-schema-install" type="button">Copy Install Prompt</button>
+              </div>
+              <pre class="code-box">${esc(JSON.stringify(MANIFEST, null, 2))}</pre>
+            </div>
+            <div class="panel panel-pad"><h2 style="margin:0 0 6px;font-size:15.5px;">Validation One-Liner</h2><pre class="code-box">${esc(valCmd)}</pre></div>
+          `;
+          const syncUiPreview = () => { const p = state.data.project = state.data.project || {}; p.ui = p.ui || {}; $("ui-json-preview").textContent = JSON.stringify({ ui: p.ui }, null, 2); };
+          syncUiPreview();
+          const setUiKey = (key, val, overrideMode) => {
+            state.data.project = state.data.project || {}; state.data.project.ui = state.data.project.ui || {};
+            state.data.project.ui[key] = val;
+            if (key === "accentColor") { state.data.project.ui.headerAccent = val; state.data.project.ui.faviconColor = val; }
+            if (key === "sidebarColor") state.data.project.ui.headerColor = val;
+            markDirty(true); applyBranding(overrideMode); syncUiPreview();
+          };
+          $("ui-title").oninput = (e) => setUiKey("title", e.target.value);
+          $("ui-tab").oninput = (e) => setUiKey("browserTabTitle", e.target.value);
+          $("ui-badge").oninput = (e) => setUiKey("badgeText", e.target.value);
+          $("ui-tint").onchange = (e) => setUiKey("surfaceTint", e.target.value);
+          $("ui-mode").onchange = (e) => setUiKey("defaultMode", e.target.value, e.target.value);
+          $("ui-density").onchange = (e) => { state._densityTouched = false; setUiKey("density", e.target.value); };
+          $("ui-accent").oninput = (e) => setUiKey("accentColor", e.target.value);
+          $("ui-sidebar").oninput = (e) => setUiKey("sidebarColor", e.target.value);
+          $("btn-sb-neutral").onclick = () => setUiKey("sidebarColor", "");
+          $("ui-presets").onclick = (e) => {
+            const b = e.target.closest("[data-ui-preset]"); if (!b) return;
+            const p = UI_PRESETS[Number(b.dataset.uiPreset)]; if (!p) return;
+            const cur = (state.data.project = state.data.project || {}).ui = state.data.project.ui || {};
+            Object.assign(cur, { accentColor: p.accentColor, headerAccent: p.accentColor, faviconColor: p.accentColor, sidebarColor: p.sidebarColor, headerColor: p.sidebarColor, surfaceTint: p.surfaceTint, defaultMode: p.defaultMode });
+            markDirty(true); applyBranding(p.defaultMode); renderMain();
+          };
+          $("btn-copy-ui-json").onclick = () => copyText($("ui-json-preview").textContent, "project.ui JSON copied");
+          $("btn-save-ui-js").onclick = saveSlateJs;
+          $("btn-schema-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+        }
+      }
+
+      function queueWaveFindings(waveId) {
+        const findings = state.data.findings || [];
+        const inWave = findings.filter((f) => f.wave === waveId);
+        const openInWave = inWave.filter((f) => f.status === "open" || f.status === "in-wave");
+        const toQueue = openInWave.length ? openInWave : inWave;
+        state.selected.clear();
+        toQueue.forEach((f) => state.selected.add(f.id));
+        state.promptMode = "fix-wave";
+        openStudio(true);
+        toast(`Queued ${toQueue.length} finding(s) from ${waveId}`);
+      }
+
+      function queueActiveWaveAndOpen() {
+        const waves = state.data.waves || [];
+        const active = waves.find((w) => w.status === "active") || waves[0];
+        if (state.selected.size) {
+          state.promptMode = "fix-wave";
+          openStudio(true);
+          return;
+        }
+        if (active) {
+          queueWaveFindings(active.id);
+        } else {
+          state.promptMode = "fix-wave";
+          openStudio(true);
+        }
+      }
+
+      function buildInstallPrompt() {
+        return `Read \`audit-board.html\` (\`<script id="llm-install-instructions">\`) and follow \`## INSTALL\` completely for this repo: audit core modules for security, performance, reliability, a11y, and maintainability debt, create \`audit-board.js\`, patch \`AGENTS.md\`, validate JSON, and return a clickable \`file://\` link.`;
+      }
+
+      function compilePrompt() {
+        const d = state.data;
+        const findings = d.findings || [];
+        const waves = d.waves || [];
+        const activeWave = waves.find((w) => w.status === "active");
+        const fallback = activeWave
+          ? findings.filter((f) => f.wave === activeWave.id && (f.status === "open" || f.status === "in-wave"))
+          : findings.filter((f) => f.status === "open" || f.status === "in-wave");
+        const chosen = state.selected.size
+          ? findings.filter((f) => state.selected.has(f.id))
+          : (fallback.length ? fallback : findings);
+        const lines = [];
+
+        if (state.promptMode === "chat-app") {
+          lines.push(`# ${d.project.name || "Audit Board"} — ChatGPT / Claude Desktop Triage`, "");
+          lines.push("Review the audit findings below. I am using a browser app without direct repository access.");
+          lines.push("1. Provide concrete remediation patches, verification tests, or updated risk expiry assessments.");
+          lines.push("2. End with ONE fenced `json` code block containing `{ \"findings\": [...] }` (preserving `id`s) so I can click **Paste AI Reply**.");
+          if (state.extraNote.trim()) lines.push("", "## Notes", state.extraNote.trim());
+          lines.push("", "## Findings (JSON)", "```json", JSON.stringify({ findings: chosen }, null, 2), "```");
+          return lines.join("\n");
+        }
+
+        if (state.promptMode === "fix-wave") {
+          lines.push(`# Remediation Wave Execution — ${d.project.name || "Project"}`, "", `Workspace root: \`${d.project.workspaceRoot || "."}\``, `Audit ledger: \`audit-board.js\``, "");
+          lines.push("## Instructions");
+          lines.push("1. Remediate each finding below in minimal, cohesive edits at the cited file paths.");
+          lines.push("2. Add or update focused regression tests proving each fix.");
+          lines.push("3. Update each completed finding's `status` to `\"fixed\"` (or `\"verified\"` after running tests) in `audit-board.js` and validate JSON.");
+        } else if (state.promptMode === "reverify") {
+          lines.push(`# Re-verify Fixed Findings & Expired Accepted Risks — ${d.project.name || "Project"}`, "", `Workspace root: \`${d.project.workspaceRoot || "."}\``, `Audit ledger: \`audit-board.js\``, "");
+          lines.push("## Instructions");
+          lines.push("1. Inspect the current codebase and test suite for each finding below (both `fixed` awaiting verification and expired `accepted-risk` waivers).");
+          lines.push("2. Promote confirmed fixes to `\"verified\"`; re-open any incomplete fix or expired risk to `\"open\"` with updated `evidence`.");
+          lines.push("3. Update and validate `audit-board.js`.");
+        } else if (state.promptMode === "promote-tracker") {
+          lines.push(`# Promote Audit Findings to Project Tracker — ${d.project.name || "Project"}`, "", `Workspace root: \`${d.project.workspaceRoot || "."}\``, "");
+          lines.push("## Instructions");
+          lines.push("1. Promote the findings below into the repository's `status-tracker.js` (or active task tracker) as trackable work items with file targets and acceptance criteria.");
+          lines.push("2. Keep `audit-board.js` wave assignments and statuses synchronized.");
+        } else if (state.promptMode === "swarm") {
+          lines.push(`# Cross-Harness Safe Remediation Swarm — ${d.project.name || "Project"}`, "", `Workspace root: \`${d.project.workspaceRoot || "."}\``, "", "## Protocol");
+          lines.push("1. Partition the findings below across disjoint module/file scopes (or `git worktree` sandboxes); never recursively invoke your own CLI.");
+          lines.push("2. Keep `audit-board.js` edits coordinator-only after independently verifying each worker's diff and test run.");
+        } else {
+          lines.push(`# Single-Agent Audit Remediation — ${d.project.name || "Project"}`, "", `Workspace root: \`${d.project.workspaceRoot || "."}\``, "", "## Protocol");
+          lines.push("Fix the findings below in P0 → P1 → P2 → P3 order, run targeted tests, and update `audit-board.js` with verified statuses.");
+        }
+
+        if (state.extraNote.trim()) lines.push("", "## Owner Constraints", state.extraNote.trim());
+        lines.push("", `## Selected Findings (${chosen.length})`);
+        chosen.forEach((f) => {
+          lines.push("", `### ${f.id} [${f.severity} · ${f.module} · ${f.dimension}]: ${f.title}`);
+          lines.push(`- **Status:** ${f.status}${f.wave ? ` (${f.wave})` : ""}`);
+          lines.push(`- **File:** \`${f.file || "unspecified"}\``);
+          lines.push(`- **Evidence:** ${f.evidence}`);
+          lines.push(`- **Remediation:** ${f.remediation}`);
+          if (f.status === "accepted-risk" && (f.expiryDate || f.acceptedReason)) {
+            lines.push(`- **Accepted Risk:** expires ${f.expiryDate || "unset"} — ${f.acceptedReason || ""}`);
+          }
+          if (f.humanNote) lines.push(`- **Human Note:** ${f.humanNote}`);
+        });
+
+        if (state.includeGuardrails && (d.guardrails || []).length) {
+          lines.push("", "## Audit Guardrails (Do Not Violate)");
+          d.guardrails.forEach((g) => lines.push(`- **${g.id}:** ${g.rule}${g.note ? ` (${g.note})` : ""}`));
+        }
+        return lines.join("\n");
+      }
+
+      function syncPromptOutput() {
+        const text = compilePrompt();
+        $("prompt-output").value = text;
+        $("prompt-stats").textContent = `${state.selected.size ? state.selected.size + " queued" : "Default wave/open"} · ${text.length.toLocaleString()} chars`;
+      }
+
+      function renderSelectionUI() {
+        const ids = Array.from(state.selected);
+        $("studio-count").textContent = ids.length ? `${ids.length} queued` : "0";
+        $("selection-bar").classList.toggle("visible", ids.length > 0 && !state.studioOpen);
+        $("sel-summary").textContent = `${ids.length} queued`;
+        $("sel-chips").innerHTML = ids.length
+          ? ids.map((id) => `<span class="q-chip">${esc(id)} <button type="button" data-unqueue="${esc(id)}">×</button></span>`).join("")
+          : `<span style="font-size:12px;color:var(--faint);">Active wave open findings included by default, or check specific findings.</span>`;
+        syncPromptOutput();
+      }
+
+      function openStudio(open) {
+        state.studioOpen = open;
+        $("studio-backdrop").classList.toggle("open", open);
+        $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x.dataset.mode === state.promptMode));
+        renderSelectionUI();
+      }
+
+      function openPasteModal() {
+        $("paste-input").value = ""; state.parsedPaste = null;
+        $("paste-preview").textContent = "Waiting for JSON…"; $("paste-preview").className = "pill";
+        $("btn-apply-paste").disabled = true; $("paste-modal").classList.add("open");
+        setTimeout(() => $("paste-input").focus(), 20);
+      }
+
+      function renderCmdResults(q) {
+        const d = state.data; const term = String(q || "").trim().toLowerCase();
+        const entries = [
+          { label: "Action: Fix Selected / Active Wave", kind: "action", act: "fix-wave" },
+          { label: "Action: Re-verify Fixed & Expired Risks", kind: "action", act: "reverify" },
+          { label: "Action: Paste AI Reply (ChatGPT / Claude)", kind: "action", act: "paste" },
+          { label: "Action: Save audit-board.js", kind: "action", act: "save" },
+          { label: "Action: Toggle Theme", kind: "action", act: "theme" },
+          { label: "Action: Start Help Tour (?)", kind: "action", act: "tour" }
+        ];
+        (d.findings || []).forEach((f) => entries.push({ label: `${f.id} [${f.severity}] — ${f.title}`, kind: "finding", id: f.id }));
+        (d.waves || []).forEach((w) => entries.push({ label: `${w.id} — ${w.name}`, kind: "wave", id: w.id }));
+        const list = term ? entries.filter((x) => x.label.toLowerCase().includes(term)) : entries.slice(0, 10);
+        $("cmd-results").innerHTML = list.slice(0, 12).map((x) => `
+          <div class="cmd-item" data-cmd-kind="${esc(x.kind)}" data-cmd-id="${esc(x.id || "")}" data-cmd-act="${esc(x.act || "")}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.label)}</span>
+            <span class="pill">${esc(x.kind)}</span>
+          </div>
+        `).join("") || `<div style="padding:14px;color:var(--faint);">No matches</div>`;
+      }
+      function openCmd() { renderCmdResults(""); $("cmd-modal").classList.add("open"); $("cmd-input").value = ""; setTimeout(() => $("cmd-input").focus(), 20); }
+
+      function renderAll() {
+        $("demo-banner").classList.toggle("visible", state.isDemo);
+        renderSessionDiffBar();
+        applyBranding();
+        renderCounts();
+        renderMain();
+        renderSelectionUI();
+      }
+
+      document.addEventListener("click", (e) => {
+        const nav = e.target.closest(".nav-btn[data-tab]"); if (nav) { setTab(nav.dataset.tab); return; }
+        if (e.target.matches(".fnd-chk")) {
+          e.stopPropagation();
+          const id = e.target.dataset.id;
+          if (e.target.checked) state.selected.add(id); else state.selected.delete(id);
+          renderSelectionUI(); renderFindingInspector();
+          return;
+        }
+        const focusRow = e.target.closest("[data-focus-fnd]");
+        if (focusRow && !e.target.closest("input, button")) {
+          state.focusedId = focusRow.getAttribute("data-focus-fnd");
+          document.querySelectorAll(".fnd-row").forEach((r) => r.classList.toggle("focused", r === focusRow));
+          renderFindingInspector();
+          return;
+        }
+        const jumpFnd = e.target.closest("[data-jump-fnd]");
+        if (jumpFnd) {
+          state.focusedId = jumpFnd.getAttribute("data-jump-fnd");
+          clearFindingFilters();
+          setTab("findings");
+          return;
+        }
+        const qWave = e.target.closest("[data-queue-wave]");
+        if (qWave) { queueWaveFindings(qWave.getAttribute("data-queue-wave")); return; }
+        const reopenR = e.target.closest("[data-reopen-risk]");
+        if (reopenR) {
+          const f = (state.data.findings || []).find((x) => x.id === reopenR.getAttribute("data-reopen-risk"));
+          if (f) { f.status = "open"; markDirty(true); renderAll(); toast(`${f.id} re-opened`); }
+          return;
+        }
+        const reverifyR = e.target.closest("[data-reverify-risk]");
+        if (reverifyR) {
+          const id = reverifyR.getAttribute("data-reverify-risk");
+          state.selected.clear();
+          state.selected.add(id);
+          state.promptMode = "reverify";
+          openStudio(true);
+          return;
+        }
+        const tq = e.target.closest("[data-toggle-queue]");
+        if (tq) {
+          const id = tq.getAttribute("data-toggle-queue");
+          if (state.selected.has(id)) state.selected.delete(id); else state.selected.add(id);
+          renderSelectionUI(); renderFindingRowsOnly(); renderFindingInspector();
+          return;
+        }
+        const unq = e.target.closest("[data-unqueue]");
+        if (unq) {
+          state.selected.delete(unq.getAttribute("data-unqueue"));
+          renderSelectionUI(); renderFindingRowsOnly(); renderFindingInspector();
+          return;
+        }
+        const cmd = e.target.closest(".cmd-item");
+        if (cmd) {
+          $("cmd-modal").classList.remove("open");
+          const kind = cmd.dataset.cmdKind;
+          if (kind === "action") {
+            if (cmd.dataset.cmdAct === "fix-wave") queueActiveWaveAndOpen();
+            else if (cmd.dataset.cmdAct === "reverify") { state.promptMode = "reverify"; openStudio(true); }
+            else if (cmd.dataset.cmdAct === "paste") openPasteModal();
+            else if (cmd.dataset.cmdAct === "save") saveSlateJs();
+            else if (cmd.dataset.cmdAct === "theme") $("btn-theme").click();
+            else if (cmd.dataset.cmdAct === "tour") startTour();
+          } else if (kind === "finding") {
+            state.focusedId = cmd.dataset.cmdId;
+            clearFindingFilters();
+            setTab("findings");
+          } else if (kind === "wave") {
+            setTab("waves");
+          }
+        }
+      });
+
+      document.addEventListener("change", (e) => {
+        if (e.target.matches("[data-wave-status]")) {
+          const w = (state.data.waves || []).find((x) => x.id === e.target.getAttribute("data-wave-status"));
+          if (w) { w.status = e.target.value; markDirty(true); renderCounts(); renderMain(); }
+        }
+      });
+
+      $("btn-theme").onclick = () => { const dark = document.documentElement.classList.toggle("dark"); try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, dark ? "dark" : "light"); } catch {} applyBranding(dark ? "dark" : "light"); if (state.tab === "overview") renderTreemap(); };
+      $("btn-reload").onclick = () => { const s = document.createElement("script"); s.src = `./audit-board.js?t=${Date.now()}`; s.onload = () => { loadInitialData(); renderAll(); toast("Reloaded"); }; s.onerror = () => toast("No ./audit-board.js found (Demo)"); document.body.appendChild(s); };
+      $("btn-save-js").onclick = saveSlateJs;
+      $("btn-open-file").onclick = openSlateFile;
+      $("btn-reset-draft").onclick = () => { clearBrowserDraft(); loadInitialData(); renderAll(); toast("Draft cleared"); };
+      $("btn-copy-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      if ($("btn-mark-diff-seen")) $("btn-mark-diff-seen").onclick = markAllChangesSeen;
+      $("btn-export").onclick = () => { const blob = new Blob([JSON.stringify(state.data, null, 2) + "\n"], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "audit-board.json"; a.click(); URL.revokeObjectURL(a.href); };
+      $("file-import").onchange = (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => loadFileText(r.result, f.name, null); r.readAsText(f); e.target.value = ""; };
+
+      $("btn-fix-wave").onclick = queueActiveWaveAndOpen;
+      $("btn-toggle-studio").onclick = () => openStudio(!state.studioOpen);
+      $("btn-open-studio-bar").onclick = () => openStudio(true);
+      $("btn-close-studio").onclick = () => openStudio(false);
+      $("studio-backdrop").onclick = (e) => { if (e.target === $("studio-backdrop")) openStudio(false); };
+      $("btn-clear-sel").onclick = $("btn-drawer-clear").onclick = () => { state.selected.clear(); renderSelectionUI(); renderFindingRowsOnly(); renderFindingInspector(); };
+      $("prompt-modes").onclick = (e) => { const b = e.target.closest("[data-mode]"); if (!b) return; state.promptMode = b.dataset.mode; $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x === b)); syncPromptOutput(); };
+      $("chk-include-guardrails").onchange = (e) => { state.includeGuardrails = e.target.checked; syncPromptOutput(); };
+      $("prompt-extra").oninput = (e) => { state.extraNote = e.target.value; syncPromptOutput(); };
+      $("btn-select-prompt").onclick = () => $("prompt-output").select();
+      $("btn-copy-prompt").onclick = () => copyText($("prompt-output").value, "Prompt copied");
+
+      $("btn-paste-reply").onclick = $("btn-studio-paste").onclick = openPasteModal;
+      $("btn-close-paste").onclick = $("btn-cancel-paste").onclick = () => $("paste-modal").classList.remove("open");
+      $("paste-modal").onclick = (e) => { if (e.target === $("paste-modal")) $("paste-modal").classList.remove("open"); };
+      $("paste-input").oninput = (e) => {
+        const obj = extractJsonFromReply(e.target.value);
+        if (!obj) { state.parsedPaste = null; $("paste-preview").textContent = "No valid JSON object found yet…"; $("paste-preview").className = "pill pill-amber"; $("btn-apply-paste").disabled = true; return; }
+        const merged = mergeIncomingPatch(state.data, obj);
+        state.parsedPaste = merged; $("paste-preview").textContent = `Valid JSON detected · ${merged.summary}`; $("paste-preview").className = "pill pill-green"; $("btn-apply-paste").disabled = false;
+      };
+      $("btn-apply-paste").onclick = () => { if (!state.parsedPaste) return; state.data = state.parsedPaste.nextData; markDirty(true); $("paste-modal").classList.remove("open"); refreshSessionDiff(); renderAll(); toast(`Applied (${state.parsedPaste.summary})`); };
+
+      $("btn-open-cmd").onclick = openCmd;
+      $("cmd-modal").onclick = (e) => { if (e.target === $("cmd-modal")) $("cmd-modal").classList.remove("open"); };
+      $("cmd-input").oninput = (e) => renderCmdResults(e.target.value);
+
+      const TOUR_STEPS = [
+        {
+          title: "Welcome to Audit Board",
+          body: "Triage security, performance, reliability, accessibility, and tech-debt findings across your codebase without leaving a single offline HTML file.",
+          tip: "Works with coding agents and standalone ChatGPT / Claude Desktop (? replays tour).",
+          target: null,
+          studio: false
+        },
+        {
+          title: "Interactive Severity Treemap",
+          body: "Spot P0/P1 hotspots by module at a glance. Toggle Scope: All Findings vs Open Only, hover any module tile for exact P0–P3 counts, or click a tile to drill straight into Findings.",
+          tip: "Tile area shows finding volume; fill heat shows max severity (P0 crimson → P3 slate).",
+          tab: "overview",
+          target: "#treemap-canvas",
+          studio: false
+        },
+        {
+          title: "Triage & Inspect Findings",
+          body: "Review exact file paths, evidence, and suggested fixes, then update status, assign a wave, or add engineer notes in the inspector.",
+          tip: "Filter by module, dimension, severity, or status — edits auto-save as browser drafts.",
+          tab: "findings",
+          target: "#finding-inspector-host",
+          studio: false
+        },
+        {
+          title: "Group into Remediation Waves",
+          body: "Organize fixes into focused waves with target dates, live completion percentages, and one-click Queue Wave launches.",
+          tip: "Use Queue Wave to bundle all open wave items straight into Prompt Studio.",
+          tab: "waves",
+          target: "#main-host",
+          studio: false
+        },
+        {
+          title: "Compile Fix Wave Prompt",
+          body: "Click Fix Selected Wave to compile a structured remediation prompt with exact file paths, evidence, guardrails, and close-out validation.",
+          tip: "Switch modes for Re-verify, Promote Tracker, Swarm, or Chat App JSON.",
+          target: "#btn-fix-wave",
+          studio: false
+        },
+        {
+          title: "Accepted-Risk Alarms & Theme Studio",
+          body: "Track expiring risk waivers in Accepted Risks, paste AI JSON patches back in, and customize project.ui colors and presets here.",
+          tip: "Press Done or Esc to finish this tour.",
+          tab: "schema",
+          target: "#ui-presets",
+          studio: false
+        }
+      ];
+
+      function initTourBadge() {
+        let seen = false;
+        try { seen = localStorage.getItem(TOUR_KEY) === "1"; } catch {}
+        const dot = $("tour-dot");
+        if (dot) dot.classList.toggle("seen", seen);
+      }
+
+      function positionTourCard(rect, hasSpot) {
+        const card = $("tour-card");
+        const cw = card.offsetWidth || 340;
+        const ch = card.offsetHeight || 190;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let top, left;
+        if (hasSpot) {
+          const pad = 12;
+          const below = vh - (rect.bottom + pad);
+          const above = rect.top - pad;
+          top = below >= ch || below >= above ? rect.bottom + pad : rect.top - ch - pad;
+          left = rect.left;
+        } else {
+          top = Math.round((vh - ch) / 2);
+          left = Math.round((vw - cw) / 2);
+        }
+        top = Math.max(12, Math.min(vh - ch - 12, top));
+        left = Math.max(12, Math.min(vw - cw - 12, left));
+        card.style.top = `${top}px`;
+        card.style.left = `${left}px`;
+      }
+
+      function renderTourStep() {
+        if (!state.tourOpen) return;
+        const step = TOUR_STEPS[state.tourIdx] || TOUR_STEPS[0];
+        if (step.tab && state.tab !== step.tab) setTab(step.tab);
+        if (typeof step.studio === "boolean" && state.studioOpen !== step.studio) openStudio(step.studio);
+
+        const targetEl = step.target ? document.querySelector(step.target) : null;
+        if (targetEl && typeof targetEl.scrollIntoView === "function") targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+        const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+        const hasSpot = !!(rect && rect.width > 0 && rect.height > 0);
+
+        const backdrop = $("tour-backdrop");
+        const spot = $("tour-spotlight");
+        const card = $("tour-card");
+        backdrop.classList.add("open");
+        backdrop.classList.toggle("has-spot", hasSpot);
+
+        if (hasSpot) {
+          const pad = 4;
+          spot.style.top = `${Math.max(2, rect.top - pad)}px`;
+          spot.style.left = `${Math.max(2, rect.left - pad)}px`;
+          spot.style.width = `${rect.width + pad * 2}px`;
+          spot.style.height = `${rect.height + pad * 2}px`;
+          spot.classList.add("open");
+        } else {
+          spot.classList.remove("open");
+        }
+
+        $("tour-step-lbl").textContent = `Step ${state.tourIdx + 1} of ${TOUR_STEPS.length}`;
+        $("tour-title").textContent = step.title;
+        $("tour-body").textContent = step.body;
+        $("tour-tip").textContent = step.tip || "";
+        $("tour-tip").style.display = step.tip ? "block" : "none";
+        $("tour-dots").innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-pip ${i === state.tourIdx ? "active" : ""}"></span>`).join("");
+        $("tour-prev").disabled = state.tourIdx === 0;
+        $("tour-next").textContent = state.tourIdx === TOUR_STEPS.length - 1 ? "Done" : "Next";
+
+        card.classList.add("open");
+        positionTourCard(rect, hasSpot);
+      }
+
+      function startTour() {
+        $("cmd-modal").classList.remove("open");
+        $("paste-modal").classList.remove("open");
+        state.tourOpen = true;
+        state.tourIdx = 0;
+        renderTourStep();
+      }
+
+      function endTour(markSeen) {
+        state.tourOpen = false;
+        $("tour-backdrop").classList.remove("open", "has-spot");
+        $("tour-spotlight").classList.remove("open");
+        $("tour-card").classList.remove("open");
+        if (markSeen) {
+          try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+          initTourBadge();
+        }
+      }
+
+      $("btn-start-tour").onclick = startTour;
+      $("btn-banner-tour").onclick = startTour;
+      $("tour-close").onclick = () => endTour(true);
+      $("tour-skip").onclick = () => endTour(true);
+      $("tour-backdrop").onclick = () => endTour(true);
+      $("tour-prev").onclick = () => { if (state.tourIdx > 0) { state.tourIdx -= 1; renderTourStep(); } };
+      $("tour-next").onclick = () => {
+        if (state.tourIdx < TOUR_STEPS.length - 1) { state.tourIdx += 1; renderTourStep(); }
+        else { endTour(true); toast("Tour complete — press ? anytime to replay"); }
+      };
+      window.addEventListener("resize", () => { if (state.tab === "overview") renderTreemap(); if (state.tourOpen) renderTourStep(); });
+
+      document.addEventListener("keydown", (e) => {
+        const inField = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); endTour(false); openCmd(); return; }
+        if (state.tourOpen) {
+          if (e.key === "Escape") { e.preventDefault(); endTour(true); return; }
+          if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("tour-next").click(); return; }
+          if (e.key === "ArrowLeft") { e.preventDefault(); $("tour-prev").click(); return; }
+        }
+        if (e.key === "/" && !inField) { e.preventDefault(); openCmd(); }
+        else if (e.key === "?" && !inField) { e.preventDefault(); startTour(); }
+        else if (e.key === "Escape") { $("cmd-modal").classList.remove("open"); $("paste-modal").classList.remove("open"); openStudio(false); }
+      });
+
+      readInitialHashTab();
+      loadInitialData();
+      initTourBadge();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

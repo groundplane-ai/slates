@@ -1,0 +1,2902 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Career &amp; Client Board · Personal Pipeline</title>
+
+  <script type="application/json" id="agent-slate-manifest">
+{
+  "specVersion": "1.0",
+  "id": "pipeline-slate",
+  "name": "Career & Client Board",
+  "version": "2.0.0",
+  "schemaVersion": "1.0",
+  "description": "Calm personal career and freelance client board with a 4-stage visual Kanban pipeline, follow-up checklist, interview prep sheets, and ChatGPT/Claude round-trip prompts.",
+  "dataFile": "./pipeline-slate.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:pipeline-slate",
+  "promptActions": ["chat-app", "interview-prep", "followup-email", "tailor-resume", "single"],
+  "tags": ["consumer", "jobs", "freelance", "crm", "chatgpt", "claude-desktop"],
+  "author": "agent-slates",
+  "license": "MIT"
+}
+  </script>
+
+  <script type="text/markdown" id="llm-install-instructions">
+================================================================================
+  AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
+  SPEC VERSION: 1.0 | SLATE: pipeline-slate (v2.0.0)
+================================================================================
+
+This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
+single-file HTML app with a colocated strict-JSON data file (`pipeline-slate.js`)
+built for both **ChatGPT / Claude Desktop** and **coding agents**.
+
+--------------------------------------------------------------------------------
+## INSTALL
+--------------------------------------------------------------------------------
+If the user dropped `pipeline-slate.html` into a directory and asked you to
+populate or install it:
+1. Inspect any existing resume, portfolio notes, job descriptions, or client
+   leads in the workspace (or ask the user about their active opportunities).
+2. Create `pipeline-slate.js` beside `pipeline-slate.html` using strict,
+   2-space pretty-printed JSON inside the envelope shown in `## SCHEMA`.
+3. Patch `AGENTS.md` (if in a repo) with the fenced block in `## AGENTS.MD BLOCK`.
+4. Run `## VALIDATE` and return a clickable `file://` link to `pipeline-slate.html`.
+
+--------------------------------------------------------------------------------
+## UPGRADE
+--------------------------------------------------------------------------------
+If the user replaced `pipeline-slate.html` with a newer version:
+1. Preserve ALL existing `opportunities`, `tasks`, `guardrails`, `prepNotes`,
+   `questionsToAsk`, and `humanNote`s without deleting user data.
+2. Add any missing `project.ui` or schema fields with sensible defaults.
+3. Diff `AGENTS.md` against `## AGENTS.MD BLOCK`, run `## VALIDATE`, and summarize.
+
+--------------------------------------------------------------------------------
+## CHAT APP MODE
+--------------------------------------------------------------------------------
+If the user uploaded `pipeline-slate.html` or `pipeline-slate.json` into
+ChatGPT or Claude Desktop (no terminal access):
+1. Do NOT ask them to run shell commands or edit `AGENTS.md`.
+2. Provide concise interview prep, follow-up drafts, or resume tailoring advice
+   in plain English.
+3. End with ONE fenced ````json```` code block containing either
+   `{ "opportunities": [...], "tasks": [...] }` (preserving matching `id`s) or
+   the full JSON payload so the user can click **Paste AI Reply** inside the app.
+
+--------------------------------------------------------------------------------
+## SCHEMA
+--------------------------------------------------------------------------------
+```js
+(window.__AGENT_SLATES__ ||= {})["pipeline-slate"] = {
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "Senior Eng & Advisory Pipeline",
+    "subtitle": "Q4 2026 senior roles & fractional client leads",
+    "ownerName": "Owner",
+    "workspaceRoot": "/path/to/job-search",
+    "updatedAt": "2026-12-01T00:00:00Z",
+    "updatedBy": "claude",
+    "ui": {
+      "title": "Career & Client Board",
+      "badgeText": "CB",
+      "browserTabTitle": "Career & Client Board · Personal Pipeline",
+      "accentColor": "#4338ca",
+      "surfaceTint": "cool",
+      "defaultMode": "light",
+      "density": "comfortable",
+      "faviconColor": "#4338ca"
+    }
+  },
+  "opportunities": [
+    {
+      "id": "OPP-01",
+      "company": "Northstar Cloud",
+      "role": "Staff Platform Engineer",
+      "kind": "full-time",
+      "stage": "interview",
+      "compRange": "$215k–$245k + equity",
+      "contactName": "Maya Lin (VP Eng)",
+      "nextFollowUp": "2026-12-03",
+      "fitScore": 9,
+      "prepNotes": "System design panel focuses on multi-region job queues and reliability SLOs.",
+      "questionsToAsk": ["How does the platform team balance internal tooling vs. roadmap delivery?"],
+      "humanNote": ""
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-01",
+      "oppId": "OPP-01",
+      "title": "Send architecture case study before panel",
+      "dueDate": "2026-12-02",
+      "done": false
+    }
+  ],
+  "guardrails": [
+    {
+      "id": "GR-01",
+      "area": "Compensation",
+      "rule": "Minimum $200k base for full-time or $175/hr for freelance engagements.",
+      "why": "Baseline financial target and scope discipline."
+    }
+  ]
+};
+```
+
+Allowed enums:
+- `opportunities[].kind`: `"full-time"` | `"freelance"`
+- `opportunities[].stage`: `"lead"` | `"applied"` | `"interview"` | `"offer"` | `"archived"`
+- `opportunities[].fitScore`: integer `1`–`10`
+- `project.ui.surfaceTint`: `"neutral"` | `"warm"` | `"cool"` | `"obsidian"`
+- `project.ui.defaultMode`: `"system"` | `"light"` | `"dark"`
+- `project.ui.density`: `"comfortable"` | `"compact"`
+
+--------------------------------------------------------------------------------
+## AGENTS.MD BLOCK
+--------------------------------------------------------------------------------
+<!-- agent-slate:pipeline-slate:start -->
+- **Career & Client Board** (`pipeline-slate.html` / `pipeline-slate.js`): On-demand opportunity board, follow-up tasks, and interview prep notes. Read `pipeline-slate.js` when updating roles, client leads, or prep notes; preserve IDs and `humanNote`s, then run JSON validation. Full schema lives in `pipeline-slate.html` (`#llm-install-instructions`).
+<!-- agent-slate:pipeline-slate:end -->
+
+--------------------------------------------------------------------------------
+## VALIDATE
+--------------------------------------------------------------------------------
+Run from the directory containing `pipeline-slate.js`:
+
+```bash
+node -e 'const fs=require("fs"),r=fs.readFileSync("pipeline-slate.js","utf8"); const d=JSON.parse(r.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/;\s*$/,"")); const opps=new Set((d.opportunities||[]).map(o=>o.id)); for(const t of d.tasks||[]){ if(t.oppId && !opps.has(t.oppId)) throw new Error(t.id+" references unknown oppId "+t.oppId); } console.log("pipeline-slate.js valid ("+opps.size+" opportunities, "+(d.tasks||[]).length+" tasks)");'
+```
+
+--------------------------------------------------------------------------------
+## UNINSTALL
+--------------------------------------------------------------------------------
+1. Remove the `<!-- agent-slate:pipeline-slate:start --> ... <!-- agent-slate:pipeline-slate:end -->` block from `AGENTS.md`.
+2. Confirm with the user before deleting or archiving `pipeline-slate.js` and `pipeline-slate.html`.
+================================================================================
+  </script>
+
+  <style>
+    :root {
+      --bg: #f7f8fb;
+      --surface: #ffffff;
+      --surface-2: #f1f4f9;
+      --hover: #eaeef6;
+      --border: #e3e8f0;
+      --border-strong: #cdd5e3;
+      --text: #0f172a;
+      --muted: #475569;
+      --faint: #64748b;
+      --accent: #4338ca;
+      --accent-soft: rgba(67, 56, 202, 0.09);
+      --accent-border: rgba(67, 56, 202, 0.28);
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.11);
+      --green-border: rgba(5, 150, 105, 0.30);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --amber-border: rgba(217, 119, 6, 0.32);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.10);
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.09);
+      --shadow-lg: 0 22px 54px rgba(15, 23, 42, 0.18);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html.dark {
+      --bg: #10131c;
+      --surface: #171b27;
+      --surface-2: #1d2332;
+      --hover: #242b3d;
+      --border: #272e40;
+      --border-strong: #374059;
+      --text: #f1f5f9;
+      --muted: #a6b3c9;
+      --faint: #7c89a3;
+      --accent: #818cf8;
+      --accent-soft: rgba(129, 140, 248, 0.14);
+      --accent-border: rgba(129, 140, 248, 0.35);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --green-border: rgba(52, 211, 153, 0.32);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.32);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.15);
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.24);
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.32);
+      --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.46);
+      --shadow-lg: 0 24px 58px rgba(0, 0, 0, 0.65);
+    }
+
+    html[data-tint="neutral"] { --bg: #f8f9fa; --surface: #ffffff; --surface-2: #f1f3f5; --hover: #e9ecef; --border: #e5e7eb; --border-strong: #d1d5db; }
+    html.dark[data-tint="neutral"] { --bg: #0e1015; --surface: #151821; --surface-2: #1c202b; --hover: #232836; --border: #252a36; --border-strong: #353c4d; }
+    html[data-tint="warm"] { --bg: #faf8f4; --surface: #ffffff; --surface-2: #f3efe6; --hover: #ece6d9; --border: #e6dfd1; --border-strong: #d2c8b4; }
+    html.dark[data-tint="warm"] { --bg: #151412; --surface: #1d1b18; --surface-2: #25221e; --hover: #2e2a24; --border: #322e27; --border-strong: #474137; }
+    html[data-tint="cool"] { --bg: #f7f8fb; --surface: #ffffff; --surface-2: #f1f4f9; --hover: #eaeef6; --border: #e3e8f0; --border-strong: #cdd5e3; }
+    html.dark[data-tint="cool"] { --bg: #10131c; --surface: #171b27; --surface-2: #1d2332; --hover: #242b3d; --border: #272e40; --border-strong: #374059; }
+    html[data-tint="obsidian"] { --bg: #f3f5f8; --surface: #ffffff; --surface-2: #ebeff5; --hover: #e2e7f0; --border: #d8dee8; --border-strong: #bfc8d6; }
+    html.dark[data-tint="obsidian"] { --bg: #090b11; --surface: #10141f; --surface-2: #161b29; --hover: #1c2335; --border: #21283b; --border-strong: #313b54; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: var(--font-mono); }
+
+    /* Airy Top App Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    html.dark .app-header {
+      background: rgba(23, 27, 39, 0.88);
+    }
+    .app-header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .brand-emblem {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px var(--accent-soft);
+      flex: none;
+    }
+    .brand-title {
+      font-size: 15.5px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--text);
+    }
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--faint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 280px;
+    }
+
+    /* Pill Navigation Tabs */
+    .nav-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    }
+    .nav-pill:hover { color: var(--text); background: var(--hover); }
+    .nav-pill.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: var(--shadow-xs);
+    }
+    .pill-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--faint);
+    }
+    .nav-pill.active .pill-count {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .pill-count.alert {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons & Form Controls */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 8px var(--accent-soft);
+    }
+    .btn-accent:hover { filter: brightness(1.08); background: var(--accent); border-color: var(--accent); }
+    .btn-emerald {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+    .btn-icon { width: 34px; height: 34px; padding: 0; border-radius: 9px; font-size: 15px; }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+    .btn-ghost:hover { background: var(--surface-2); color: var(--text); border-color: transparent; }
+
+    .input, .select, .textarea {
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .chk { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+    .slider { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill-mono { font-family: var(--font-mono); font-size: 11px; }
+    .pill-accent { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
+    .pill-green { border-color: var(--green-border); background: var(--green-soft); color: var(--green); }
+    .pill-amber { border-color: var(--amber-border); background: var(--amber-soft); color: var(--amber); }
+    .pill-red { border-color: rgba(220, 38, 38, 0.3); background: var(--red-soft); color: var(--red); }
+
+    /* Draft & Demo Banner */
+    .draft-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+      font-size: 11.5px;
+      font-weight: 650;
+    }
+    .demo-banner {
+      display: none;
+      max-width: 1392px;
+      margin: 14px auto 0;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg, var(--accent-soft), var(--green-soft));
+      border: 1px solid var(--accent-border);
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .demo-banner.visible { display: flex; }
+
+    /* Main Container */
+    .main-wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 64px;
+    }
+
+    /* Hero Strip (#crm-hero) */
+    .crm-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+      display: grid;
+      gap: 14px;
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .stat-tile {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .stat-tile.offer-tile {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+    }
+    .stat-tile.due-tile.has-due {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+    }
+    .stat-lbl { font-size: 11.5px; font-weight: 600; color: var(--faint); }
+    .stat-val { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+    .stat-sub { font-size: 11.5px; color: var(--muted); }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+    .kind-pills {
+      display: inline-flex;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .kind-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .kind-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-xs);
+    }
+
+    /* 4-Column Kanban Pipeline Board (#pipeline-board) */
+    .pipeline-board {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(250px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+    .kanban-col {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .kanban-col.col-interview {
+      border-top: 3px solid var(--accent);
+    }
+    .kanban-col.col-offer {
+      border-top: 3px solid var(--green);
+      background: linear-gradient(180deg, var(--green-soft) 0%, var(--surface-2) 90px);
+    }
+    .kanban-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px 6px;
+    }
+    .kanban-col-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 750;
+      color: var(--text);
+    }
+    .stage-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+    .stage-dot.lead { background: #64748b; }
+    .stage-dot.applied { background: var(--amber); }
+    .stage-dot.interview { background: var(--accent); }
+    .stage-dot.offer { background: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+
+    .deal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-xs);
+      cursor: pointer;
+      display: grid;
+      gap: 9px;
+      transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+    }
+    .deal-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent-border);
+    }
+    .deal-card.is-offer {
+      border-color: var(--green-border);
+      box-shadow: 0 3px 12px var(--green-soft);
+    }
+    html.compact .deal-card { padding: 10px 11px; gap: 6px; }
+    .deal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .deal-company {
+      font-size: 14.5px;
+      font-weight: 750;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .deal-role {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 500;
+      line-height: 1.35;
+    }
+    .deal-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+    .deal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .stage-move-group {
+      display: inline-flex;
+      gap: 4px;
+    }
+    .move-btn {
+      width: 26px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .move-btn:hover:not(:disabled) {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .move-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* Follow-Ups & Prep Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-pad { padding: 18px 20px; }
+    .task-row {
+      display: grid;
+      grid-template-columns: 22px minmax(0, 1fr) auto;
+      align-items: start;
+      gap: 12px;
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      transition: background 120ms ease;
+    }
+    .task-row:hover { background: var(--surface-2); }
+    .task-row:last-child { border-bottom: 0; }
+    .task-row.done-row { opacity: 0.62; }
+    .task-title.done { text-decoration: line-through; color: var(--faint); }
+
+    .prep-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .field-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--faint);
+      margin-bottom: 5px;
+    }
+
+    /* Modals & Drawers */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 76;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.high-z { z-index: 84; }
+
+    .modal-sheet {
+      width: min(740px, 100%);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 20px 22px;
+      display: grid;
+      gap: 14px;
+    }
+    .modal-sheet.narrow { width: min(620px, 100%); }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(15, 23, 42, 0.40);
+      backdrop-filter: blur(2px);
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .settings-drawer {
+      width: min(460px, 100%);
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .goal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .goal-card {
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      display: grid;
+      gap: 3px;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+    .goal-card:hover { border-color: var(--accent-border); background: var(--hover); }
+    .goal-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .goal-card-title { font-size: 13px; font-weight: 700; }
+    .goal-card-sub { font-size: 11.5px; color: var(--muted); }
+
+    .prompt-area {
+      width: 100%;
+      min-height: 190px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      resize: vertical;
+    }
+    .code-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .dirty-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); display: none; }
+    .dirty-dot.on { display: inline-block; }
+
+    .cmd-modal {
+      width: min(580px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      align-self: flex-start;
+      margin-top: 56px;
+    }
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 15px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .cmd-item:last-child { border-bottom: 0; }
+    .cmd-item:hover { background: var(--hover); }
+
+    /* Tour Overlay (z-index 89-92 strictly above modals/drawers) */
+    .tour-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; flex-shrink: 0; }
+    .tour-dot.seen { display: none; }
+    .tour-backdrop { position: fixed; inset: 0; z-index: 89; display: none; background: rgba(9, 10, 15, 0.56); }
+    .tour-backdrop.open { display: block; }
+    .tour-backdrop.has-spot { background: transparent; }
+    .tour-spotlight {
+      position: fixed; z-index: 90; pointer-events: none; display: none;
+      border: 2px solid var(--accent); border-radius: 10px;
+      box-shadow: 0 0 0 9999px rgba(9, 10, 15, 0.56);
+      transition: top 160ms ease, left 160ms ease, width 160ms ease, height 160ms ease;
+    }
+    .tour-spotlight.open { display: block; }
+    .tour-card {
+      position: fixed; z-index: 92; display: none; width: min(360px, calc(100vw - 24px));
+      background: var(--surface); border: 1px solid var(--accent-border); border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg); padding: 15px 17px;
+    }
+    .tour-card.open { display: grid; gap: 9px; }
+    .tour-step-lbl { font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+    .tour-dots { display: flex; align-items: center; gap: 5px; }
+    .tour-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+    .tour-pip.active { background: var(--accent); width: 15px; border-radius: 999px; }
+
+    .toast {
+      position: fixed; bottom: 22px; right: 22px; z-index: 96;
+      background: #0f172a; color: #f8fafc; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 9px 15px; font-size: 12.5px; font-weight: 600;
+      box-shadow: var(--shadow-lg); opacity: 0; pointer-events: none; transition: opacity 150ms ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 1080px) {
+      .pipeline-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .app-header-inner { padding: 10px 14px; }
+      .main-wrap { padding: 14px 14px 56px; }
+      .pipeline-board, .prep-grid, .goal-grid { grid-template-columns: 1fr; }
+      .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="brand-wrap">
+        <div class="brand-emblem" id="hdr-emblem" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2.5"></rect>
+            <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>
+            <circle cx="12" cy="14" r="2.2"></circle>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="brand-title" id="hdr-title">Career &amp; Client Board</div>
+          <div class="brand-sub" id="hdr-sub">Senior roles &amp; fractional client leads</div>
+        </div>
+      </div>
+
+      <nav class="nav-pills" aria-label="Board Views">
+        <button class="nav-pill active" data-tab="board" type="button">
+          <span>Board</span>
+          <span class="pill-count" id="cnt-board">0</span>
+        </button>
+        <button class="nav-pill" data-tab="followups" type="button">
+          <span>Follow-Ups</span>
+          <span class="pill-count" id="cnt-followups">0</span>
+        </button>
+        <button class="nav-pill" data-tab="prep" type="button">
+          <span>Interview Prep</span>
+          <span class="pill-count" id="cnt-prep">0</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <span class="draft-pill" id="draft-pill">
+          Saved locally
+          <button type="button" id="btn-pill-reset" style="border:0;background:transparent;color:inherit;text-decoration:underline;cursor:pointer;font-size:11px;padding:0;">Reset</button>
+        </span>
+        <button class="btn btn-accent btn-sm" id="btn-ask-ai" type="button">✦ Ask AI</button>
+        <button class="btn btn-sm" id="btn-start-tour" type="button" title="30-second guided tour (Shortcut: ?)">? Tour <span class="tour-dot" id="tour-dot"></span></button>
+        <button class="btn btn-icon" id="btn-open-settings" type="button" title="Preferences, Theme &amp; Save" aria-label="Open Preferences">⚙</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="demo-banner" id="demo-banner">
+    <div>
+      <strong>Sample Board Loaded</strong> — Move cards between stages, check off follow-ups, or ask ChatGPT / Claude for interview prep &amp; follow-up emails. Your edits auto-save in your browser.
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+      <button class="btn btn-sm" id="btn-banner-tour" type="button">Take 30s Tour</button>
+      <button class="btn btn-accent btn-sm" id="btn-banner-install" type="button">Copy Install Prompt</button>
+    </div>
+  </div>
+
+  <main class="main-wrap" id="main-host"></main>
+
+  <!-- Role Prep Sheet Modal (#role-modal) -->
+  <div class="modal-backdrop" id="role-modal" role="dialog" aria-modal="true" aria-label="Role Prep Sheet">
+    <div class="modal-sheet" id="role-modal-body"></div>
+  </div>
+
+  <!-- Add New Lead Modal (#add-lead-modal) -->
+  <div class="modal-backdrop" id="add-lead-modal" role="dialog" aria-modal="true" aria-label="Add New Lead">
+    <div class="modal-sheet narrow">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <strong style="font-size:16px;">Add New Opportunity</strong>
+          <div style="font-size:12px;color:var(--muted);">Add a full-time role or freelance client lead directly to your board.</div>
+        </div>
+        <button class="btn btn-sm btn-ghost" id="btn-close-add-lead" type="button">✕</button>
+      </div>
+      <form id="add-lead-form" style="display:grid;gap:11px;">
+        <div class="prep-grid">
+          <div>
+            <div class="field-lbl">Company or Client</div>
+            <input id="new-opp-company" class="input" style="width:100%;" placeholder="e.g., Northstar Cloud" required />
+          </div>
+          <div>
+            <div class="field-lbl">Role or Engagement Scope</div>
+            <input id="new-opp-role" class="input" style="width:100%;" placeholder="e.g., Staff Platform Engineer" required />
+          </div>
+          <div>
+            <div class="field-lbl">Type</div>
+            <select id="new-opp-kind" class="select" style="width:100%;">
+              <option value="full-time">Full-Time</option>
+              <option value="freelance">Freelance</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Starting Stage</div>
+            <select id="new-opp-stage" class="select" style="width:100%;">
+              <option value="lead">Lead</option>
+              <option value="applied">Applied</option>
+              <option value="interview">Interview</option>
+              <option value="offer">Offer</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Compensation / Rate</div>
+            <input id="new-opp-comp" class="input" style="width:100%;" placeholder="e.g., $220k–$245k or $185/hr" />
+          </div>
+          <div>
+            <div class="field-lbl">Contact Name</div>
+            <input id="new-opp-contact" class="input" style="width:100%;" placeholder="e.g., Maya Lin (VP Eng)" />
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:4px;">
+          <button class="btn" id="btn-cancel-add-lead" type="button">Cancel</button>
+          <button class="btn btn-accent" type="submit">Add to Board</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ask AI Modal (#ai-modal) -->
+  <div class="modal-backdrop" id="ai-modal" role="dialog" aria-modal="true" aria-label="Ask AI">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+        <div>
+          <strong style="font-size:16.5px;">✦ Ask AI Career Coach</strong>
+          <div style="font-size:12.5px;color:var(--muted);">Pick a goal, copy the tailored prompt into ChatGPT or Claude Desktop, then paste the reply back.</div>
+        </div>
+        <button class="btn btn-sm btn-ghost" id="btn-close-ai" type="button">✕</button>
+      </div>
+
+      <div>
+        <div class="field-lbl">1. Choose Your Goal</div>
+        <div class="goal-grid" id="ai-goal-grid">
+          <button type="button" class="goal-card active" data-mode="interview-prep">
+            <span class="goal-card-title">🎯 Generate tailored interview prep &amp; questions</span>
+            <span class="goal-card-sub">Talking points, likely deep dives, and smart questions to ask.</span>
+          </button>
+          <button type="button" class="goal-card" data-mode="followup-email">
+            <span class="goal-card-title">✉️ Draft polite follow-up email</span>
+            <span class="goal-card-sub">Warm, crisp check-ins for recruiters and client leads.</span>
+          </button>
+          <button type="button" class="goal-card" data-mode="tailor-resume">
+            <span class="goal-card-title">📄 Tailor pitch / resume bullets for active roles</span>
+            <span class="goal-card-sub">Sharpen positioning for your top-fit roles or client SOWs.</span>
+          </button>
+          <button type="button" class="goal-card" data-mode="chat-app">
+            <span class="goal-card-title">🧭 Weekly pipeline review &amp; priorities</span>
+            <span class="goal-card-sub">Spot bottlenecks and choose highest-leverage next moves.</span>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <div class="field-lbl" style="margin:0;">2. Focus Roles (leave all unselected to include active pipeline)</div>
+          <button type="button" class="btn btn-sm btn-ghost" id="btn-ai-clear-roles" style="padding:2px 6px;font-size:11.5px;">Clear selection</button>
+        </div>
+        <div id="ai-role-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;">
+          <input type="checkbox" class="chk" id="chk-include-rules" checked />
+          Include my Career Non-Negotiables (comp floor &amp; work style)
+        </label>
+        <span style="font-size:11.5px;color:var(--faint);" id="prompt-stats">Ready</span>
+      </div>
+
+      <input id="prompt-extra" class="input" placeholder="Optional note (e.g., highlight distributed systems or fractional advisory availability)…" />
+      <textarea id="prompt-output" class="prompt-area" spellcheck="false"></textarea>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button class="btn" id="btn-paste-reply" type="button">📋 Paste AI Reply</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" id="btn-select-prompt" type="button">Select All</button>
+          <button class="btn btn-accent" id="btn-copy-prompt" type="button">Copy Prompt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paste AI Reply Modal (#paste-modal) -->
+  <div class="modal-backdrop high-z" id="paste-modal" role="dialog" aria-modal="true" aria-label="Paste AI Reply">
+    <div class="modal-sheet narrow">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <strong style="font-size:15.5px;">Paste AI Reply</strong>
+          <div style="font-size:12px;color:var(--muted);">Paste ChatGPT or Claude's response — updates are matched safely by role ID and previewed before applying.</div>
+        </div>
+        <button class="btn btn-sm btn-ghost" id="btn-close-paste" type="button">✕</button>
+      </div>
+      <textarea id="paste-input" class="textarea" style="width:100%;min-height:180px;font-family:var(--font-mono);font-size:12px;" placeholder="Paste the full AI reply here…"></textarea>
+      <div id="paste-preview" class="pill" style="justify-self:start;">Waiting for AI reply…</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" id="btn-cancel-paste" type="button">Cancel</button>
+        <button class="btn btn-accent" id="btn-apply-paste" type="button" disabled>Apply Update</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preferences & Settings Drawer (#settings-backdrop) -->
+  <div class="drawer-backdrop" id="settings-backdrop">
+    <aside class="settings-drawer" id="settings-drawer" role="dialog" aria-modal="true" aria-label="Preferences and Settings">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--border);">
+        <div>
+          <strong style="font-size:16px;">Preferences &amp; Save</strong>
+          <div style="font-size:12px;color:var(--faint);" id="settings-status-sub">Saved in browser</div>
+        </div>
+        <button class="btn btn-sm btn-ghost" id="btn-close-settings" type="button">✕</button>
+      </div>
+
+      <!-- Theme Customizer (#ui-presets) -->
+      <div style="display:grid;gap:10px;">
+        <div class="field-lbl" style="margin:0;">Theme &amp; Appearance</div>
+        <div id="ui-presets" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        <div class="prep-grid" style="gap:8px;">
+          <div>
+            <div class="field-lbl">Board Title</div>
+            <input id="ui-title" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div class="field-lbl">Accent Color</div>
+            <input id="ui-accent" type="color" class="input" style="width:100%;height:36px;padding:3px;" />
+          </div>
+          <div>
+            <div class="field-lbl">Surface Tint</div>
+            <select id="ui-tint" class="select" style="width:100%;">
+              <option value="cool">Airy Slate (Cool)</option>
+              <option value="neutral">Crisp Neutral</option>
+              <option value="warm">Warm Paper</option>
+              <option value="obsidian">Deep Obsidian</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Color Mode</div>
+            <select id="ui-mode" class="select" style="width:100%;">
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="system">System</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Card Spacing</div>
+            <select id="ui-density" class="select" style="width:100%;">
+              <option value="comfortable">Comfortable</option>
+              <option value="compact">Compact</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button class="btn" id="btn-theme" type="button" style="width:100%;">◐ Toggle Light / Dark</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Career Non-Negotiables (guardrails) -->
+      <div style="display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="field-lbl" style="margin:0;">Career Non-Negotiables</div>
+          <span style="font-size:11px;color:var(--faint);" id="rules-count">0 rules</span>
+        </div>
+        <div id="rules-list" style="display:grid;gap:6px;"></div>
+        <div style="display:grid;gap:6px;padding:10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);">
+          <div style="display:grid;grid-template-columns:110px 1fr;gap:6px;">
+            <input id="gr-area" class="input" placeholder="Area (e.g. Travel)" />
+            <input id="gr-rule" class="input" placeholder="Rule (e.g. Max 20% travel)" />
+          </div>
+          <div style="display:flex;gap:6px;">
+            <input id="gr-why" class="input" style="flex:1;" placeholder="Why this matters (optional)…" />
+            <button class="btn btn-sm" id="btn-add-gr" type="button">Add Rule</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Save & File Actions -->
+      <div style="display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--border);">
+        <div class="field-lbl" style="margin:0;">File &amp; Backup</div>
+        <button class="btn btn-accent" id="btn-save-js" type="button" style="justify-content:space-between;">
+          <span>💾 Save pipeline-slate.js</span>
+          <span class="dirty-dot" id="dirty-dot"></span>
+        </button>
+        <div class="prep-grid" style="gap:8px;">
+          <button class="btn btn-sm" id="btn-open-file" type="button">↑ Open / Load .js</button>
+          <button class="btn btn-sm" id="btn-reload" type="button">↻ Reload Disk File</button>
+          <button class="btn btn-sm" id="btn-export" type="button">↓ Export JSON</button>
+          <button class="btn btn-sm" id="btn-reset-draft" type="button">↺ Reset Draft</button>
+        </div>
+        <input type="file" id="file-import" accept=".json,.js" style="display:none;" />
+        <button class="btn btn-sm" id="btn-copy-install" type="button">Copy Coding Agent Install Prompt</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Quick Jump Modal (#cmd-modal) -->
+  <div class="modal-backdrop high-z" id="cmd-modal" role="dialog" aria-modal="true" aria-label="Quick Jump">
+    <div class="cmd-modal">
+      <div style="padding:10px 14px;border-bottom:1px solid var(--border);">
+        <input id="cmd-input" class="input" style="width:100%;border:0;box-shadow:none;font-size:13.5px;" placeholder="Jump to company, role, follow-up, or action (prep, email, tour, save)…" />
+      </div>
+      <div id="cmd-results" style="max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Guided Tour Overlay -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <button class="btn btn-sm btn-ghost" id="tour-close" type="button" aria-label="Close tour" style="padding:2px 7px;">✕</button>
+    </div>
+    <div id="tour-title" style="font-size:15px;font-weight:750;color:var(--text);"></div>
+    <div id="tour-body" style="font-size:13px;color:var(--muted);line-height:1.45;"></div>
+    <div id="tour-tip" style="font-size:11.5px;color:var(--accent);background:var(--accent-soft);padding:6px 9px;border-radius:7px;font-weight:600;"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" id="tour-skip" type="button">Skip</button>
+        <button class="btn btn-sm" id="tour-prev" type="button">Back</button>
+        <button class="btn btn-accent btn-sm" id="tour-next" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./workspace.js"></script>
+  <script src="./pipeline-slate.js"></script>
+  <script>
+    (function () {
+      const MANIFEST = JSON.parse(document.getElementById("agent-slate-manifest").textContent);
+      const SLATE_ID = MANIFEST.id;
+      const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
+      const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
+      const VALID_TABS = ["board", "followups", "prep"];
+      const BOARD_STAGES = ["lead", "applied", "interview", "offer"];
+      const ALL_STAGES = ["lead", "applied", "interview", "offer", "archived"];
+      const STAGE_LABELS = { lead: "Lead", applied: "Applied", interview: "Interview", offer: "Offer", archived: "Archived" };
+
+      const DEMO_DATA = {
+        schemaVersion: "1.0",
+        project: {
+          name: "2026 Senior Eng & Advisory Pipeline",
+          subtitle: "Staff / Principal roles and fractional architecture client leads",
+          ownerName: "Alex Rivera",
+          workspaceRoot: "/path/to/career-pipeline",
+          updatedAt: "2026-12-01T09:30:00Z",
+          updatedBy: "demo",
+          ui: {
+            accentColor: "#4338ca",
+            surfaceTint: "cool",
+            defaultMode: "light",
+            density: "comfortable",
+            title: "Career & Client Board",
+            badgeText: "CB",
+            browserTabTitle: "Career & Client Board · Personal Pipeline",
+            faviconColor: "#4338ca"
+          }
+        },
+        opportunities: [
+          {
+            id: "OPP-01",
+            company: "Northstar Cloud",
+            role: "Staff Platform Engineer",
+            kind: "full-time",
+            stage: "interview",
+            compRange: "$225k–$250k + 0.15% equity",
+            contactName: "Maya Lin (VP Engineering)",
+            nextFollowUp: "2026-12-02",
+            fitScore: 9,
+            prepNotes: "Final architecture + leadership panel on Dec 4. Focus on multi-region event ingestion, p99 tail-latency budgeting, and migrating 40+ services off legacy queues without downtime.",
+            questionsToAsk: [
+              "How is platform reliability funded relative to new product launches in 2027?",
+              "What separated the highest-impact Staff hires in their first 90 days?",
+              "Which architectural bottleneck is most urgent right after the Series C?"
+            ],
+            humanNote: "Strong culture match from HM screen; mention the Rust worker pool benchmark."
+          },
+          {
+            id: "OPP-02",
+            company: "Vellum Health",
+            role: "Fractional Principal Architect (12 wks)",
+            kind: "freelance",
+            stage: "offer",
+            compRange: "$195/hr · 25 hrs/wk (~$58k)",
+            contactName: "Devon Brooks (CTO)",
+            nextFollowUp: "2026-12-01",
+            fitScore: 9,
+            prepNotes: "Verbal SOW agreed; reviewing IP ownership clause and milestone acceptance criteria before signing. Scope covers HIPAA-ready audit pipeline and Postgres partitioning.",
+            questionsToAsk: [
+              "Confirm Net-15 billing cadence and primary Slack/Linear escalation channel.",
+              "Who on the internal team will own ongoing runbooks after week 12?"
+            ],
+            humanNote: "Push for Net-15 and explicit carve-out for open-source helper libraries."
+          },
+          {
+            id: "OPP-03",
+            company: "Kestrel Robotics",
+            role: "Principal Telemetry & Edge Systems Eng",
+            kind: "full-time",
+            stage: "interview",
+            compRange: "$215k–$240k + equity",
+            contactName: "Priya Nair (Recruiting Lead)",
+            nextFollowUp: "2026-12-04",
+            fitScore: 8,
+            prepNotes: "Technical deep dive on offline-first fleet sync over intermittent LTE. Review ring-buffer backpressure and deterministic replay testing.",
+            questionsToAsk: [
+              "How large is the field telemetry dataset per robot per day?",
+              "Is the role hybrid in Boston or remote-friendly with quarterly on-sites?"
+            ],
+            humanNote: "Verify travel cadence expectations during the CTO chat."
+          },
+          {
+            id: "OPP-04",
+            company: "Bramble Fintech",
+            role: "AI Agent Reliability Audit (Retainer)",
+            kind: "freelance",
+            stage: "applied",
+            compRange: "$18k fixed discovery + $6k/mo",
+            contactName: "Samir Patel (Head of Product)",
+            nextFollowUp: "2026-11-30",
+            fitScore: 8,
+            prepNotes: "Sent 2-page evaluation rubric proposal for their underwriting copilot. Waiting on security review and stakeholder scheduling.",
+            questionsToAsk: [
+              "Do you already have golden eval traces for tool-calling regressions?",
+              "What compliance sign-off is needed before read-only log access?"
+            ],
+            humanNote: "Follow up politely with a 15-min Loom walkthrough offer."
+          },
+          {
+            id: "OPP-05",
+            company: "Latticework Data",
+            role: "Senior Staff Query Engine Engineer",
+            kind: "full-time",
+            stage: "applied",
+            compRange: "$230k–$260k + equity",
+            contactName: "Elena Vance (Staff Eng referral)",
+            nextFollowUp: "2026-12-06",
+            fitScore: 7,
+            prepNotes: "Submitted via internal referral from Elena. Emphasize Arrow/Parquet vectorized execution experience and DuckDB extensions.",
+            questionsToAsk: [
+              "How tightly coupled is the query planner team with customer solutions?"
+            ],
+            humanNote: "Ping Elena if recruiter hasn't reached out by Dec 6."
+          },
+          {
+            id: "OPP-06",
+            company: "Harborline Logistics",
+            role: "Legacy ERP API Modernization",
+            kind: "freelance",
+            stage: "lead",
+            compRange: "$175–$200/hr · 16 wks",
+            contactName: "Claire Donovan (VP Operations)",
+            nextFollowUp: "2026-11-29",
+            fitScore: 7,
+            prepNotes: "Warm intro via former client. Need to qualify budget authority and whether they want strangler-fig webhooks or batch ETL first.",
+            questionsToAsk: [
+              "What is the target go-live date for the warehouse scanner cutover?",
+              "Is there an existing in-house backend engineer to pair with?"
+            ],
+            humanNote: "Draft short discovery call agenda before emailing Claire."
+          },
+          {
+            id: "OPP-07",
+            company: "Cobalt Commerce",
+            role: "Director of Platform Engineering",
+            kind: "full-time",
+            stage: "archived",
+            compRange: "$205k base",
+            contactName: "Jordan Reese (Talent)",
+            nextFollowUp: "2026-11-18",
+            fitScore: 5,
+            prepNotes: "Paused after discovery: 70% people management / on-call escalation with 5-day on-site mandate.",
+            questionsToAsk: [],
+            humanNote: "Declined politely; kept recruiter relationship warm for IC Staff roles."
+          }
+        ],
+        tasks: [
+          { id: "TASK-01", oppId: "OPP-02", title: "Review Vellum Health SOW IP & Net-15 clause and reply to Devon", dueDate: "2026-12-01", done: false },
+          { id: "TASK-02", oppId: "OPP-04", title: "Send polite follow-up note + Loom eval rubric to Samir Patel", dueDate: "2026-11-30", done: false },
+          { id: "TASK-03", oppId: "OPP-06", title: "Email Claire Donovan with 3 discovery call slots & scope checklist", dueDate: "2026-11-29", done: false },
+          { id: "TASK-04", oppId: "OPP-01", title: "Polish multi-region queue architecture diagram for Northstar panel", dueDate: "2026-12-02", done: false },
+          { id: "TASK-05", oppId: "OPP-03", title: "Prep edge ring-buffer failure scenarios for Kestrel Robotics", dueDate: "2026-12-04", done: false },
+          { id: "TASK-06", oppId: "OPP-05", title: "Send updated systems-focused resume PDF to Elena Vance", dueDate: "2026-11-26", done: true }
+        ],
+        guardrails: [
+          { id: "GR-01", area: "Comp Floor", rule: "Full-time base >= $210k (or total cash >= $235k); freelance >= $175/hr or >= $15k fixed discovery.", why: "Protects baseline runway and prevents underpriced scope creep." },
+          { id: "GR-02", area: "Work Mode", rule: "Remote-first or <= 2 days/week hybrid; no 5-day commute mandates.", why: "Preserves deep-work blocks and advisory capacity." },
+          { id: "GR-03", area: "Role Scope", rule: "Hands-on Staff/Principal architecture or high-leverage technical advisory (<= 30% pure admin).", why: "Maximizes craft satisfaction and market signal." }
+        ]
+      };
+
+      const UI_PRESETS = [
+        { name: "Royal Indigo", accentColor: "#4338ca", surfaceTint: "cool", defaultMode: "light" },
+        { name: "Emerald Calm", accentColor: "#059669", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Warm Studio", accentColor: "#c25934", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Slate Night", accentColor: "#818cf8", surfaceTint: "cool", defaultMode: "dark" },
+        { name: "Obsidian Teal", accentColor: "#0d9488", surfaceTint: "obsidian", defaultMode: "dark" }
+      ];
+
+      const state = {
+        data: null,
+        isDemo: false,
+        hasDraft: false,
+        fileHandle: null,
+        dirty: false,
+        tab: "board",
+        kindFilter: "all",
+        search: "",
+        showArchived: false,
+        activeRoleId: null,
+        selectedAiRoles: new Set(),
+        aiModalOpen: false,
+        settingsOpen: false,
+        promptMode: "interview-prep",
+        includeRules: true,
+        extraNote: "",
+        parsedPaste: null,
+        density: "comfortable",
+        tourOpen: false,
+        tourIdx: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+      function esc(v) {
+        return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2300);
+      }
+      async function copyText(text, okMsg) {
+        try { await navigator.clipboard.writeText(text); toast(okMsg || "Copied"); }
+        catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          toast(okMsg || "Copied");
+        }
+      }
+
+      function stripEnvelope(raw) {
+        return String(raw || "").trim()
+          .replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/, "")
+          .replace(/^\s*window\.STATUS_TRACKER_DATA\s*=\s*/, "")
+          .replace(/;\s*$/, "");
+      }
+      function extractJsonFromReply(rawText) {
+        const src = String(rawText || "").trim();
+        if (!src) return null;
+        const blocks = [...src.matchAll(/```(?:json|js|javascript)?\s*([\s\S]*?)```/gi)].map((m) => m[1]);
+        for (const c of blocks.concat([src])) {
+          try {
+            const p = JSON.parse(stripEnvelope(c));
+            if (p && typeof p === "object" && !Array.isArray(p)) return p;
+          } catch {}
+        }
+        const f = src.indexOf("{"), l = src.lastIndexOf("}");
+        if (f >= 0 && l > f) {
+          try {
+            const p = JSON.parse(src.slice(f, l + 1));
+            if (p && typeof p === "object" && !Array.isArray(p)) return p;
+          } catch {}
+        }
+        return null;
+      }
+      function mergeById(existingArr, patchArr) {
+        const list = (existingArr || []).map((x) => Object.assign({}, x));
+        const idxById = new Map(list.map((x, i) => [x.id, i]));
+        let added = 0, updated = 0;
+        for (const inc of patchArr || []) {
+          if (!inc || typeof inc !== "object") continue;
+          const cleanInc = {};
+          for (const [k, v] of Object.entries(inc)) if (v !== undefined) cleanInc[k] = v;
+          if (cleanInc.id && idxById.has(cleanInc.id)) {
+            const idx = idxById.get(cleanInc.id);
+            list[idx] = Object.assign({}, list[idx], cleanInc);
+            updated++;
+          } else {
+            list.push(cleanInc);
+            if (cleanInc.id) idxById.set(cleanInc.id, list.length - 1);
+            added++;
+          }
+        }
+        return { list, added, updated };
+      }
+      function mergeIncomingPatch(currentData, incoming) {
+        const cur = JSON.parse(JSON.stringify(currentData || {}));
+        const isFull = Boolean(incoming.schemaVersion || (incoming.project && Array.isArray(incoming.opportunities) && Array.isArray(incoming.tasks)));
+        let added = 0, updated = 0;
+        if (isFull) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          const next = JSON.parse(JSON.stringify(incoming));
+          next.project = next.project || {};
+          if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
+          next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+          return { nextData: next, summary: `Full update (${(next.opportunities || []).length} roles)` };
+        }
+        if (incoming.project) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          cur.project = Object.assign({}, cur.project || {}, incoming.project);
+          if (!incoming.project.ui && Object.keys(prevUi).length) cur.project.ui = prevUi;
+        }
+        for (const key of ["opportunities", "tasks", "guardrails"]) {
+          if (Array.isArray(incoming[key])) {
+            const res = mergeById(cur[key], incoming[key]);
+            cur[key] = res.list;
+            added += res.added;
+            updated += res.updated;
+          }
+        }
+        cur.project = cur.project || {};
+        cur.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        return { nextData: cur, summary: `+${added} added, ${updated} updated` };
+      }
+
+      function saveBrowserDraft() {
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), data: state.data }));
+          state.hasDraft = true;
+          $("draft-pill").style.display = "inline-flex";
+        } catch {}
+      }
+      function clearBrowserDraft() {
+        try { localStorage.removeItem(DRAFT_KEY); } catch {}
+        state.hasDraft = false;
+        $("draft-pill").style.display = "none";
+      }
+      function serializeSlateJs(data) {
+        return `(window.__AGENT_SLATES__ ||= {})[${JSON.stringify(SLATE_ID)}] = ${JSON.stringify(data, null, 2)};\n`;
+      }
+      function markDirty(on) {
+        state.dirty = !!on;
+        if ($("dirty-dot")) $("dirty-dot").classList.toggle("on", state.dirty);
+        if (on) saveBrowserDraft();
+        updateSettingsStatus();
+      }
+
+      async function saveSlateJs() {
+        state.data.project = state.data.project || {};
+        state.data.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        const content = serializeSlateJs(state.data);
+        const fileName = `${SLATE_ID}.js`;
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          try {
+            const w = await state.fileHandle.createWritable();
+            await w.write(content);
+            await w.close();
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${state.fileHandle.name || fileName}`);
+            return;
+          } catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        if (typeof window.showSaveFilePicker === "function") {
+          try {
+            const h = await window.showSaveFilePicker({
+              suggestedName: fileName,
+              types: [{ description: "Agent Slate Data (.js)", accept: { "application/javascript": [".js"] } }]
+            });
+            const w = await h.createWritable();
+            await w.write(content);
+            await w.close();
+            state.fileHandle = h;
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${h.name || fileName}`);
+            return;
+          } catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        const blob = new Blob([content], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+        markDirty(false);
+        toast(`Downloaded ${fileName}`);
+      }
+
+      async function openSlateFile() {
+        if (typeof window.showOpenFilePicker === "function") {
+          try {
+            const [h] = await window.showOpenFilePicker({
+              types: [{ description: "Slate Data (.js / .json)", accept: { "application/javascript": [".js"], "application/json": [".json"] } }],
+              multiple: false
+            });
+            const f = await h.getFile();
+            loadFileText(await f.text(), f.name, /\.js$/i.test(f.name) ? h : null);
+            return;
+          } catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        $("file-import").click();
+      }
+      function loadFileText(text, fileName, handle) {
+        try {
+          state.data = JSON.parse(stripEnvelope(text));
+          state.isDemo = false;
+          state.fileHandle = handle || null;
+          markDirty(false);
+          clearBrowserDraft();
+          renderAll();
+          toast(handle ? `Connected ${fileName}` : `Loaded ${fileName}`);
+        } catch (err) {
+          toast("Invalid file: " + err.message);
+        }
+      }
+      function loadInitialData() {
+        const live = (window.__AGENT_SLATES__ || {})[SLATE_ID];
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch {}
+        if (live && typeof live === "object") {
+          const diskTime = Date.parse((live.project && live.project.updatedAt) || 0) || 0;
+          if (draft && draft.data && draft.savedAt > diskTime) {
+            state.data = draft.data;
+            state.isDemo = false;
+            state.hasDraft = true;
+          } else {
+            state.data = live;
+            state.isDemo = false;
+            if (draft) clearBrowserDraft();
+          }
+        } else if (draft && draft.data) {
+          state.data = draft.data;
+          state.isDemo = true;
+          state.hasDraft = true;
+        } else {
+          state.data = JSON.parse(JSON.stringify(DEMO_DATA));
+          state.isDemo = true;
+          state.hasDraft = false;
+        }
+        $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
+      }
+
+      function hexToRgb(hex) {
+        const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || "").trim());
+        return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
+      }
+      function updateFavicon(bg) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${bg || "#4338ca"}"/><rect x="14" y="24" width="36" height="24" rx="4" fill="none" stroke="#fff" stroke-width="4"/><path d="M24 24v-4a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4" fill="none" stroke="#fff" stroke-width="4"/><circle cx="32" cy="36" r="4" fill="#fff"/></svg>`;
+        let link = document.querySelector("link[rel='icon']");
+        if (!link) { link = document.createElement("link"); link.rel = "icon"; document.head.appendChild(link); }
+        link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+      function mergedUi() {
+        const wsUi = (window.__AGENT_SLATES__ && window.__AGENT_SLATES__.workspace && window.__AGENT_SLATES__.workspace.ui) || {};
+        const proj = (state.data && state.data.project) || {};
+        return Object.assign({}, wsUi, proj.ui || {});
+      }
+      function applyBranding(overrideMode) {
+        const proj = (state.data && state.data.project) || {};
+        const ui = mergedUi();
+        const root = document.documentElement;
+        let savedMode = null;
+        try { savedMode = localStorage.getItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        const mode = overrideMode || savedMode || ui.defaultMode || "light";
+        const isDark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.toggle("dark", isDark);
+        root.setAttribute("data-tint", ["neutral", "warm", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "cool");
+        if (!state._densityTouched && (ui.density === "compact" || ui.density === "comfortable")) state.density = ui.density;
+        root.classList.toggle("compact", state.density === "compact");
+
+        const accent = ui.accentColor || ui.headerAccent || "#4338ca";
+        const rgb = hexToRgb(accent);
+        if (rgb) {
+          root.style.setProperty("--accent", accent);
+          root.style.setProperty("--accent-soft", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.16 : 0.09})`);
+          root.style.setProperty("--accent-border", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.36 : 0.28})`);
+        } else {
+          root.style.removeProperty("--accent");
+          root.style.removeProperty("--accent-soft");
+          root.style.removeProperty("--accent-border");
+        }
+        $("hdr-title").textContent = ui.title || "Career & Client Board";
+        $("hdr-sub").textContent = proj.subtitle || MANIFEST.description;
+        document.title = ui.browserTabTitle || `${ui.title || "Career & Client Board"} · Personal Pipeline`;
+        updateFavicon(ui.faviconColor || accent || "#4338ca");
+      }
+
+      function todayIso() { return new Date().toISOString().slice(0, 10); }
+      function isDueOrOverdue(dateStr) { return Boolean(dateStr) && String(dateStr) <= todayIso(); }
+      function fitPillClass(score) {
+        const n = Number(score) || 0;
+        if (n >= 8) return "pill-green";
+        if (n >= 6) return "pill-accent";
+        return "pill-amber";
+      }
+      function stagePillClass(stage) {
+        if (stage === "offer") return "pill-green";
+        if (stage === "interview") return "pill-accent";
+        if (stage === "applied") return "pill-amber";
+        return "";
+      }
+      function nextId(prefix, arr) {
+        let max = 0;
+        for (const item of arr || []) {
+          const m = String(item.id || "").match(/(\d+)$/);
+          if (m) max = Math.max(max, Number(m[1]));
+        }
+        return `${prefix}-${String(max + 1).padStart(2, "0")}`;
+      }
+
+      function computeStats() {
+        const d = state.data || {};
+        const opps = d.opportunities || [];
+        const tasks = d.tasks || [];
+        const leads = opps.filter((o) => o.stage === "lead").length;
+        const applied = opps.filter((o) => o.stage === "applied").length;
+        const interviews = opps.filter((o) => o.stage === "interview").length;
+        const offers = opps.filter((o) => o.stage === "offer").length;
+        const archived = opps.filter((o) => o.stage === "archived").length;
+        const dueTasks = tasks.filter((t) => !t.done && isDueOrOverdue(t.dueDate));
+        const openTasks = tasks.filter((t) => !t.done);
+        return { opps, tasks, leads, applied, interviews, offers, archived, dueTasks, openTasks };
+      }
+
+      function renderCounts() {
+        const st = computeStats();
+        $("cnt-board").textContent = String(st.opps.filter((o) => o.stage !== "archived").length);
+        const fEl = $("cnt-followups");
+        if (st.dueTasks.length) {
+          fEl.textContent = `${st.dueTasks.length} due`;
+          fEl.className = "pill-count alert";
+        } else {
+          fEl.textContent = String(st.openTasks.length);
+          fEl.className = "pill-count";
+        }
+        $("cnt-prep").textContent = String(st.interviews + st.offers);
+        document.querySelectorAll(".nav-pill[data-tab]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === state.tab);
+        });
+      }
+
+      function setTab(tab) {
+        if (!VALID_TABS.includes(tab)) tab = "board";
+        state.tab = tab;
+        renderCounts();
+        renderMain();
+      }
+
+      function filteredOpportunities() {
+        const opps = (state.data && state.data.opportunities) || [];
+        const term = state.search.trim().toLowerCase();
+        return opps.filter((o) => {
+          if (state.kindFilter !== "all" && o.kind !== state.kindFilter) return false;
+          if (!term) return true;
+          return [o.id, o.company, o.role, o.kind, o.stage, o.contactName, o.compRange].join(" ").toLowerCase().includes(term);
+        });
+      }
+
+      function moveOppStage(id, dir) {
+        const opp = (state.data.opportunities || []).find((o) => o.id === id);
+        if (!opp) return;
+        const idx = BOARD_STAGES.indexOf(opp.stage);
+        if (idx < 0) return;
+        const nextIdx = idx + dir;
+        if (nextIdx < 0 || nextIdx >= BOARD_STAGES.length) return;
+        opp.stage = BOARD_STAGES[nextIdx];
+        markDirty(true);
+        renderCounts();
+        renderMain();
+        toast(`${opp.company} moved to ${STAGE_LABELS[opp.stage]}`);
+      }
+
+      function openRoleModal(oppId) {
+        state.activeRoleId = oppId;
+        renderRoleModal();
+        $("role-modal").classList.add("open");
+      }
+      function closeRoleModal() {
+        $("role-modal").classList.remove("open");
+        state.activeRoleId = null;
+      }
+
+      function renderRoleModal() {
+        const host = $("role-modal-body");
+        const opp = (state.data.opportunities || []).find((o) => o.id === state.activeRoleId);
+        if (!opp) { closeRoleModal(); return; }
+        const questions = Array.isArray(opp.questionsToAsk) ? opp.questionsToAsk : [];
+        const linkedTasks = (state.data.tasks || []).filter((t) => t.oppId === opp.id && !t.done);
+
+        host.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
+                <span class="pill pill-mono">${esc(opp.id)}</span>
+                <span class="pill ${opp.kind === "freelance" ? "pill-amber" : "pill-accent"}">${opp.kind === "freelance" ? "Freelance" : "Full-Time"}</span>
+                <span class="pill ${fitPillClass(opp.fitScore)}" id="rm-fit-pill">Fit ${Number(opp.fitScore) || 5}/10</span>
+              </div>
+              <h2 style="margin:0;font-size:19px;letter-spacing:-0.01em;">${esc(opp.company)}</h2>
+              <div style="font-size:13.5px;color:var(--muted);font-weight:550;">${esc(opp.role)}</div>
+            </div>
+            <button class="btn btn-sm btn-ghost" id="btn-close-role-modal" type="button">✕</button>
+          </div>
+
+          <div style="display:flex;gap:7px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-accent" id="btn-rm-prep" type="button">✦ Generate Interview Prep</button>
+            <button class="btn btn-sm" id="btn-rm-email" type="button">✉️ Draft Follow-Up Email</button>
+            <button class="btn btn-sm" id="btn-rm-pitch" type="button">📄 Tailor Pitch / Bullets</button>
+          </div>
+
+          <div>
+            <div class="field-lbl">Pipeline Stage</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;" id="rm-stage-pills">
+              ${ALL_STAGES.map((s) => `
+                <button type="button" class="btn btn-sm ${opp.stage === s ? (s === "offer" ? "btn-emerald" : "btn-accent") : ""}" data-rm-stage="${s}">${esc(STAGE_LABELS[s])}</button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="prep-grid">
+            <div>
+              <div class="field-lbl">Fit Score (<span id="rm-fit-val">${Number(opp.fitScore) || 5}</span>/10)</div>
+              <input id="rm-fit" type="range" min="1" max="10" value="${Number(opp.fitScore) || 5}" class="slider" style="margin-top:6px;" />
+            </div>
+            <div>
+              <div class="field-lbl">Next Follow-Up Date</div>
+              <input id="rm-followup" type="date" class="input" style="width:100%;" value="${esc(opp.nextFollowUp || "")}" />
+            </div>
+            <div>
+              <div class="field-lbl">Compensation / Rate</div>
+              <input id="rm-comp" class="input" style="width:100%;" value="${esc(opp.compRange || "")}" placeholder="$220k or $185/hr" />
+            </div>
+            <div>
+              <div class="field-lbl">Contact &amp; Engagement Type</div>
+              <div style="display:flex;gap:6px;">
+                <input id="rm-contact" class="input" style="flex:1;" value="${esc(opp.contactName || "")}" placeholder="Recruiter or client" />
+                <select id="rm-kind" class="select">
+                  <option value="full-time" ${opp.kind === "full-time" ? "selected" : ""}>Full-Time</option>
+                  <option value="freelance" ${opp.kind === "freelance" ? "selected" : ""}>Freelance</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="field-lbl">Prep Notes &amp; Key Talking Points</div>
+            <textarea id="rm-prep-notes" class="textarea" style="width:100%;min-height:84px;" placeholder="Interview focus areas, architecture angles, or client scope notes…">${esc(opp.prepNotes || "")}</textarea>
+          </div>
+
+          <div>
+            <div class="field-lbl">Questions to Ask (${questions.length})</div>
+            <div style="display:grid;gap:6px;margin-bottom:8px;">
+              ${questions.length ? questions.map((q, idx) => `
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:7px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);font-size:12.5px;">
+                  <span>${esc(q)}</span>
+                  <button type="button" class="btn btn-sm btn-ghost" style="padding:0 6px;" data-rm-del-q="${idx}" title="Remove question">✕</button>
+                </div>
+              `).join("") : `<div style="font-size:12px;color:var(--faint);">No questions yet — add one below or ask AI to generate tailored questions.</div>`}
+            </div>
+            <div style="display:flex;gap:6px;">
+              <input id="rm-new-q" class="input" style="flex:1;" placeholder="Add a question to ask in the next call…" />
+              <button type="button" class="btn btn-sm" id="btn-rm-add-q">Add</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="field-lbl">Private Notes (Gut Check &amp; Leverage)</div>
+            <textarea id="rm-human-note" class="textarea" style="width:100%;min-height:60px;" placeholder="Compensation anchor, red flags, or warm intro reminders…">${esc(opp.humanNote || "")}</textarea>
+          </div>
+
+          ${linkedTasks.length ? `
+            <div style="padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);">
+              <div class="field-lbl">Open Follow-Ups (${linkedTasks.length})</div>
+              <div style="display:grid;gap:5px;font-size:12.5px;">
+                ${linkedTasks.map((t) => `
+                  <div style="display:flex;justify-content:space-between;gap:8px;">
+                    <span>• ${esc(t.title)}</span>
+                    <span class="pill pill-mono ${isDueOrOverdue(t.dueDate) ? "pill-amber" : ""}">${esc(t.dueDate || "no date")}</span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          ` : ""}
+
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-top:6px;border-top:1px solid var(--border);">
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-rm-delete" style="color:var(--red);">Remove Role</button>
+            <button type="button" class="btn btn-accent btn-sm" id="btn-rm-done">Done</button>
+          </div>
+        `;
+
+        $("btn-close-role-modal").onclick = closeRoleModal;
+        $("btn-rm-done").onclick = closeRoleModal;
+        $("rm-stage-pills").onclick = (e) => {
+          const b = e.target.closest("[data-rm-stage]");
+          if (!b) return;
+          opp.stage = b.getAttribute("data-rm-stage");
+          markDirty(true);
+          renderCounts();
+          renderMain();
+          renderRoleModal();
+        };
+        $("rm-fit").oninput = (e) => {
+          opp.fitScore = Number(e.target.value);
+          $("rm-fit-val").textContent = String(opp.fitScore);
+          $("rm-fit-pill").textContent = `Fit ${opp.fitScore}/10`;
+          $("rm-fit-pill").className = `pill ${fitPillClass(opp.fitScore)}`;
+          markDirty(true);
+          renderMain();
+        };
+        $("rm-followup").onchange = (e) => { opp.nextFollowUp = e.target.value; markDirty(true); renderMain(); };
+        $("rm-comp").oninput = (e) => { opp.compRange = e.target.value; markDirty(true); renderMain(); };
+        $("rm-contact").oninput = (e) => { opp.contactName = e.target.value; markDirty(true); };
+        $("rm-kind").onchange = (e) => { opp.kind = e.target.value; markDirty(true); renderMain(); renderRoleModal(); };
+        $("rm-prep-notes").oninput = (e) => { opp.prepNotes = e.target.value; markDirty(true); };
+        $("rm-human-note").oninput = (e) => { opp.humanNote = e.target.value; markDirty(true); };
+
+        const addQ = () => {
+          const val = $("rm-new-q").value.trim();
+          if (!val) return;
+          opp.questionsToAsk = Array.isArray(opp.questionsToAsk) ? opp.questionsToAsk : [];
+          opp.questionsToAsk.push(val);
+          markDirty(true);
+          renderRoleModal();
+        };
+        $("btn-rm-add-q").onclick = addQ;
+        $("rm-new-q").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); addQ(); } };
+        host.querySelectorAll("[data-rm-del-q]").forEach((b) => {
+          b.onclick = () => {
+            const idx = Number(b.getAttribute("data-rm-del-q"));
+            if (Array.isArray(opp.questionsToAsk)) opp.questionsToAsk.splice(idx, 1);
+            markDirty(true);
+            renderRoleModal();
+          };
+        });
+        $("btn-rm-prep").onclick = () => {
+          state.selectedAiRoles.clear();
+          state.selectedAiRoles.add(opp.id);
+          state.promptMode = "interview-prep";
+          closeRoleModal();
+          openAiModal(true);
+        };
+        $("btn-rm-email").onclick = () => {
+          state.selectedAiRoles.clear();
+          state.selectedAiRoles.add(opp.id);
+          state.promptMode = "followup-email";
+          closeRoleModal();
+          openAiModal(true);
+        };
+        $("btn-rm-pitch").onclick = () => {
+          state.selectedAiRoles.clear();
+          state.selectedAiRoles.add(opp.id);
+          state.promptMode = "tailor-resume";
+          closeRoleModal();
+          openAiModal(true);
+        };
+        $("btn-rm-delete").onclick = () => {
+          state.data.opportunities = (state.data.opportunities || []).filter((x) => x.id !== opp.id);
+          state.selectedAiRoles.delete(opp.id);
+          markDirty(true);
+          closeRoleModal();
+          renderCounts();
+          renderMain();
+          toast(`Removed ${opp.company}`);
+        };
+      }
+
+      function renderDealCard(o) {
+        const idx = BOARD_STAGES.indexOf(o.stage);
+        const due = isDueOrOverdue(o.nextFollowUp);
+        const openTasksCount = (state.data.tasks || []).filter((t) => t.oppId === o.id && !t.done).length;
+        return `
+          <article class="deal-card ${o.stage === "offer" ? "is-offer" : ""}" data-open-role="${esc(o.id)}">
+            <div class="deal-top">
+              <span class="pill ${o.kind === "freelance" ? "pill-amber" : "pill-accent"}">${o.kind === "freelance" ? "Freelance" : "Full-Time"}</span>
+              <span class="pill pill-mono ${fitPillClass(o.fitScore)}">Fit ${Number(o.fitScore) || 0}/10</span>
+            </div>
+            <div>
+              <div class="deal-company">${esc(o.company)}</div>
+              <div class="deal-role">${esc(o.role)}</div>
+            </div>
+            <div class="deal-meta">
+              ${o.compRange ? `<span class="pill">${esc(o.compRange)}</span>` : ""}
+              ${o.nextFollowUp ? `<span class="pill pill-mono ${due ? "pill-amber" : ""}">${due ? "⏰ Follow up " : "Next: "}${esc(o.nextFollowUp)}</span>` : ""}
+              ${openTasksCount ? `<span class="pill">${openTasksCount} task${openTasksCount > 1 ? "s" : ""}</span>` : ""}
+            </div>
+            <div class="deal-footer">
+              <span style="font-size:11.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(o.contactName || "Open prep sheet →")}</span>
+              <div class="stage-move-group">
+                <button type="button" class="move-btn" data-move-id="${esc(o.id)}" data-move-dir="-1" title="Move back a stage" ${idx <= 0 ? "disabled" : ""}>←</button>
+                <button type="button" class="move-btn" data-move-id="${esc(o.id)}" data-move-dir="1" title="Advance stage" ${idx >= BOARD_STAGES.length - 1 ? "disabled" : ""}>→</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderMain() {
+        const d = state.data;
+        const host = $("main-host");
+        const st = computeStats();
+
+        if (state.tab === "board") {
+          const visible = filteredOpportunities();
+          const archivedOpps = visible.filter((o) => o.stage === "archived");
+
+          host.innerHTML = `
+            <section class="crm-hero" id="crm-hero">
+              <div class="hero-top">
+                <div>
+                  <h1 style="margin:0;font-size:19px;font-weight:800;letter-spacing:-0.02em;">${esc((d.project && d.project.name) || "Active Pipeline")}</h1>
+                  <div style="font-size:13px;color:var(--muted);">${esc((d.project && d.project.subtitle) || "Click any card to open its prep sheet, or use ← / → to move stages.")}</div>
+                </div>
+                <button type="button" class="btn btn-accent" id="btn-add-lead">+ Add Lead</button>
+              </div>
+
+              <div class="hero-stats">
+                <div class="stat-tile">
+                  <span class="stat-lbl">Leads</span>
+                  <span class="stat-val">${st.leads}</span>
+                  <span class="stat-sub">Qualifying scope</span>
+                </div>
+                <div class="stat-tile">
+                  <span class="stat-lbl">Applied</span>
+                  <span class="stat-val">${st.applied}</span>
+                  <span class="stat-sub">Awaiting response</span>
+                </div>
+                <div class="stat-tile">
+                  <span class="stat-lbl">Interviews</span>
+                  <span class="stat-val" style="color:var(--accent);">${st.interviews}</span>
+                  <span class="stat-sub">Active panels</span>
+                </div>
+                <div class="stat-tile offer-tile">
+                  <span class="stat-lbl" style="color:var(--green);">Offers</span>
+                  <span class="stat-val" style="color:var(--green);">${st.offers}</span>
+                  <span class="stat-sub">SOW &amp; negotiation</span>
+                </div>
+                <div class="stat-tile due-tile ${st.dueTasks.length ? "has-due" : ""}" style="cursor:pointer;" id="tile-due-followups" title="View Follow-Ups">
+                  <span class="stat-lbl">Due Follow-Ups</span>
+                  <span class="stat-val" style="color:${st.dueTasks.length ? "var(--amber)" : "var(--text)"};">${st.dueTasks.length}</span>
+                  <span class="stat-sub">${st.openTasks.length} open total</span>
+                </div>
+              </div>
+
+              <div class="filter-bar">
+                <div class="kind-pills" id="kind-filter-pills">
+                  <button type="button" class="kind-btn ${state.kindFilter === "all" ? "active" : ""}" data-kind="all">All</button>
+                  <button type="button" class="kind-btn ${state.kindFilter === "full-time" ? "active" : ""}" data-kind="full-time">Full-Time</button>
+                  <button type="button" class="kind-btn ${state.kindFilter === "freelance" ? "active" : ""}" data-kind="freelance">Freelance</button>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <input id="board-search" class="input" style="width:220px;" placeholder="Filter company, role, contact…" value="${esc(state.search)}" />
+                </div>
+              </div>
+            </section>
+
+            <section class="pipeline-board" id="pipeline-board">
+              ${BOARD_STAGES.map((stage) => {
+                const cards = visible.filter((o) => o.stage === stage);
+                return `
+                  <div class="kanban-col col-${stage}">
+                    <div class="kanban-col-head">
+                      <div class="kanban-col-title">
+                        <span class="stage-dot ${stage}"></span>
+                        <span>${esc(STAGE_LABELS[stage])}</span>
+                      </div>
+                      <span class="pill pill-mono">${cards.length}</span>
+                    </div>
+                    ${cards.length ? cards.map(renderDealCard).join("") : `<div style="padding:24px 12px;text-align:center;font-size:12.5px;color:var(--faint);border:1px dashed var(--border-strong);border-radius:10px;">No ${esc(STAGE_LABELS[stage].toLowerCase())} cards</div>`}
+                  </div>
+                `;
+              }).join("")}
+            </section>
+
+            ${archivedOpps.length ? `
+              <div style="margin-top:20px;">
+                <button type="button" class="btn btn-sm" id="btn-toggle-archived">
+                  ${state.showArchived ? "▾ Hide" : "▸ Show"} Archived Roles (${archivedOpps.length})
+                </button>
+                ${state.showArchived ? `
+                  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:10px;">
+                    ${archivedOpps.map(renderDealCard).join("")}
+                  </div>
+                ` : ""}
+              </div>
+            ` : ""}
+          `;
+
+          $("btn-add-lead").onclick = () => {
+            $("add-lead-form").reset();
+            $("add-lead-modal").classList.add("open");
+            setTimeout(() => $("new-opp-company").focus(), 20);
+          };
+          $("tile-due-followups").onclick = () => setTab("followups");
+          $("kind-filter-pills").onclick = (e) => {
+            const b = e.target.closest("[data-kind]");
+            if (!b) return;
+            state.kindFilter = b.dataset.kind;
+            renderMain();
+          };
+          $("board-search").oninput = (e) => {
+            const pos = e.target.selectionStart;
+            state.search = e.target.value;
+            renderMain();
+            const inp = $("board-search");
+            if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch {} }
+          };
+          if ($("btn-toggle-archived")) {
+            $("btn-toggle-archived").onclick = () => { state.showArchived = !state.showArchived; renderMain(); };
+          }
+          host.querySelectorAll("[data-move-id]").forEach((b) => {
+            b.onclick = (e) => {
+              e.stopPropagation();
+              moveOppStage(b.getAttribute("data-move-id"), Number(b.getAttribute("data-move-dir")));
+            };
+          });
+          host.querySelectorAll("[data-open-role]").forEach((card) => {
+            card.onclick = (e) => {
+              if (e.target.closest("[data-move-id]")) return;
+              openRoleModal(card.getAttribute("data-open-role"));
+            };
+          });
+        } else if (state.tab === "followups") {
+          const oppById = new Map(st.opps.map((o) => [o.id, o]));
+          const tasks = (d.tasks || []).slice().sort((a, b) => Number(!!a.done) - Number(!!b.done) || String(a.dueDate || "").localeCompare(String(b.dueDate || "")));
+
+          host.innerHTML = `
+            <div class="panel panel-pad" style="margin-bottom:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+                <div>
+                  <h1 style="margin:0;font-size:18px;font-weight:800;">Follow-Up Checklist</h1>
+                  <div style="font-size:12.5px;color:var(--muted);">Stay proactive on recruiter pings, SOW reviews, and discovery follow-ups.</div>
+                </div>
+                <button class="btn btn-accent btn-sm" id="btn-tasks-email" type="button">✉️ Draft Follow-Up Emails with AI</button>
+              </div>
+              <form id="add-task-form" style="display:grid;grid-template-columns:220px minmax(0,1fr) 150px auto;gap:8px;align-items:center;">
+                <select id="new-task-opp" class="select">
+                  ${st.opps.map((o) => `<option value="${esc(o.id)}">${esc(o.company)} (${esc(o.id)})</option>`).join("")}
+                </select>
+                <input id="new-task-title" class="input" placeholder="Next follow-up action (e.g., send thank-you note or SOW redlines)…" required />
+                <input id="new-task-due" type="date" class="input" value="${esc(todayIso())}" />
+                <button type="submit" class="btn btn-accent">+ Add follow-up</button>
+              </form>
+            </div>
+
+            <div class="panel" id="followups-list">
+              <div style="padding:13px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <strong style="font-size:14px;">${st.openTasks.length} Open · ${tasks.length - st.openTasks.length} Completed</strong>
+                ${st.dueTasks.length ? `<span class="pill pill-amber">${st.dueTasks.length} due or overdue</span>` : `<span class="pill pill-green">All caught up</span>`}
+              </div>
+              <div>
+                ${tasks.length ? tasks.map((t) => {
+                  const opp = oppById.get(t.oppId);
+                  const overdue = !t.done && isDueOrOverdue(t.dueDate);
+                  return `
+                    <div class="task-row ${t.done ? "done-row" : ""}">
+                      <input type="checkbox" class="chk task-chk" data-task-id="${esc(t.id)}" ${t.done ? "checked" : ""} style="margin-top:3px;" />
+                      <div style="min-width:0;">
+                        <div class="task-title ${t.done ? "done" : ""}" style="font-weight:600;font-size:13.5px;">${esc(t.title)}</div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;">
+                          ${opp ? `<button type="button" class="pill" data-task-role="${esc(opp.id)}" style="cursor:pointer;">${esc(opp.company)} · ${esc(STAGE_LABELS[opp.stage] || opp.stage)}</button>` : `<span class="pill">${esc(t.oppId || "General")}</span>`}
+                          <span class="pill pill-mono ${overdue ? "pill-amber" : ""}">${overdue ? "Due: " : "Scheduled: "}${esc(t.dueDate || "unscheduled")}</span>
+                        </div>
+                      </div>
+                      <div style="display:flex;gap:6px;">
+                        ${opp ? `<button type="button" class="btn btn-sm" data-task-email="${esc(opp.id)}">✉️ Draft</button>` : ""}
+                        <button type="button" class="btn btn-sm btn-ghost" data-del-task="${esc(t.id)}" title="Delete follow-up">✕</button>
+                      </div>
+                    </div>
+                  `;
+                }).join("") : `<div style="padding:24px;text-align:center;color:var(--faint);">No follow-up items yet. Add one above.</div>`}
+              </div>
+            </div>
+          `;
+
+          $("add-task-form").onsubmit = (e) => {
+            e.preventDefault();
+            const title = $("new-task-title").value.trim();
+            if (!title) return;
+            d.tasks = d.tasks || [];
+            d.tasks.push({
+              id: nextId("TASK", d.tasks),
+              oppId: $("new-task-opp").value,
+              title,
+              dueDate: $("new-task-due").value || todayIso(),
+              done: false
+            });
+            markDirty(true);
+            renderCounts();
+            renderMain();
+            toast("Follow-up added");
+          };
+          $("btn-tasks-email").onclick = () => { state.promptMode = "followup-email"; openAiModal(true); };
+          host.querySelectorAll(".task-chk").forEach((chk) => {
+            chk.onchange = () => {
+              const t = (d.tasks || []).find((x) => x.id === chk.getAttribute("data-task-id"));
+              if (t) { t.done = chk.checked; markDirty(true); renderCounts(); renderMain(); }
+            };
+          });
+          host.querySelectorAll("[data-task-role]").forEach((b) => {
+            b.onclick = () => openRoleModal(b.getAttribute("data-task-role"));
+          });
+          host.querySelectorAll("[data-task-email]").forEach((b) => {
+            b.onclick = () => {
+              state.selectedAiRoles.clear();
+              state.selectedAiRoles.add(b.getAttribute("data-task-email"));
+              state.promptMode = "followup-email";
+              openAiModal(true);
+            };
+          });
+          host.querySelectorAll("[data-del-task]").forEach((b) => {
+            b.onclick = () => {
+              const id = b.getAttribute("data-del-task");
+              d.tasks = (d.tasks || []).filter((x) => x.id !== id);
+              markDirty(true);
+              renderCounts();
+              renderMain();
+            };
+          });
+        } else if (state.tab === "prep") {
+          const prepOpps = st.opps.filter((o) => o.stage === "interview" || o.stage === "offer");
+          const earlierOpps = st.opps.filter((o) => o.stage === "lead" || o.stage === "applied");
+
+          host.innerHTML = `
+            <div class="panel panel-pad" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+              <div>
+                <h1 style="margin:0;font-size:18px;font-weight:800;">Interview &amp; Final-Round Prep (${prepOpps.length})</h1>
+                <div style="font-size:12.5px;color:var(--muted);">Edit talking points, questions to ask, and negotiation notes directly on each card.</div>
+              </div>
+              <button class="btn btn-accent" id="btn-prep-all" type="button">✦ Generate AI Prep Questions</button>
+            </div>
+
+            <div style="display:grid;gap:16px;margin-bottom:18px;">
+              ${prepOpps.length ? prepOpps.map((o) => {
+                const qs = Array.isArray(o.questionsToAsk) ? o.questionsToAsk : [];
+                return `
+                  <div class="panel panel-pad">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+                      <div>
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
+                          <span class="pill ${stagePillClass(o.stage)}">${esc(STAGE_LABELS[o.stage] || o.stage)}</span>
+                          <span class="pill ${o.kind === "freelance" ? "pill-amber" : "pill-accent"}">${o.kind === "freelance" ? "Freelance" : "Full-Time"}</span>
+                          <span class="pill pill-mono ${fitPillClass(o.fitScore)}">Fit ${Number(o.fitScore) || 0}/10</span>
+                          ${o.compRange ? `<span class="pill">${esc(o.compRange)}</span>` : ""}
+                        </div>
+                        <h2 style="margin:0;font-size:17px;">${esc(o.company)} — ${esc(o.role)}</h2>
+                        <div style="font-size:12.5px;color:var(--muted);">Contact: ${esc(o.contactName || "TBD")} · Next Follow-Up: <code>${esc(o.nextFollowUp || "TBD")}</code></div>
+                      </div>
+                      <div style="display:flex;gap:6px;">
+                        <button class="btn btn-sm" type="button" data-prep-sheet="${esc(o.id)}">Open Sheet</button>
+                        <button class="btn btn-accent btn-sm" type="button" data-prep-ai="${esc(o.id)}">✦ Prep with AI</button>
+                      </div>
+                    </div>
+
+                    <div class="prep-grid">
+                      <div style="display:grid;gap:10px;">
+                        <div>
+                          <div class="field-lbl">Talking Points &amp; Prep Brief</div>
+                          <textarea class="textarea" data-prep-notes="${esc(o.id)}" style="width:100%;min-height:92px;">${esc(o.prepNotes || "")}</textarea>
+                        </div>
+                        <div>
+                          <div class="field-lbl">Private Note / Leverage</div>
+                          <input class="input" data-prep-human="${esc(o.id)}" style="width:100%;" value="${esc(o.humanNote || "")}" placeholder="Gut check or negotiation anchor…" />
+                        </div>
+                      </div>
+
+                      <div style="padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+                        <div>
+                          <div class="field-lbl">Questions to Ask (${qs.length})</div>
+                          <div style="display:grid;gap:6px;">
+                            ${qs.length ? qs.map((q, idx) => `
+                              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;padding:7px 9px;border-radius:8px;background:var(--surface);border:1px solid var(--border);font-size:12.5px;">
+                                <span>${esc(q)}</span>
+                                <button type="button" class="btn btn-sm btn-ghost" style="padding:0 5px;" data-prep-del-q="${esc(o.id)}:${idx}" title="Remove">✕</button>
+                              </div>
+                            `).join("") : `<div style="font-size:12.5px;color:var(--faint);">No questions added yet.</div>`}
+                          </div>
+                        </div>
+                        <div style="display:flex;gap:6px;">
+                          <input class="input" style="flex:1;" data-prep-new-q="${esc(o.id)}" placeholder="Add a sharp question to ask…" />
+                          <button type="button" class="btn btn-sm" data-prep-add-q="${esc(o.id)}">Add</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join("") : `<div class="panel panel-pad" style="color:var(--faint);">No opportunities in Interview or Offer stage yet. Advance a card on the Board to see it here.</div>`}
+            </div>
+
+            ${earlierOpps.length ? `
+              <div class="panel panel-pad">
+                <div class="field-lbl" style="margin-bottom:8px;">Earlier-Stage Opportunities (${earlierOpps.length})</div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                  ${earlierOpps.map((o) => `<button type="button" class="btn btn-sm" data-prep-sheet="${esc(o.id)}">${esc(o.company)} · ${esc(STAGE_LABELS[o.stage])}</button>`).join("")}
+                </div>
+              </div>
+            ` : ""}
+          `;
+
+          $("btn-prep-all").onclick = () => { state.promptMode = "interview-prep"; openAiModal(true); };
+          host.querySelectorAll("[data-prep-sheet]").forEach((b) => {
+            b.onclick = () => openRoleModal(b.getAttribute("data-prep-sheet"));
+          });
+          host.querySelectorAll("[data-prep-ai]").forEach((b) => {
+            b.onclick = () => {
+              state.selectedAiRoles.clear();
+              state.selectedAiRoles.add(b.getAttribute("data-prep-ai"));
+              state.promptMode = "interview-prep";
+              openAiModal(true);
+            };
+          });
+          host.querySelectorAll("[data-prep-notes]").forEach((ta) => {
+            ta.oninput = () => {
+              const opp = st.opps.find((x) => x.id === ta.getAttribute("data-prep-notes"));
+              if (opp) { opp.prepNotes = ta.value; markDirty(true); }
+            };
+          });
+          host.querySelectorAll("[data-prep-human]").forEach((inp) => {
+            inp.oninput = () => {
+              const opp = st.opps.find((x) => x.id === inp.getAttribute("data-prep-human"));
+              if (opp) { opp.humanNote = inp.value; markDirty(true); }
+            };
+          });
+          host.querySelectorAll("[data-prep-del-q]").forEach((b) => {
+            b.onclick = () => {
+              const [id, idxStr] = b.getAttribute("data-prep-del-q").split(":");
+              const opp = st.opps.find((x) => x.id === id);
+              if (opp && Array.isArray(opp.questionsToAsk)) {
+                opp.questionsToAsk.splice(Number(idxStr), 1);
+                markDirty(true);
+                renderMain();
+              }
+            };
+          });
+          const addPrepQ = (id) => {
+            const inp = host.querySelector(`[data-prep-new-q="${CSS.escape(id)}"]`);
+            const val = inp && inp.value.trim();
+            if (!val) return;
+            const opp = st.opps.find((x) => x.id === id);
+            if (!opp) return;
+            opp.questionsToAsk = Array.isArray(opp.questionsToAsk) ? opp.questionsToAsk : [];
+            opp.questionsToAsk.push(val);
+            markDirty(true);
+            renderMain();
+          };
+          host.querySelectorAll("[data-prep-add-q]").forEach((b) => {
+            b.onclick = () => addPrepQ(b.getAttribute("data-prep-add-q"));
+          });
+          host.querySelectorAll("[data-prep-new-q]").forEach((inp) => {
+            inp.onkeydown = (e) => {
+              if (e.key === "Enter") { e.preventDefault(); addPrepQ(inp.getAttribute("data-prep-new-q")); }
+            };
+          });
+        }
+      }
+
+      function buildInstallPrompt() {
+        return `Read \`pipeline-slate.html\` (\`<script id="llm-install-instructions">\`) and follow \`## INSTALL\`: populate \`pipeline-slate.js\` with my active job applications, freelance leads, follow-up tasks, and career non-negotiables, validate JSON, and return a clickable \`file://\` link.`;
+      }
+
+      function compilePrompt() {
+        const d = state.data;
+        const opps = d.opportunities || [];
+        const chosenOpps = state.selectedAiRoles.size
+          ? opps.filter((o) => state.selectedAiRoles.has(o.id))
+          : opps.filter((o) => o.stage !== "archived");
+        const chosenIds = new Set(chosenOpps.map((o) => o.id));
+        const relatedTasks = (d.tasks || []).filter((t) => !t.done && (!t.oppId || chosenIds.has(t.oppId)));
+        const lines = [];
+
+        if (state.promptMode === "interview-prep") {
+          const prepList = state.selectedAiRoles.size ? chosenOpps : chosenOpps.filter((o) => o.stage === "interview" || o.stage === "offer");
+          const scope = prepList.length ? prepList : chosenOpps;
+          lines.push(`# Interview & Panel Prep — ${d.project.name || "Career & Client Board"}`, "");
+          lines.push("Create tailored interview prep briefs, likely technical/strategic probe questions, and 3 sharp questions I should ask for each opportunity below.");
+          lines.push("End with ONE fenced `json` code block updating `prepNotes` and `questionsToAsk` on matching `id`s so I can click **Paste AI Reply**.");
+          if (state.extraNote.trim()) lines.push("", "## Extra Focus", state.extraNote.trim());
+          lines.push("", "## Target Opportunities (JSON)", "```json", JSON.stringify({ opportunities: scope }, null, 2), "```");
+        } else if (state.promptMode === "followup-email") {
+          lines.push(`# Follow-Up Emails & Client Pings — ${d.project.name || "Career & Client Board"}`, "");
+          lines.push("Draft crisp, polite, high-signal follow-up emails (under 140 words each, zero fluff) for the opportunities and open tasks below.");
+          lines.push("If follow-up dates or task statuses should advance, end with ONE fenced `json` block updating `opportunities` (`nextFollowUp`) and/or `tasks`.");
+          if (state.extraNote.trim()) lines.push("", "## Tone / Context", state.extraNote.trim());
+          lines.push("", "## Opportunities & Open Tasks (JSON)", "```json", JSON.stringify({ opportunities: chosenOpps, tasks: relatedTasks }, null, 2), "```");
+        } else if (state.promptMode === "tailor-resume") {
+          lines.push(`# Tailor Resume Highlights & Freelance Pitch — ${d.project.name || "Career & Client Board"}`, "");
+          lines.push("Rewrite my positioning bullets and pitch summary to align tightly with the active role(s) or client scope below.");
+          lines.push("End with ONE fenced `json` code block updating `prepNotes` or `humanNote` (preserving matching `id`s) with the tailored pitch notes.");
+          if (state.extraNote.trim()) lines.push("", "## Background / Projects to Highlight", state.extraNote.trim());
+          lines.push("", "## Target Opportunities (JSON)", "```json", JSON.stringify({ opportunities: chosenOpps }, null, 2), "```");
+        } else {
+          lines.push(`# ${d.project.name || "Career & Client Board"} — Weekly Pipeline Review`, "");
+          lines.push("Help me prioritize my active job search & freelance pipeline below.");
+          lines.push("1. Recommend the highest-leverage next moves in plain English.");
+          lines.push("2. End your reply with ONE fenced `json` code block containing updated `opportunities` and/or `tasks` (preserving matching `id`s) so I can click **Paste AI Reply**.");
+          if (state.extraNote.trim()) lines.push("", "## My Focus / Question", state.extraNote.trim());
+          lines.push("", "## Active Pipeline & Open Tasks (JSON)", "```json", JSON.stringify({ opportunities: chosenOpps, tasks: relatedTasks }, null, 2), "```");
+        }
+
+        if (state.includeRules && (d.guardrails || []).length) {
+          lines.push("", "## Career Non-Negotiables");
+          d.guardrails.forEach((g) => lines.push(`- **${g.id} [${g.area}]:** ${g.rule}`));
+        }
+        return lines.join("\n");
+      }
+
+      function renderAiModal() {
+        $("ai-goal-grid").querySelectorAll("[data-mode]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.mode === state.promptMode);
+        });
+        const activeOpps = (state.data.opportunities || []).filter((o) => o.stage !== "archived");
+        $("ai-role-chips").innerHTML = activeOpps.map((o) => {
+          const active = state.selectedAiRoles.has(o.id);
+          return `<button type="button" class="btn btn-sm ${active ? "btn-accent" : ""}" data-ai-role="${esc(o.id)}">${esc(o.company)} <span style="opacity:0.75;font-weight:500;">(${esc(STAGE_LABELS[o.stage])})</span></button>`;
+        }).join("") || `<span style="font-size:12px;color:var(--faint);">No active roles on board.</span>`;
+        syncPromptOutput();
+      }
+      function syncPromptOutput() {
+        const text = compilePrompt();
+        $("prompt-output").value = text;
+        $("prompt-stats").textContent = `${state.selectedAiRoles.size ? state.selectedAiRoles.size + " role(s) focused" : "All active roles"} · ${text.length.toLocaleString()} chars`;
+      }
+      function openAiModal(open) {
+        state.aiModalOpen = !!open;
+        $("ai-modal").classList.toggle("open", state.aiModalOpen);
+        if (state.aiModalOpen) renderAiModal();
+      }
+
+      function updateSettingsStatus() {
+        const el = $("settings-status-sub");
+        if (!el) return;
+        if (state.fileHandle && !state.dirty) el.textContent = `Connected to ${state.fileHandle.name}`;
+        else if (state.dirty) el.textContent = "Unsaved changes · Auto-saved in browser";
+        else if (state.isDemo) el.textContent = "Sample board · Auto-saves locally";
+        else el.textContent = "Loaded from pipeline-slate.js";
+      }
+
+      function renderSettingsDrawer() {
+        const d = state.data;
+        const ui = mergedUi();
+        updateSettingsStatus();
+
+        $("ui-presets").innerHTML = UI_PRESETS.map((p, idx) =>
+          `<button type="button" class="btn btn-sm" data-ui-preset="${idx}">
+            <span style="width:10px;height:10px;border-radius:50%;background:${p.accentColor};display:inline-block;"></span>
+            ${esc(p.name)}
+          </button>`
+        ).join("");
+
+        $("ui-title").value = ui.title || "Career & Client Board";
+        $("ui-accent").value = /^#[0-9a-f]{6}$/i.test(ui.accentColor || "") ? ui.accentColor : "#4338ca";
+        $("ui-tint").value = ["neutral", "warm", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "cool";
+        $("ui-mode").value = ["system", "light", "dark"].includes(ui.defaultMode) ? ui.defaultMode : "light";
+        $("ui-density").value = ["comfortable", "compact"].includes(ui.density) ? ui.density : "comfortable";
+
+        const rules = d.guardrails || [];
+        $("rules-count").textContent = `${rules.length} rule${rules.length === 1 ? "" : "s"}`;
+        $("rules-list").innerHTML = rules.length ? rules.map((g, idx) => `
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:9px 11px;border-radius:9px;background:var(--surface-2);border:1px solid var(--border);">
+            <div>
+              <span class="pill pill-accent" style="margin-bottom:4px;">${esc(g.area)}</span>
+              <div style="font-size:12.5px;font-weight:600;">${esc(g.rule)}</div>
+              ${g.why ? `<div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${esc(g.why)}</div>` : ""}
+            </div>
+            <button type="button" class="btn btn-sm btn-ghost" data-del-gr="${idx}" title="Remove rule">✕</button>
+          </div>
+        `).join("") : `<div style="font-size:12px;color:var(--faint);">No non-negotiables set yet.</div>`;
+      }
+
+      function openSettings(open) {
+        state.settingsOpen = !!open;
+        $("settings-backdrop").classList.toggle("open", state.settingsOpen);
+        if (state.settingsOpen) renderSettingsDrawer();
+      }
+
+      function openPasteModal() {
+        $("paste-input").value = "";
+        state.parsedPaste = null;
+        $("paste-preview").textContent = "Waiting for AI reply…";
+        $("paste-preview").className = "pill";
+        $("btn-apply-paste").disabled = true;
+        $("paste-modal").classList.add("open");
+        setTimeout(() => $("paste-input").focus(), 20);
+      }
+
+      function renderCmdResults(q) {
+        const d = state.data;
+        const term = String(q || "").trim().toLowerCase();
+        const entries = [
+          { label: "Ask AI: Generate interview prep & questions", kind: "action", act: "prep" },
+          { label: "Ask AI: Draft polite follow-up email", kind: "action", act: "followup" },
+          { label: "Ask AI: Tailor pitch / resume bullets", kind: "action", act: "resume" },
+          { label: "Paste AI Reply (ChatGPT / Claude)", kind: "action", act: "paste" },
+          { label: "Save pipeline-slate.js", kind: "action", act: "save" },
+          { label: "Toggle Light / Dark Mode", kind: "action", act: "theme" },
+          { label: "Start 30s Guided Tour (?)", kind: "action", act: "tour" }
+        ];
+        (d.opportunities || []).forEach((o) => entries.push({ label: `${o.company} — ${o.role} (${STAGE_LABELS[o.stage] || o.stage})`, kind: "role", id: o.id }));
+        (d.tasks || []).forEach((t) => entries.push({ label: `${t.title} (${t.done ? "done" : t.dueDate || "open"})`, kind: "follow-up", id: t.id }));
+        const list = term ? entries.filter((x) => x.label.toLowerCase().includes(term)) : entries.slice(0, 10);
+        $("cmd-results").innerHTML = list.slice(0, 12).map((x) => `
+          <div class="cmd-item" data-cmd-kind="${esc(x.kind)}" data-cmd-id="${esc(x.id || "")}" data-cmd-act="${esc(x.act || "")}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.label)}</span>
+            <span class="pill">${esc(x.kind)}</span>
+          </div>
+        `).join("") || `<div style="padding:14px;color:var(--faint);">No matches</div>`;
+      }
+      function openCmd() {
+        renderCmdResults("");
+        $("cmd-modal").classList.add("open");
+        $("cmd-input").value = "";
+        setTimeout(() => $("cmd-input").focus(), 20);
+      }
+
+      function renderAll() {
+        $("demo-banner").classList.toggle("visible", state.isDemo);
+        applyBranding();
+        renderCounts();
+        renderMain();
+        if (state.aiModalOpen) renderAiModal();
+        if (state.settingsOpen) renderSettingsDrawer();
+      }
+
+      // Header & Tab Navigation
+      document.querySelectorAll(".nav-pill[data-tab]").forEach((b) => {
+        b.onclick = () => setTab(b.dataset.tab);
+      });
+      $("btn-ask-ai").onclick = () => openAiModal(true);
+      $("btn-open-settings").onclick = () => openSettings(true);
+      $("btn-close-settings").onclick = () => openSettings(false);
+      $("settings-backdrop").onclick = (e) => { if (e.target === $("settings-backdrop")) openSettings(false); };
+
+      // Role Prep Sheet & Add Lead Modal
+      $("role-modal").onclick = (e) => { if (e.target === $("role-modal")) closeRoleModal(); };
+      $("btn-close-add-lead").onclick = $("btn-cancel-add-lead").onclick = () => $("add-lead-modal").classList.remove("open");
+      $("add-lead-modal").onclick = (e) => { if (e.target === $("add-lead-modal")) $("add-lead-modal").classList.remove("open"); };
+      $("add-lead-form").onsubmit = (e) => {
+        e.preventDefault();
+        const company = $("new-opp-company").value.trim();
+        const role = $("new-opp-role").value.trim();
+        if (!company || !role) return;
+        const opp = {
+          id: nextId("OPP", state.data.opportunities),
+          company,
+          role,
+          kind: $("new-opp-kind").value,
+          stage: $("new-opp-stage").value,
+          compRange: $("new-opp-comp").value.trim() || "TBD",
+          contactName: $("new-opp-contact").value.trim(),
+          nextFollowUp: todayIso(),
+          fitScore: 7,
+          prepNotes: "",
+          questionsToAsk: [],
+          humanNote: ""
+        };
+        state.data.opportunities = state.data.opportunities || [];
+        state.data.opportunities.unshift(opp);
+        $("add-lead-modal").classList.remove("open");
+        markDirty(true);
+        renderCounts();
+        renderMain();
+        toast(`Added ${company} to ${STAGE_LABELS[opp.stage]}`);
+      };
+
+      // Ask AI Modal Events
+      $("btn-close-ai").onclick = () => openAiModal(false);
+      $("ai-modal").onclick = (e) => { if (e.target === $("ai-modal")) openAiModal(false); };
+      $("ai-goal-grid").onclick = (e) => {
+        const b = e.target.closest("[data-mode]");
+        if (!b) return;
+        state.promptMode = b.dataset.mode;
+        renderAiModal();
+      };
+      $("ai-role-chips").onclick = (e) => {
+        const b = e.target.closest("[data-ai-role]");
+        if (!b) return;
+        const id = b.getAttribute("data-ai-role");
+        if (state.selectedAiRoles.has(id)) state.selectedAiRoles.delete(id);
+        else state.selectedAiRoles.add(id);
+        renderAiModal();
+      };
+      $("btn-ai-clear-roles").onclick = () => { state.selectedAiRoles.clear(); renderAiModal(); };
+      $("chk-include-rules").onchange = (e) => { state.includeRules = e.target.checked; syncPromptOutput(); };
+      $("prompt-extra").oninput = (e) => { state.extraNote = e.target.value; syncPromptOutput(); };
+      $("btn-select-prompt").onclick = () => $("prompt-output").select();
+      $("btn-copy-prompt").onclick = () => copyText($("prompt-output").value, "Prompt copied — paste into ChatGPT or Claude");
+
+      // Paste AI Reply Events
+      $("btn-paste-reply").onclick = openPasteModal;
+      $("btn-close-paste").onclick = $("btn-cancel-paste").onclick = () => $("paste-modal").classList.remove("open");
+      $("paste-modal").onclick = (e) => { if (e.target === $("paste-modal")) $("paste-modal").classList.remove("open"); };
+      $("paste-input").oninput = (e) => {
+        const obj = extractJsonFromReply(e.target.value);
+        if (!obj) {
+          state.parsedPaste = null;
+          $("paste-preview").textContent = "Waiting for valid JSON block in reply…";
+          $("paste-preview").className = "pill pill-amber";
+          $("btn-apply-paste").disabled = true;
+          return;
+        }
+        const merged = mergeIncomingPatch(state.data, obj);
+        state.parsedPaste = merged;
+        $("paste-preview").textContent = `Ready to apply · ${merged.summary}`;
+        $("paste-preview").className = "pill pill-green";
+        $("btn-apply-paste").disabled = false;
+      };
+      $("btn-apply-paste").onclick = () => {
+        if (!state.parsedPaste) return;
+        state.data = state.parsedPaste.nextData;
+        markDirty(true);
+        $("paste-modal").classList.remove("open");
+        openAiModal(false);
+        renderAll();
+        toast(`Updated board (${state.parsedPaste.summary})`);
+      };
+
+      // Settings Drawer Events
+      const setUiKey = (key, val, overrideMode) => {
+        state.data.project = state.data.project || {};
+        state.data.project.ui = state.data.project.ui || {};
+        state.data.project.ui[key] = val;
+        if (key === "accentColor") { state.data.project.ui.headerAccent = val; state.data.project.ui.faviconColor = val; }
+        markDirty(true);
+        applyBranding(overrideMode);
+      };
+      $("ui-presets").onclick = (e) => {
+        const b = e.target.closest("[data-ui-preset]");
+        if (!b) return;
+        const p = UI_PRESETS[Number(b.dataset.uiPreset)];
+        if (!p) return;
+        state.data.project = state.data.project || {};
+        state.data.project.ui = state.data.project.ui || {};
+        Object.assign(state.data.project.ui, {
+          accentColor: p.accentColor,
+          headerAccent: p.accentColor,
+          faviconColor: p.accentColor,
+          surfaceTint: p.surfaceTint,
+          defaultMode: p.defaultMode
+        });
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, p.defaultMode); } catch {}
+        markDirty(true);
+        applyBranding(p.defaultMode);
+        renderSettingsDrawer();
+        toast(`Applied ${p.name} theme`);
+      };
+      $("ui-title").oninput = (e) => setUiKey("title", e.target.value);
+      $("ui-accent").oninput = (e) => setUiKey("accentColor", e.target.value);
+      $("ui-tint").onchange = (e) => setUiKey("surfaceTint", e.target.value);
+      $("ui-mode").onchange = (e) => {
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, e.target.value); } catch {}
+        setUiKey("defaultMode", e.target.value, e.target.value);
+      };
+      $("ui-density").onchange = (e) => { state._densityTouched = false; setUiKey("density", e.target.value); };
+      $("btn-theme").onclick = () => {
+        const dark = document.documentElement.classList.toggle("dark");
+        const m = dark ? "dark" : "light";
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, m); } catch {}
+        setUiKey("defaultMode", m, m);
+        renderSettingsDrawer();
+      };
+      $("btn-add-gr").onclick = () => {
+        const area = $("gr-area").value.trim() || "Preference";
+        const rule = $("gr-rule").value.trim();
+        if (!rule) { toast("Enter a rule first"); return; }
+        state.data.guardrails = state.data.guardrails || [];
+        state.data.guardrails.push({ id: nextId("GR", state.data.guardrails), area, rule, why: $("gr-why").value.trim() });
+        $("gr-area").value = "";
+        $("gr-rule").value = "";
+        $("gr-why").value = "";
+        markDirty(true);
+        renderSettingsDrawer();
+      };
+      $("rules-list").onclick = (e) => {
+        const b = e.target.closest("[data-del-gr]");
+        if (!b) return;
+        state.data.guardrails.splice(Number(b.getAttribute("data-del-gr")), 1);
+        markDirty(true);
+        renderSettingsDrawer();
+      };
+
+      // Save / Load / Export / Reset / Install
+      $("btn-save-js").onclick = saveSlateJs;
+      $("btn-open-file").onclick = openSlateFile;
+      $("btn-reload").onclick = () => {
+        const s = document.createElement("script");
+        s.src = `./pipeline-slate.js?t=${Date.now()}`;
+        s.onload = () => { loadInitialData(); renderAll(); toast("Reloaded from pipeline-slate.js"); };
+        s.onerror = () => toast("No ./pipeline-slate.js beside this HTML file yet");
+        document.body.appendChild(s);
+      };
+      $("btn-export").onclick = () => {
+        const blob = new Blob([JSON.stringify(state.data, null, 2) + "\n"], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "pipeline-slate.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      };
+      $("btn-reset-draft").onclick = $("btn-pill-reset").onclick = () => {
+        clearBrowserDraft();
+        loadInitialData();
+        renderAll();
+        toast("Local draft cleared");
+      };
+      $("btn-copy-install").onclick = $("btn-banner-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      $("file-import").onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => loadFileText(r.result, f.name, null);
+        r.readAsText(f);
+        e.target.value = "";
+      };
+
+      // Quick Jump Events
+      $("cmd-modal").onclick = (e) => { if (e.target === $("cmd-modal")) $("cmd-modal").classList.remove("open"); };
+      $("cmd-input").oninput = (e) => renderCmdResults(e.target.value);
+      $("cmd-results").onclick = (e) => {
+        const item = e.target.closest(".cmd-item");
+        if (!item) return;
+        $("cmd-modal").classList.remove("open");
+        const kind = item.dataset.cmdKind;
+        if (kind === "action") {
+          const act = item.dataset.cmdAct;
+          if (act === "prep") { state.promptMode = "interview-prep"; openAiModal(true); }
+          else if (act === "followup") { state.promptMode = "followup-email"; openAiModal(true); }
+          else if (act === "resume") { state.promptMode = "tailor-resume"; openAiModal(true); }
+          else if (act === "paste") openPasteModal();
+          else if (act === "save") saveSlateJs();
+          else if (act === "theme") $("btn-theme").click();
+          else if (act === "tour") startTour();
+        } else if (kind === "role") {
+          setTab("board");
+          openRoleModal(item.dataset.cmdId);
+        } else if (kind === "follow-up") {
+          setTab("followups");
+        }
+      };
+
+      // 6-Step Guided Tour
+      const TOUR_STEPS = [
+        {
+          title: "Welcome to Career & Client Board",
+          body: "A calm, offline-first personal board for tracking full-time roles and freelance client leads—with prep notes, follow-ups, and AI coaching built right in.",
+          tip: "Press ? or click ? Tour anytime to replay.",
+          target: null,
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Active Pipeline & Follow-Up Alerts",
+          body: "See your Leads, Applied roles, Interviews, Offers, and due follow-ups at a glance. Filter by Full-Time or Freelance or add a new lead in seconds.",
+          tip: "Click Due Follow-Ups to jump straight to your checklist.",
+          tab: "board",
+          target: "#crm-hero",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "4-Column Deal Board & Prep Sheets",
+          body: "Move cards across Lead → Applied → Interview → Offer using the ← / → arrows right on each card, or click any card to open its full Prep Sheet.",
+          tip: "Every change saves automatically in your browser.",
+          tab: "board",
+          target: "#pipeline-board",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Never-Drop Follow-Up Checklist",
+          body: "Keep recruiter replies, thank-you notes, and client SOW reviews tied to each opportunity—and draft follow-up emails in one click.",
+          tip: "Add new follow-ups directly from the top bar.",
+          tab: "followups",
+          target: "#followups-list",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Ask AI for Interview Prep & Follow-Ups",
+          body: "Generate tailored interview questions, polite follow-up emails, or pitch bullets for ChatGPT or Claude Desktop—then click Paste AI Reply to merge updates safely.",
+          tip: "Includes your Career Non-Negotiables automatically.",
+          target: "#btn-ask-ai",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Themes, Goals & Direct Save",
+          body: "Switch color presets, set your compensation and work-style non-negotiables, or save directly to pipeline-slate.js beside this HTML file.",
+          tip: "Press Done or Esc to start using your board.",
+          settings: true,
+          target: "#ui-presets",
+          ai: false
+        }
+      ];
+
+      function initTourBadge() {
+        let seen = false;
+        try { seen = localStorage.getItem(TOUR_KEY) === "1"; } catch {}
+        const dot = $("tour-dot");
+        if (dot) dot.classList.toggle("seen", seen);
+      }
+
+      function positionTourCard(rect, hasSpot) {
+        const card = $("tour-card");
+        const cw = card.offsetWidth || 350;
+        const ch = card.offsetHeight || 190;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let top, left;
+        if (hasSpot) {
+          const pad = 12;
+          const below = vh - (rect.bottom + pad);
+          const above = rect.top - pad;
+          top = below >= ch || below >= above ? rect.bottom + pad : rect.top - ch - pad;
+          left = rect.left;
+        } else {
+          top = Math.round((vh - ch) / 2);
+          left = Math.round((vw - cw) / 2);
+        }
+        top = Math.max(12, Math.min(vh - ch - 12, top));
+        left = Math.max(12, Math.min(vw - cw - 12, left));
+        card.style.top = `${top}px`;
+        card.style.left = `${left}px`;
+      }
+
+      function renderTourStep() {
+        if (!state.tourOpen) return;
+        const step = TOUR_STEPS[state.tourIdx] || TOUR_STEPS[0];
+        if (step.tab && state.tab !== step.tab) setTab(step.tab);
+        openSettings(!!step.settings);
+        openAiModal(!!step.ai);
+
+        const targetEl = step.target ? document.querySelector(step.target) : null;
+        if (targetEl && typeof targetEl.scrollIntoView === "function") {
+          targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+        const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+        const hasSpot = !!(rect && rect.width > 0 && rect.height > 0);
+
+        const backdrop = $("tour-backdrop");
+        const spot = $("tour-spotlight");
+        const card = $("tour-card");
+        backdrop.classList.add("open");
+        backdrop.classList.toggle("has-spot", hasSpot);
+
+        if (hasSpot) {
+          const pad = 5;
+          spot.style.top = `${Math.max(2, rect.top - pad)}px`;
+          spot.style.left = `${Math.max(2, rect.left - pad)}px`;
+          spot.style.width = `${rect.width + pad * 2}px`;
+          spot.style.height = `${rect.height + pad * 2}px`;
+          spot.classList.add("open");
+        } else {
+          spot.classList.remove("open");
+        }
+
+        $("tour-step-lbl").textContent = `Step ${state.tourIdx + 1} of ${TOUR_STEPS.length}`;
+        $("tour-title").textContent = step.title;
+        $("tour-body").textContent = step.body;
+        $("tour-tip").textContent = step.tip || "";
+        $("tour-tip").style.display = step.tip ? "block" : "none";
+        $("tour-dots").innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-pip ${i === state.tourIdx ? "active" : ""}"></span>`).join("");
+        $("tour-prev").disabled = state.tourIdx === 0;
+        $("tour-next").textContent = state.tourIdx === TOUR_STEPS.length - 1 ? "Done" : "Next";
+
+        card.classList.add("open");
+        positionTourCard(rect, hasSpot);
+      }
+
+      function startTour() {
+        $("cmd-modal").classList.remove("open");
+        $("paste-modal").classList.remove("open");
+        closeRoleModal();
+        state.tourOpen = true;
+        state.tourIdx = 0;
+        renderTourStep();
+      }
+
+      function endTour(markSeen) {
+        state.tourOpen = false;
+        $("tour-backdrop").classList.remove("open", "has-spot");
+        $("tour-spotlight").classList.remove("open");
+        $("tour-card").classList.remove("open");
+        openSettings(false);
+        openAiModal(false);
+        if (markSeen) {
+          try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+          initTourBadge();
+        }
+      }
+
+      $("btn-start-tour").onclick = startTour;
+      $("btn-banner-tour").onclick = startTour;
+      $("tour-close").onclick = () => endTour(true);
+      $("tour-skip").onclick = () => endTour(true);
+      $("tour-backdrop").onclick = () => endTour(true);
+      $("tour-prev").onclick = () => { if (state.tourIdx > 0) { state.tourIdx -= 1; renderTourStep(); } };
+      $("tour-next").onclick = () => {
+        if (state.tourIdx < TOUR_STEPS.length - 1) { state.tourIdx += 1; renderTourStep(); }
+        else { endTour(true); toast("Tour complete — press ? anytime to replay"); }
+      };
+      window.addEventListener("resize", () => { if (state.tourOpen) renderTourStep(); });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = document.activeElement ? document.activeElement.tagName : "";
+        const inField = /INPUT|TEXTAREA|SELECT/.test(tag);
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          endTour(false);
+          openCmd();
+          return;
+        }
+        if (state.tourOpen) {
+          if (e.key === "Escape") { e.preventDefault(); endTour(true); return; }
+          if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("tour-next").click(); return; }
+          if (e.key === "ArrowLeft") { e.preventDefault(); $("tour-prev").click(); return; }
+        }
+        if (e.key === "/" && !inField) {
+          e.preventDefault();
+          openCmd();
+        } else if (e.key === "?" && !inField) {
+          e.preventDefault();
+          startTour();
+        } else if (e.key === "Escape") {
+          $("cmd-modal").classList.remove("open");
+          $("paste-modal").classList.remove("open");
+          $("add-lead-modal").classList.remove("open");
+          closeRoleModal();
+          openAiModal(false);
+          openSettings(false);
+        }
+      });
+
+      loadInitialData();
+      initTourBadge();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

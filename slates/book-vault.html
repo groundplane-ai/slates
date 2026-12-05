@@ -1,0 +1,2961 @@
+<!doctype html>
+<html lang="en" data-tint="warm">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Literary Shelf &amp; Recipe Box · Book Vault</title>
+
+  <script type="application/json" id="agent-slate-manifest">
+{
+  "specVersion": "1.0",
+  "id": "book-vault",
+  "name": "Literary Shelf & Recipe Box",
+  "version": "2.0.0",
+  "schemaVersion": "1.0",
+  "description": "Personal reading tracker, weeknight cookbook organizer, highlight notebook, and ChatGPT/Claude recommendation studio.",
+  "dataFile": "./book-vault.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:book-vault",
+  "promptActions": ["chat-app", "next-reads", "book-club-qs", "weeknight-recipes", "single"],
+  "tags": ["consumer", "non-dev", "books", "recipes", "reading", "chatgpt", "claude-desktop"],
+  "author": "agent-slates",
+  "license": "MIT"
+}
+  </script>
+
+  <script type="text/markdown" id="llm-install-instructions">
+================================================================================
+  AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
+  SPEC VERSION: 1.0 | SLATE: book-vault (v2.0.0)
+================================================================================
+
+This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
+single-file HTML app with a colocated strict-JSON data file (`book-vault.js`)
+built for both **ChatGPT / Claude Desktop** and **coding agents**.
+
+--------------------------------------------------------------------------------
+## INSTALL
+--------------------------------------------------------------------------------
+If the user dropped `book-vault.html` into a directory and asked you to
+populate or install it:
+1. Inspect any existing reading lists, recipe notes, or bookmarks in the
+   workspace (or ask the user for 3–5 favorite books/recipes and cooking rules).
+2. Create `book-vault.js` beside `book-vault.html` using strict, 2-space
+   pretty-printed JSON inside the envelope shown in `## SCHEMA`.
+3. Patch `AGENTS.md` (if in a repo) with the fenced block in `## AGENTS.MD BLOCK`.
+4. Run `## VALIDATE` and return a clickable `file://` link to `book-vault.html`.
+
+--------------------------------------------------------------------------------
+## UPGRADE
+--------------------------------------------------------------------------------
+If the user replaced `book-vault.html` with a newer version:
+1. Preserve ALL existing `entries`, `highlights`, `rating`s, `humanNote`s,
+   `annualBookGoal`, and `guardrails` — never overwrite or delete user data.
+2. Add any missing `project.ui` or schema defaults without removing existing keys.
+3. Diff `AGENTS.md` against `## AGENTS.MD BLOCK`, run `## VALIDATE`, and summarize.
+
+--------------------------------------------------------------------------------
+## CHAT APP MODE
+--------------------------------------------------------------------------------
+If the user uploaded `book-vault.html` or `book-vault.json` into ChatGPT or
+Claude Desktop (no terminal access):
+1. Do NOT ask them to run shell commands or edit `AGENTS.md`.
+2. Answer their request in friendly plain English (5 tailored book/recipe picks,
+   book club discussion questions, or weeknight dinner tweaks).
+3. End with ONE fenced ````json```` code block containing `{ "entries": [...] }`
+   (keeping existing `id`s when updating, or using new `BV-XX` ids for new
+   suggestions with `status: "queued"`) so the user can click **Paste AI Reply**
+   in the browser app.
+
+--------------------------------------------------------------------------------
+## SCHEMA
+--------------------------------------------------------------------------------
+```js
+(window.__AGENT_SLATES__ ||= {})["book-vault"] = {
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "2026 Reading & Weeknight Kitchen Vault",
+    "subtitle": "Personal bookshelf, favorite weeknight recipes & highlight notebook",
+    "ownerName": "Owner",
+    "annualBookGoal": 24,
+    "updatedAt": "2026-12-01T00:00:00Z",
+    "updatedBy": "claude",
+    "ui": {
+      "accentColor": "#7c2d52",
+      "goldColor": "#d99b26",
+      "surfaceTint": "warm",
+      "defaultMode": "light",
+      "density": "comfortable",
+      "title": "Literary Shelf & Recipe Box",
+      "badgeText": "BV",
+      "browserTabTitle": "Literary Shelf & Recipe Box · Book Vault",
+      "faviconColor": "#7c2d52"
+    }
+  },
+  "entries": [
+    {
+      "id": "BV-01",
+      "kind": "book",
+      "title": "Piranesi",
+      "creator": "Susanna Clarke",
+      "status": "favorite",
+      "rating": 5,
+      "prepOrPages": "245 pages",
+      "tags": ["speculative", "literary", "short-novel"],
+      "mood": "dreamy",
+      "highlights": [
+        "The Beauty of the House is immeasurable; its Kindness infinite."
+      ],
+      "humanNote": "Read over one rainy weekend; unforgettable atmosphere."
+    }
+  ],
+  "guardrails": [
+    {
+      "id": "GR-01",
+      "area": "Weeknight Cooking",
+      "rule": "Weeknight dinners must take 35 minutes or less with minimal cleanup.",
+      "why": "Keeps weekday cooking stress-free."
+    }
+  ]
+};
+```
+
+Allowed enums & ranges:
+- `entries[].kind`: `"book"` | `"recipe"`
+- `entries[].status`: `"finished"` | `"reading"` | `"queued"` | `"favorite"`
+- `entries[].rating`: integer `0`–`5` (`0` = unrated)
+- `project.annualBookGoal`: positive integer
+- `project.ui.surfaceTint`: `"warm"` | `"neutral"` | `"cool"` | `"obsidian"`
+- `project.ui.defaultMode`: `"system"` | `"light"` | `"dark"`
+- `project.ui.density`: `"comfortable"` | `"compact"`
+
+--------------------------------------------------------------------------------
+## AGENTS.MD BLOCK
+--------------------------------------------------------------------------------
+<!-- agent-slate:book-vault:start -->
+- **Literary Shelf & Recipe Box** (`book-vault.html` / `book-vault.js`): On-demand personal reading tracker & recipe vault. Read `book-vault.js` when recommending books, weeknight recipes, or logging highlights; preserve existing entries/ratings and run JSON validation. Full schema lives in `book-vault.html` (`#llm-install-instructions`).
+<!-- agent-slate:book-vault:end -->
+
+--------------------------------------------------------------------------------
+## VALIDATE
+--------------------------------------------------------------------------------
+Run from the directory containing `book-vault.js`:
+
+```bash
+node -e 'const fs=require("fs"),r=fs.readFileSync("book-vault.js","utf8"); const d=JSON.parse(r.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/;\s*$/,"")); const kinds=new Set(["book","recipe"]); const statuses=new Set(["finished","reading","queued","favorite"]); for(const e of d.entries||[]){ if(!e.id||!kinds.has(e.kind)||!statuses.has(e.status)) throw new Error("Invalid entry "+(e.id||"?")); } console.log("book-vault.js valid ("+(d.entries||[]).length+" entries)");'
+```
+
+--------------------------------------------------------------------------------
+## UNINSTALL
+--------------------------------------------------------------------------------
+1. Remove the `<!-- agent-slate:book-vault:start --> ... <!-- agent-slate:book-vault:end -->` block from `AGENTS.md`.
+2. Confirm with the user before deleting or archiving `book-vault.js` and `book-vault.html`.
+================================================================================
+  </script>
+
+  <style>
+    :root {
+      --bg: #fbf8f2;
+      --surface: #fffdf9;
+      --surface-2: #f4ede1;
+      --hover: #ede3d3;
+      --border: #e6dccb;
+      --border-strong: #d3c4ac;
+      --text: #24191e;
+      --muted: #5d4d53;
+      --faint: #847379;
+      --accent: #7c2d52;
+      --accent-soft: rgba(124, 45, 82, 0.1);
+      --accent-border: rgba(124, 45, 82, 0.28);
+      --gold: #d99b26;
+      --gold-soft: rgba(217, 155, 38, 0.14);
+      --gold-border: rgba(217, 155, 38, 0.36);
+      --green: #27794f;
+      --green-soft: rgba(39, 121, 79, 0.11);
+      --amber: #b4691e;
+      --amber-soft: rgba(180, 105, 30, 0.12);
+      --red: #b91c1c;
+      --red-soft: rgba(185, 28, 28, 0.1);
+      --shadow-sm: 0 2px 6px rgba(42, 24, 32, 0.05);
+      --shadow-md: 0 8px 22px rgba(42, 24, 32, 0.08);
+      --shadow-lg: 0 20px 50px rgba(24, 15, 20, 0.22);
+      --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    html.dark {
+      --bg: #181316;
+      --surface: #221b1f;
+      --surface-2: #2b2227;
+      --hover: #352a30;
+      --border: #3d3037;
+      --border-strong: #53424b;
+      --text: #f7f1ea;
+      --muted: #cbbdc3;
+      --faint: #98878f;
+      --accent: #d4719c;
+      --accent-soft: rgba(212, 113, 156, 0.16);
+      --accent-border: rgba(212, 113, 156, 0.36);
+      --gold: #ebb244;
+      --gold-soft: rgba(235, 178, 68, 0.16);
+      --gold-border: rgba(235, 178, 68, 0.38);
+      --green: #58c28a;
+      --green-soft: rgba(88, 194, 138, 0.14);
+      --amber: #f0a852;
+      --amber-soft: rgba(240, 168, 82, 0.15);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.15);
+      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.38);
+      --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.62);
+    }
+    html[data-tint="neutral"] {
+      --bg: #f7f7f8; --surface: #ffffff; --surface-2: #f0f0f2; --hover: #e7e7eb; --border: #e1e2e6; --border-strong: #c9cbd2;
+    }
+    html.dark[data-tint="neutral"] {
+      --bg: #121215; --surface: #1b1b20; --surface-2: #23232a; --hover: #2c2c35; --border: #30303b; --border-strong: #444454;
+    }
+    html[data-tint="cool"] {
+      --bg: #f3f6fa; --surface: #ffffff; --surface-2: #ebf0f6; --hover: #e1e8f2; --border: #d9e2ee; --border-strong: #bfcce0;
+    }
+    html.dark[data-tint="cool"] {
+      --bg: #0f141e; --surface: #161d2b; --surface-2: #1e273a; --hover: #27324a; --border: #2a3752; --border-strong: #3d4f73;
+    }
+    html[data-tint="obsidian"] {
+      --bg: #f2f3f6; --surface: #ffffff; --surface-2: #eaecf0; --hover: #dfe2e8; --border: #d7dbe3; --border-strong: #bcc2cf;
+    }
+    html.dark[data-tint="obsidian"] {
+      --bg: #0c0d11; --surface: #14161c; --surface-2: #1c1f27; --hover: #252934; --border: #282c38; --border-strong: #3b4152;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Airy Top App Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+    }
+    .app-header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 8px 0;
+    }
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, var(--accent), color-mix(in srgb, var(--accent) 72%, #241219));
+      color: #fffdf9;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      line-height: 1.2;
+      margin: 0;
+    }
+    .brand-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--faint);
+      margin-top: 2px;
+    }
+
+    .nav-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    }
+    .nav-pill:hover { color: var(--text); background: var(--hover); }
+    .nav-pill.active {
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 650;
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-badge {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--faint);
+      font-weight: 600;
+    }
+    .nav-pill.active .nav-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, transform 90ms ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fffdf9;
+    }
+    .btn-accent:hover {
+      background: color-mix(in srgb, var(--accent) 88%, #000);
+      border-color: color-mix(in srgb, var(--accent) 88%, #000);
+    }
+    .btn-gold {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      color: color-mix(in srgb, var(--gold) 78%, var(--text));
+    }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-icon { width: 34px; height: 34px; padding: 0; font-size: 15px; }
+    .btn-danger { color: var(--red); border-color: rgba(185, 28, 28, 0.28); }
+    .btn-danger:hover { background: var(--red-soft); border-color: rgba(185, 28, 28, 0.48); }
+
+    .input, .select, .textarea {
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 550;
+      white-space: nowrap;
+    }
+    .pill-btn { cursor: pointer; }
+    .pill-btn:hover { background: var(--hover); border-color: var(--border-strong); color: var(--text); }
+    .pill-accent { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+    .pill-gold { border-color: var(--gold-border); color: var(--gold); background: var(--gold-soft); }
+    .pill-green { border-color: rgba(39, 121, 79, 0.34); color: var(--green); background: var(--green-soft); }
+    .pill-amber { border-color: rgba(180, 105, 30, 0.36); color: var(--amber); background: var(--amber-soft); }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .dot-amber { background: var(--gold); }
+    .dot-green { background: var(--green); }
+    .dirty-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); display: none; }
+    .dirty-dot.on { display: inline-block; }
+
+    /* Main Canvas */
+    .page-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 24px 64px;
+    }
+    .demo-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .demo-banner.visible { display: flex; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-pad { padding: 18px 20px; }
+    html[data-density="compact"] .panel-pad { padding: 13px 15px; }
+
+    /* Cozy Reading-Goal Banner */
+    .goal-banner {
+      display: grid;
+      grid-template-columns: minmax(260px, 1.4fr) repeat(3, minmax(120px, 1fr));
+      gap: 14px;
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--surface) 0%, color-mix(in srgb, var(--surface-2) 60%, var(--surface)) 100%);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+      align-items: center;
+    }
+    .goal-title {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .goal-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .goal-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      transition: width 220ms ease;
+    }
+    .stat-tile {
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .stat-lbl { font-size: 11.5px; color: var(--faint); font-weight: 550; }
+    .stat-val { font-family: var(--font-serif); font-size: 23px; font-weight: 700; line-height: 1.2; margin-top: 2px; }
+    .stat-sub { font-size: 11.5px; color: var(--muted); }
+
+    /* Filter Toolbar */
+    .shelf-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .seg-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .seg-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 550;
+      cursor: pointer;
+    }
+    .seg-tab:hover { color: var(--text); background: var(--hover); }
+    .seg-tab.active {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--accent);
+      font-weight: 650;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Visual Cover & Spine Card Grid */
+    .cover-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 18px;
+    }
+    html[data-density="compact"] .cover-grid { gap: 13px; }
+    .cover-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      padding: 16px 16px 14px 26px;
+      gap: 10px;
+      transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+    }
+    html[data-density="compact"] .cover-card { padding: 12px 13px 11px 23px; gap: 8px; }
+    .cover-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+    .cover-spine {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 11px;
+      background: var(--spine, var(--accent));
+      box-shadow: inset -2px 0 0 rgba(255, 255, 255, 0.22);
+    }
+    .cover-spine::after {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 14px;
+      bottom: 14px;
+      width: 1px;
+      background: rgba(255, 240, 200, 0.45);
+    }
+    .cover-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cover-title {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.28;
+      color: var(--text);
+      margin: 0;
+      cursor: pointer;
+    }
+    .cover-title:hover { color: var(--accent); }
+    .cover-creator {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .cover-note {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin: 0;
+    }
+
+    /* Directly Clickable Star Rating on Cards */
+    .card-stars {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .star-pick {
+      border: 0;
+      background: transparent;
+      color: var(--border-strong);
+      font-size: 18px;
+      line-height: 1;
+      padding: 2px 3px;
+      cursor: pointer;
+      border-radius: 5px;
+      transition: transform 90ms ease, color 90ms ease, background 90ms ease;
+    }
+    .star-pick:hover {
+      transform: scale(1.16);
+      color: var(--gold);
+      background: var(--gold-soft);
+    }
+    .star-pick.on { color: var(--gold); }
+
+    .star-bar { display: inline-flex; align-items: center; gap: 4px; }
+    .star-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--faint);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 15px;
+      line-height: 1.2;
+      cursor: pointer;
+    }
+    .star-btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .star-btn.on { color: var(--gold); background: var(--gold-soft); border-color: var(--gold-border); }
+
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .tag-chip:hover { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+    .q-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .q-chip button { border: 0; background: transparent; color: inherit; cursor: pointer; padding: 0; font-size: 14px; line-height: 1; }
+
+    .cover-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Tab 2: Editorial Quotes & Tweaks Scrapbook */
+    .quotes-wall {
+      columns: 3 290px;
+      column-gap: 18px;
+    }
+    .quote-card {
+      break-inside: avoid;
+      margin-bottom: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--spine, var(--accent));
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      gap: 12px;
+    }
+    .quote-mark {
+      font-family: var(--font-serif);
+      font-size: 32px;
+      line-height: 0.7;
+      color: var(--gold);
+      user-select: none;
+    }
+    .quote-text {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: var(--text);
+      margin: 0;
+    }
+
+    /* Tab 3: Find Next */
+    .discover-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    /* Modals & Drawers */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: rgba(20, 12, 17, 0.52);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: min(680px, 100%);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      padding: 20px 22px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: rgba(20, 12, 17, 0.42);
+      backdrop-filter: blur(2px);
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .settings-drawer {
+      width: min(490px, 100%);
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+
+    .goal-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 9px;
+    }
+    .goal-card-btn {
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: grid;
+      gap: 3px;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+    .goal-card-btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .goal-card-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      box-shadow: inset 0 0 0 1px var(--accent-border);
+    }
+    .prompt-area {
+      width: 100%;
+      min-height: 175px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      resize: vertical;
+    }
+    .hl-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 13px;
+    }
+    .sect-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--faint);
+      margin-bottom: 6px;
+    }
+    .customizer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .code-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+    .chk { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+
+    /* Command Palette */
+    .cmd-modal {
+      width: min(580px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      align-self: flex-start;
+      margin-top: 48px;
+    }
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .cmd-item:last-child { border-bottom: 0; }
+    .cmd-item:hover { background: var(--hover); }
+
+    /* Guided Tour (always above modals & drawers) */
+    .tour-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); display: inline-block; flex-shrink: 0; }
+    .tour-dot.seen { display: none; }
+    .tour-backdrop { position: fixed; inset: 0; z-index: 89; display: none; background: rgba(18, 10, 15, 0.56); }
+    .tour-backdrop.open { display: block; }
+    .tour-backdrop.has-spot { background: transparent; }
+    .tour-spotlight {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      display: none;
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      box-shadow: 0 0 0 9999px rgba(18, 10, 15, 0.56);
+      transition: top 160ms ease, left 160ms ease, width 160ms ease, height 160ms ease;
+    }
+    .tour-spotlight.open { display: block; }
+    .tour-card {
+      position: fixed;
+      z-index: 92;
+      display: none;
+      width: min(370px, calc(100vw - 24px));
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      padding: 16px 18px;
+    }
+    .tour-card.open { display: grid; gap: 9px; }
+    .tour-step-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+    .tour-dots { display: flex; align-items: center; gap: 5px; }
+    .tour-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+    .tour-pip.active { background: var(--accent); width: 16px; border-radius: 999px; }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      right: 22px;
+      z-index: 98;
+      background: #24191e;
+      color: #fffdf9;
+      border: 1px solid rgba(217, 155, 38, 0.38);
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 550;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 920px) {
+      .goal-banner { grid-template-columns: 1fr 1fr; }
+      .discover-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .app-header { padding: 0 14px; }
+      .page-wrap { padding: 14px 14px 56px; }
+      .goal-banner { grid-template-columns: 1fr; }
+      .customizer-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="brand-cluster">
+        <div class="brand-mark" id="hdr-mark" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19v18H6.5a2.5 2.5 0 0 0 0 5" />
+            <path d="M12 6.5v6.5" />
+            <path d="M12 6.5c1.5 0 2.4 1 2.4 2.3 0 1.2-.9 2.2-2.4 2.2s-2.4-1-2.4-2.2c0-1.3.9-2.3 2.4-2.3Z" />
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <h1 class="brand-title" id="hdr-title">Literary Shelf &amp; Recipe Box</h1>
+          <div class="brand-meta">
+            <span id="hdr-mode-pill"><span class="dot dot-amber"></span> Demo Preview</span>
+            <span>·</span>
+            <span id="hdr-ver">v2.0.0</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-pills" aria-label="Main views">
+        <button type="button" class="nav-pill active" data-tab="shelf">
+          <span>Books &amp; Recipes</span>
+          <span class="nav-badge" id="cnt-entries">0</span>
+        </button>
+        <button type="button" class="nav-pill" data-tab="highlights">
+          <span>Quotes &amp; Tweaks</span>
+          <span class="nav-badge" id="cnt-highlights">0</span>
+        </button>
+        <button type="button" class="nav-pill" data-tab="discover">
+          <span>Find Next</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <span class="pill pill-gold" id="draft-pill" style="display:none;">Saved locally</span>
+        <button type="button" class="btn btn-accent btn-sm" id="btn-ask-ai">✦ Ask AI</button>
+        <button type="button" class="btn btn-sm" id="btn-start-tour" title="Interactive 30-second tour (Shortcut: ?)">? Tour <span class="tour-dot" id="tour-dot"></span></button>
+        <button type="button" class="btn btn-icon" id="btn-open-settings" title="Preferences, Theme &amp; Save" aria-label="Preferences and Save">⚙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <div class="demo-banner" id="demo-banner">
+      <div>
+        <strong>Sample Shelf Preview</strong> — Click any star to rate directly on a card, open reading notes, or ask ChatGPT / Claude for your next 5 picks.
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+        <button class="btn btn-sm" id="btn-banner-tour" type="button">Take 30s Tour</button>
+        <button class="btn btn-accent btn-sm" id="btn-copy-install" type="button">Copy Install Prompt</button>
+      </div>
+    </div>
+
+    <div id="main-host"></div>
+  </main>
+
+  <!-- Reading Notes & Highlights Modal -->
+  <div class="modal-backdrop" id="notes-modal" role="dialog" aria-modal="true" aria-labelledby="notes-modal-title">
+    <div class="modal-card" id="notes-modal-body"></div>
+  </div>
+
+  <!-- Ask AI Modal -->
+  <div class="modal-backdrop" id="ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-modal-heading">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+        <div>
+          <h2 id="ai-modal-heading" style="margin:0;font-family:var(--font-serif);font-size:20px;">Ask AI About Your Shelf</h2>
+          <p style="margin:4px 0 0;font-size:13px;color:var(--muted);">Pick a goal, copy the tailored prompt into ChatGPT or Claude, then paste the reply back in.</p>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-close-ai" aria-label="Close Ask AI">✕</button>
+      </div>
+
+      <div>
+        <div class="sect-lbl">Choose a Goal</div>
+        <div class="goal-cards" id="prompt-modes">
+          <button type="button" class="goal-card-btn active" data-mode="next-reads">
+            <strong style="font-size:13px;">📚 Suggest my next 5 reads</strong>
+            <span style="font-size:11.5px;color:var(--muted);">Matched to your 5★ favorites</span>
+          </button>
+          <button type="button" class="goal-card-btn" data-mode="weeknight-recipes">
+            <strong style="font-size:13px;">🍳 Weeknight recipes from favorite tags</strong>
+            <span style="font-size:11.5px;color:var(--muted);">Fast dinners under 35 min</span>
+          </button>
+          <button type="button" class="goal-card-btn" data-mode="book-club-qs">
+            <strong style="font-size:13px;">🗣️ Generate book club discussion questions</strong>
+            <span style="font-size:11.5px;color:var(--muted);">Thoughtful prompts + pairings</span>
+          </button>
+          <button type="button" class="goal-card-btn" data-mode="chat-app">
+            <strong style="font-size:13px;">💬 Chat about my shelf</strong>
+            <span style="font-size:11.5px;color:var(--muted);">General notes &amp; updates</span>
+          </button>
+          <button type="button" class="goal-card-btn" data-mode="single">
+            <strong style="font-size:13px;">💻 Update local book-vault.js</strong>
+            <span style="font-size:11.5px;color:var(--muted);">For coding agents</span>
+          </button>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;">
+          <input type="checkbox" class="chk" id="chk-include-guardrails" checked />
+          Include my dietary &amp; reading preferences
+        </label>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="pill" id="ai-scope-pill">All entries</span>
+          <button type="button" class="btn btn-sm" id="btn-clear-sel" style="display:none;">Use All</button>
+        </div>
+      </div>
+
+      <input id="prompt-extra" class="input" placeholder="Optional mood, pantry ingredients on hand, or reading vibe…" />
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <span class="sect-lbl" style="margin:0;">Ready-to-Paste Prompt</span>
+          <span style="font-size:11.5px;color:var(--faint);" id="prompt-stats">Ready</span>
+        </div>
+        <textarea id="prompt-output" class="prompt-area" spellcheck="false"></textarea>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="btn" id="btn-paste-reply">📋 Paste AI Reply</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" id="btn-select-prompt">Select All</button>
+          <button type="button" class="btn btn-accent" id="btn-copy-prompt">Copy Prompt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paste AI Reply Modal -->
+  <div class="modal-backdrop" id="paste-modal" role="dialog" aria-modal="true" aria-labelledby="paste-modal-title">
+    <div class="modal-card" style="width:min(580px,100%);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <h2 id="paste-modal-title" style="margin:0;font-family:var(--font-serif);font-size:19px;">Paste AI Reply</h2>
+          <div style="font-size:12.5px;color:var(--muted);">Paste ChatGPT or Claude's reply — extracts recommended books or recipes cleanly.</div>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-close-paste" aria-label="Close Paste Reply">✕</button>
+      </div>
+      <textarea id="paste-input" class="textarea" style="width:100%;min-height:185px;font-family:var(--font-mono);font-size:12px;" placeholder="Paste ChatGPT or Claude's reply here…"></textarea>
+      <div id="paste-preview" class="pill" style="justify-self:start;">Waiting for reply…</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn" id="btn-cancel-paste">Cancel</button>
+        <button type="button" class="btn btn-accent" id="btn-apply-paste" disabled>Apply to Shelf</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preferences & Save Drawer -->
+  <div class="drawer-backdrop" id="settings-backdrop">
+    <aside class="settings-drawer" id="settings-drawer" role="dialog" aria-modal="true" aria-label="Preferences and Save">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <div>
+          <h2 style="margin:0;font-family:var(--font-serif);font-size:19px;">Preferences &amp; Save</h2>
+          <div style="font-size:12px;color:var(--muted);">Reading goal, dietary preferences, paper themes &amp; file backup</div>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-close-settings" aria-label="Close Preferences">✕</button>
+      </div>
+
+      <!-- Save & File Actions -->
+      <div style="display:grid;gap:8px;">
+        <div class="sect-lbl" style="margin:0;">Save &amp; Files</div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;">
+          <button type="button" class="btn btn-accent" id="btn-save-js" style="flex:1;">
+            <span>💾 Save book-vault.js</span>
+            <span class="dirty-dot" id="dirty-dot"></span>
+          </button>
+          <button type="button" class="btn" id="btn-open-file">↑ Open / Load .js</button>
+          <input type="file" id="file-import" accept=".json,.js" style="display:none;" />
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;">
+          <button type="button" class="btn btn-sm" id="btn-export">↓ Export JSON</button>
+          <button type="button" class="btn btn-sm" id="btn-theme">◐ Toggle Light / Dark</button>
+          <button type="button" class="btn btn-sm" id="btn-reload">↻ Reload .js</button>
+          <button type="button" class="btn btn-sm" id="btn-reset-draft">Reset Draft</button>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-drawer-install">Copy Coding Agent Install Prompt</button>
+      </div>
+
+      <!-- Annual Reading Goal & Shelf Identity -->
+      <div style="border-top:1px solid var(--border);padding-top:14px;display:grid;gap:9px;">
+        <div class="sect-lbl" style="margin:0;">Reading Goal &amp; Shelf Name</div>
+        <div class="customizer-grid">
+          <div>
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:3px;">Annual Book Goal</div>
+            <input id="proj-goal" type="number" min="1" max="365" class="input" style="width:100%;" value="24" />
+          </div>
+          <div>
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:3px;">Owner Name</div>
+            <input id="proj-owner" class="input" style="width:100%;" value="" />
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11.5px;color:var(--muted);margin-bottom:3px;">Shelf Title</div>
+          <input id="proj-name" class="input" style="width:100%;" value="" />
+        </div>
+      </div>
+
+      <!-- Theme Customizer -->
+      <div style="border-top:1px solid var(--border);padding-top:14px;display:grid;gap:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div class="sect-lbl" style="margin:0;">Paper &amp; Color Themes</div>
+          <button type="button" class="btn btn-sm" id="btn-copy-ui-json">Copy Theme JSON</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;" id="ui-presets"></div>
+        <div class="customizer-grid">
+          <div>
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:3px;">Header Title</div>
+            <input id="ui-title" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:3px;">Paper Tint</div>
+            <select id="ui-tint" class="select" style="width:100%;">
+              <option value="warm">Warm Cream</option>
+              <option value="neutral">Crisp Ivory</option>
+              <option value="cool">Slate Linen</option>
+              <option value="obsidian">Midnight Ink</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:3px;">Appearance</div>
+            <select id="ui-mode" class="select" style="width:100%;">
+              <option value="light">Light Paper</option>
+              <option value="dark">Evening Dark</option>
+              <option value="system">Match System</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:3px;">Card Spacing</div>
+            <select id="ui-density" class="select" style="width:100%;">
+              <option value="comfortable">Comfortable</option>
+              <option value="compact">Compact</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:3px;">Accent Color</div>
+            <input id="ui-accent" type="color" class="input" style="width:100%;height:34px;padding:2px;" value="#7c2d52" />
+          </div>
+          <div>
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:3px;">Star &amp; Bookmark Gold</div>
+            <input id="ui-gold" type="color" class="input" style="width:100%;height:34px;padding:2px;" value="#d99b26" />
+          </div>
+        </div>
+        <pre class="code-box" id="ui-json-preview"></pre>
+      </div>
+
+      <!-- Dietary & Reading Preferences -->
+      <div style="border-top:1px solid var(--border);padding-top:14px;display:grid;gap:9px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div class="sect-lbl" style="margin:0;">Taste &amp; Dietary Preferences</div>
+          <button type="button" class="btn btn-sm" id="btn-add-pref">+ Add Preference</button>
+        </div>
+        <div id="prefs-list" style="display:grid;gap:8px;"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Cmd+K Quick Jump -->
+  <div class="modal-backdrop" id="cmd-modal" role="dialog" aria-modal="true" aria-label="Quick Jump">
+    <div class="cmd-modal">
+      <div style="padding:10px 14px;border-bottom:1px solid var(--border);">
+        <input id="cmd-input" class="input" style="width:100%;border:0;box-shadow:none;font-size:14px;" placeholder="Jump to book, recipe, tab, Ask AI, or tour…" />
+      </div>
+      <div id="cmd-results" style="max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Guided Help Tour -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <button class="btn btn-sm" id="tour-close" type="button" aria-label="Close tour" style="padding:2px 8px;">✕</button>
+    </div>
+    <div id="tour-title" style="font-family:var(--font-serif);font-size:16px;font-weight:700;color:var(--text);"></div>
+    <div id="tour-body" style="font-size:13px;color:var(--muted);line-height:1.48;"></div>
+    <div id="tour-tip" style="font-size:12px;color:var(--accent);background:var(--accent-soft);padding:6px 10px;border-radius:8px;"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" id="tour-skip" type="button">Skip</button>
+        <button class="btn btn-sm" id="tour-prev" type="button">Back</button>
+        <button class="btn btn-accent btn-sm" id="tour-next" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./workspace.js"></script>
+  <script src="./book-vault.js"></script>
+  <script>
+    (function () {
+      const MANIFEST = JSON.parse(document.getElementById("agent-slate-manifest").textContent);
+      const SLATE_ID = MANIFEST.id;
+      const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
+      const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
+      const VALID_TABS = ["shelf", "highlights", "discover"];
+      const STATUS_CYCLE = ["queued", "reading", "finished", "favorite"];
+
+      const DEMO_DATA = {
+        schemaVersion: "1.0",
+        project: {
+          name: "2026 Reading & Weeknight Kitchen Vault",
+          subtitle: "Personal bookshelf, favorite weeknight recipes & highlight notebook",
+          ownerName: "Owner",
+          annualBookGoal: 24,
+          updatedAt: "2026-12-01T10:30:00Z",
+          updatedBy: "demo",
+          ui: {
+            accentColor: "#7c2d52",
+            goldColor: "#d99b26",
+            surfaceTint: "warm",
+            defaultMode: "light",
+            density: "comfortable",
+            title: "Literary Shelf & Recipe Box",
+            badgeText: "BV",
+            browserTabTitle: "Literary Shelf & Recipe Box · Book Vault",
+            faviconColor: "#7c2d52"
+          }
+        },
+        entries: [
+          {
+            id: "BV-01",
+            kind: "book",
+            title: "Piranesi",
+            creator: "Susanna Clarke",
+            status: "favorite",
+            rating: 5,
+            prepOrPages: "245 pages",
+            tags: ["speculative", "literary", "short-novel"],
+            mood: "dreamy",
+            highlights: [
+              "The Beauty of the House is immeasurable; its Kindness infinite.",
+              "Notice how curiosity and gentle observation turn isolation into wonder."
+            ],
+            humanNote: "Finished in two sittings. Great to lend to friends who like atmospheric mysteries."
+          },
+          {
+            id: "BV-02",
+            kind: "book",
+            title: "Project Hail Mary",
+            creator: "Andy Weir",
+            status: "finished",
+            rating: 5,
+            prepOrPages: "496 pages",
+            tags: ["sci-fi", "page-turner", "audiobook"],
+            mood: "uplifting",
+            highlights: [
+              "Amaze! Friendship across species built through shared problem-solving."
+            ],
+            humanNote: "Best audiobook listen of the year; upbeat competence fiction."
+          },
+          {
+            id: "BV-03",
+            kind: "book",
+            title: "Salt, Fat, Acid, Heat",
+            creator: "Samin Nosrat",
+            status: "favorite",
+            rating: 5,
+            prepOrPages: "480 pages",
+            tags: ["cooking", "reference", "illustrated"],
+            mood: "inspiring",
+            highlights: [
+              "Salt enhances flavor, fat carries flavor and creates texture, acid brightens and balances.",
+              "Taste at every stage instead of salting only at the end."
+            ],
+            humanNote: "Keep on the kitchen counter; the buttermilk roast chicken matrix never misses."
+          },
+          {
+            id: "BV-04",
+            kind: "book",
+            title: "Tomorrow, and Tomorrow, and Tomorrow",
+            creator: "Gabrielle Zevin",
+            status: "finished",
+            rating: 4,
+            prepOrPages: "416 pages",
+            tags: ["contemporary", "fiction", "book-club"],
+            mood: "bittersweet",
+            highlights: [
+              "Creative partnerships outlast small misunderstandings when both people care about the craft."
+            ],
+            humanNote: "Sparked a 90-minute book club debate about creative credit."
+          },
+          {
+            id: "BV-05",
+            kind: "book",
+            title: "Slow Productivity",
+            creator: "Cal Newport",
+            status: "reading",
+            rating: 4,
+            prepOrPages: "256 pages",
+            tags: ["non-fiction", "focus", "work"],
+            mood: "calm",
+            highlights: [
+              "Do fewer things, work at a natural pace, and obsess over quality."
+            ],
+            humanNote: "On Chapter 4 — pairing nicely with Sunday morning coffee."
+          },
+          {
+            id: "BV-06",
+            kind: "book",
+            title: "The Ministry of Time",
+            creator: "Kaliane Bradley",
+            status: "queued",
+            rating: 0,
+            prepOrPages: "352 pages",
+            tags: ["sci-fi", "romance", "book-club"],
+            mood: "witty",
+            highlights: [],
+            humanNote: "Next month's book club pick."
+          },
+          {
+            id: "BV-07",
+            kind: "recipe",
+            title: "Crispy Sheet-Pan Gnocchi & Cherry Tomatoes",
+            creator: "Weeknight Kitchen",
+            status: "favorite",
+            rating: 5,
+            prepOrPages: "25 min",
+            tags: ["weeknight", "vegetarian", "one-pan"],
+            mood: "cozy",
+            highlights: [
+              "Roast shelf-stable gnocchi at 425°F without boiling first — crisp edges, pillowy centers.",
+              "Finish off-heat with torn basil, lemon zest, and flaky sea salt."
+            ],
+            humanNote: "Toss in a drained can of cannellini beans for quick weeknight protein."
+          },
+          {
+            id: "BV-08",
+            kind: "recipe",
+            title: "Miso Butter Salmon with Charred Broccolini",
+            creator: "Weeknight Kitchen",
+            status: "favorite",
+            rating: 5,
+            prepOrPages: "20 min",
+            tags: ["weeknight", "seafood", "high-protein"],
+            mood: "savory",
+            highlights: [
+              "Whisk 2 tbsp white miso + 1 tbsp softened butter + 1 tsp mirin before broiling.",
+              "Broil 6–7 minutes on a foil-lined sheet pan; serve over jasmine rice."
+            ],
+            humanNote: "Watch closely after minute 5 so the miso glaze caramelizes without scorching."
+          },
+          {
+            id: "BV-09",
+            kind: "recipe",
+            title: "Spiced Chickpea & Spinach Coconut Stew",
+            creator: "Weeknight Kitchen",
+            status: "finished",
+            rating: 4,
+            prepOrPages: "30 min",
+            tags: ["weeknight", "vegan", "pantry"],
+            mood: "comforting",
+            highlights: [
+              "Bloom garlic, fresh ginger, and turmeric in olive oil before smashing half the chickpeas."
+            ],
+            humanNote: "Doubles effortlessly for Tuesday lunches; great with warm flatbread."
+          },
+          {
+            id: "BV-10",
+            kind: "recipe",
+            title: "15-Minute Sesame Chili Crisp Noodles",
+            creator: "Weeknight Kitchen",
+            status: "queued",
+            rating: 0,
+            prepOrPages: "15 min",
+            tags: ["weeknight", "noodles", "spicy"],
+            mood: "quick",
+            highlights: [
+              "Loosen 2 tbsp tahini with 3 tbsp hot noodle water before tossing with soy sauce and chili crisp."
+            ],
+            humanNote: "Try with cucumber ribbons and a jammy 7-minute egg."
+          }
+        ],
+        guardrails: [
+          {
+            id: "GR-01",
+            area: "Weeknight Cooking",
+            rule: "Weeknight dinners must take 35 minutes or less with minimal cleanup (one pan or one pot preferred).",
+            why: "Keeps Monday–Thursday cooking relaxing after work."
+          },
+          {
+            id: "GR-02",
+            area: "Reading Taste",
+            rule: "Favor character-driven speculative fiction, optimistic sci-fi, and well-paced non-fiction under 450 pages.",
+            why: "Matches evening reading energy without multi-month doorstoppers."
+          },
+          {
+            id: "GR-03",
+            area: "Dietary & Pantry",
+            rule: "Lean Mediterranean and East Asian pantry staples (miso, chickpeas, ginger, citrus); avoid deep-frying on weekdays.",
+            why: "Keeps grocery shopping simple and repeatable."
+          }
+        ]
+      };
+
+      const UI_PRESETS = [
+        { name: "Heirloom Plum & Cream", accentColor: "#7c2d52", goldColor: "#d99b26", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Navy Study", accentColor: "#1e3a5f", goldColor: "#d99b26", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Forest Pantry", accentColor: "#2d5a43", goldColor: "#c88a24", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Terracotta Linen", accentColor: "#a8442a", goldColor: "#d99b26", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Midnight Library", accentColor: "#d4719c", goldColor: "#ebb244", surfaceTint: "warm", defaultMode: "dark" },
+        { name: "Obsidian Espresso", accentColor: "#c98b49", goldColor: "#ebb244", surfaceTint: "obsidian", defaultMode: "dark" }
+      ];
+
+      const SPINE_PALETTE = {
+        dreamy: "#5c3d6e",
+        uplifting: "#2b4f78",
+        inspiring: "#8c4a27",
+        bittersweet: "#7c2d52",
+        calm: "#2d5a43",
+        witty: "#6b385d",
+        cozy: "#9c4b2c",
+        savory: "#2b5b52",
+        comforting: "#a66321",
+        quick: "#7c2d52"
+      };
+
+      const state = {
+        data: null,
+        isDemo: false,
+        hasDraft: false,
+        fileHandle: null,
+        dirty: false,
+        tab: "shelf",
+        density: "comfortable",
+        kindFilter: "all",
+        statusFilter: "all",
+        shelfSearch: "",
+        hlKind: "all",
+        hlSearch: "",
+        discoverPicks: new Set(),
+        discoverMode: "next-reads",
+        selected: new Set(),
+        notesEntryId: null,
+        aiOpen: false,
+        settingsOpen: false,
+        promptMode: "next-reads",
+        includeGuardrails: true,
+        extraNote: "",
+        parsedPaste: null,
+        tourOpen: false,
+        tourIdx: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+      function esc(v) {
+        return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2300);
+      }
+      async function copyText(text, okMsg) {
+        try { await navigator.clipboard.writeText(text); toast(okMsg || "Copied"); }
+        catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          toast(okMsg || "Copied");
+        }
+      }
+
+      function stripEnvelope(raw) {
+        return String(raw || "").trim()
+          .replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/, "")
+          .replace(/^\s*window\.STATUS_TRACKER_DATA\s*=\s*/, "")
+          .replace(/;\s*$/, "");
+      }
+      function extractJsonFromReply(rawText) {
+        const src = String(rawText || "").trim();
+        if (!src) return null;
+        const blocks = [...src.matchAll(/```(?:json|js|javascript)?\s*([\s\S]*?)```/gi)].map((m) => m[1]);
+        for (const c of blocks.concat([src])) {
+          try { const p = JSON.parse(stripEnvelope(c)); if (p && typeof p === "object" && !Array.isArray(p)) return p; } catch {}
+        }
+        const f = src.indexOf("{"), l = src.lastIndexOf("}");
+        if (f >= 0 && l > f) {
+          try { const p = JSON.parse(src.slice(f, l + 1)); if (p && typeof p === "object" && !Array.isArray(p)) return p; } catch {}
+        }
+        return null;
+      }
+
+      function nextEntryId(arr) {
+        let max = 0;
+        for (const x of arr || []) {
+          const m = /^BV-(\d+)$/i.exec(String(x.id || ""));
+          if (m) max = Math.max(max, Number(m[1]));
+        }
+        return `BV-${String(max + 1).padStart(2, "0")}`;
+      }
+
+      function mergeById(existingArr, patchArr) {
+        const list = (existingArr || []).map((x) => Object.assign({}, x));
+        const idxById = new Map(list.map((x, i) => [x.id, i]));
+        let added = 0, updated = 0;
+        for (const inc of patchArr || []) {
+          if (!inc || typeof inc !== "object") continue;
+          if (inc.id && idxById.has(inc.id)) {
+            const idx = idxById.get(inc.id);
+            const merged = Object.assign({}, list[idx], inc);
+            if (!Array.isArray(inc.tags) && Array.isArray(list[idx].tags)) merged.tags = list[idx].tags.slice();
+            if (!Array.isArray(inc.highlights) && Array.isArray(list[idx].highlights)) merged.highlights = list[idx].highlights.slice();
+            list[idx] = merged;
+            updated++;
+          } else {
+            const fresh = Object.assign({
+              id: inc.id || nextEntryId(list),
+              kind: inc.kind === "recipe" ? "recipe" : "book",
+              title: inc.title || "Untitled",
+              creator: inc.creator || "",
+              status: ["finished", "reading", "queued", "favorite"].includes(inc.status) ? inc.status : "queued",
+              rating: typeof inc.rating === "number" ? Math.max(0, Math.min(5, Math.round(inc.rating))) : 0,
+              prepOrPages: inc.prepOrPages || "",
+              tags: Array.isArray(inc.tags) ? inc.tags : [],
+              mood: inc.mood || "",
+              highlights: Array.isArray(inc.highlights) ? inc.highlights : [],
+              humanNote: inc.humanNote || ""
+            }, inc);
+            list.push(fresh);
+            if (fresh.id) idxById.set(fresh.id, list.length - 1);
+            added++;
+          }
+        }
+        return { list, added, updated };
+      }
+
+      function mergeIncomingPatch(currentData, incoming) {
+        const cur = JSON.parse(JSON.stringify(currentData || {}));
+        const isFull = Boolean(incoming.schemaVersion || (incoming.project && Array.isArray(incoming.entries)));
+        let added = 0, updated = 0;
+        if (isFull) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          const next = JSON.parse(JSON.stringify(incoming));
+          next.project = next.project || {};
+          if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
+          next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+          return { nextData: next, summary: `Full replacement (${(next.entries || []).length} entries)` };
+        }
+        if (incoming.project) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          cur.project = Object.assign({}, cur.project || {}, incoming.project);
+          if (!incoming.project.ui && Object.keys(prevUi).length) cur.project.ui = prevUi;
+        }
+        for (const key of ["entries", "guardrails"]) {
+          if (Array.isArray(incoming[key])) {
+            const res = mergeById(cur[key], incoming[key]);
+            cur[key] = res.list;
+            added += res.added;
+            updated += res.updated;
+          }
+        }
+        cur.project = cur.project || {};
+        cur.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        return { nextData: cur, summary: `+${added} added, ${updated} updated` };
+      }
+
+      function saveBrowserDraft() {
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), data: state.data }));
+          state.hasDraft = true;
+          $("draft-pill").style.display = "inline-flex";
+        } catch {}
+      }
+      function clearBrowserDraft() {
+        try { localStorage.removeItem(DRAFT_KEY); } catch {}
+        state.hasDraft = false;
+        $("draft-pill").style.display = "none";
+      }
+      function serializeSlateJs(data) {
+        return `(window.__AGENT_SLATES__ ||= {})[${JSON.stringify(SLATE_ID)}] = ${JSON.stringify(data, null, 2)};\n`;
+      }
+      function markDirty(on) {
+        state.dirty = !!on;
+        if ($("dirty-dot")) $("dirty-dot").classList.toggle("on", state.dirty);
+        if (on) saveBrowserDraft();
+      }
+
+      async function saveSlateJs() {
+        state.data.project = state.data.project || {};
+        state.data.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        const content = serializeSlateJs(state.data);
+        const fileName = `${SLATE_ID}.js`;
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          try {
+            const w = await state.fileHandle.createWritable();
+            await w.write(content);
+            await w.close();
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${state.fileHandle.name || fileName}`);
+            return;
+          } catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        if (typeof window.showSaveFilePicker === "function") {
+          try {
+            const h = await window.showSaveFilePicker({
+              suggestedName: fileName,
+              types: [{ description: "Agent Slate Data (.js)", accept: { "application/javascript": [".js"] } }]
+            });
+            const w = await h.createWritable();
+            await w.write(content);
+            await w.close();
+            state.fileHandle = h;
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${h.name || fileName}`);
+            return;
+          } catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        const blob = new Blob([content], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+        markDirty(false);
+        toast(`Downloaded ${fileName}`);
+      }
+
+      async function openSlateFile() {
+        if (typeof window.showOpenFilePicker === "function") {
+          try {
+            const [h] = await window.showOpenFilePicker({
+              types: [{ description: "Slate Data (.js / .json)", accept: { "application/javascript": [".js"], "application/json": [".json"] } }],
+              multiple: false
+            });
+            const f = await h.getFile();
+            loadFileText(await f.text(), f.name, /\.js$/i.test(f.name) ? h : null);
+            return;
+          } catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        $("file-import").click();
+      }
+      function loadFileText(text, fileName, handle) {
+        try {
+          state.data = JSON.parse(stripEnvelope(text));
+          state.isDemo = false;
+          state.fileHandle = handle || null;
+          markDirty(false);
+          clearBrowserDraft();
+          renderAll();
+          toast(handle ? `Connected ${fileName}` : `Loaded ${fileName}`);
+        } catch (err) {
+          toast("Invalid file: " + err.message);
+        }
+      }
+
+      function loadInitialData() {
+        const live = (window.__AGENT_SLATES__ || {})[SLATE_ID];
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch {}
+        if (live && typeof live === "object") {
+          const diskTime = Date.parse((live.project && live.project.updatedAt) || 0) || 0;
+          if (draft && draft.data && draft.savedAt > diskTime) {
+            state.data = draft.data; state.isDemo = false; state.hasDraft = true;
+          } else {
+            state.data = live; state.isDemo = false; if (draft) clearBrowserDraft();
+          }
+        } else if (draft && draft.data) {
+          state.data = draft.data; state.isDemo = true; state.hasDraft = true;
+        } else {
+          state.data = JSON.parse(JSON.stringify(DEMO_DATA));
+          state.isDemo = true;
+          state.hasDraft = false;
+        }
+        $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
+      }
+
+      function hexToRgb(hex) {
+        const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || "").trim());
+        return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
+      }
+      function updateFavicon(bg) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${bg || "#7c2d52"}"/><path d="M18 16h28v32l-14-8-14 8V16z" fill="#fffdf9" stroke="#d99b26" stroke-width="2.5"/></svg>`;
+        let link = document.querySelector("link[rel='icon']");
+        if (!link) { link = document.createElement("link"); link.rel = "icon"; document.head.appendChild(link); }
+        link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+      function mergedUi() {
+        const wsUi = (window.__AGENT_SLATES__ && window.__AGENT_SLATES__.workspace && window.__AGENT_SLATES__.workspace.ui) || {};
+        const proj = (state.data && state.data.project) || {};
+        return Object.assign({}, wsUi, proj.ui || {});
+      }
+      function applyBranding(overrideMode) {
+        const proj = (state.data && state.data.project) || {};
+        const ui = mergedUi();
+        const root = document.documentElement;
+        let savedMode = null;
+        try { savedMode = localStorage.getItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        const mode = overrideMode || savedMode || ui.defaultMode || "light";
+        const isDark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.toggle("dark", isDark);
+        root.setAttribute("data-tint", ["warm", "neutral", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "warm");
+        if (!state._densityTouched && (ui.density === "compact" || ui.density === "comfortable")) state.density = ui.density;
+        root.setAttribute("data-density", state.density);
+
+        const accent = ui.accentColor || "#7c2d52";
+        const rgb = hexToRgb(accent);
+        if (rgb) {
+          root.style.setProperty("--accent", accent);
+          root.style.setProperty("--accent-soft", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.17 : 0.1})`);
+          root.style.setProperty("--accent-border", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.36 : 0.28})`);
+        } else {
+          root.style.removeProperty("--accent");
+          root.style.removeProperty("--accent-soft");
+          root.style.removeProperty("--accent-border");
+        }
+
+        const gold = ui.goldColor || "#d99b26";
+        const grgb = hexToRgb(gold);
+        if (grgb) {
+          root.style.setProperty("--gold", gold);
+          root.style.setProperty("--gold-soft", `rgba(${grgb[0]},${grgb[1]},${grgb[2]},${isDark ? 0.17 : 0.14})`);
+          root.style.setProperty("--gold-border", `rgba(${grgb[0]},${grgb[1]},${grgb[2]},${isDark ? 0.38 : 0.36})`);
+        } else {
+          root.style.removeProperty("--gold");
+          root.style.removeProperty("--gold-soft");
+          root.style.removeProperty("--gold-border");
+        }
+
+        $("hdr-title").textContent = ui.title || "Literary Shelf & Recipe Box";
+        $("hdr-ver").textContent = `v${MANIFEST.version}`;
+        $("hdr-mode-pill").innerHTML = state.isDemo
+          ? '<span class="dot dot-amber"></span> Sample Preview'
+          : '<span class="dot dot-green"></span> Connected';
+        document.title = ui.browserTabTitle || `${ui.title || proj.name || "Literary Shelf & Recipe Box"} · Book Vault`;
+        updateFavicon(ui.faviconColor || accent);
+      }
+
+      function spineColorFor(entry) {
+        if (entry.mood && SPINE_PALETTE[entry.mood.toLowerCase()]) return SPINE_PALETTE[entry.mood.toLowerCase()];
+        return entry.kind === "recipe" ? "#9c4b2c" : "#1e3a5f";
+      }
+
+      function statusLabel(st) {
+        if (st === "favorite") return "5★ Favorite";
+        if (st === "reading") return "Reading";
+        if (st === "finished") return "Finished";
+        return "Queued";
+      }
+      function statusPillClass(st) {
+        if (st === "favorite") return "pill-gold";
+        if (st === "finished") return "pill-green";
+        if (st === "reading") return "pill-amber";
+        return "";
+      }
+
+      function computeStats() {
+        const entries = (state.data && state.data.entries) || [];
+        const books = entries.filter((e) => e.kind === "book");
+        const recipes = entries.filter((e) => e.kind === "recipe");
+        const finishedBooks = books.filter((e) => e.status === "finished" || e.status === "favorite");
+        const finishedRecipes = recipes.filter((e) => e.status === "finished" || e.status === "favorite");
+        const fiveStar = entries.filter((e) => Number(e.rating) === 5);
+        const queued = entries.filter((e) => e.status === "queued");
+        const totalHighlights = entries.reduce((sum, e) => sum + ((e.highlights && e.highlights.length) || 0), 0);
+        const tagCounts = new Map();
+        const moodCounts = new Map();
+        for (const e of entries) {
+          for (const t of e.tags || []) tagCounts.set(t, (tagCounts.get(t) || 0) + 1);
+          if (e.mood) moodCounts.set(e.mood, (moodCounts.get(e.mood) || 0) + 1);
+        }
+        const goal = Math.max(1, Number((state.data.project && state.data.project.annualBookGoal) || 24));
+        const goalPct = Math.min(100, Math.round((finishedBooks.length / goal) * 100));
+        return { entries, books, recipes, finishedBooks, finishedRecipes, fiveStar, queued, totalHighlights, tagCounts, moodCounts, goal, goalPct };
+      }
+
+      function renderCounts() {
+        const st = computeStats();
+        $("cnt-entries").textContent = String(st.entries.length);
+        $("cnt-highlights").textContent = String(st.totalHighlights);
+        document.querySelectorAll(".nav-pill[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+      }
+
+      function setTab(tab) {
+        if (!VALID_TABS.includes(tab)) tab = "shelf";
+        state.tab = tab;
+        renderCounts();
+        renderMain();
+      }
+
+      function filteredShelfEntries() {
+        const entries = (state.data && state.data.entries) || [];
+        const q = state.shelfSearch.trim().toLowerCase();
+        return entries.filter((e) => {
+          if (state.kindFilter !== "all" && e.kind !== state.kindFilter) return false;
+          if (state.statusFilter !== "all" && e.status !== state.statusFilter) return false;
+          if (q) {
+            const hay = [e.title, e.creator, e.mood, e.prepOrPages, (e.tags || []).join(" "), e.humanNote].join(" ").toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderCardStars(entry) {
+        const r = Number(entry.rating) || 0;
+        return [1, 2, 3, 4, 5].map((n) => `
+          <button type="button" class="star-pick ${r >= n ? "on" : ""}" data-rate-entry="${esc(entry.id)}" data-star="${n}" aria-label="Rate ${n} star${n > 1 ? "s" : ""}" title="Rate ${n} star${n > 1 ? "s" : ""}">★</button>
+        `).join("");
+      }
+
+      function renderMain() {
+        const host = $("main-host");
+        const st = computeStats();
+
+        if (state.tab === "shelf") {
+          const visible = filteredShelfEntries();
+          host.innerHTML = `
+            <section class="goal-banner" aria-label="Reading goal and library summary">
+              <div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                  <h2 class="goal-title">Annual Goal Progress</h2>
+                  <span class="pill pill-accent">${st.finishedBooks.length} of ${st.goal} books · ${st.goalPct}%</span>
+                </div>
+                <div class="goal-track"><div class="goal-fill" style="width:${st.goalPct}%;"></div></div>
+                <div style="font-size:12px;color:var(--muted);margin-top:6px;">
+                  ${st.books.length} books &amp; ${st.recipes.length} recipes on your shelf · Adjust goal in ⚙ Preferences
+                </div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-lbl">Finished</div>
+                <div class="stat-val" style="color:var(--accent);">${st.finishedBooks.length + st.finishedRecipes.length}</div>
+                <div class="stat-sub">${st.finishedBooks.length} books · ${st.finishedRecipes.length} recipes</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-lbl">5★ Favorites</div>
+                <div class="stat-val" style="color:var(--gold);">${st.fiveStar.length}</div>
+                <div class="stat-sub">All-time keepers</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-lbl">Queued</div>
+                <div class="stat-val">${st.queued.length}</div>
+                <div class="stat-sub">Next to read or cook</div>
+              </div>
+            </section>
+
+            <div class="shelf-controls">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div class="seg-group" role="group" aria-label="Filter by kind">
+                  ${[["all", "All"], ["book", "📖 Books"], ["recipe", "🍳 Recipes"]].map(([k, lbl]) => `
+                    <button type="button" class="seg-tab ${state.kindFilter === k ? "active" : ""}" data-kind-filter="${k}">${lbl}</button>
+                  `).join("")}
+                </div>
+                <div class="seg-group" role="group" aria-label="Filter by status">
+                  ${[["all", "All"], ["reading", "Reading"], ["favorite", "5★ Favorite"], ["finished", "Finished"], ["queued", "Queued"]].map(([s, lbl]) => `
+                    <button type="button" class="seg-tab ${state.statusFilter === s ? "active" : ""}" data-status-filter="${s}">${lbl}</button>
+                  `).join("")}
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end;min-width:240px;">
+                <input id="shelf-search" class="input" style="flex:1;max-width:290px;" value="${esc(state.shelfSearch)}" placeholder="Search titles, authors, moods, or tags…" />
+                <button type="button" class="btn btn-accent" id="btn-add-entry">+ Add Entry</button>
+              </div>
+            </div>
+
+            <div class="cover-grid" id="cover-grid">
+              ${visible.length ? visible.map((e) => {
+                const spine = spineColorFor(e);
+                const hlCount = (e.highlights && e.highlights.length) || 0;
+                const preview = e.humanNote || (hlCount ? `“${e.highlights[0]}”` : "");
+                return `
+                  <article class="cover-card" style="--spine:${esc(spine)};" data-card-id="${esc(e.id)}">
+                    <div class="cover-spine" aria-hidden="true"></div>
+                    <div class="cover-top">
+                      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <span class="pill">${e.kind === "recipe" ? "🍳 Recipe" : "📖 Book"}</span>
+                        ${e.prepOrPages ? `<span style="font-size:11.5px;color:var(--faint);">${esc(e.prepOrPages)}</span>` : ""}
+                      </div>
+                      <button type="button" class="pill pill-btn ${statusPillClass(e.status)}" data-cycle-status="${esc(e.id)}" title="Click to cycle status">${esc(statusLabel(e.status))}</button>
+                    </div>
+
+                    <div>
+                      <h3 class="cover-title" data-open-notes="${esc(e.id)}">${esc(e.title)}</h3>
+                      <div class="cover-creator">${esc(e.creator || "Unknown")}${e.mood ? ` · <em>${esc(e.mood)}</em>` : ""}</div>
+                    </div>
+
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                      <div class="card-stars" role="group" aria-label="Star rating for ${esc(e.title)}">
+                        ${renderCardStars(e)}
+                      </div>
+                      <span style="font-size:11.5px;color:var(--faint);">${e.rating ? `${e.rating}/5` : "Unrated"}</span>
+                    </div>
+
+                    ${preview ? `<p class="cover-note">${esc(preview)}</p>` : ""}
+
+                    <div class="chips-wrap">
+                      ${e.mood ? `<button type="button" class="tag-chip" data-filter-term="${esc(e.mood)}">${esc(e.mood)}</button>` : ""}
+                      ${(e.tags || []).slice(0, 3).map((t) => `<button type="button" class="tag-chip" data-filter-term="${esc(t)}">#${esc(t)}</button>`).join("")}
+                    </div>
+
+                    <div class="cover-footer">
+                      <span style="font-size:12px;color:var(--faint);">${hlCount ? `${hlCount} ${e.kind === "recipe" ? "tweak" : "quote"}${hlCount > 1 ? "s" : ""}` : "No notes yet"}</span>
+                      <button type="button" class="btn btn-sm" data-open-notes="${esc(e.id)}">Open Notes →</button>
+                    </div>
+                  </article>
+                `;
+              }).join("") : `
+                <div class="panel panel-pad" style="grid-column:1 / -1;text-align:center;padding:36px 20px;">
+                  <p style="margin:0 0 10px;color:var(--muted);">No books or recipes match your current filter.</p>
+                  <button type="button" class="btn btn-sm" id="btn-clear-filters">Show All Entries</button>
+                </div>
+              `}
+            </div>
+          `;
+
+          host.querySelectorAll("[data-kind-filter]").forEach((b) => {
+            b.onclick = () => { state.kindFilter = b.dataset.kindFilter; renderMain(); };
+          });
+          host.querySelectorAll("[data-status-filter]").forEach((b) => {
+            b.onclick = () => { state.statusFilter = b.dataset.statusFilter; renderMain(); };
+          });
+          $("shelf-search").oninput = (e) => {
+            state.shelfSearch = e.target.value;
+            const pos = e.target.selectionStart;
+            renderMain();
+            const inp = $("shelf-search");
+            if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+          };
+          if ($("btn-clear-filters")) {
+            $("btn-clear-filters").onclick = () => {
+              state.kindFilter = "all"; state.statusFilter = "all"; state.shelfSearch = ""; renderMain();
+            };
+          }
+          $("btn-add-entry").onclick = () => {
+            const kind = state.kindFilter === "recipe" ? "recipe" : "book";
+            const newId = nextEntryId(state.data.entries);
+            state.data.entries = state.data.entries || [];
+            state.data.entries.unshift({
+              id: newId,
+              kind,
+              title: kind === "recipe" ? "New Weeknight Recipe" : "New Book Title",
+              creator: kind === "recipe" ? "Weeknight Kitchen" : "Author Name",
+              status: "queued",
+              rating: 0,
+              prepOrPages: kind === "recipe" ? "25 min" : "300 pages",
+              tags: kind === "recipe" ? ["weeknight"] : ["to-read"],
+              mood: kind === "recipe" ? "cozy" : "calm",
+              highlights: [],
+              humanNote: ""
+            });
+            state.statusFilter = "all";
+            state.shelfSearch = "";
+            markDirty(true);
+            renderCounts();
+            renderMain();
+            openNotesModal(newId, true);
+          };
+        } else if (state.tab === "highlights") {
+          const q = state.hlSearch.trim().toLowerCase();
+          const items = [];
+          for (const e of st.entries) {
+            if (state.hlKind !== "all" && e.kind !== state.hlKind) continue;
+            for (const h of e.highlights || []) {
+              const hay = [h, e.title, e.creator, (e.tags || []).join(" "), e.mood].join(" ").toLowerCase();
+              if (q && !hay.includes(q)) continue;
+              items.push({ entry: e, text: h });
+            }
+          }
+          host.innerHTML = `
+            <div class="panel panel-pad" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+              <div>
+                <h2 style="margin:0;font-family:var(--font-serif);font-size:19px;">Quotes &amp; Kitchen Tweaks</h2>
+                <div style="font-size:12.5px;color:var(--muted);">Favorite passages and cooking reminders collected across your shelf.</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <div class="seg-group">
+                  ${[["all", "All"], ["book", "📖 Book Quotes"], ["recipe", "🍳 Cooking Tweaks"]].map(([k, lbl]) => `
+                    <button type="button" class="seg-tab ${state.hlKind === k ? "active" : ""}" data-hl-kind="${k}">${lbl}</button>
+                  `).join("")}
+                </div>
+                <input id="hl-search" class="input" style="min-width:220px;" value="${esc(state.hlSearch)}" placeholder="Filter quotes or tweaks…" />
+              </div>
+            </div>
+
+            <div class="quotes-wall" id="quotes-wall">
+              ${items.length ? items.map((it, idx) => `
+                <article class="quote-card" style="--spine:${esc(spineColorFor(it.entry))};">
+                  <div class="quote-mark" aria-hidden="true">“</div>
+                  <p class="quote-text">${esc(it.text)}</p>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px dashed var(--border);">
+                    <div style="min-width:0;">
+                      <div style="font-weight:650;font-size:12.5px;">${it.entry.kind === "recipe" ? "🍳" : "📖"} ${esc(it.entry.title)}</div>
+                      <div style="font-size:11.5px;color:var(--faint);">${esc(it.entry.creator || "")}</div>
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                      <button type="button" class="btn btn-sm" data-hl-open="${esc(it.entry.id)}">Notes</button>
+                      <button type="button" class="btn btn-sm btn-gold" data-hl-copy="${idx}">Copy Quote</button>
+                    </div>
+                  </div>
+                </article>
+              `).join("") : `
+                <div class="panel panel-pad" style="text-align:center;color:var(--muted);">
+                  No matching quotes or cooking tweaks yet. Open any card on <strong>Books &amp; Recipes</strong> to add one.
+                </div>
+              `}
+            </div>
+          `;
+          host.querySelectorAll("[data-hl-kind]").forEach((b) => {
+            b.onclick = () => { state.hlKind = b.dataset.hlKind; renderMain(); };
+          });
+          $("hl-search").oninput = (e) => {
+            state.hlSearch = e.target.value;
+            const pos = e.target.selectionStart;
+            renderMain();
+            const inp = $("hl-search");
+            if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+          };
+          host.querySelectorAll("[data-hl-copy]").forEach((b) => {
+            b.onclick = () => {
+              const it = items[Number(b.dataset.hlCopy)];
+              if (it) copyText(`"${it.text}" — ${it.entry.title}`, "Quote copied");
+            };
+          });
+          host.querySelectorAll("[data-hl-open]").forEach((b) => {
+            b.onclick = () => openNotesModal(b.dataset.hlOpen);
+          });
+        } else if (state.tab === "discover") {
+          const moods = [...st.moodCounts.keys()].sort();
+          const tags = [...st.tagCounts.keys()].sort();
+          const favorites = st.entries.filter((e) => e.status === "favorite" || Number(e.rating) >= 4);
+          const matchedEntries = favorites.filter((e) => {
+            if (!state.discoverPicks.size) return true;
+            return (e.mood && state.discoverPicks.has(e.mood)) || (e.tags || []).some((t) => state.discoverPicks.has(t));
+          });
+          const pickList = Array.from(state.discoverPicks);
+          const seedForPrompt = state.selected.size
+            ? st.entries.filter((e) => state.selected.has(e.id))
+            : matchedEntries.slice(0, 5);
+          const discoverPromptText = buildDiscoverPrompt(state.discoverMode, seedForPrompt, pickList);
+
+          host.innerHTML = `
+            <div class="discover-grid">
+              <div style="display:grid;gap:16px;">
+                <div class="panel panel-pad">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+                    <div>
+                      <h2 style="margin:0;font-family:var(--font-serif);font-size:19px;">Pick 2–3 Moods or Favorite Tags</h2>
+                      <p style="margin:4px 0 0;font-size:13px;color:var(--muted);">Tap tags you're craving tonight to tailor an instant ChatGPT or Claude recommendation prompt.</p>
+                    </div>
+                    ${pickList.length ? `<button type="button" class="btn btn-sm" id="btn-disc-clear">Clear (${pickList.length})</button>` : ""}
+                  </div>
+
+                  <div class="sect-lbl">Moods</div>
+                  <div class="chips-wrap" style="margin-bottom:14px;">
+                    ${moods.map((m) => `<button type="button" class="pill pill-btn ${state.discoverPicks.has(m) ? "pill-accent" : ""}" data-disc-pick="${esc(m)}">${esc(m)}</button>`).join("")}
+                  </div>
+
+                  <div class="sect-lbl">Favorite Tags</div>
+                  <div class="chips-wrap">
+                    ${tags.map((t) => `<button type="button" class="pill pill-btn ${state.discoverPicks.has(t) ? "pill-accent" : ""}" data-disc-pick="${esc(t)}">#${esc(t)}</button>`).join("")}
+                  </div>
+                </div>
+
+                <div class="panel panel-pad">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                    <strong style="font-family:var(--font-serif);font-size:16px;">Matching Seed Favorites (${matchedEntries.length})</strong>
+                    <span style="font-size:12px;color:var(--faint);">Optional: check specific titles</span>
+                  </div>
+                  <div style="display:grid;gap:8px;">
+                    ${matchedEntries.length ? matchedEntries.map((e) => `
+                      <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);cursor:pointer;">
+                        <span style="display:flex;align-items:center;gap:10px;min-width:0;">
+                          <input type="checkbox" class="chk entry-chk" data-id="${esc(e.id)}" ${state.selected.has(e.id) ? "checked" : ""} />
+                          <span>${e.kind === "recipe" ? "🍳" : "📖"} <strong>${esc(e.title)}</strong> <span style="color:var(--muted);">— ${esc(e.creator)}</span></span>
+                        </span>
+                        <span style="color:var(--gold);font-size:13px;flex-shrink:0;">${e.rating ? "★".repeat(e.rating) : ""}</span>
+                      </label>
+                    `).join("") : `<div style="font-size:13px;color:var(--faint);">No favorites match that exact tag mix — clear a tag or pick another mood.</div>`}
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel panel-pad" style="display:grid;gap:12px;position:sticky;top:82px;">
+                <div>
+                  <h3 style="margin:0;font-family:var(--font-serif);font-size:17px;">Instant Recommendation Prompt</h3>
+                  <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Switch between books and quick weeknight cooking, then copy into ChatGPT or Claude.</div>
+                </div>
+                <div class="seg-group" style="width:100%;">
+                  <button type="button" class="seg-tab ${state.discoverMode === "next-reads" ? "active" : ""}" data-disc-mode="next-reads" style="flex:1;">📚 Suggest next 5 reads</button>
+                  <button type="button" class="seg-tab ${state.discoverMode === "weeknight-recipes" ? "active" : ""}" data-disc-mode="weeknight-recipes" style="flex:1;">🍳 Weeknight recipes (&lt;25m)</button>
+                </div>
+                <textarea id="disc-prompt-box" class="prompt-area" style="min-height:240px;" readonly>${esc(discoverPromptText)}</textarea>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-accent" id="btn-disc-copy" style="flex:1;">Copy Prompt</button>
+                  <button type="button" class="btn" id="btn-disc-paste">📋 Paste AI Reply</button>
+                </div>
+              </div>
+            </div>
+          `;
+
+          host.querySelectorAll("[data-disc-pick]").forEach((b) => {
+            b.onclick = () => {
+              const k = b.dataset.discPick;
+              if (state.discoverPicks.has(k)) state.discoverPicks.delete(k);
+              else state.discoverPicks.add(k);
+              renderMain();
+            };
+          });
+          if ($("btn-disc-clear")) {
+            $("btn-disc-clear").onclick = () => { state.discoverPicks.clear(); renderMain(); };
+          }
+          host.querySelectorAll("[data-disc-mode]").forEach((b) => {
+            b.onclick = () => { state.discoverMode = b.dataset.discMode; renderMain(); };
+          });
+          $("btn-disc-copy").onclick = () => copyText($("disc-prompt-box").value, "Recommendation prompt copied");
+          $("btn-disc-paste").onclick = openPasteModal;
+        }
+      }
+
+      function buildDiscoverPrompt(mode, seeds, picks) {
+        const d = state.data;
+        const lines = [];
+        if (mode === "weeknight-recipes") {
+          lines.push(`# Weeknight Recipes Under 25 Minutes — ${d.project.name || "Recipe Box"}`, "");
+          lines.push("Suggest **5 fast weeknight recipes under 25 minutes** tailored to my favorite tags and pantry notes below.");
+          lines.push("End with ONE fenced `json` code block containing `{ \"entries\": [...] }` (`kind: \"recipe\"`, `status: \"queued\"`, `rating: 0`, new `BV-XX` ids) so I can click **Paste AI Reply**.");
+        } else {
+          lines.push(`# Suggest My Next 5 Reads — ${d.project.name || "Literary Shelf"}`, "");
+          lines.push("Recommend **5 books** tailored to the moods, tags, and favorites below, with 1–2 sentences on why each fits.");
+          lines.push("End with ONE fenced `json` code block containing `{ \"entries\": [...] }` (`kind: \"book\"`, `status: \"queued\"`, `rating: 0`, new `BV-XX` ids) so I can click **Paste AI Reply**.");
+        }
+        if (picks.length) lines.push("", `## Chosen Moods & Tags`, picks.join(", "));
+        lines.push("", "## Seed Favorites (JSON)", "```json", JSON.stringify({ entries: seeds }, null, 2), "```");
+        if ((d.guardrails || []).length) {
+          lines.push("", "## Taste & Dietary Preferences");
+          d.guardrails.forEach((g) => lines.push(`- **${g.area}:** ${g.rule}`));
+        }
+        return lines.join("\n");
+      }
+
+      function openNotesModal(entryId, focusTitle) {
+        const entries = (state.data && state.data.entries) || [];
+        const item = entries.find((e) => e.id === entryId);
+        if (!item) return;
+        state.notesEntryId = item.id;
+        renderNotesModal(focusTitle);
+        $("notes-modal").classList.add("open");
+      }
+      function closeNotesModal() {
+        $("notes-modal").classList.remove("open");
+        state.notesEntryId = null;
+      }
+
+      function renderNotesModal(focusTitle) {
+        const entries = (state.data && state.data.entries) || [];
+        const item = entries.find((e) => e.id === state.notesEntryId);
+        if (!item) { closeNotesModal(); return; }
+        const tags = Array.isArray(item.tags) ? item.tags : (item.tags = []);
+        const highlights = Array.isArray(item.highlights) ? item.highlights : (item.highlights = []);
+        const rating = Number(item.rating) || 0;
+
+        $("notes-modal-body").innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <select id="nm-kind" class="select">
+                <option value="book" ${item.kind === "book" ? "selected" : ""}>📖 Book</option>
+                <option value="recipe" ${item.kind === "recipe" ? "selected" : ""}>🍳 Recipe</option>
+              </select>
+              <select id="nm-status" class="select">
+                ${[["queued", "Queued"], ["reading", "Reading"], ["finished", "Finished"], ["favorite", "5★ Favorite"]].map(([s, lbl]) => `
+                  <option value="${s}" ${item.status === s ? "selected" : ""}>${lbl}</option>
+                `).join("")}
+              </select>
+            </div>
+            <button type="button" class="btn btn-sm" id="nm-close" aria-label="Close notes">✕</button>
+          </div>
+
+          <div style="display:grid;gap:8px;">
+            <input id="nm-title" class="input" style="font-family:var(--font-serif);font-size:20px;font-weight:700;width:100%;" value="${esc(item.title || "")}" placeholder="Title…" />
+            <div style="display:grid;grid-template-columns:1fr 120px 120px;gap:8px;">
+              <input id="nm-creator" class="input" value="${esc(item.creator || "")}" placeholder="${item.kind === "recipe" ? "Kitchen / Source…" : "Author…"}" />
+              <input id="nm-prep" class="input" value="${esc(item.prepOrPages || "")}" placeholder="${item.kind === "recipe" ? "25 min" : "300 pages"}" />
+              <input id="nm-mood" class="input" value="${esc(item.mood || "")}" placeholder="Mood…" />
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 12px;border-radius:11px;background:var(--surface-2);border:1px solid var(--border);">
+            <span style="font-size:12.5px;font-weight:600;color:var(--muted);">Your Star Rating</span>
+            <div class="star-bar">
+              ${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="star-btn ${rating >= n ? "on" : ""}" data-nm-rate="${n}">★</button>`).join("")}
+              ${rating > 0 ? `<button type="button" class="btn btn-sm" id="nm-clear-rate">Clear</button>` : ""}
+            </div>
+          </div>
+
+          <div>
+            <div class="sect-lbl">Tags</div>
+            <div class="chips-wrap" style="margin-bottom:8px;">
+              ${tags.length ? tags.map((t, idx) => `<span class="q-chip">#${esc(t)} <button type="button" data-nm-del-tag="${idx}" aria-label="Remove tag">×</button></span>`).join("") : `<span style="font-size:12px;color:var(--faint);">No tags yet.</span>`}
+            </div>
+            <div style="display:flex;gap:6px;">
+              <input id="nm-new-tag" class="input" style="flex:1;" placeholder="Add tag + Enter…" />
+              <button type="button" class="btn btn-sm" id="nm-add-tag">+ Tag</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="sect-lbl" id="notes-modal-title">${item.kind === "recipe" ? "Kitchen Tweaks & Notes" : "Saved Quotes & Highlights"} (${highlights.length})</div>
+            <div style="display:grid;gap:7px;margin-bottom:8px;">
+              ${highlights.length ? highlights.map((h, idx) => `
+                <div class="hl-item">
+                  <span style="font-family:var(--font-serif);font-style:italic;line-height:1.45;">“${esc(h)}”</span>
+                  <div style="display:flex;gap:5px;flex-shrink:0;">
+                    <button type="button" class="btn btn-sm" data-nm-copy-hl="${idx}">Copy</button>
+                    <button type="button" class="btn btn-sm" data-nm-del-hl="${idx}" title="Remove">×</button>
+                  </div>
+                </div>
+              `).join("") : `<div style="font-size:12.5px;color:var(--faint);">No quotes or cooking tweaks saved yet.</div>`}
+            </div>
+            <div style="display:flex;gap:6px;">
+              <input id="nm-new-hl" class="input" style="flex:1;" placeholder="${item.kind === "recipe" ? "Add a seasoning tweak or timing tip…" : "Add a favorite quote or reading note…"}" />
+              <button type="button" class="btn btn-accent btn-sm" id="nm-add-hl">+ Save</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="sect-lbl">Personal Margin Note</div>
+            <textarea id="nm-human-note" class="textarea" style="width:100%;min-height:68px;" placeholder="Who recommended it, substitutions, or thoughts…">${esc(item.humanNote || "")}</textarea>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border);">
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-sm btn-danger" id="nm-delete">Remove Entry</button>
+              <button type="button" class="btn btn-sm" id="nm-ask-ai">✦ Ask AI About This</button>
+            </div>
+            <button type="button" class="btn btn-accent" id="nm-done">Done</button>
+          </div>
+        `;
+
+        $("nm-close").onclick = $("nm-done").onclick = closeNotesModal;
+        $("nm-kind").onchange = (e) => { item.kind = e.target.value; markDirty(true); renderMain(); renderNotesModal(); };
+        $("nm-status").onchange = (e) => { item.status = e.target.value; markDirty(true); renderCounts(); renderMain(); };
+        $("nm-title").oninput = (e) => { item.title = e.target.value; markDirty(true); renderMain(); };
+        $("nm-creator").oninput = (e) => { item.creator = e.target.value; markDirty(true); renderMain(); };
+        $("nm-prep").oninput = (e) => { item.prepOrPages = e.target.value; markDirty(true); renderMain(); };
+        $("nm-mood").oninput = (e) => { item.mood = e.target.value.trim(); markDirty(true); renderMain(); };
+        $("nm-human-note").oninput = (e) => { item.humanNote = e.target.value; markDirty(true); renderMain(); };
+
+        $("notes-modal-body").querySelectorAll("[data-nm-rate]").forEach((b) => {
+          b.onclick = () => {
+            item.rating = Number(b.dataset.nmRate);
+            markDirty(true);
+            renderCounts();
+            renderMain();
+            renderNotesModal();
+          };
+        });
+        if ($("nm-clear-rate")) {
+          $("nm-clear-rate").onclick = () => { item.rating = 0; markDirty(true); renderMain(); renderNotesModal(); };
+        }
+
+        const addTag = () => {
+          const val = $("nm-new-tag").value.trim().toLowerCase().replace(/\s+/g, "-");
+          if (!val) return;
+          if (!item.tags.includes(val)) item.tags.push(val);
+          markDirty(true);
+          renderMain();
+          renderNotesModal();
+        };
+        $("nm-add-tag").onclick = addTag;
+        $("nm-new-tag").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); addTag(); } };
+        $("notes-modal-body").querySelectorAll("[data-nm-del-tag]").forEach((b) => {
+          b.onclick = () => { item.tags.splice(Number(b.dataset.nmDelTag), 1); markDirty(true); renderMain(); renderNotesModal(); };
+        });
+
+        const addHl = () => {
+          const val = $("nm-new-hl").value.trim();
+          if (!val) return;
+          item.highlights.push(val);
+          markDirty(true);
+          renderCounts();
+          renderMain();
+          renderNotesModal();
+        };
+        $("nm-add-hl").onclick = addHl;
+        $("nm-new-hl").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); addHl(); } };
+        $("notes-modal-body").querySelectorAll("[data-nm-copy-hl]").forEach((b) => {
+          b.onclick = () => copyText(`"${item.highlights[Number(b.dataset.nmCopyHl)]}" — ${item.title}`, "Quote copied");
+        });
+        $("notes-modal-body").querySelectorAll("[data-nm-del-hl]").forEach((b) => {
+          b.onclick = () => { item.highlights.splice(Number(b.dataset.nmDelHl), 1); markDirty(true); renderCounts(); renderMain(); renderNotesModal(); };
+        });
+
+        $("nm-delete").onclick = () => {
+          const idx = entries.findIndex((x) => x.id === item.id);
+          if (idx >= 0) entries.splice(idx, 1);
+          state.selected.delete(item.id);
+          closeNotesModal();
+          markDirty(true);
+          renderAll();
+          toast("Entry removed");
+        };
+        $("nm-ask-ai").onclick = () => {
+          state.selected.clear();
+          state.selected.add(item.id);
+          state.promptMode = item.kind === "book" ? "book-club-qs" : "weeknight-recipes";
+          closeNotesModal();
+          openAiModal(true);
+        };
+
+        if (focusTitle) {
+          setTimeout(() => {
+            const t = $("nm-title");
+            if (t) { t.focus(); t.select(); }
+          }, 20);
+        }
+      }
+
+      /* Ask AI Modal */
+      function compilePrompt() {
+        const d = state.data;
+        const allEntries = d.entries || [];
+        const chosen = state.selected.size ? allEntries.filter((e) => state.selected.has(e.id)) : allEntries;
+        const lines = [];
+
+        if (state.promptMode === "chat-app") {
+          lines.push(`# ${d.project.name || "Literary Shelf & Recipe Box"} — ChatGPT / Claude Sync`, "");
+          lines.push("Review my reading & recipe shelf below and help me organize, update notes, or suggest what to enjoy next.");
+          lines.push("1. Reply in warm, concise plain English.");
+          lines.push("2. End your reply with ONE fenced `json` code block containing `{ \"entries\": [...] }` (preserving matching `id`s or adding new `BV-XX` ids with `status: \"queued\"`) so I can click **Paste AI Reply** in my browser app.");
+          if (state.extraNote.trim()) lines.push("", "## My Focus / Question", state.extraNote.trim());
+          lines.push("", "## Shelf Entries (JSON)", "```json", JSON.stringify({ entries: chosen }, null, 2), "```");
+        } else if (state.promptMode === "next-reads") {
+          lines.push(`# Suggest My Next 5 Books — ${d.project.name || "Literary Shelf"}`, "");
+          lines.push("Based on the favorites, ratings, moods, and highlights below, recommend **5 next reads** tailored to my taste (explain in 1–2 sentences why each fits).");
+          lines.push("End with ONE fenced `json` code block containing `{ \"entries\": [...] }` for the 5 recommended books (`kind: \"book\"`, `status: \"queued\"`, `rating: 0`, new `BV-XX` ids) so I can click **Paste AI Reply** to add them to my shelf.");
+          if (state.extraNote.trim()) lines.push("", "## Desired Mood / Constraints", state.extraNote.trim());
+          lines.push("", "## Seed Books & Ratings (JSON)", "```json", JSON.stringify({ entries: chosen }, null, 2), "```");
+        } else if (state.promptMode === "book-club-qs") {
+          lines.push(`# Book Club Discussion Questions — ${d.project.name || "Literary Shelf"}`, "");
+          lines.push("Generate 6–8 thoughtful, spoiler-tagged book club discussion questions and 2 pairing snack/drink ideas for the title(s) below.");
+          lines.push("Optionally end with ONE fenced `json` code block updating `humanNote` or `highlights` on matching `id`s if I should save the discussion prompts.");
+          if (state.extraNote.trim()) lines.push("", "## Group Context", state.extraNote.trim());
+          lines.push("", "## Selected Title(s) (JSON)", "```json", JSON.stringify({ entries: chosen }, null, 2), "```");
+        } else if (state.promptMode === "weeknight-recipes") {
+          lines.push(`# Suggest 5 Weeknight Recipes — ${d.project.name || "Recipe Box"}`, "");
+          lines.push("Based on my favorite recipes and dietary preferences below, propose **5 fast weeknight recipes** with prep time, key ingredients, and one pro cooking tip in `highlights`.");
+          lines.push("End with ONE fenced `json` code block containing `{ \"entries\": [...] }` (`kind: \"recipe\"`, `status: \"queued\"`, `rating: 0`, new `BV-XX` ids) so I can click **Paste AI Reply**.");
+          if (state.extraNote.trim()) lines.push("", "## Ingredients On Hand / Cravings", state.extraNote.trim());
+          lines.push("", "## Favorite Recipes (JSON)", "```json", JSON.stringify({ entries: chosen }, null, 2), "```");
+        } else {
+          lines.push("# Coding Agent Update — `book-vault.js`", "");
+          lines.push("Update `book-vault.js` with any requested books, recipes, highlights, or ratings below, preserving existing user entries, then run JSON validation.");
+          if (state.extraNote.trim()) lines.push("", "## Instructions", state.extraNote.trim());
+          lines.push("", "## Entries", ...chosen.map((e) => `- **${e.id} [${e.kind}]: ${e.title}** (${e.creator || "n/a"}, ${e.status}, ${e.rating}/5★)`));
+        }
+
+        if (state.includeGuardrails && (d.guardrails || []).length) {
+          lines.push("", "## Taste & Dietary Preferences");
+          d.guardrails.forEach((g) => lines.push(`- **${g.id} [${g.area}]:** ${g.rule}`));
+        }
+        return lines.join("\n");
+      }
+
+      function syncPromptOutput() {
+        const text = compilePrompt();
+        $("prompt-output").value = text;
+        const count = state.selected.size;
+        $("ai-scope-pill").textContent = count ? `${count} selected` : `All ${(state.data.entries || []).length} entries`;
+        $("btn-clear-sel").style.display = count ? "inline-flex" : "none";
+        $("prompt-stats").textContent = `${text.length.toLocaleString()} chars`;
+      }
+
+      function openAiModal(open) {
+        state.aiOpen = !!open;
+        $("ai-modal").classList.toggle("open", state.aiOpen);
+        if (state.aiOpen) {
+          $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x.dataset.mode === state.promptMode));
+          syncPromptOutput();
+        }
+      }
+
+      function openPasteModal() {
+        openAiModal(false);
+        $("paste-input").value = "";
+        state.parsedPaste = null;
+        $("paste-preview").textContent = "Waiting for reply…";
+        $("paste-preview").className = "pill";
+        $("btn-apply-paste").disabled = true;
+        $("paste-modal").classList.add("open");
+        setTimeout(() => $("paste-input").focus(), 20);
+      }
+
+      /* Preferences & Save Drawer */
+      function renderSettingsDrawer() {
+        const d = state.data;
+        const ui = mergedUi();
+        const guardrails = d.guardrails || (d.guardrails = []);
+
+        $("proj-goal").value = Number((d.project && d.project.annualBookGoal) || 24);
+        $("proj-owner").value = (d.project && d.project.ownerName) || "";
+        $("proj-name").value = (d.project && d.project.name) || "";
+
+        $("ui-title").value = ui.title || "Literary Shelf & Recipe Box";
+        $("ui-tint").value = ["warm", "neutral", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "warm";
+        $("ui-mode").value = ["light", "dark", "system"].includes(ui.defaultMode) ? ui.defaultMode : "light";
+        $("ui-density").value = ["comfortable", "compact"].includes(ui.density) ? ui.density : "comfortable";
+        $("ui-accent").value = /^#[0-9a-f]{6}$/i.test(ui.accentColor || "") ? ui.accentColor : "#7c2d52";
+        $("ui-gold").value = /^#[0-9a-f]{6}$/i.test(ui.goldColor || "") ? ui.goldColor : "#d99b26";
+
+        $("ui-presets").innerHTML = UI_PRESETS.map((p, idx) => `
+          <button type="button" class="btn btn-sm" data-ui-preset="${idx}">
+            <span style="width:10px;height:10px;border-radius:50%;background:${p.accentColor};display:inline-block;"></span>
+            ${esc(p.name)}
+          </button>
+        `).join("");
+
+        $("ui-json-preview").textContent = JSON.stringify({ ui: (d.project && d.project.ui) || {} }, null, 2);
+
+        $("prefs-list").innerHTML = guardrails.length ? guardrails.map((g, idx) => `
+          <div style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);display:grid;gap:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <input class="input" style="font-weight:600;flex:1;" data-gr-area="${idx}" value="${esc(g.area || "")}" placeholder="Category (e.g. Weeknight Cooking)…" />
+              <button type="button" class="btn btn-sm" data-del-gr="${idx}" style="padding:3px 8px;" title="Remove">×</button>
+            </div>
+            <input class="input" style="width:100%;" data-gr-rule="${idx}" value="${esc(g.rule || "")}" placeholder="Describe your preference…" />
+          </div>
+        `).join("") : `<div style="font-size:12.5px;color:var(--faint);">No preferences yet. Click + Add Preference to guide AI recommendations.</div>`;
+
+        $("prefs-list").querySelectorAll("[data-gr-area]").forEach((inp) => {
+          inp.oninput = (e) => { guardrails[Number(inp.dataset.grArea)].area = e.target.value; markDirty(true); };
+        });
+        $("prefs-list").querySelectorAll("[data-gr-rule]").forEach((inp) => {
+          inp.oninput = (e) => { guardrails[Number(inp.dataset.grRule)].rule = e.target.value; markDirty(true); };
+        });
+        $("prefs-list").querySelectorAll("[data-del-gr]").forEach((b) => {
+          b.onclick = () => { guardrails.splice(Number(b.dataset.delGr), 1); markDirty(true); renderSettingsDrawer(); };
+        });
+      }
+
+      function openSettings(open) {
+        state.settingsOpen = !!open;
+        $("settings-backdrop").classList.toggle("open", state.settingsOpen);
+        if (state.settingsOpen) renderSettingsDrawer();
+      }
+
+      function setUiKey(key, val, overrideMode) {
+        state.data.project = state.data.project || {};
+        state.data.project.ui = state.data.project.ui || {};
+        state.data.project.ui[key] = val;
+        if (key === "accentColor") state.data.project.ui.faviconColor = val;
+        markDirty(true);
+        applyBranding(overrideMode);
+        $("ui-json-preview").textContent = JSON.stringify({ ui: state.data.project.ui }, null, 2);
+      }
+
+      function buildInstallPrompt() {
+        return `Read \`book-vault.html\` (\`<script id="llm-install-instructions">\`) and follow \`## INSTALL\`: populate \`book-vault.js\` with my books, weeknight recipes, and taste preferences, validate JSON, and return a clickable \`file://\` link.`;
+      }
+
+      /* Quick Jump Palette */
+      function renderCmdResults(q) {
+        const d = state.data;
+        const term = String(q || "").trim().toLowerCase();
+        const items = [
+          { label: "Books & Recipes Shelf", kind: "tab", act: "shelf" },
+          { label: "Quotes & Cooking Tweaks", kind: "tab", act: "highlights" },
+          { label: "Find Next Mood Picker", kind: "tab", act: "discover" },
+          { label: "Ask AI (Recommendations & Book Club)", kind: "action", act: "ai" },
+          { label: "Paste AI Reply", kind: "action", act: "paste" },
+          { label: "Preferences, Themes & Save", kind: "action", act: "settings" },
+          { label: "Save book-vault.js", kind: "action", act: "save" },
+          { label: "Start 30s Guided Tour (?)", kind: "action", act: "tour" }
+        ];
+        (d.entries || []).forEach((e) => items.push({ label: `${e.kind === "recipe" ? "🍳" : "📖"} ${e.title} — ${e.creator || ""}`, kind: e.kind, id: e.id }));
+        const list = term ? items.filter((x) => x.label.toLowerCase().includes(term)) : items.slice(0, 10);
+        $("cmd-results").innerHTML = list.slice(0, 12).map((x) => `
+          <div class="cmd-item" data-cmd-kind="${esc(x.kind)}" data-cmd-id="${esc(x.id || "")}" data-cmd-act="${esc(x.act || "")}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.label)}</span>
+            <span class="pill">${esc(x.kind)}</span>
+          </div>
+        `).join("") || `<div style="padding:14px;color:var(--faint);">No matches</div>`;
+      }
+      function openCmd() {
+        renderCmdResults("");
+        $("cmd-modal").classList.add("open");
+        $("cmd-input").value = "";
+        setTimeout(() => $("cmd-input").focus(), 20);
+      }
+
+      function renderAll() {
+        $("demo-banner").classList.toggle("visible", state.isDemo);
+        applyBranding();
+        renderCounts();
+        renderMain();
+        if (state.settingsOpen) renderSettingsDrawer();
+        if (state.aiOpen) syncPromptOutput();
+      }
+
+      /* Delegated Canvas Interactions */
+      document.addEventListener("click", (e) => {
+        const nav = e.target.closest(".nav-pill[data-tab]");
+        if (nav) { setTab(nav.dataset.tab); return; }
+
+        const rateBtn = e.target.closest("[data-rate-entry]");
+        if (rateBtn) {
+          e.stopPropagation();
+          const id = rateBtn.getAttribute("data-rate-entry");
+          const star = Number(rateBtn.getAttribute("data-star"));
+          const entry = (state.data.entries || []).find((x) => x.id === id);
+          if (entry) {
+            entry.rating = entry.rating === star ? 0 : star;
+            if (entry.rating === 5 && entry.status === "queued") entry.status = "favorite";
+            markDirty(true);
+            renderCounts();
+            renderMain();
+            toast(entry.rating ? `Rated ${entry.title} ${entry.rating}★` : `Cleared rating for ${entry.title}`);
+          }
+          return;
+        }
+
+        const cycBtn = e.target.closest("[data-cycle-status]");
+        if (cycBtn) {
+          e.stopPropagation();
+          const id = cycBtn.getAttribute("data-cycle-status");
+          const entry = (state.data.entries || []).find((x) => x.id === id);
+          if (entry) {
+            const idx = STATUS_CYCLE.indexOf(entry.status);
+            entry.status = STATUS_CYCLE[(idx + 1) % STATUS_CYCLE.length];
+            markDirty(true);
+            renderCounts();
+            renderMain();
+            toast(`${entry.title} → ${statusLabel(entry.status)}`);
+          }
+          return;
+        }
+
+        const filterTag = e.target.closest("[data-filter-term]");
+        if (filterTag) {
+          e.stopPropagation();
+          state.shelfSearch = filterTag.getAttribute("data-filter-term");
+          renderMain();
+          return;
+        }
+
+        const openNotes = e.target.closest("[data-open-notes]");
+        if (openNotes) {
+          openNotesModal(openNotes.getAttribute("data-open-notes"));
+          return;
+        }
+
+        if (e.target.matches(".entry-chk")) {
+          const id = e.target.dataset.id;
+          if (e.target.checked) state.selected.add(id); else state.selected.delete(id);
+          if (state.tab === "discover") renderMain();
+          return;
+        }
+
+        const cmd = e.target.closest(".cmd-item");
+        if (cmd) {
+          $("cmd-modal").classList.remove("open");
+          const kind = cmd.dataset.cmdKind;
+          const act = cmd.dataset.cmdAct;
+          if (kind === "tab") setTab(act);
+          else if (kind === "action") {
+            if (act === "ai") openAiModal(true);
+            else if (act === "paste") openPasteModal();
+            else if (act === "settings") openSettings(true);
+            else if (act === "save") saveSlateJs();
+            else if (act === "tour") startTour();
+          } else if (kind === "book" || kind === "recipe") {
+            setTab("shelf");
+            openNotesModal(cmd.dataset.cmdId);
+          }
+        }
+      });
+
+      /* Header, Modals & Settings Event Wiring */
+      $("btn-ask-ai").onclick = () => openAiModal(true);
+      $("btn-close-ai").onclick = () => openAiModal(false);
+      $("ai-modal").onclick = (e) => { if (e.target === $("ai-modal")) openAiModal(false); };
+      $("prompt-modes").onclick = (e) => {
+        const b = e.target.closest("[data-mode]");
+        if (!b) return;
+        state.promptMode = b.dataset.mode;
+        $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x === b));
+        syncPromptOutput();
+      };
+      $("chk-include-guardrails").onchange = (e) => { state.includeGuardrails = e.target.checked; syncPromptOutput(); };
+      $("prompt-extra").oninput = (e) => { state.extraNote = e.target.value; syncPromptOutput(); };
+      $("btn-clear-sel").onclick = () => { state.selected.clear(); syncPromptOutput(); if (state.tab === "discover") renderMain(); };
+      $("btn-select-prompt").onclick = () => $("prompt-output").select();
+      $("btn-copy-prompt").onclick = () => copyText($("prompt-output").value, "Prompt copied");
+
+      $("btn-paste-reply").onclick = openPasteModal;
+      $("btn-close-paste").onclick = $("btn-cancel-paste").onclick = () => $("paste-modal").classList.remove("open");
+      $("paste-modal").onclick = (e) => { if (e.target === $("paste-modal")) $("paste-modal").classList.remove("open"); };
+      $("paste-input").oninput = (e) => {
+        const obj = extractJsonFromReply(e.target.value);
+        if (!obj) {
+          state.parsedPaste = null;
+          $("paste-preview").textContent = "No valid JSON object found yet…";
+          $("paste-preview").className = "pill pill-amber";
+          $("btn-apply-paste").disabled = true;
+          return;
+        }
+        const merged = mergeIncomingPatch(state.data, obj);
+        state.parsedPaste = merged;
+        $("paste-preview").textContent = `Ready · ${merged.summary}`;
+        $("paste-preview").className = "pill pill-green";
+        $("btn-apply-paste").disabled = false;
+      };
+      $("btn-apply-paste").onclick = () => {
+        if (!state.parsedPaste) return;
+        state.data = state.parsedPaste.nextData;
+        markDirty(true);
+        $("paste-modal").classList.remove("open");
+        renderAll();
+        toast(`Shelf updated (${state.parsedPaste.summary})`);
+      };
+
+      $("notes-modal").onclick = (e) => { if (e.target === $("notes-modal")) closeNotesModal(); };
+
+      $("btn-open-settings").onclick = () => openSettings(true);
+      $("btn-close-settings").onclick = () => openSettings(false);
+      $("settings-backdrop").onclick = (e) => { if (e.target === $("settings-backdrop")) openSettings(false); };
+
+      $("btn-save-js").onclick = saveSlateJs;
+      $("btn-open-file").onclick = openSlateFile;
+      $("file-import").onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => loadFileText(r.result, f.name, null);
+        r.readAsText(f);
+        e.target.value = "";
+      };
+      $("btn-export").onclick = () => {
+        const blob = new Blob([JSON.stringify(state.data, null, 2) + "\n"], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "book-vault.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      };
+      $("btn-theme").onclick = () => {
+        const dark = document.documentElement.classList.toggle("dark");
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, dark ? "dark" : "light"); } catch {}
+        applyBranding(dark ? "dark" : "light");
+        if (state.settingsOpen) renderSettingsDrawer();
+      };
+      $("btn-reload").onclick = () => {
+        const s = document.createElement("script");
+        s.src = `./book-vault.js?t=${Date.now()}`;
+        s.onload = () => { loadInitialData(); renderAll(); toast("Reloaded book-vault.js"); };
+        s.onerror = () => toast("No ./book-vault.js found (Sample Preview)");
+        document.body.appendChild(s);
+      };
+      $("btn-reset-draft").onclick = () => { clearBrowserDraft(); loadInitialData(); renderAll(); toast("Local draft cleared"); };
+      $("btn-copy-install").onclick = $("btn-drawer-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+
+      $("proj-goal").oninput = (e) => {
+        state.data.project = state.data.project || {};
+        state.data.project.annualBookGoal = Math.max(1, Number(e.target.value) || 1);
+        markDirty(true);
+        renderMain();
+      };
+      $("proj-owner").oninput = (e) => { state.data.project = state.data.project || {}; state.data.project.ownerName = e.target.value; markDirty(true); };
+      $("proj-name").oninput = (e) => { state.data.project = state.data.project || {}; state.data.project.name = e.target.value; markDirty(true); };
+
+      $("ui-title").oninput = (e) => setUiKey("title", e.target.value);
+      $("ui-tint").onchange = (e) => setUiKey("surfaceTint", e.target.value);
+      $("ui-mode").onchange = (e) => { try { localStorage.removeItem(`agent-slate-theme:${SLATE_ID}`); } catch {} setUiKey("defaultMode", e.target.value, e.target.value); };
+      $("ui-density").onchange = (e) => { state._densityTouched = false; setUiKey("density", e.target.value); };
+      $("ui-accent").oninput = (e) => setUiKey("accentColor", e.target.value);
+      $("ui-gold").oninput = (e) => setUiKey("goldColor", e.target.value);
+      $("btn-copy-ui-json").onclick = () => copyText($("ui-json-preview").textContent, "Theme JSON copied");
+      $("ui-presets").onclick = (e) => {
+        const b = e.target.closest("[data-ui-preset]");
+        if (!b) return;
+        const p = UI_PRESETS[Number(b.dataset.uiPreset)];
+        if (!p) return;
+        const cur = (state.data.project = state.data.project || {}).ui = state.data.project.ui || {};
+        Object.assign(cur, {
+          accentColor: p.accentColor,
+          goldColor: p.goldColor,
+          faviconColor: p.accentColor,
+          surfaceTint: p.surfaceTint,
+          defaultMode: p.defaultMode
+        });
+        try { localStorage.removeItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        markDirty(true);
+        applyBranding(p.defaultMode);
+        renderSettingsDrawer();
+        toast(`Applied ${p.name}`);
+      };
+
+      $("btn-add-pref").onclick = () => {
+        const guardrails = state.data.guardrails || (state.data.guardrails = []);
+        guardrails.push({
+          id: `GR-${String(guardrails.length + 1).padStart(2, "0")}`,
+          area: "New Preference",
+          rule: "Describe your reading taste or dietary note…",
+          why: ""
+        });
+        markDirty(true);
+        renderSettingsDrawer();
+      };
+
+      $("cmd-modal").onclick = (e) => { if (e.target === $("cmd-modal")) $("cmd-modal").classList.remove("open"); };
+      $("cmd-input").oninput = (e) => renderCmdResults(e.target.value);
+
+      /* Guided 6-Step Tour */
+      const TOUR_STEPS = [
+        {
+          title: "Welcome to Literary Shelf & Recipe Box",
+          body: "Your cozy, offline bookshelf and weeknight recipe organizer — ready to pair with ChatGPT, Claude Desktop, or coding agents.",
+          tip: "Press ? anytime to replay this 30-second tour.",
+          target: null,
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Visual Book Cover & Recipe Cards",
+          body: "Browse your shelf by cover spine color, reading status, and tags — or open any card's notes for quotes and kitchen tweaks.",
+          tip: "Click any status pill (Queued / Reading / Finished / 5★ Favorite) to cycle it.",
+          tab: "shelf",
+          target: "#cover-grid",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Rate Titles Directly on Any Card",
+          body: "Click 1–5 antique gold stars right on a book or recipe card to rate it immediately — every change saves locally in your browser.",
+          tip: "Click the same star again to clear a rating.",
+          tab: "shelf",
+          target: "[data-rate-entry]",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Pull-Quote & Cooking Tweak Scrapbook",
+          body: "Flip to Quotes & Tweaks to browse your saved literary passages and kitchen shortcuts in an editorial scrapbook wall.",
+          tip: "Use Copy Quote to grab any passage in one click.",
+          tab: "highlights",
+          target: "#quotes-wall",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Ask AI for Next Picks & Club Questions",
+          body: "Open Ask AI to generate tailored ChatGPT or Claude prompts for your next 5 books, fast weeknight dinners, or book club questions — then paste the reply back in.",
+          tip: "Everything works 100% offline with zero terminal setup.",
+          target: "#btn-ask-ai",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Themes, Reading Goal & Save",
+          body: "Switch paper themes, adjust your annual book goal, edit taste preferences, and save directly to book-vault.js.",
+          tip: "Press Done or Esc to finish this tour.",
+          settings: true,
+          target: "#ui-presets",
+          ai: false
+        }
+      ];
+
+      function initTourBadge() {
+        let seen = false;
+        try { seen = localStorage.getItem(TOUR_KEY) === "1"; } catch {}
+        const dot = $("tour-dot");
+        if (dot) dot.classList.toggle("seen", seen);
+      }
+
+      function positionTourCard(rect, hasSpot) {
+        const card = $("tour-card");
+        const cw = card.offsetWidth || 355;
+        const ch = card.offsetHeight || 195;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let top, left;
+        if (hasSpot) {
+          const pad = 12;
+          const below = vh - (rect.bottom + pad);
+          const above = rect.top - pad;
+          top = below >= ch || below >= above ? rect.bottom + pad : rect.top - ch - pad;
+          left = rect.left;
+        } else {
+          top = Math.round((vh - ch) / 2);
+          left = Math.round((vw - cw) / 2);
+        }
+        top = Math.max(12, Math.min(vh - ch - 12, top));
+        left = Math.max(12, Math.min(vw - cw - 12, left));
+        card.style.top = `${top}px`;
+        card.style.left = `${left}px`;
+      }
+
+      function renderTourStep() {
+        if (!state.tourOpen) return;
+        const step = TOUR_STEPS[state.tourIdx] || TOUR_STEPS[0];
+        closeNotesModal();
+        $("paste-modal").classList.remove("open");
+        $("cmd-modal").classList.remove("open");
+        if (step.tab && state.tab !== step.tab) setTab(step.tab);
+        openSettings(!!step.settings);
+        openAiModal(!!step.ai);
+
+        const targetEl = step.target ? document.querySelector(step.target) : null;
+        if (targetEl && typeof targetEl.scrollIntoView === "function") {
+          targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+        const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+        const hasSpot = !!(rect && rect.width > 0 && rect.height > 0);
+
+        const backdrop = $("tour-backdrop");
+        const spot = $("tour-spotlight");
+        const card = $("tour-card");
+        backdrop.classList.add("open");
+        backdrop.classList.toggle("has-spot", hasSpot);
+
+        if (hasSpot) {
+          const pad = 5;
+          spot.style.top = `${Math.max(2, rect.top - pad)}px`;
+          spot.style.left = `${Math.max(2, rect.left - pad)}px`;
+          spot.style.width = `${rect.width + pad * 2}px`;
+          spot.style.height = `${rect.height + pad * 2}px`;
+          spot.classList.add("open");
+        } else {
+          spot.classList.remove("open");
+        }
+
+        $("tour-step-lbl").textContent = `Step ${state.tourIdx + 1} of ${TOUR_STEPS.length}`;
+        $("tour-title").textContent = step.title;
+        $("tour-body").textContent = step.body;
+        $("tour-tip").textContent = step.tip || "";
+        $("tour-tip").style.display = step.tip ? "block" : "none";
+        $("tour-dots").innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-pip ${i === state.tourIdx ? "active" : ""}"></span>`).join("");
+        $("tour-prev").disabled = state.tourIdx === 0;
+        $("tour-next").textContent = state.tourIdx === TOUR_STEPS.length - 1 ? "Done" : "Next";
+
+        card.classList.add("open");
+        positionTourCard(rect, hasSpot);
+      }
+
+      function startTour() {
+        $("cmd-modal").classList.remove("open");
+        $("paste-modal").classList.remove("open");
+        closeNotesModal();
+        state.tourOpen = true;
+        state.tourIdx = 0;
+        renderTourStep();
+      }
+
+      function endTour(markSeen) {
+        state.tourOpen = false;
+        $("tour-backdrop").classList.remove("open", "has-spot");
+        $("tour-spotlight").classList.remove("open");
+        $("tour-card").classList.remove("open");
+        openSettings(false);
+        openAiModal(false);
+        if (markSeen) {
+          try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+          initTourBadge();
+        }
+      }
+
+      $("btn-start-tour").onclick = startTour;
+      $("btn-banner-tour").onclick = startTour;
+      $("tour-close").onclick = () => endTour(true);
+      $("tour-skip").onclick = () => endTour(true);
+      $("tour-backdrop").onclick = () => endTour(true);
+      $("tour-prev").onclick = () => { if (state.tourIdx > 0) { state.tourIdx -= 1; renderTourStep(); } };
+      $("tour-next").onclick = () => {
+        if (state.tourIdx < TOUR_STEPS.length - 1) { state.tourIdx += 1; renderTourStep(); }
+        else { endTour(true); toast("Tour complete — press ? anytime to replay"); }
+      };
+      window.addEventListener("resize", () => { if (state.tourOpen) renderTourStep(); });
+
+      document.addEventListener("keydown", (e) => {
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        const inField = /INPUT|TEXTAREA|SELECT/.test(activeTag);
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          endTour(false);
+          openCmd();
+          return;
+        }
+        if (state.tourOpen) {
+          if (e.key === "Escape") { e.preventDefault(); endTour(true); return; }
+          if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("tour-next").click(); return; }
+          if (e.key === "ArrowLeft") { e.preventDefault(); $("tour-prev").click(); return; }
+        }
+        if (e.key === "/" && !inField) { e.preventDefault(); openCmd(); }
+        else if (e.key === "?" && !inField) { e.preventDefault(); startTour(); }
+        else if (e.key === "Escape") {
+          $("cmd-modal").classList.remove("open");
+          $("paste-modal").classList.remove("open");
+          closeNotesModal();
+          openAiModal(false);
+          openSettings(false);
+        }
+      });
+
+      loadInitialData();
+      initTourBadge();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

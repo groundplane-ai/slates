@@ -1,0 +1,167 @@
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <div class="sb-brand">
+          <div class="sb-logo" id="hdr-mark">CC</div>
+          <div style="min-width:0;">
+            <div class="sb-title" id="hdr-title">Cost Comparison</div>
+            <div class="sb-ver" id="hdr-ver">demo · v1.0.0</div>
+          </div>
+        </div>
+
+        <button class="cmd-btn" id="btn-open-cmd" type="button">
+          <span>Quick Jump…</span>
+          <span class="kbd">⌘K /</span>
+        </button>
+
+        <div class="sb-group-lbl">Analysis</div>
+        <button class="nav-btn active" data-tab="overview"><span>Overview</span></button>
+        <button class="nav-btn" data-tab="breakdown"><span>Cost Breakdown</span><span class="nav-count" id="cnt-options">0</span></button>
+        <button class="nav-btn" data-tab="scenarios"><span>Scenarios</span><span class="nav-count" id="cnt-scenarios">0</span></button>
+        <button class="nav-btn" data-tab="schema"><span>Assumptions &amp; Schema</span><span class="nav-count" id="cnt-assumptions">0</span></button>
+      </div>
+
+      <div class="sb-footer">
+        <button class="sb-util sb-util-accent" id="btn-stress-test"><span>✦ Stress-Test Model</span></button>
+        <button class="sb-util" id="btn-paste-reply"><span>📋 Paste AI Reply</span></button>
+        <button class="sb-util" id="btn-save-js" title="Save cost-compare.js directly">
+          <span>💾 Save cost-compare.js</span>
+          <span class="dirty-dot" id="dirty-dot"></span>
+        </button>
+        <button class="sb-util" id="btn-reload"><span>↻ Reload data</span></button>
+        <button class="sb-util" id="btn-open-file"><span>↑ Open / Load .js</span></button>
+        <input type="file" id="file-import" accept=".json,.js" style="display:none;" />
+        <button class="sb-util" id="btn-export"><span>↓ Export JSON</span></button>
+        <button class="sb-util" id="btn-theme"><span>◐ Toggle Theme</span></button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <h1 id="view-title">Overview</h1>
+          <span class="topbar-sub" id="hdr-sub">Loading…</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="pill pill-mono" id="draft-pill" style="display:none;">Draft saved <button type="button" id="btn-reset-draft" style="border:0;background:transparent;color:var(--accent);cursor:pointer;font-size:11px;padding:0 0 0 4px;">Reset</button></span>
+          <span class="pill pill-mono" id="hdr-mode-pill">Demo</span>
+          <button class="btn btn-sm" id="btn-start-tour" type="button" title="Interactive 30-second tour (Shortcut: ?)">? Tour <span class="tour-dot" id="tour-dot"></span></button>
+          <button class="btn btn-accent btn-sm" id="btn-toggle-studio">Prompt Studio (<span id="studio-count">0</span>)</button>
+        </div>
+      </header>
+
+      <div class="demo-banner" id="demo-banner">
+        <div>
+          <strong>Demo Preview</strong> — Generic Cloud TCO example. Drop <code>cost-compare.html</code> into your project to model your own pricing, usage growth, and options.
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button class="btn btn-sm" id="btn-banner-tour" type="button">Take 30s Tour</button>
+          <button class="btn btn-accent btn-sm" id="btn-copy-install">Copy Install Prompt</button>
+        </div>
+      </div>
+
+      <main class="content" id="main-host"></main>
+    </div>
+  </div>
+
+  <div class="floating-bar" id="selection-bar">
+    <span style="font-size:12.5px;font-weight:600;" id="sel-summary">0 queued</span>
+    <button type="button" class="btn btn-sm" style="background:transparent;color:#d1d5db;border-color:rgba(255,255,255,0.22);" id="btn-clear-sel">Clear</button>
+    <button type="button" class="btn btn-sm btn-accent" id="btn-open-studio-bar">Open Prompt Studio →</button>
+  </div>
+
+  <!-- Collapsible Right-Hand Agent Prompt Studio Drawer -->
+  <div class="studio-backdrop" id="studio-backdrop">
+    <aside class="studio-drawer" role="dialog" aria-modal="true" aria-label="Agent Prompt Studio">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+        <div>
+          <strong style="font-size:14.5px;">Agent Prompt Studio</strong>
+          <div style="font-size:11.5px;color:var(--faint);" id="prompt-stats">Ready</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm" id="btn-studio-paste">📋 Paste Reply</button>
+          <button class="btn btn-sm" id="btn-close-studio">✕</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12px;font-weight:600;color:var(--muted);">Selected options</span>
+        <button class="btn btn-sm" id="btn-drawer-clear">Clear</button>
+      </div>
+      <div class="chips-wrap" id="sel-chips"></div>
+
+      <div>
+        <div style="font-size:11.5px;font-weight:650;color:var(--muted);margin-bottom:5px;">Prompt Action</div>
+        <div class="mode-grid" id="prompt-modes">
+          <button class="seg-tab active" data-mode="stress-test">✦ Stress-Test</button>
+          <button class="seg-tab" data-mode="add-option">+ Add Option</button>
+          <button class="seg-tab" data-mode="update-assumptions">✎ Update Assumptions</button>
+          <button class="seg-tab" data-mode="single">Single Agent Re-Check</button>
+          <button class="seg-tab" data-mode="chat-app" style="grid-column:span 2;">💬 Chat App (ChatGPT / Claude Desktop)</button>
+        </div>
+      </div>
+
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;">
+        <input type="checkbox" class="chk" id="chk-include-assumptions" checked /> Include verified assumptions &amp; numbers
+      </label>
+
+      <input id="prompt-extra" class="input" placeholder="Optional constraints (e.g., model 2x traffic spike or multi-region)…"/>
+      <textarea id="prompt-output" class="prompt-area" spellcheck="false"></textarea>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" id="btn-select-prompt">Select All</button>
+        <button class="btn btn-accent" style="flex:1;justify-content:center;" id="btn-copy-prompt">Copy Prompt</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Paste AI Reply Modal -->
+  <div class="modal-backdrop" id="paste-modal" role="dialog" aria-modal="true">
+    <div class="cmd-modal" style="padding:16px 18px;display:grid;gap:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <strong style="font-size:15px;">Paste AI Reply (ChatGPT / Claude)</strong>
+          <div style="font-size:12px;color:var(--muted);">Paste the reply — extracts the fenced <code>json</code> block and merges matching option/scenario/assumption IDs.</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-paste">✕</button>
+      </div>
+      <textarea id="paste-input" class="textarea" style="width:100%;min-height:190px;font-family:var(--font-mono);font-size:12px;" placeholder="Paste ChatGPT or Claude's reply here…"></textarea>
+      <div id="paste-preview" class="pill" style="justify-self:start;">Waiting for JSON…</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" id="btn-cancel-paste">Cancel</button>
+        <button class="btn btn-accent" id="btn-apply-paste" disabled>Apply Update</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cmd+K Command Palette -->
+  <div class="modal-backdrop" id="cmd-modal" role="dialog" aria-modal="true">
+    <div class="cmd-modal">
+      <div style="padding:10px 14px;border-bottom:1px solid var(--border);">
+        <input id="cmd-input" class="input" style="width:100%;border:0;font-size:13.5px;" placeholder="Jump to option, scenario, assumption, or action (stress-test, paste, save, theme)…" />
+      </div>
+      <div id="cmd-results" style="max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Native Guided Help Tour -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 5</span>
+      <button class="btn btn-sm" id="tour-close" type="button" aria-label="Close tour" style="padding:2px 7px;">✕</button>
+    </div>
+    <div id="tour-title" style="font-size:14px;font-weight:700;color:var(--text);"></div>
+    <div id="tour-body" style="font-size:12.5px;color:var(--muted);line-height:1.45;"></div>
+    <div id="tour-tip" style="font-size:11.5px;color:var(--accent);font-family:var(--font-mono);background:var(--accent-soft);padding:5px 8px;border-radius:6px;"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" id="tour-skip" type="button">Skip</button>
+        <button class="btn btn-sm" id="tour-prev" type="button">Back</button>
+        <button class="btn btn-accent btn-sm" id="tour-next" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>

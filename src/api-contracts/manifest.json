@@ -1,0 +1,37 @@
+{
+  "specVersion": "1.0",
+  "id": "api-contracts",
+  "name": "API & Contract Diff Explorer",
+  "version": "3.1.0",
+  "schemaVersion": "1.0",
+  "description": "Interactive contract registry with Cytoscape.js blast-radius dependency graph (Breadthfirst, Concentric, Cose, Circle layouts + PNG export), schema diffs, OpenAPI/SDK drift, and breaking-change windows.",
+  "dataFile": "./api-contracts.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:api-contracts",
+  "vendor": [
+    {
+      "name": "cytoscape",
+      "version": "3.35.0",
+      "license": "MIT",
+      "global": "cytoscape",
+      "file": "cytoscape.min.js"
+    }
+  ],
+  "promptActions": [
+    "sync-contracts",
+    "breaking-check",
+    "update-sdks",
+    "single",
+    "chat-app"
+  ],
+  "tags": [
+    "api",
+    "openapi",
+    "contracts",
+    "cytoscape",
+    "webhooks",
+    "sdk"
+  ],
+  "author": "agent-slates",
+  "license": "MIT"
+}

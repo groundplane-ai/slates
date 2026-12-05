@@ -1,0 +1,38 @@
+{
+  "specVersion": "1.0",
+  "id": "eval-scorecard",
+  "name": "Eval & Experiment Scorecard",
+  "version": "3.1.0",
+  "schemaVersion": "1.0",
+  "description": "Interactive LLM eval & experiment scorecard powered by Chart.js (Pareto frontier scatter, grouped suite breakdown bars, capability radar), side-by-side diffs, failure clusters, and prompt compilation.",
+  "dataFile": "./eval-scorecard.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:eval-scorecard",
+  "vendor": [
+    {
+      "name": "chart.js",
+      "version": "4.6.2",
+      "license": "MIT",
+      "global": "Chart",
+      "file": "chart.umd.min.js"
+    }
+  ],
+  "promptActions": [
+    "analyze-failures",
+    "propose-fix",
+    "add-eval-cases",
+    "single",
+    "chat-app"
+  ],
+  "tags": [
+    "evals",
+    "ai",
+    "benchmarks",
+    "chartjs",
+    "charts",
+    "prompts",
+    "experiments"
+  ],
+  "author": "agent-slates",
+  "license": "MIT"
+}

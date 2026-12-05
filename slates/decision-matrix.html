@@ -1,0 +1,2561 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Decision Playground · Agent Slates</title>
+
+  <script type="application/json" id="agent-slate-manifest">
+{
+  "specVersion": "1.0",
+  "id": "decision-matrix",
+  "name": "Decision Playground",
+  "version": "2.0.0",
+  "schemaVersion": "1.0",
+  "description": "Interactive comparison playground with live priority sliders, real-time winner podium, research-gap tracking, and ChatGPT/Claude Desktop round-trip updates.",
+  "dataFile": "./decision-matrix.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:decision-matrix",
+  "promptActions": ["chat-app", "research-gaps", "challenge-winner", "single"],
+  "tags": ["comparison", "decisions", "chatgpt", "claude-desktop", "consumer"],
+  "author": "agent-slates",
+  "license": "MIT"
+}
+  </script>
+
+  <script type="text/markdown" id="llm-install-instructions">
+================================================================================
+  AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
+  SPEC VERSION: 1.0 | SLATE: decision-matrix (v2.0.0)
+================================================================================
+
+This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
+single-file HTML app with a colocated strict-JSON data file (`decision-matrix.js`)
+built for both **ChatGPT / Claude Desktop** and **coding agents**.
+
+--------------------------------------------------------------------------------
+## INSTALL
+--------------------------------------------------------------------------------
+If the user dropped `decision-matrix.html` into a directory and asked you to
+populate or install it:
+1. Inspect any existing comparison notes, requirements, or candidates in the
+   workspace (or ask/research what the user is comparing).
+2. Create `decision-matrix.js` beside `decision-matrix.html` using strict,
+   2-space pretty-printed JSON inside the envelope shown in `## SCHEMA`.
+3. Patch `AGENTS.md` (if in a repo) with the fenced block in `## AGENTS.MD BLOCK`.
+4. Run `## VALIDATE` and return a clickable `file://` link to `decision-matrix.html`.
+
+--------------------------------------------------------------------------------
+## UPGRADE
+--------------------------------------------------------------------------------
+If the user replaced `decision-matrix.html` with a newer version:
+1. Preserve ALL existing `criteria`, `options`, weights, scores, `guardrails`, and `humanNote`s.
+2. Add any missing `project.ui` or schema fields without deleting user data.
+3. Diff `AGENTS.md` against `## AGENTS.MD BLOCK`, run `## VALIDATE`, and summarize.
+
+--------------------------------------------------------------------------------
+## CHAT APP MODE
+--------------------------------------------------------------------------------
+If the user uploaded `decision-matrix.html` or `decision-matrix.json` into
+ChatGPT or Claude Desktop (no terminal access):
+1. Do NOT ask them to run shell commands or edit `AGENTS.md`.
+2. Answer their question concisely in plain English (citing tradeoffs/sources).
+3. End with ONE fenced ````json```` code block containing either `{ "options": [...] }`
+   (preserving matching `id`s) or `{ "criteria": [...], "options": [...] }` or the full
+   JSON payload so the user can click **Paste AI Reply** inside the browser app.
+
+--------------------------------------------------------------------------------
+## SCHEMA
+--------------------------------------------------------------------------------
+```js
+(window.__AGENT_SLATES__ ||= {})["decision-matrix"] = {
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "My Comparison",
+    "subtitle": "Weighted criteria matrix",
+    "ownerName": "Owner",
+    "workspaceRoot": "/path/to/workspace",
+    "updatedAt": "2026-12-01T00:00:00Z",
+    "updatedBy": "claude",
+    "ui": {
+      "title": "Decision Playground",
+      "badgeText": "DP",
+      "browserTabTitle": "My Comparison · Decision Playground",
+      "accentColor": "#4f46e5",
+      "surfaceTint": "neutral",
+      "defaultMode": "system",
+      "density": "comfortable",
+      "faviconColor": "#4f46e5"
+    }
+  },
+  "overview": {
+    "headline": "One-sentence takeaway of the leading choice and open research gaps.",
+    "summary": "What is being evaluated and what constraints matter most."
+  },
+  "criteria": [
+    {
+      "id": "CRIT-01",
+      "name": "Battery Life",
+      "weight": 8,
+      "description": "Real-world unplugged work hours."
+    }
+  ],
+  "options": [
+    {
+      "id": "OPT-01",
+      "name": "Candidate A",
+      "price": "$1,499",
+      "status": "shortlisted",
+      "summary": "Short positioning summary.",
+      "pros": ["Strong battery"],
+      "cons": ["Higher price"],
+      "links": ["https://example.com"],
+      "humanNote": "",
+      "scores": {
+        "CRIT-01": { "score": 9, "note": "16h video playback", "gap": false }
+      }
+    }
+  ],
+  "guardrails": [
+    {
+      "id": "GR-01",
+      "area": "Budget",
+      "rule": "Must stay under $2,200 total including tax.",
+      "why": "Hard personal spending cap."
+    }
+  ]
+};
+```
+
+Allowed enums:
+- `criteria[].weight`: integer `1`–`10`
+- `options[].status`: `"shortlisted"` | `"contender"` | `"eliminated"`
+- `options[].scores[criterionId].score`: integer `1`–`10` or `null` (when unverified/gap)
+- `project.ui.surfaceTint`: `"neutral"` | `"warm"` | `"cool"` | `"obsidian"`
+- `project.ui.defaultMode`: `"system"` | `"light"` | `"dark"`
+- `project.ui.density`: `"comfortable"` | `"compact"`
+
+--------------------------------------------------------------------------------
+## AGENTS.MD BLOCK
+--------------------------------------------------------------------------------
+<!-- agent-slate:decision-matrix:start -->
+- **Decision Playground** (`decision-matrix.html` / `decision-matrix.js`): On-demand weighted comparison matrix. Read `decision-matrix.js` when researching or updating candidate comparisons; keep criterion IDs and scores valid and run JSON validation. Full schema lives in `decision-matrix.html` (`#llm-install-instructions`).
+<!-- agent-slate:decision-matrix:end -->
+
+--------------------------------------------------------------------------------
+## VALIDATE
+--------------------------------------------------------------------------------
+Run from the directory containing `decision-matrix.js`:
+
+```bash
+node -e 'const fs=require("fs"),r=fs.readFileSync("decision-matrix.js","utf8"); const d=JSON.parse(r.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/;\s*$/,"")); const crits=new Set((d.criteria||[]).map(c=>c.id)); for(const o of d.options||[]){ for(const cid of Object.keys(o.scores||{})) if(!crits.has(cid)) throw new Error(o.id+" unknown criterion "+cid); } console.log("decision-matrix.js valid ("+crits.size+" criteria, "+(d.options||[]).length+" options)");'
+```
+
+--------------------------------------------------------------------------------
+## UNINSTALL
+--------------------------------------------------------------------------------
+1. Remove the `<!-- agent-slate:decision-matrix:start --> ... <!-- agent-slate:decision-matrix:end -->` block from `AGENTS.md`.
+2. Confirm with the user before deleting or archiving `decision-matrix.js` and `decision-matrix.html`.
+================================================================================
+  </script>
+
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --hover: #e2e8f0;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --faint: #64748b;
+      --accent: #4f46e5;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --accent-border: rgba(79, 70, 229, 0.28);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.12);
+      --emerald-border: rgba(16, 185, 129, 0.36);
+      --emerald-glow: 0 12px 34px rgba(16, 185, 129, 0.16);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --amber-border: rgba(217, 119, 6, 0.35);
+      --red: #e11d48;
+      --red-soft: rgba(225, 29, 72, 0.1);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-card: 0 6px 22px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 22px 54px rgba(15, 23, 42, 0.2);
+      --radius-card: 16px;
+      --radius-md: 11px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html.dark {
+      --bg: #0f121a;
+      --surface: #161b26;
+      --surface-2: #1e2534;
+      --hover: #262f42;
+      --border: #262e40;
+      --border-strong: #37435c;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --faint: #64748b;
+      --accent: #818cf8;
+      --accent-soft: rgba(129, 140, 248, 0.15);
+      --accent-border: rgba(129, 140, 248, 0.36);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --emerald-border: rgba(16, 185, 129, 0.4);
+      --emerald-glow: 0 12px 38px rgba(16, 185, 129, 0.22);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.38);
+      --red: #fb7185;
+      --red-soft: rgba(251, 113, 133, 0.14);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.68);
+    }
+
+    html[data-tint="neutral"] {
+      --bg: #f8fafc; --surface: #ffffff; --surface-2: #f1f5f9; --hover: #e2e8f0; --border: #e2e8f0; --border-strong: #cbd5e1;
+    }
+    html.dark[data-tint="neutral"] {
+      --bg: #0f121a; --surface: #161b26; --surface-2: #1e2534; --hover: #262f42; --border: #262e40; --border-strong: #37435c;
+    }
+    html[data-tint="warm"] {
+      --bg: #faf9f5; --surface: #ffffff; --surface-2: #f3f1ea; --hover: #eae6dc; --border: #e4dfd2; --border-strong: #ccc4b2;
+    }
+    html.dark[data-tint="warm"] {
+      --bg: #151412; --surface: #1d1b18; --surface-2: #25221d; --hover: #2e2a24; --border: #332e27; --border-strong: #474036;
+    }
+    html[data-tint="cool"] {
+      --bg: #f2f6fb; --surface: #ffffff; --surface-2: #e9eff7; --hover: #dde6f2; --border: #d5e0ee; --border-strong: #b8c8df;
+    }
+    html.dark[data-tint="cool"] {
+      --bg: #0b111d; --surface: #121a2b; --surface-2: #19243b; --hover: #202e4b; --border: #253452; --border-strong: #374b73;
+    }
+    html[data-tint="obsidian"] {
+      --bg: #f4f5f7; --surface: #ffffff; --surface-2: #eceef2; --hover: #e2e5eb; --border: #d8dde6; --border-strong: #bcc4d2;
+    }
+    html.dark[data-tint="obsidian"] {
+      --bg: #080a0f; --surface: #10141e; --surface-2: #161c29; --hover: #1d2536; --border: #222a3c; --border-strong: #323e57;
+    }
+
+    html.density-compact body { font-size: 13px; }
+    html.density-compact .slider-card { padding: 10px 12px; }
+    html.density-compact th, html.density-compact td { padding: 9px 12px; }
+    html.density-compact .option-card { padding: 15px 16px; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+    code, pre { font-family: var(--font-mono); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Airy Top App Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--surface) 90%, var(--bg));
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 11px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(145deg, var(--accent), color-mix(in srgb, var(--accent) 72%, var(--emerald)));
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex: none;
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 26%, transparent);
+    }
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 380px;
+    }
+
+    .nav-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .nav-pill:hover { color: var(--text); }
+    .nav-pill.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 130ms ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { filter: brightness(1.08); background: var(--accent); border-color: var(--accent); }
+    .btn-soft {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .btn-soft:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+    }
+    .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+    .btn-icon { width: 35px; height: 35px; padding: 0; border-radius: 10px; position: relative; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .chip-emerald { background: var(--emerald-soft); border-color: var(--emerald-border); color: var(--emerald); }
+    .chip-accent { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+    .chip-amber { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+    .chip-red { background: var(--red-soft); border-color: rgba(225, 29, 72, 0.3); color: var(--red); }
+
+    .dirty-dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+      display: none;
+    }
+    .dirty-dot.on { display: block; }
+
+    .main-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 22px 64px;
+    }
+
+    .demo-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 11px 16px;
+      border-radius: 13px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .demo-banner.visible { display: flex; }
+
+    /* Winner Podium Banner */
+    .podium-banner {
+      position: relative;
+      border-radius: var(--radius-card);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--emerald) 10%, var(--surface)), var(--surface) 60%);
+      border: 1.5px solid var(--emerald-border);
+      box-shadow: var(--emerald-glow);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.35fr);
+      gap: 20px;
+      align-items: center;
+    }
+    .podium-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--emerald);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 750;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    .podium-name {
+      margin: 8px 0 4px;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+    .podium-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .podium-score-big {
+      font-size: 28px;
+      font-weight: 850;
+      color: var(--emerald);
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .rank-bars {
+      display: grid;
+      gap: 9px;
+    }
+    .rank-bar-row {
+      display: grid;
+      grid-template-columns: 28px minmax(110px, 1fr) minmax(90px, 1.2fr) 48px;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .rank-bar-num {
+      font-weight: 800;
+      color: var(--faint);
+      text-align: center;
+    }
+    .rank-bar-num.top1 { color: var(--emerald); }
+    .rank-bar-label {
+      font-weight: 650;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rank-track {
+      height: 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .rank-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+    }
+    .rank-fill.top1 {
+      background: linear-gradient(90deg, var(--emerald), #34d399);
+    }
+    .rank-bar-pct {
+      font-weight: 800;
+      text-align: right;
+      color: var(--text);
+    }
+
+    /* Priority Weight Sliders Strip */
+    .sliders-section {
+      margin-bottom: 18px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+    }
+    .section-hint {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+    .slider-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      gap: 7px;
+      transition: border-color 140ms ease;
+    }
+    .slider-card:hover { border-color: var(--accent-border); }
+    .slider-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .slider-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .slider-val {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .range-input {
+      width: 100%;
+      height: 6px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 2px 0;
+    }
+    .slider-desc {
+      font-size: 11.5px;
+      color: var(--faint);
+      line-height: 1.35;
+    }
+
+    /* Interactive Comparison Matrix Table */
+    .matrix-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .matrix-scroll { overflow-x: auto; }
+    table.matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table.matrix-table th {
+      text-align: left;
+      padding: 13px 15px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      min-width: 175px;
+    }
+    table.matrix-table th.col-winner {
+      background: color-mix(in srgb, var(--emerald) 10%, var(--surface-2));
+      border-bottom-color: var(--emerald-border);
+    }
+    table.matrix-table td {
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    table.matrix-table tr:last-child td { border-bottom: 0; }
+    table.matrix-table td.cell-winner {
+      background: color-mix(in srgb, var(--emerald) 4%, transparent);
+    }
+    table.matrix-table td.cell-gap {
+      background: color-mix(in srgb, var(--amber) 7%, transparent);
+    }
+
+    .score-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 58px;
+      padding: 4px 10px;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 110ms ease, filter 120ms ease;
+      user-select: none;
+    }
+    .score-chip:hover { transform: translateY(-1px); filter: brightness(0.97); }
+    .score-chip:active { transform: scale(0.97); }
+    .sc-hi { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-border); }
+    .sc-mid { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+    .sc-lo { background: var(--surface-2); color: var(--muted); border-color: var(--border-strong); }
+    .sc-gap {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1.5px dashed var(--amber-border);
+    }
+    .cell-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    /* Option Details Cards Grid */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .option-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+      display: grid;
+      gap: 13px;
+      align-content: start;
+    }
+    .option-card.is-winner {
+      border-color: var(--emerald-border);
+      box-shadow: var(--emerald-glow);
+    }
+    .pros-cons-grid {
+      display: grid;
+      gap: 5px;
+      font-size: 12.5px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+    }
+
+    /* Research Gaps Cards */
+    .gaps-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 16px 20px;
+      border-radius: var(--radius-card);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+    .gaps-grid {
+      display: grid;
+      gap: 12px;
+    }
+    .gap-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--amber);
+      border-radius: 14px;
+      padding: 15px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Modals & Settings Drawer */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .backdrop.open { display: flex; }
+    .backdrop-drawer {
+      justify-content: flex-end;
+      align-items: stretch;
+      padding: 0;
+    }
+    .modal-card {
+      width: min(640px, 100%);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+      padding: 20px 22px;
+      display: grid;
+      gap: 14px;
+    }
+    .settings-drawer {
+      width: min(440px, 100%);
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .drawer-section {
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 10px;
+    }
+    .drawer-title {
+      font-size: 12px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--faint);
+    }
+
+    .goal-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .ai-goal-card {
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: grid;
+      gap: 3px;
+      transition: all 120ms ease;
+    }
+    .ai-goal-card:hover { border-color: var(--accent-border); background: var(--hover); }
+    .ai-goal-card.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .ai-goal-title { font-size: 13px; font-weight: 700; }
+    .ai-goal-desc { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .preset-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preset-btn:hover { border-color: var(--accent-border); }
+    .preset-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex: none;
+    }
+    .customizer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .field-lbl {
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .input, .select, .textarea {
+      padding: 8px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); }
+    .chk { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+
+    .rule-item {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    /* Quick Jump Modal */
+    .cmd-modal {
+      width: min(560px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 15px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .cmd-item:last-child { border-bottom: 0; }
+    .cmd-item:hover { background: var(--hover); }
+
+    /* Guided Tour */
+    .tour-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); display: inline-block; flex-shrink: 0; }
+    .tour-dot.seen { display: none; }
+    .tour-backdrop { position: fixed; inset: 0; z-index: 89; display: none; background: rgba(15, 23, 42, 0.56); }
+    .tour-backdrop.open { display: block; }
+    .tour-backdrop.has-spot { background: transparent; }
+    .tour-spotlight {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      display: none;
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.56);
+      transition: top 160ms ease, left 160ms ease, width 160ms ease, height 160ms ease;
+    }
+    .tour-spotlight.open { display: block; }
+    .tour-card {
+      position: fixed;
+      z-index: 92;
+      display: none;
+      width: min(360px, calc(100vw - 24px));
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      padding: 16px 18px;
+    }
+    .tour-card.open { display: grid; gap: 9px; }
+    .tour-step-lbl { font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+    .tour-title { margin: 0; font-size: 15px; font-weight: 750; color: var(--text); }
+    .tour-dots { display: flex; align-items: center; gap: 5px; }
+    .tour-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+    .tour-pip.active { background: var(--accent); width: 14px; border-radius: 999px; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 95;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 140ms ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 860px) {
+      .podium-banner { grid-template-columns: 1fr; }
+      .goal-choice-grid { grid-template-columns: 1fr; }
+      .brand-sub { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" id="hdr-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18"/>
+            <path d="M5 7h14"/>
+            <path d="M3 14l2-7 2 7a2 2 0 0 1-4 0Z"/>
+            <path d="M17 14l2-7 2 7a2 2 0 0 1-4 0Z"/>
+            <path d="M8 21h8"/>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="brand-title-row">
+            <span class="brand-title" id="hdr-title">Decision Playground</span>
+            <span class="chip" id="hdr-mode-pill">Demo</span>
+            <span class="chip chip-amber" id="draft-pill" style="display:none;">Saved locally</span>
+          </div>
+          <div class="brand-sub" id="hdr-sub">Weighted interactive comparison</div>
+        </div>
+      </div>
+
+      <nav class="nav-pills" aria-label="Views">
+        <button type="button" class="nav-pill active" data-tab="compare">Compare</button>
+        <button type="button" class="nav-pill" data-tab="options">Option Details <span id="cnt-options" style="font-size:11.5px;color:var(--faint);">0</span></button>
+        <button type="button" class="nav-pill" data-tab="gaps">Research Gaps <span class="nav-badge" id="cnt-gaps" style="display:none;">0</span></button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-primary" id="btn-ask-ai">✦ Ask AI</button>
+        <button type="button" class="btn" id="btn-start-tour" title="Interactive 30-second tour (Shortcut: ?)">? Tour <span class="tour-dot" id="tour-dot"></span></button>
+        <button type="button" class="btn btn-icon" id="btn-open-settings" aria-label="Preferences and Save" title="Preferences, Rules & Save">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span class="dirty-dot" id="dirty-dot"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <div class="demo-banner" id="demo-banner">
+      <div>
+        <strong>Sample Comparison Loaded</strong> — Drag any priority slider to watch the #1 winner update live, click cells to score or flag <code>?</code> unknowns, or ask ChatGPT / Claude to research missing facts.
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+        <button type="button" class="btn btn-sm" id="btn-banner-tour">Take 30s Tour</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-copy-install">Copy Install Prompt</button>
+      </div>
+    </div>
+
+    <div id="main-host"></div>
+  </main>
+
+  <!-- Ask AI Modal -->
+  <div class="backdrop" id="ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <h2 id="ai-modal-title" style="margin:0;font-size:18px;letter-spacing:-0.02em;">✦ Ask AI to Help Decide</h2>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Pick a goal, copy the prompt into ChatGPT or Claude, then paste the reply back to update your comparison.</div>
+        </div>
+        <button type="button" class="btn btn-icon btn-ghost" id="btn-close-ai" aria-label="Close Ask AI">✕</button>
+      </div>
+
+      <div class="goal-choice-grid" id="prompt-modes">
+        <button type="button" class="ai-goal-card active" data-mode="research-gaps">
+          <div class="ai-goal-title">🔍 Fill missing ? research gaps with sources</div>
+          <div class="ai-goal-desc">Verify unconfirmed cells and add concise evidence notes</div>
+        </button>
+        <button type="button" class="ai-goal-card" data-mode="challenge-winner">
+          <div class="ai-goal-title">⚖️ Stress-test / challenge the #1 winner</div>
+          <div class="ai-goal-desc">See if #2 or #3 actually beats the current leader in real life</div>
+        </button>
+        <button type="button" class="ai-goal-card" data-mode="add-option">
+          <div class="ai-goal-title">➕ Add another option or criterion</div>
+          <div class="ai-goal-desc">Suggest and score a strong new contender or missing criterion</div>
+        </button>
+        <button type="button" class="ai-goal-card" data-mode="chat-app">
+          <div class="ai-goal-title">💬 General comparison check-in</div>
+          <div class="ai-goal-desc">Review your weighted rankings, trade-offs, and latest prices</div>
+        </button>
+      </div>
+
+      <div>
+        <div class="field-lbl">Optional note or question (e.g. "compare Linux battery life" or "add Asus Zenbook S14")</div>
+        <input id="prompt-extra" class="input" style="width:100%;" placeholder="Add any specific focus for ChatGPT or Claude…" />
+      </div>
+
+      <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;">
+        <input type="checkbox" class="chk" id="chk-include-guardrails" checked />
+        Include my Decision Rules &amp; budget limits
+      </label>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span class="field-lbl" style="margin:0;">Ready-to-paste prompt</span>
+          <span id="prompt-stats" style="font-size:11.5px;color:var(--faint);"></span>
+        </div>
+        <textarea id="prompt-output" class="textarea" readonly style="width:100%;min-height:150px;font-family:var(--font-mono);font-size:11.5px;"></textarea>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-soft" id="btn-paste-reply">📋 Paste AI Reply</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" id="btn-select-prompt">Select All</button>
+          <button type="button" class="btn btn-primary" id="btn-copy-prompt">Copy Prompt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paste AI Reply Modal -->
+  <div class="backdrop" id="paste-modal" role="dialog" aria-modal="true" aria-labelledby="paste-modal-title">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <h2 id="paste-modal-title" style="margin:0;font-size:18px;">📋 Paste AI Reply</h2>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Paste ChatGPT or Claude's reply—we'll automatically extract the JSON updates and merge options, criteria, and scores by ID.</div>
+        </div>
+        <button type="button" class="btn btn-icon btn-ghost" id="btn-close-paste" aria-label="Close paste modal">✕</button>
+      </div>
+
+      <textarea id="paste-input" class="textarea" style="width:100%;min-height:190px;font-family:var(--font-mono);font-size:12px;" placeholder="Paste the full AI reply or ```json ... ``` block here…"></textarea>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span id="paste-preview" class="chip">Waiting for JSON…</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" id="btn-cancel-paste">Cancel</button>
+          <button type="button" class="btn btn-primary" id="btn-apply-paste" disabled>Apply Updates</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preferences, Rules & Save Drawer -->
+  <div class="backdrop backdrop-drawer" id="settings-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="settings-drawer" id="settings-drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <h2 id="settings-title" style="margin:0;font-size:18px;letter-spacing:-0.02em;">Preferences &amp; Save</h2>
+          <div style="font-size:12.5px;color:var(--muted);">Themes, decision rules &amp; file backup</div>
+        </div>
+        <button type="button" class="btn btn-icon btn-ghost" id="btn-close-settings" aria-label="Close preferences">✕</button>
+      </div>
+
+      <div class="drawer-section" style="border-top:0;padding-top:0;">
+        <div class="drawer-title">Save &amp; File Backup</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn btn-primary" id="btn-save-js" style="grid-column:1 / -1;">💾 Save decision-matrix.js</button>
+          <button type="button" class="btn" id="btn-open-file">📂 Open / Load .js</button>
+          <button type="button" class="btn" id="btn-export">⬇ Export JSON</button>
+          <button type="button" class="btn" id="btn-theme">🌓 Toggle Light / Dark</button>
+          <button type="button" class="btn" id="btn-reset-draft">↺ Reset Draft</button>
+        </div>
+        <button type="button" class="btn btn-soft" id="btn-copy-install-drawer">🤖 Copy Coding Agent Install Prompt</button>
+        <input type="file" id="file-import" accept=".js,.json" style="display:none;" />
+      </div>
+
+      <div class="drawer-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="drawer-title">Decision Rules</div>
+          <span class="chip" id="rules-count">0 rules</span>
+        </div>
+        <div id="rules-list" style="display:grid;gap:7px;"></div>
+        <div style="display:grid;grid-template-columns:100px 1fr auto;gap:6px;">
+          <input id="new-rule-area" class="input" placeholder="Area" />
+          <input id="new-rule-text" class="input" placeholder="Add a must-have rule…" />
+          <button type="button" class="btn btn-soft btn-sm" id="btn-add-rule">Add</button>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-title">Look &amp; Theme Presets</div>
+        <div class="preset-grid" id="ui-presets"></div>
+        <div class="customizer-grid">
+          <div>
+            <div class="field-lbl">App Title</div>
+            <input id="ui-title" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div class="field-lbl">Surface Tint</div>
+            <select id="ui-tint" class="select" style="width:100%;">
+              <option value="neutral">Studio White / Neutral</option>
+              <option value="warm">Warm Paper</option>
+              <option value="cool">Cool Slate</option>
+              <option value="obsidian">Obsidian</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Accent Color</div>
+            <input id="ui-accent" type="color" class="input" style="width:100%;height:36px;padding:3px;" />
+          </div>
+          <div>
+            <div class="field-lbl">Color Mode</div>
+            <select id="ui-mode" class="select" style="width:100%;">
+              <option value="system">Match System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Spacing</div>
+            <select id="ui-density" class="select" style="width:100%;">
+              <option value="comfortable">Comfortable</option>
+              <option value="compact">Compact</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Badge Monogram</div>
+            <input id="ui-badge" class="input" maxlength="3" style="width:100%;" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Jump Modal (Cmd+K / /) -->
+  <div class="backdrop" id="cmd-modal" role="dialog" aria-modal="true" aria-label="Quick Jump">
+    <div class="cmd-modal">
+      <div style="padding:12px 16px;border-bottom:1px solid var(--border);">
+        <input id="cmd-input" class="input" style="width:100%;border:0;background:transparent;font-size:14px;padding:4px 0;" placeholder="Jump to an option, view, Ask AI, Paste Reply, or Tour…" />
+      </div>
+      <div id="cmd-results" style="max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Native 6-Step Guided Tour -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <button type="button" class="btn btn-sm btn-ghost" id="tour-close" aria-label="Close tour" style="padding:2px 8px;">✕</button>
+    </div>
+    <h3 class="tour-title" id="tour-title"></h3>
+    <div id="tour-body" style="font-size:13px;color:var(--muted);line-height:1.48;"></div>
+    <div id="tour-tip" style="font-size:11.5px;color:var(--accent);font-family:var(--font-mono);background:var(--accent-soft);padding:6px 9px;border-radius:8px;"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-sm" id="tour-skip">Skip</button>
+        <button type="button" class="btn btn-sm" id="tour-prev">Back</button>
+        <button type="button" class="btn btn-primary btn-sm" id="tour-next">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./workspace.js"></script>
+  <script src="./decision-matrix.js"></script>
+  <script>
+    (function () {
+      const MANIFEST = JSON.parse(document.getElementById("agent-slate-manifest").textContent);
+      const SLATE_ID = MANIFEST.id;
+      const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
+      const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
+      const VALID_TABS = ["compare", "options", "gaps"];
+
+      const DEMO_DATA = {
+        schemaVersion: "1.0",
+        project: {
+          name: "2026 Primary Laptop Comparison",
+          subtitle: "Portable dev & local AI machine under $2,400",
+          ownerName: "Owner",
+          workspaceRoot: "/path/to/comparisons",
+          updatedAt: "2026-12-01T10:30:00Z",
+          updatedBy: "demo",
+          ui: {
+            title: "Decision Playground",
+            badgeText: "DP",
+            browserTabTitle: "2026 Laptop Comparison · Decision Playground",
+            accentColor: "#4f46e5",
+            surfaceTint: "neutral",
+            defaultMode: "system",
+            density: "comfortable",
+            faviconColor: "#4f46e5"
+          }
+        },
+        overview: {
+          headline: "MacBook Pro 14\" M4 Pro leads on battery & unified RAM; 2 Linux/thermal gaps flagged for AI research.",
+          summary: "Drag any priority weight slider to reflect what matters most and watch the live winner podium re-rank every option."
+        },
+        criteria: [
+          { id: "CRIT-BAT", name: "Battery Life", weight: 9, description: "Real-world unplugged coding & browser hours." },
+          { id: "CRIT-AI", name: "Local AI & RAM", weight: 8, description: "Memory bandwidth & max RAM for local LLMs / Docker." },
+          { id: "CRIT-PORT", name: "Portability", weight: 7, description: "Weight, charger size, and lap comfort." },
+          { id: "CRIT-DISP", name: "Display & Keyboard", weight: 8, description: "Screen brightness, anti-glare, and typing feel." },
+          { id: "CRIT-REP", name: "Repair & Linux", weight: 5, description: "Upgradeable SSD/RAM and native Linux support." },
+          { id: "CRIT-VAL", name: "Price / Value", weight: 7, description: "Spec-per-dollar around $1,800–$2,300." }
+        ],
+        options: [
+          {
+            id: "OPT-MBP",
+            name: "MacBook Pro 14\" (M4 Pro, 48GB)",
+            price: "$2,399",
+            status: "shortlisted",
+            summary: "Highest unified memory bandwidth & 14+ hour battery in a compact 14-inch chassis.",
+            pros: ["48GB unified RAM runs 32B local models smoothly", "Silent under light dev loads", "Mini-LED 120Hz display"],
+            cons: ["Zero user-upgradeable RAM/SSD", "Hits top of $2,400 budget"],
+            links: ["https://www.apple.com/macbook-pro/"],
+            humanNote: "Check Apple Refurbished or education pricing.",
+            scores: {
+              "CRIT-BAT": { score: 10, note: "15–17h real coding battery", gap: false },
+              "CRIT-AI": { score: 9, note: "273 GB/s unified memory bandwidth", gap: false },
+              "CRIT-PORT": { score: 8, note: "1.6 kg / compact 14\"", gap: false },
+              "CRIT-DISP": { score: 10, note: "1600-nit XDR + great speakers", gap: false },
+              "CRIT-REP": { score: 2, note: "Soldered storage & macOS-first", gap: false },
+              "CRIT-VAL": { score: 6, note: "Priced at $2,399 ceiling", gap: false }
+            }
+          },
+          {
+            id: "OPT-FW",
+            name: "Framework Laptop 13 (Ryzen AI, 64GB)",
+            price: "$1,849",
+            status: "shortlisted",
+            summary: "Fully modular, repairable, Linux-certified ultrabook with socketed DDR5 up to 96GB.",
+            pros: ["Swap ports, battery, screen, and RAM anytime", "First-class Fedora/Ubuntu support", "Great value for 64GB RAM"],
+            cons: ["Battery life lags Apple Silicon", "Display brightness is average"],
+            links: ["https://frame.work/laptop13"],
+            humanNote: "",
+            scores: {
+              "CRIT-BAT": { score: 6, note: "~8–9h unplugged on Linux", gap: false },
+              "CRIT-AI": { score: 7, note: "64GB DDR5 capacity, slower GPU bandwidth", gap: false },
+              "CRIT-PORT": { score: 8, note: "1.3 kg thin 13\" chassis", gap: false },
+              "CRIT-DISP": { score: 7, note: "2.8K 120Hz matte panel", gap: false },
+              "CRIT-REP": { score: 10, note: "10/10 iFixit repairability + native Linux", gap: false },
+              "CRIT-VAL": { score: 9, note: "$1,849 with 64GB RAM", gap: false }
+            }
+          },
+          {
+            id: "OPT-X1",
+            name: "ThinkPad X1 Carbon Gen 13 (32GB)",
+            price: "$2,049",
+            status: "contender",
+            summary: "Featherweight 980g travel flagship with legendary keyboard and Ubuntu certification.",
+            pros: ["Under 1 kg weight", "Best-in-class keyboard", "Anti-glare OLED option"],
+            cons: ["32GB soldered RAM ceiling", "Thermal behavior under sustained compile needs verification"],
+            links: ["https://www.lenovo.com/thinkpad"],
+            humanNote: "",
+            scores: {
+              "CRIT-BAT": { score: null, note: "Need real-world Linux Lunar Lake battery benchmark", gap: true },
+              "CRIT-AI": { score: 5, note: "Capped at 32GB LPDDR5x", gap: false },
+              "CRIT-PORT": { score: 10, note: "980g ultra-light carbon chassis", gap: false },
+              "CRIT-DISP": { score: 9, note: "ThinkPad keyboard + 120Hz OLED", gap: false },
+              "CRIT-REP": { score: 7, note: "Official Ubuntu/Fedora support, replaceable SSD", gap: false },
+              "CRIT-VAL": { score: 7, note: "Frequent Lenovo coupon drops", gap: false }
+            }
+          },
+          {
+            id: "OPT-MBA",
+            name: "MacBook Air 15\" (M4, 32GB)",
+            price: "$1,699",
+            status: "contender",
+            summary: "Fanless, thin 15-inch daily driver with strong battery at $700 below the Pro.",
+            pros: ["Completely silent fanless design", "Large 15\" canvas for split panes", "Great battery & price"],
+            cons: ["Max 32GB RAM", "60Hz IPS display; throttles on long builds"],
+            links: ["https://www.apple.com/macbook-air/"],
+            humanNote: "",
+            scores: {
+              "CRIT-BAT": { score: 9, note: "14–15h unplugged", gap: false },
+              "CRIT-AI": { score: 6, note: "32GB RAM ceiling", gap: false },
+              "CRIT-PORT": { score: 7, note: "1.5 kg thin 15\" footprint", gap: false },
+              "CRIT-DISP": { score: 7, note: "60Hz 500-nit IPS", gap: false },
+              "CRIT-REP": { score: 2, note: "Non-upgradeable", gap: false },
+              "CRIT-VAL": { score: null, note: "Verify M4 32GB sustained Docker/thermal throttling under load", gap: true }
+            }
+          }
+        ],
+        guardrails: [
+          { id: "GR-01", area: "Budget", rule: "Total hardware cost (with >= 32GB RAM and 1TB SSD) must stay at or below $2,400.", why: "Keeps purchase within personal hardware budget." },
+          { id: "GR-02", area: "Longevity", rule: "Minimum 32GB RAM required so Docker + IDE + local coding models never swap.", why: "Machine will be primary dev laptop for 3+ years." }
+        ]
+      };
+
+      const UI_PRESETS = [
+        { name: "Studio Indigo", accentColor: "#4f46e5", surfaceTint: "neutral", defaultMode: "system" },
+        { name: "Emerald Mint", accentColor: "#059669", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Warm Editorial", accentColor: "#c25934", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Obsidian Studio", accentColor: "#6366f1", surfaceTint: "obsidian", defaultMode: "dark" }
+      ];
+
+      const STATUS_ORDER = ["shortlisted", "contender", "eliminated"];
+      const STATUS_LABELS = { shortlisted: "Shortlisted", contender: "Contender", eliminated: "Eliminated" };
+
+      const state = {
+        data: null,
+        isDemo: false,
+        hasDraft: false,
+        fileHandle: null,
+        dirty: false,
+        tab: "compare",
+        density: "comfortable",
+        aiOpen: false,
+        settingsOpen: false,
+        promptMode: "research-gaps",
+        includeGuardrails: true,
+        extraNote: "",
+        parsedPaste: null,
+        tourOpen: false,
+        tourIdx: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+      function esc(v) {
+        return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+      async function copyText(text, okMsg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          toast(okMsg || "Copied");
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          toast(okMsg || "Copied");
+        }
+      }
+
+      function stripEnvelope(raw) {
+        return String(raw || "").trim()
+          .replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/, "")
+          .replace(/^\s*window\.STATUS_TRACKER_DATA\s*=\s*/, "")
+          .replace(/;\s*$/, "");
+      }
+
+      function extractJsonFromReply(rawText) {
+        const src = String(rawText || "").trim();
+        if (!src) return null;
+        const blocks = [...src.matchAll(/```(?:json|js|javascript)?\s*([\s\S]*?)```/gi)].map((m) => m[1]);
+        for (const c of blocks.concat([src])) {
+          try {
+            const p = JSON.parse(stripEnvelope(c));
+            if (p && typeof p === "object" && !Array.isArray(p)) return p;
+          } catch {}
+        }
+        const f = src.indexOf("{"), l = src.lastIndexOf("}");
+        if (f >= 0 && l > f) {
+          try {
+            const p = JSON.parse(src.slice(f, l + 1));
+            if (p && typeof p === "object" && !Array.isArray(p)) return p;
+          } catch {}
+        }
+        return null;
+      }
+
+      function mergeById(existingArr, patchArr) {
+        const list = (existingArr || []).map((x) => Object.assign({}, x));
+        const idxById = new Map(list.map((x, i) => [x.id, i]));
+        let added = 0, updated = 0;
+        for (const inc of patchArr || []) {
+          if (!inc || typeof inc !== "object") continue;
+          if (inc.id && idxById.has(inc.id)) {
+            const idx = idxById.get(inc.id);
+            const mergedScores = (list[idx].scores || inc.scores) ? Object.assign({}, list[idx].scores || {}, inc.scores || {}) : undefined;
+            list[idx] = Object.assign({}, list[idx], inc);
+            if (mergedScores) list[idx].scores = mergedScores;
+            updated++;
+          } else {
+            list.push(inc);
+            if (inc.id) idxById.set(inc.id, list.length - 1);
+            added++;
+          }
+        }
+        return { list, added, updated };
+      }
+
+      function mergeIncomingPatch(currentData, incoming) {
+        const cur = JSON.parse(JSON.stringify(currentData || {}));
+        const isFull = Boolean(incoming.schemaVersion || (incoming.project && incoming.overview && Array.isArray(incoming.options) && Array.isArray(incoming.criteria)));
+        let added = 0, updated = 0;
+        if (isFull) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          const next = JSON.parse(JSON.stringify(incoming));
+          next.project = next.project || {};
+          if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
+          next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+          return { nextData: next, summary: `Full update (${(next.options || []).length} options)` };
+        }
+        if (incoming.project) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          cur.project = Object.assign({}, cur.project || {}, incoming.project);
+          if (!incoming.project.ui && Object.keys(prevUi).length) cur.project.ui = prevUi;
+        }
+        if (incoming.overview) cur.overview = Object.assign({}, cur.overview || {}, incoming.overview);
+        for (const key of ["criteria", "options", "guardrails"]) {
+          if (Array.isArray(incoming[key])) {
+            const res = mergeById(cur[key], incoming[key]);
+            cur[key] = res.list;
+            added += res.added;
+            updated += res.updated;
+          }
+        }
+        cur.project = cur.project || {};
+        cur.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        return { nextData: cur, summary: `+${added} added, ${updated} updated` };
+      }
+
+      function saveBrowserDraft() {
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), data: state.data }));
+          state.hasDraft = true;
+          $("draft-pill").style.display = "inline-flex";
+        } catch {}
+      }
+      function clearBrowserDraft() {
+        try { localStorage.removeItem(DRAFT_KEY); } catch {}
+        state.hasDraft = false;
+        $("draft-pill").style.display = "none";
+      }
+      function serializeSlateJs(data) {
+        return `(window.__AGENT_SLATES__ ||= {})[${JSON.stringify(SLATE_ID)}] = ${JSON.stringify(data, null, 2)};\n`;
+      }
+      function markDirty(on) {
+        state.dirty = !!on;
+        $("dirty-dot").classList.toggle("on", state.dirty);
+        if (on) saveBrowserDraft();
+      }
+
+      async function saveSlateJs() {
+        state.data.project = state.data.project || {};
+        state.data.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        const content = serializeSlateJs(state.data);
+        const fileName = `${SLATE_ID}.js`;
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          try {
+            const w = await state.fileHandle.createWritable();
+            await w.write(content);
+            await w.close();
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${state.fileHandle.name || fileName}`);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        if (typeof window.showSaveFilePicker === "function") {
+          try {
+            const h = await window.showSaveFilePicker({
+              suggestedName: fileName,
+              types: [{ description: "Agent Slate Data (.js)", accept: { "application/javascript": [".js"] } }]
+            });
+            const w = await h.createWritable();
+            await w.write(content);
+            await w.close();
+            state.fileHandle = h;
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${h.name || fileName}`);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        const blob = new Blob([content], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+        markDirty(false);
+        toast(`Downloaded ${fileName}`);
+      }
+
+      async function openSlateFile() {
+        if (typeof window.showOpenFilePicker === "function") {
+          try {
+            const [h] = await window.showOpenFilePicker({
+              types: [{ description: "Slate Data (.js / .json)", accept: { "application/javascript": [".js"], "application/json": [".json"] } }],
+              multiple: false
+            });
+            const f = await h.getFile();
+            loadFileText(await f.text(), f.name, /\.js$/i.test(f.name) ? h : null);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        $("file-import").click();
+      }
+      function loadFileText(text, fileName, handle) {
+        try {
+          state.data = JSON.parse(stripEnvelope(text));
+          state.isDemo = false;
+          state.fileHandle = handle || null;
+          markDirty(false);
+          clearBrowserDraft();
+          renderAll();
+          toast(handle ? `Connected ${fileName}` : `Loaded ${fileName}`);
+        } catch (err) {
+          toast("Invalid file: " + err.message);
+        }
+      }
+
+      function loadInitialData() {
+        const live = (window.__AGENT_SLATES__ || {})[SLATE_ID];
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch {}
+        if (live && typeof live === "object") {
+          const diskTime = Date.parse((live.project && live.project.updatedAt) || 0) || 0;
+          if (draft && draft.data && draft.savedAt > diskTime) {
+            state.data = draft.data;
+            state.isDemo = false;
+            state.hasDraft = true;
+          } else {
+            state.data = live;
+            state.isDemo = false;
+            if (draft) clearBrowserDraft();
+          }
+        } else if (draft && draft.data) {
+          state.data = draft.data;
+          state.isDemo = true;
+          state.hasDraft = true;
+        } else {
+          state.data = JSON.parse(JSON.stringify(DEMO_DATA));
+          state.isDemo = true;
+          state.hasDraft = false;
+        }
+        $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
+      }
+
+      function hexToRgb(hex) {
+        const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || "").trim());
+        return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
+      }
+      function updateFavicon(text, bg) {
+        const label = (text || "DP").slice(0, 3).toUpperCase();
+        const fs = label.length === 1 ? 34 : label.length === 2 ? 26 : 20;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${bg || "#4f46e5"}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-weight="900" font-size="${fs}">${esc(label)}</text></svg>`;
+        let link = document.querySelector("link[rel='icon']");
+        if (!link) { link = document.createElement("link"); link.rel = "icon"; document.head.appendChild(link); }
+        link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+      function mergedUi() {
+        const wsUi = (window.__AGENT_SLATES__ && window.__AGENT_SLATES__.workspace && window.__AGENT_SLATES__.workspace.ui) || {};
+        const proj = (state.data && state.data.project) || {};
+        return Object.assign({}, wsUi, proj.ui || {});
+      }
+      function applyBranding(overrideMode) {
+        const proj = (state.data && state.data.project) || {};
+        const ui = mergedUi();
+        const root = document.documentElement;
+        let savedMode = null;
+        try { savedMode = localStorage.getItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        const mode = overrideMode || savedMode || ui.defaultMode || "system";
+        const isDark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.toggle("dark", isDark);
+        root.setAttribute("data-tint", ["neutral", "warm", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "neutral");
+        const density = ui.density === "compact" ? "compact" : "comfortable";
+        state.density = density;
+        root.classList.toggle("density-compact", density === "compact");
+
+        const accent = ui.accentColor || ui.headerAccent || "#4f46e5";
+        const rgb = hexToRgb(accent);
+        if (rgb) {
+          root.style.setProperty("--accent", accent);
+          root.style.setProperty("--accent-soft", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.16 : 0.1})`);
+          root.style.setProperty("--accent-border", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.36 : 0.28})`);
+        }
+        const badge = (ui.badgeText || "DP").slice(0, 3).toUpperCase();
+        $("hdr-title").textContent = ui.title || proj.name || "Decision Playground";
+        $("hdr-sub").textContent = proj.subtitle || proj.name || MANIFEST.description;
+        $("hdr-mode-pill").textContent = state.isDemo ? "Demo Preview" : "Live Data";
+        $("hdr-mode-pill").className = state.isDemo ? "chip chip-accent" : "chip chip-emerald";
+        document.title = ui.browserTabTitle || `${ui.title || proj.name || "Decision Playground"}`;
+        updateFavicon(badge, ui.faviconColor || accent);
+      }
+
+      // Weighted Scoring Engine
+      function computeRankings() {
+        const d = state.data || {};
+        const crits = d.criteria || [];
+        return (d.options || []).map((opt) => {
+          let weighted = 0, maxWeighted = 0, scoredCount = 0, gapCount = 0;
+          for (const c of crits) {
+            const w = Number(c.weight) || 1;
+            const entry = (opt.scores || {})[c.id];
+            const val = entry && typeof entry.score === "number" ? entry.score : null;
+            if (val !== null && !(entry && entry.gap)) {
+              weighted += w * val;
+              maxWeighted += w * 10;
+              scoredCount++;
+            } else {
+              gapCount++;
+            }
+          }
+          const pct = maxWeighted > 0 ? Math.round((weighted / maxWeighted) * 100) : 0;
+          return { opt, pct, scoredCount, totalCrit: crits.length, gapCount };
+        }).sort((a, b) => {
+          const aElim = a.opt.status === "eliminated" ? 1 : 0;
+          const bElim = b.opt.status === "eliminated" ? 1 : 0;
+          if (aElim !== bElim) return aElim - bElim;
+          return b.pct - a.pct;
+        });
+      }
+
+      function collectGaps() {
+        const d = state.data || {};
+        const gaps = [];
+        for (const opt of d.options || []) {
+          for (const c of d.criteria || []) {
+            const entry = (opt.scores || {})[c.id];
+            if (!entry || entry.gap || typeof entry.score !== "number") {
+              gaps.push({
+                optionId: opt.id,
+                optionName: opt.name,
+                criterionId: c.id,
+                criterionName: c.name,
+                criterionDesc: c.description || "",
+                weight: c.weight,
+                note: (entry && entry.note) || "Needs verification"
+              });
+            }
+          }
+        }
+        return gaps;
+      }
+
+      function shortName(name) {
+        return String(name || "").split("(")[0].trim() || name;
+      }
+
+      function renderWinnerPodiumInner() {
+        const ranked = computeRankings();
+        const gaps = collectGaps();
+        const leader = ranked[0];
+        const runnerUp = ranked[1];
+        const margin = leader && runnerUp ? leader.pct - runnerUp.pct : 0;
+        const marginText = leader && runnerUp
+          ? (margin > 0 ? `+${margin} pts ahead of ${shortName(runnerUp.opt.name)}` : `Tied with ${shortName(runnerUp.opt.name)}`)
+          : "Top ranked option";
+
+        return `
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span class="podium-badge">🏆 #1 Winner</span>
+              ${leader ? `<span class="podium-score-big">${leader.pct}%</span>` : ""}
+              ${leader && leader.opt.price ? `<span class="chip">${esc(leader.opt.price)}</span>` : ""}
+            </div>
+            <div class="podium-name">${leader ? esc(leader.opt.name) : "Add options to compare"}</div>
+            <div style="font-size:13px;color:var(--muted);line-height:1.45;">${leader ? esc(leader.opt.summary || "") : ""}</div>
+            <div class="podium-meta">
+              <span class="chip chip-emerald">${esc(marginText)}</span>
+              ${gaps.length
+                ? `<button type="button" class="chip chip-amber" id="btn-podium-gaps" style="cursor:pointer;">? ${gaps.length} unknown ${gaps.length === 1 ? "cell" : "cells"}</button>`
+                : `<span class="chip chip-emerald">✓ All cells verified</span>`}
+            </div>
+          </div>
+          <div class="rank-bars">
+            ${ranked.map((r, idx) => `
+              <div class="rank-bar-row">
+                <span class="rank-bar-num ${idx === 0 ? "top1" : ""}">#${idx + 1}</span>
+                <span class="rank-bar-label" title="${esc(r.opt.name)}">${esc(shortName(r.opt.name))}</span>
+                <div class="rank-track"><div class="rank-fill ${idx === 0 ? "top1" : ""}" style="width:${r.pct}%;"></div></div>
+                <span class="rank-bar-pct">${r.pct}%</span>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      function updateLiveRankingsInPlace() {
+        const podium = $("winner-podium");
+        if (podium) {
+          podium.innerHTML = renderWinnerPodiumInner();
+          if ($("btn-podium-gaps")) $("btn-podium-gaps").onclick = () => setTab("gaps");
+        }
+        const ranked = computeRankings();
+        const rankMap = new Map(ranked.map((r, i) => [r.opt.id, { rank: i + 1, pct: r.pct }]));
+        const winnerId = ranked[0] && ranked[0].opt.id;
+        document.querySelectorAll("[data-rank-badge]").forEach((el) => {
+          const oid = el.getAttribute("data-rank-badge");
+          const info = rankMap.get(oid);
+          if (!info) return;
+          el.textContent = `#${info.rank} · ${info.pct}%`;
+          el.className = info.rank === 1 ? "chip chip-emerald" : "chip chip-accent";
+          const th = el.closest("th");
+          if (th) th.classList.toggle("col-winner", oid === winnerId);
+        });
+        document.querySelectorAll("td[data-opt-col]").forEach((td) => {
+          td.classList.toggle("cell-winner", td.getAttribute("data-opt-col") === winnerId);
+        });
+      }
+
+      function renderCounts() {
+        const d = state.data || {};
+        const gaps = collectGaps();
+        $("cnt-options").textContent = String((d.options || []).length);
+        const gEl = $("cnt-gaps");
+        if (gaps.length > 0) {
+          gEl.textContent = String(gaps.length);
+          gEl.style.display = "inline-block";
+        } else {
+          gEl.style.display = "none";
+        }
+        document.querySelectorAll(".nav-pill[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+      }
+
+      function setTab(tab) {
+        if (!VALID_TABS.includes(tab)) tab = "compare";
+        state.tab = tab;
+        renderCounts();
+        renderMain();
+      }
+
+      function renderScoreChipHtml(oid, cid, entry) {
+        const isGap = !entry || entry.gap || typeof entry.score !== "number";
+        const cls = isGap ? "sc-gap" : entry.score >= 8 ? "sc-hi" : entry.score >= 5 ? "sc-mid" : "sc-lo";
+        const label = isGap ? "? Unknown" : `${entry.score}/10`;
+        return `<button type="button" class="score-chip ${cls}" data-cycle-score="${esc(oid)}:${esc(cid)}" title="Click to cycle score (? → 8 → 9 → 10 → ?)">${label}</button>`;
+      }
+
+      function renderMain() {
+        const d = state.data || {};
+        const host = $("main-host");
+        const ranked = computeRankings();
+        const gaps = collectGaps();
+        const crits = d.criteria || [];
+        const opts = d.options || [];
+        const winnerId = ranked[0] && ranked[0].opt.id;
+
+        if (state.tab === "compare") {
+          host.innerHTML = `
+            <section class="podium-banner" id="winner-podium" aria-live="polite">
+              ${renderWinnerPodiumInner()}
+            </section>
+
+            <section class="sliders-section">
+              <div class="section-head">
+                <div>
+                  <span class="section-title">Priority Weights</span>
+                  <span class="section-hint"> · Drag sliders (1–10) to shift what matters most</span>
+                </div>
+                <span class="chip">${crits.length} criteria · ${opts.length} options</span>
+              </div>
+              <div class="sliders-grid">
+                ${crits.map((c) => `
+                  <div class="slider-card">
+                    <div class="slider-top">
+                      <span class="slider-name">${esc(c.name)}</span>
+                      <span class="slider-val" id="w-lbl-${esc(c.id)}">${Number(c.weight) || 5}/10</span>
+                    </div>
+                    <input type="range" min="1" max="10" value="${Number(c.weight) || 5}" class="range-input" data-weight-slider="${esc(c.id)}" aria-label="${esc(c.name)} priority weight" />
+                    <div class="slider-desc">${esc(c.description || "")}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </section>
+
+            <section class="matrix-panel" id="compare-matrix">
+              <div style="padding:13px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                <div>
+                  <span class="section-title">Comparison Matrix</span>
+                  <span class="section-hint"> · Click any score chip to cycle <code>? → 8 → 9 → 10 → ?</code></span>
+                </div>
+                <button type="button" class="btn btn-soft btn-sm" id="btn-matrix-ai">✦ Research ? Gaps with AI</button>
+              </div>
+              <div class="matrix-scroll">
+                <table class="matrix-table">
+                  <thead>
+                    <tr id="matrix-rank-row">
+                      <th style="min-width:200px;">Criterion</th>
+                      ${opts.map((o) => {
+                        const rIdx = ranked.findIndex((r) => r.opt.id === o.id);
+                        const rk = ranked[rIdx];
+                        const isWin = o.id === winnerId;
+                        return `
+                          <th class="${isWin ? "col-winner" : ""}">
+                            <div style="font-size:13.5px;font-weight:750;color:var(--text);">${esc(shortName(o.name))}</div>
+                            <div style="display:flex;align-items:center;gap:6px;margin-top:5px;flex-wrap:wrap;">
+                              <span class="chip ${isWin ? "chip-emerald" : "chip-accent"}" data-rank-badge="${esc(o.id)}">#${rIdx + 1} · ${rk ? rk.pct : 0}%</span>
+                              ${o.price ? `<span style="font-size:11.5px;color:var(--faint);font-weight:600;">${esc(o.price)}</span>` : ""}
+                            </div>
+                          </th>
+                        `;
+                      }).join("")}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${crits.map((c) => `
+                      <tr>
+                        <td>
+                          <div style="font-weight:700;color:var(--text);">${esc(c.name)}</div>
+                          <div style="font-size:11.5px;color:var(--faint);margin-top:2px;">${esc(c.description || "")}</div>
+                        </td>
+                        ${opts.map((o) => {
+                          const e = (o.scores || {})[c.id] || {};
+                          const isGap = e.gap || typeof e.score !== "number";
+                          const isWin = o.id === winnerId;
+                          return `
+                            <td data-opt-col="${esc(o.id)}" class="${isGap ? "cell-gap" : isWin ? "cell-winner" : ""}">
+                              ${renderScoreChipHtml(o.id, c.id, e)}
+                              <div class="cell-note">${esc(e.note || "")}</div>
+                            </td>
+                          `;
+                        }).join("")}
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          `;
+
+          if ($("btn-podium-gaps")) $("btn-podium-gaps").onclick = () => setTab("gaps");
+          if ($("btn-matrix-ai")) $("btn-matrix-ai").onclick = () => { state.promptMode = "research-gaps"; openAiModal(true); };
+          host.querySelectorAll("[data-weight-slider]").forEach((sl) => {
+            sl.oninput = (e) => {
+              const cid = sl.getAttribute("data-weight-slider");
+              const c = crits.find((x) => x.id === cid);
+              if (!c) return;
+              c.weight = Number(e.target.value);
+              const lbl = $("w-lbl-" + cid);
+              if (lbl) lbl.textContent = `${c.weight}/10`;
+              markDirty(true);
+              updateLiveRankingsInPlace();
+              if (state.aiOpen) syncPromptOutput();
+            };
+          });
+        } else if (state.tab === "options") {
+          host.innerHTML = `
+            <div class="section-head" style="margin-bottom:14px;">
+              <div>
+                <h2 style="margin:0;font-size:18px;letter-spacing:-0.02em;">Option Details</h2>
+                <div class="section-hint">Side-by-side strengths, caveats, criterion evidence, and your personal notes.</div>
+              </div>
+              <button type="button" class="btn btn-soft btn-sm" id="btn-opts-ai">✦ Challenge #1 Winner</button>
+            </div>
+            <div class="options-grid">
+              ${ranked.map((r, idx) => {
+                const o = r.opt;
+                const isWin = idx === 0;
+                const st = STATUS_LABELS[o.status] || "Contender";
+                const stCls = o.status === "shortlisted" ? "chip-emerald" : o.status === "eliminated" ? "chip-red" : "chip-accent";
+                return `
+                  <article class="option-card ${isWin ? "is-winner" : ""}">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                      <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                        <span class="chip ${isWin ? "chip-emerald" : ""}">#${idx + 1} · ${r.pct}%</span>
+                        <button type="button" class="chip ${stCls}" data-cycle-status="${esc(o.id)}" style="cursor:pointer;" title="Click to change status">${esc(st)}</button>
+                      </div>
+                      ${o.price ? `<strong style="font-size:15px;">${esc(o.price)}</strong>` : ""}
+                    </div>
+
+                    <div>
+                      <h3 style="margin:0 0 4px;font-size:16.5px;letter-spacing:-0.015em;">${esc(o.name)}</h3>
+                      <div style="font-size:13px;color:var(--muted);">${esc(o.summary || "")}</div>
+                    </div>
+
+                    <div class="pros-cons-grid">
+                      ${(o.pros || []).map((p) => `<div style="color:var(--emerald);">+ ${esc(p)}</div>`).join("")}
+                      ${(o.cons || []).map((c) => `<div style="color:var(--amber);">− ${esc(c)}</div>`).join("")}
+                    </div>
+
+                    <div style="display:grid;gap:7px;">
+                      <div class="field-lbl" style="margin:0;">Criterion Scores &amp; Notes</div>
+                      ${crits.map((c) => {
+                        const e = (o.scores || {})[c.id] || {};
+                        return `
+                          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:7px 9px;border-radius:9px;background:var(--surface-2);">
+                            <div style="min-width:0;">
+                              <div style="font-size:12.5px;font-weight:700;">${esc(c.name)} <span style="color:var(--faint);font-weight:500;">(weight ${c.weight})</span></div>
+                              <div style="font-size:11.5px;color:var(--muted);">${esc(e.note || "No note yet")}</div>
+                            </div>
+                            ${renderScoreChipHtml(o.id, c.id, e)}
+                          </div>
+                        `;
+                      }).join("")}
+                    </div>
+
+                    <div>
+                      <div class="field-lbl">Your Note (saved automatically)</div>
+                      <textarea class="textarea" data-human-note="${esc(o.id)}" style="width:100%;min-height:60px;" placeholder="Add personal impressions, pricing checks, or follow-ups…">${esc(o.humanNote || "")}</textarea>
+                    </div>
+                  </article>
+                `;
+              }).join("")}
+            </div>
+          `;
+          if ($("btn-opts-ai")) $("btn-opts-ai").onclick = () => { state.promptMode = "challenge-winner"; openAiModal(true); };
+          host.querySelectorAll("[data-human-note]").forEach((ta) => {
+            ta.oninput = (e) => {
+              const opt = opts.find((o) => o.id === ta.getAttribute("data-human-note"));
+              if (!opt) return;
+              opt.humanNote = e.target.value;
+              markDirty(true);
+            };
+          });
+        } else if (state.tab === "gaps") {
+          host.innerHTML = `
+            <div class="gaps-banner">
+              <div>
+                <h2 style="margin:0 0 3px;font-size:18px;letter-spacing:-0.02em;">Research Gaps (${gaps.length})</h2>
+                <div class="section-hint">Every <code>? Unknown</code> cell paired with its criterion definition so you can fill facts fast or ask AI.</div>
+              </div>
+              <button type="button" class="btn btn-primary" id="btn-gaps-ask-ai">✦ Ask AI to Fill Missing Cells</button>
+            </div>
+            <div class="gaps-grid">
+              ${gaps.length ? gaps.map((g) => `
+                <div class="gap-card">
+                  <div style="min-width:0;flex:1;">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px;">
+                      <strong style="font-size:14.5px;">${esc(g.optionName)}</strong>
+                      <span class="chip chip-accent">${esc(g.criterionName)} · weight ${g.weight}/10</span>
+                    </div>
+                    <div style="font-size:12.5px;color:var(--muted);margin-bottom:4px;"><strong>Criterion:</strong> ${esc(g.criterionDesc || g.criterionName)}</div>
+                    <div style="font-size:12.5px;color:var(--amber);"><strong>Open question:</strong> ${esc(g.note)}</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    ${renderScoreChipHtml(g.optionId, g.criterionId, { gap: true, score: null })}
+                  </div>
+                </div>
+              `).join("") : `
+                <div class="matrix-panel" style="padding:28px;text-align:center;">
+                  <div style="font-size:16px;font-weight:750;color:var(--emerald);margin-bottom:4px;">✓ Zero Research Gaps</div>
+                  <div style="font-size:13px;color:var(--muted);margin-bottom:14px;">Every criterion is scored across all ${opts.length} options. You can still challenge the #1 winner or compare new contenders.</div>
+                  <button type="button" class="btn btn-soft" id="btn-gaps-challenge">⚖️ Stress-Test #1 Winner with AI</button>
+                </div>
+              `}
+            </div>
+          `;
+          $("btn-gaps-ask-ai").onclick = () => { state.promptMode = "research-gaps"; openAiModal(true); };
+          if ($("btn-gaps-challenge")) $("btn-gaps-challenge").onclick = () => { state.promptMode = "challenge-winner"; openAiModal(true); };
+        }
+      }
+
+      function renderRulesDrawer() {
+        const rules = (state.data && state.data.guardrails) || [];
+        $("rules-count").textContent = `${rules.length} ${rules.length === 1 ? "rule" : "rules"}`;
+        $("rules-list").innerHTML = rules.length ? rules.map((g, idx) => `
+          <div class="rule-item">
+            <div>
+              <strong style="font-size:11.5px;color:var(--accent);">${esc(g.area || "Rule")}</strong>
+              <div style="color:var(--text);margin-top:2px;">${esc(g.rule)}</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-ghost" data-del-rule="${idx}" title="Remove rule" style="padding:2px 6px;">✕</button>
+          </div>
+        `).join("") : `<div style="font-size:12.5px;color:var(--faint);">No decision rules added yet.</div>`;
+      }
+
+      function syncSettingsInputs() {
+        const ui = mergedUi();
+        const proj = (state.data && state.data.project) || {};
+        $("ui-presets").innerHTML = UI_PRESETS.map((p, idx) => `
+          <button type="button" class="preset-btn" data-ui-preset="${idx}">
+            <span class="preset-swatch" style="background:${esc(p.accentColor)};"></span>
+            <span>${esc(p.name)}</span>
+          </button>
+        `).join("");
+        $("ui-title").value = ui.title || proj.name || "Decision Playground";
+        $("ui-tint").value = ["neutral", "warm", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "neutral";
+        $("ui-accent").value = /^#[0-9a-f]{6}$/i.test(ui.accentColor || "") ? ui.accentColor : "#4f46e5";
+        $("ui-mode").value = ui.defaultMode || "system";
+        $("ui-density").value = ui.density === "compact" ? "compact" : "comfortable";
+        $("ui-badge").value = ui.badgeText || "DP";
+        renderRulesDrawer();
+      }
+
+      function openSettings(open) {
+        state.settingsOpen = !!open;
+        if (state.settingsOpen) syncSettingsInputs();
+        $("settings-backdrop").classList.toggle("open", state.settingsOpen);
+      }
+
+      function compilePrompt() {
+        const d = state.data || {};
+        const ranked = computeRankings();
+        const gaps = collectGaps();
+        const lines = [];
+
+        if (state.promptMode === "research-gaps") {
+          lines.push(`# Research Missing Comparison Gaps — ${d.project.name || "Comparison"}`, "");
+          lines.push("Research the unverified `?` cells below and fill in accurate `score` (`1`–`10`), concise `note` with evidence, and set `gap: false`.");
+          lines.push("End with ONE fenced `json` code block containing updated `options` (preserving matching `id`s) so I can click **Paste AI Reply**.");
+          if (state.extraNote.trim()) lines.push("", "## Extra Focus", state.extraNote.trim());
+          lines.push("", "## Flagged Unknowns");
+          if (gaps.length) {
+            gaps.forEach((g) => lines.push(`- **${g.optionId} (${g.optionName}) — ${g.criterionId} (${g.criterionName}):** ${g.note}`));
+          } else {
+            lines.push("- All cells currently scored; double-check the lowest-confidence scores and refresh prices.");
+          }
+          lines.push("", "## Current Matrix (JSON)", "```json", JSON.stringify({ criteria: d.criteria, options: d.options }, null, 2), "```");
+        } else if (state.promptMode === "challenge-winner") {
+          const top = ranked[0];
+          lines.push(`# Stress-Test & Challenge the Winner — ${d.project.name || "Comparison"}`, "");
+          lines.push(top ? `Current #1 is **${top.opt.name}** (${top.pct}%). Challenge whether #2 or #3 actually wins under real-world edge cases or hidden tradeoffs.` : "Challenge the current rankings.");
+          lines.push("If any scores should change, end with ONE fenced `json` block containing updated `options` (preserving matching `id`s).");
+          if (state.extraNote.trim()) lines.push("", "## Focus", state.extraNote.trim());
+          lines.push("", "## Current Rankings & Weights (JSON)", "```json", JSON.stringify({ criteria: d.criteria, options: d.options }, null, 2), "```");
+        } else if (state.promptMode === "add-option") {
+          lines.push(`# Suggest & Score a New Option or Criterion — ${d.project.name || "Comparison"}`, "");
+          lines.push("Based on my current criteria and Decision Rules, recommend either 1 strong new option (or 1 missing criterion) and score all existing criteria (`1`–`10`).");
+          lines.push("End with ONE fenced `json` code block containing `{ \"options\": [...] }` (or `{ \"criteria\": [...], \"options\": [...] }`) so I can click **Paste AI Reply**.");
+          if (state.extraNote.trim()) lines.push("", "## Candidate / Idea", state.extraNote.trim());
+          lines.push("", "## Current Matrix (JSON)", "```json", JSON.stringify({ criteria: d.criteria, options: d.options }, null, 2), "```");
+        } else {
+          lines.push(`# ${d.project.name || "Comparison"} — ChatGPT / Claude Check-in`, "");
+          lines.push("Help me evaluate and refine the comparison below.");
+          lines.push("1. Give a concise plain-English recommendation based on my current criteria weights.");
+          lines.push("2. End your reply with ONE fenced `json` code block containing updated `options` (preserving matching `id`s) so I can click **Paste AI Reply**.");
+          if (state.extraNote.trim()) lines.push("", "## My Question", state.extraNote.trim());
+          lines.push("", "## Current Matrix (JSON)", "```json", JSON.stringify({ criteria: d.criteria, options: d.options }, null, 2), "```");
+        }
+
+        if (state.includeGuardrails && (d.guardrails || []).length) {
+          lines.push("", "## Decision Rules");
+          d.guardrails.forEach((g) => lines.push(`- **${g.area || "Rule"}:** ${g.rule}`));
+        }
+        return lines.join("\n");
+      }
+
+      function syncPromptOutput() {
+        const text = compilePrompt();
+        $("prompt-output").value = text;
+        $("prompt-stats").textContent = `${(state.data.options || []).length} options · ${text.length.toLocaleString()} chars`;
+      }
+
+      function openAiModal(open) {
+        state.aiOpen = !!open;
+        $("ai-modal").classList.toggle("open", state.aiOpen);
+        if (state.aiOpen) {
+          $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x.dataset.mode === state.promptMode));
+          syncPromptOutput();
+        }
+      }
+
+      function openPasteModal() {
+        $("paste-input").value = "";
+        state.parsedPaste = null;
+        $("paste-preview").textContent = "Waiting for JSON…";
+        $("paste-preview").className = "chip";
+        $("btn-apply-paste").disabled = true;
+        $("paste-modal").classList.add("open");
+        setTimeout(() => $("paste-input").focus(), 20);
+      }
+
+      function buildInstallPrompt() {
+        return `Read \`decision-matrix.html\` (\`<script id="llm-install-instructions">\`) and follow \`## INSTALL\`: populate \`decision-matrix.js\` with real criteria and options, validate JSON, and return a clickable \`file://\` link.`;
+      }
+
+      function renderCmdResults(q) {
+        const d = state.data || {};
+        const term = String(q || "").trim().toLowerCase();
+        const entries = [
+          { label: "View: Compare Matrix & Live Winner", kind: "view", act: "compare" },
+          { label: "View: Option Details", kind: "view", act: "options" },
+          { label: "View: Research Gaps (?)", kind: "view", act: "gaps" },
+          { label: "Action: Ask AI to Help Decide", kind: "action", act: "ai" },
+          { label: "Action: Paste AI Reply", kind: "action", act: "paste" },
+          { label: "Action: Preferences & Save", kind: "action", act: "settings" },
+          { label: "Action: Start Guided Tour (?)", kind: "action", act: "tour" }
+        ];
+        (d.options || []).forEach((o) => entries.push({ label: `${o.name} (${o.price || "n/a"})`, kind: "option", id: o.id }));
+        const list = term ? entries.filter((x) => x.label.toLowerCase().includes(term)) : entries.slice(0, 9);
+        $("cmd-results").innerHTML = list.slice(0, 11).map((x) => `
+          <div class="cmd-item" data-cmd-kind="${esc(x.kind)}" data-cmd-act="${esc(x.act || "")}">
+            <span>${esc(x.label)}</span>
+            <span class="chip">${esc(x.kind)}</span>
+          </div>
+        `).join("") || `<div style="padding:14px;color:var(--faint);">No matches</div>`;
+      }
+      function openCmd() {
+        renderCmdResults("");
+        $("cmd-modal").classList.add("open");
+        $("cmd-input").value = "";
+        setTimeout(() => $("cmd-input").focus(), 20);
+      }
+
+      function renderAll() {
+        $("demo-banner").classList.toggle("visible", state.isDemo);
+        applyBranding();
+        renderCounts();
+        renderMain();
+        if (state.settingsOpen) syncSettingsInputs();
+        if (state.aiOpen) syncPromptOutput();
+      }
+
+      // Event Delegation
+      document.addEventListener("click", (e) => {
+        const nav = e.target.closest(".nav-pill[data-tab]");
+        if (nav) { setTab(nav.dataset.tab); return; }
+
+        const cyc = e.target.closest("[data-cycle-score]");
+        if (cyc) {
+          const [oid, cid] = cyc.getAttribute("data-cycle-score").split(":");
+          const opt = (state.data.options || []).find((o) => o.id === oid);
+          if (opt) {
+            opt.scores = opt.scores || {};
+            const cur = opt.scores[cid] || { score: null, note: "", gap: true };
+            if (cur.gap || typeof cur.score !== "number") { cur.score = 8; cur.gap = false; }
+            else if (cur.score >= 10) { cur.score = null; cur.gap = true; }
+            else { cur.score = cur.score < 8 ? 8 : cur.score + 1; cur.gap = false; }
+            opt.scores[cid] = cur;
+            markDirty(true);
+            renderCounts();
+            renderMain();
+          }
+          return;
+        }
+
+        const stBtn = e.target.closest("[data-cycle-status]");
+        if (stBtn) {
+          const oid = stBtn.getAttribute("data-cycle-status");
+          const opt = (state.data.options || []).find((o) => o.id === oid);
+          if (opt) {
+            const idx = STATUS_ORDER.indexOf(opt.status || "contender");
+            opt.status = STATUS_ORDER[(idx + 1) % STATUS_ORDER.length];
+            markDirty(true);
+            renderMain();
+          }
+          return;
+        }
+
+        const delRule = e.target.closest("[data-del-rule]");
+        if (delRule) {
+          const idx = Number(delRule.getAttribute("data-del-rule"));
+          if (Array.isArray(state.data.guardrails)) {
+            state.data.guardrails.splice(idx, 1);
+            markDirty(true);
+            renderRulesDrawer();
+          }
+          return;
+        }
+
+        const presetBtn = e.target.closest("[data-ui-preset]");
+        if (presetBtn) {
+          const p = UI_PRESETS[Number(presetBtn.dataset.uiPreset)];
+          if (p) {
+            const cur = (state.data.project = state.data.project || {}).ui = state.data.project.ui || {};
+            Object.assign(cur, {
+              accentColor: p.accentColor,
+              faviconColor: p.accentColor,
+              surfaceTint: p.surfaceTint,
+              defaultMode: p.defaultMode
+            });
+            try { localStorage.removeItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+            markDirty(true);
+            applyBranding(p.defaultMode);
+            syncSettingsInputs();
+            toast(`Theme: ${p.name}`);
+          }
+          return;
+        }
+
+        const cmd = e.target.closest(".cmd-item");
+        if (cmd) {
+          $("cmd-modal").classList.remove("open");
+          const kind = cmd.dataset.cmdKind;
+          const act = cmd.dataset.cmdAct;
+          if (kind === "view") setTab(act);
+          else if (kind === "option") setTab("options");
+          else if (kind === "action") {
+            if (act === "ai") openAiModal(true);
+            else if (act === "paste") openPasteModal();
+            else if (act === "settings") openSettings(true);
+            else if (act === "tour") startTour();
+          }
+        }
+      });
+
+      // Topbar & Drawer Controls
+      $("btn-ask-ai").onclick = () => openAiModal(true);
+      $("btn-close-ai").onclick = () => openAiModal(false);
+      $("ai-modal").onclick = (e) => { if (e.target === $("ai-modal")) openAiModal(false); };
+
+      $("btn-open-settings").onclick = () => openSettings(true);
+      $("btn-close-settings").onclick = () => openSettings(false);
+      $("settings-backdrop").onclick = (e) => { if (e.target === $("settings-backdrop")) openSettings(false); };
+
+      $("prompt-modes").onclick = (e) => {
+        const b = e.target.closest("[data-mode]");
+        if (!b) return;
+        state.promptMode = b.dataset.mode;
+        $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x === b));
+        syncPromptOutput();
+      };
+      $("chk-include-guardrails").onchange = (e) => { state.includeGuardrails = e.target.checked; syncPromptOutput(); };
+      $("prompt-extra").oninput = (e) => { state.extraNote = e.target.value; syncPromptOutput(); };
+      $("btn-select-prompt").onclick = () => $("prompt-output").select();
+      $("btn-copy-prompt").onclick = () => copyText($("prompt-output").value, "Prompt copied — paste into ChatGPT or Claude");
+
+      $("btn-paste-reply").onclick = () => { openAiModal(false); openPasteModal(); };
+      $("btn-close-paste").onclick = $("btn-cancel-paste").onclick = () => $("paste-modal").classList.remove("open");
+      $("paste-modal").onclick = (e) => { if (e.target === $("paste-modal")) $("paste-modal").classList.remove("open"); };
+      $("paste-input").oninput = (e) => {
+        const obj = extractJsonFromReply(e.target.value);
+        if (!obj) {
+          state.parsedPaste = null;
+          $("paste-preview").textContent = "No valid JSON object found yet…";
+          $("paste-preview").className = "chip chip-amber";
+          $("btn-apply-paste").disabled = true;
+          return;
+        }
+        const merged = mergeIncomingPatch(state.data, obj);
+        state.parsedPaste = merged;
+        $("paste-preview").textContent = `Ready · ${merged.summary}`;
+        $("paste-preview").className = "chip chip-emerald";
+        $("btn-apply-paste").disabled = false;
+      };
+      $("btn-apply-paste").onclick = () => {
+        if (!state.parsedPaste) return;
+        state.data = state.parsedPaste.nextData;
+        markDirty(true);
+        $("paste-modal").classList.remove("open");
+        renderAll();
+        toast(`Updated (${state.parsedPaste.summary})`);
+      };
+
+      $("btn-save-js").onclick = saveSlateJs;
+      $("btn-open-file").onclick = openSlateFile;
+      $("btn-export").onclick = () => {
+        const blob = new Blob([JSON.stringify(state.data, null, 2) + "\n"], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "decision-matrix.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      };
+      $("btn-theme").onclick = () => {
+        const dark = document.documentElement.classList.toggle("dark");
+        const mode = dark ? "dark" : "light";
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, mode); } catch {}
+        applyBranding(mode);
+        if (state.settingsOpen) syncSettingsInputs();
+      };
+      $("btn-reset-draft").onclick = () => { clearBrowserDraft(); loadInitialData(); renderAll(); toast("Draft reset"); };
+      $("btn-copy-install").onclick = $("btn-copy-install-drawer").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      $("file-import").onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => loadFileText(r.result, f.name, null);
+        r.readAsText(f);
+        e.target.value = "";
+      };
+
+      $("btn-add-rule").onclick = () => {
+        const area = $("new-rule-area").value.trim() || "Rule";
+        const rule = $("new-rule-text").value.trim();
+        if (!rule) return;
+        state.data.guardrails = state.data.guardrails || [];
+        state.data.guardrails.push({ id: `GR-${String(state.data.guardrails.length + 1).padStart(2, "0")}`, area, rule, why: "" });
+        $("new-rule-area").value = "";
+        $("new-rule-text").value = "";
+        markDirty(true);
+        renderRulesDrawer();
+      };
+
+      const setUiKey = (key, val, overrideMode) => {
+        state.data.project = state.data.project || {};
+        state.data.project.ui = state.data.project.ui || {};
+        state.data.project.ui[key] = val;
+        if (key === "accentColor") state.data.project.ui.faviconColor = val;
+        if (key === "defaultMode") { try { localStorage.removeItem(`agent-slate-theme:${SLATE_ID}`); } catch {} }
+        markDirty(true);
+        applyBranding(overrideMode);
+      };
+      $("ui-title").oninput = (e) => setUiKey("title", e.target.value);
+      $("ui-tint").onchange = (e) => setUiKey("surfaceTint", e.target.value);
+      $("ui-accent").oninput = (e) => setUiKey("accentColor", e.target.value);
+      $("ui-mode").onchange = (e) => setUiKey("defaultMode", e.target.value, e.target.value);
+      $("ui-density").onchange = (e) => setUiKey("density", e.target.value);
+      $("ui-badge").oninput = (e) => setUiKey("badgeText", e.target.value);
+
+      $("cmd-modal").onclick = (e) => { if (e.target === $("cmd-modal")) $("cmd-modal").classList.remove("open"); };
+      $("cmd-input").oninput = (e) => renderCmdResults(e.target.value);
+
+      // 6-Step Guided Tour
+      const TOUR_STEPS = [
+        {
+          title: "Welcome to Decision Playground",
+          body: "Compare laptops, vendors, offers, or life choices side by side with live weighted scoring, gap tracking, and ChatGPT or Claude Desktop support—100% offline.",
+          tip: "Replay anytime with ? Tour or by pressing ?.",
+          target: null,
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Live #1 Winner Podium",
+          body: "See your current #1 Winner highlighted in emerald, its point lead over #2, and live weighted score bars across every contender.",
+          tip: "The podium updates instantaneously as you adjust priorities or scores.",
+          tab: "compare",
+          target: "#winner-podium",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Drag Priority Weight Sliders Live",
+          body: "Slide any criterion from 1 to 10 to reflect what matters most right now and watch the rankings and score bars animate in real time.",
+          tip: "Try raising Repair & Linux or Price / Value to test how sensitive the winner is.",
+          tab: "compare",
+          target: "[data-weight-slider]",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Click Matrix Cells to Score or Flag Gaps",
+          body: "Click any score pill in the comparison matrix to cycle scores (? → 8 → 9 → 10 → ?). Unverified facts automatically glow amber as Research Gaps.",
+          tip: "Check the Research Gaps tab anytime to review every ? unknown in one place.",
+          tab: "compare",
+          target: "#compare-matrix",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Ask AI to Research Unknowns",
+          body: "Pick a plain-English goal—fill missing ? cells, stress-test the #1 winner, or add a contender—copy the prompt to ChatGPT or Claude, and paste the reply back.",
+          tip: "Paste AI Reply merges updated scores and notes cleanly by ID.",
+          target: "#btn-ask-ai",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Themes, Rules & Direct Save",
+          body: "Switch studio themes, add personal Decision Rules, or save your decision-matrix.js file straight to disk. Edits auto-save locally while you explore.",
+          tip: "Press Done or Esc to start comparing!",
+          settings: true,
+          target: "#ui-presets",
+          ai: false
+        }
+      ];
+
+      function initTourBadge() {
+        let seen = false;
+        try { seen = localStorage.getItem(TOUR_KEY) === "1"; } catch {}
+        const dot = $("tour-dot");
+        if (dot) dot.classList.toggle("seen", seen);
+      }
+
+      function positionTourCard(rect, hasSpot) {
+        const card = $("tour-card");
+        const cw = card.offsetWidth || 360;
+        const ch = card.offsetHeight || 200;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let top, left;
+        if (hasSpot) {
+          const pad = 12;
+          const below = vh - (rect.bottom + pad);
+          const above = rect.top - pad;
+          top = below >= ch || below >= above ? rect.bottom + pad : rect.top - ch - pad;
+          left = rect.left;
+          if (top < 12 || top + ch > vh - 12) {
+            left = rect.left > vw / 2 ? rect.left - cw - pad : rect.right + pad;
+            top = Math.max(12, Math.min(vh - ch - 12, rect.top));
+          }
+        } else {
+          top = Math.round((vh - ch) / 2);
+          left = Math.round((vw - cw) / 2);
+        }
+        top = Math.max(12, Math.min(vh - ch - 12, top));
+        left = Math.max(12, Math.min(vw - cw - 12, left));
+        card.style.top = `${top}px`;
+        card.style.left = `${left}px`;
+      }
+
+      function renderTourStep() {
+        if (!state.tourOpen) return;
+        const step = TOUR_STEPS[state.tourIdx] || TOUR_STEPS[0];
+        if (step.tab && state.tab !== step.tab) setTab(step.tab);
+        openSettings(!!step.settings);
+        openAiModal(!!step.ai);
+
+        const targetEl = step.target ? document.querySelector(step.target) : null;
+        if (targetEl && typeof targetEl.scrollIntoView === "function") {
+          targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+        const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+        const hasSpot = !!(rect && rect.width > 0 && rect.height > 0);
+
+        const backdrop = $("tour-backdrop");
+        const spot = $("tour-spotlight");
+        const card = $("tour-card");
+        backdrop.classList.add("open");
+        backdrop.classList.toggle("has-spot", hasSpot);
+
+        if (hasSpot) {
+          const pad = 6;
+          spot.style.top = `${Math.max(2, rect.top - pad)}px`;
+          spot.style.left = `${Math.max(2, rect.left - pad)}px`;
+          spot.style.width = `${rect.width + pad * 2}px`;
+          spot.style.height = `${rect.height + pad * 2}px`;
+          spot.classList.add("open");
+        } else {
+          spot.classList.remove("open");
+        }
+
+        $("tour-step-lbl").textContent = `Step ${state.tourIdx + 1} of ${TOUR_STEPS.length}`;
+        $("tour-title").textContent = step.title;
+        $("tour-body").textContent = step.body;
+        $("tour-tip").textContent = step.tip || "";
+        $("tour-tip").style.display = step.tip ? "block" : "none";
+        $("tour-dots").innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-pip ${i === state.tourIdx ? "active" : ""}"></span>`).join("");
+        $("tour-prev").disabled = state.tourIdx === 0;
+        $("tour-next").textContent = state.tourIdx === TOUR_STEPS.length - 1 ? "Done" : "Next";
+
+        card.classList.add("open");
+        positionTourCard(rect, hasSpot);
+      }
+
+      function startTour() {
+        $("cmd-modal").classList.remove("open");
+        $("paste-modal").classList.remove("open");
+        openAiModal(false);
+        openSettings(false);
+        state.tourOpen = true;
+        state.tourIdx = 0;
+        renderTourStep();
+      }
+
+      function endTour(markSeen) {
+        state.tourOpen = false;
+        $("tour-backdrop").classList.remove("open", "has-spot");
+        $("tour-spotlight").classList.remove("open");
+        $("tour-card").classList.remove("open");
+        openSettings(false);
+        openAiModal(false);
+        if (markSeen) {
+          try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+          initTourBadge();
+        }
+      }
+
+      $("btn-start-tour").onclick = startTour;
+      $("btn-banner-tour").onclick = startTour;
+      $("tour-close").onclick = () => endTour(true);
+      $("tour-skip").onclick = () => endTour(true);
+      $("tour-backdrop").onclick = () => endTour(true);
+      $("tour-prev").onclick = () => { if (state.tourIdx > 0) { state.tourIdx -= 1; renderTourStep(); } };
+      $("tour-next").onclick = () => {
+        if (state.tourIdx < TOUR_STEPS.length - 1) { state.tourIdx += 1; renderTourStep(); }
+        else { endTour(true); toast("Tour complete — press ? anytime to replay"); }
+      };
+      window.addEventListener("resize", () => { if (state.tourOpen) renderTourStep(); });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = (document.activeElement && document.activeElement.tagName) || "";
+        const inField = /INPUT|TEXTAREA|SELECT/.test(tag);
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          endTour(false);
+          openCmd();
+          return;
+        }
+        if (state.tourOpen) {
+          if (e.key === "Escape") { e.preventDefault(); endTour(true); return; }
+          if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("tour-next").click(); return; }
+          if (e.key === "ArrowLeft") { e.preventDefault(); $("tour-prev").click(); return; }
+        }
+        if (e.key === "/" && !inField) { e.preventDefault(); openCmd(); }
+        else if (e.key === "?" && !inField) { e.preventDefault(); startTour(); }
+        else if (e.key === "Escape") {
+          $("cmd-modal").classList.remove("open");
+          $("paste-modal").classList.remove("open");
+          openAiModal(false);
+          openSettings(false);
+        }
+      });
+
+      loadInitialData();
+      initTourBadge();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

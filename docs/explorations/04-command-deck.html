@@ -1,0 +1,1067 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Shipyard · Command Deck</title>
+  <style>
+    :root {
+      --bg: #f3f6fa;
+      --panel: #ffffff;
+      --panel-2: #f8fafc;
+      --hover: #eef2f7;
+      --border: #dce3ee;
+      --border-strong: #c2cde0;
+      --text: #0b1220;
+      --muted: #475569;
+      --faint: #64748b;
+      --cyan: #0891b2;
+      --cyan-soft: rgba(8, 145, 178, 0.12);
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.12);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --red: #dc2626;
+      --red-soft: rgba(220, 49, 49, 0.12);
+      --violet: #7c3aed;
+      --shadow-lg: 0 22px 50px rgba(0, 0, 0, 0.2);
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html.dark {
+      --bg: #090b10;
+      --panel: #11141c;
+      --panel-2: #161b26;
+      --hover: #1d2332;
+      --border: #222938;
+      --border-strong: #313b52;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --faint: #64748b;
+      --cyan: #22d3ee;
+      --cyan-soft: rgba(34, 211, 238, 0.12);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.12);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+      --violet: #a78bfa;
+      --shadow-lg: 0 26px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+      padding-bottom: 86px;
+    }
+    code { font-family: var(--font-mono); }
+
+    .deck-header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .deck-top {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .cmd-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 6px 12px;
+      min-width: 250px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .cmd-trigger:hover { border-color: var(--cyan); color: var(--text); }
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--panel);
+      color: var(--faint);
+    }
+
+    .tab-strip {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      border-top: 1px solid var(--border);
+    }
+    .tab-btn {
+      position: relative;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 2px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--cyan); }
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 2px;
+      background: var(--cyan);
+    }
+    .cnt {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 20px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn-cyan {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #06121a;
+      font-weight: 700;
+    }
+    .btn-cyan:hover { filter: brightness(1.08); background: var(--cyan); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+    .b-cyan { background: var(--cyan-soft); border-color: rgba(34,211,238,0.3); color: var(--cyan); }
+    .b-emerald { background: var(--emerald-soft); border-color: rgba(52,211,153,0.3); color: var(--emerald); }
+    .b-amber { background: var(--amber-soft); border-color: rgba(251,191,36,0.3); color: var(--amber); }
+    .b-red { background: var(--red-soft); border-color: rgba(248,113,113,0.3); color: var(--red); }
+
+    .bento-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .status-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 900px) {
+      .bento-grid, .status-strip { grid-template-columns: 1fr; }
+    }
+
+    .input, .select {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+    }
+    .input:focus, .select:focus { outline: none; border-color: var(--cyan); }
+
+    /* Tabular Tickets */
+    .tk-table-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .tk-row {
+      display: grid;
+      grid-template-columns: 24px 80px 96px 52px minmax(0, 1fr) 128px 92px 76px;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .tk-table-wrap.compact .tk-row { padding: 6px 12px; font-size: 12.5px; }
+    .tk-row:hover { background: var(--hover); }
+    .tk-detail {
+      display: none;
+      padding: 12px 16px 14px 48px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+    .tk-detail.open { display: block; }
+    @media (max-width: 960px) {
+      .tk-row { grid-template-columns: 22px 76px minmax(0, 1fr) auto; }
+      .tk-hide-sm { display: none; }
+    }
+
+    .chk { width: 15px; height: 15px; accent-color: var(--cyan); cursor: pointer; margin: 0; }
+
+    .floating-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%) translateY(130%);
+      z-index: 60;
+      background: var(--panel);
+      border: 1px solid var(--cyan);
+      border-radius: 10px;
+      padding: 8px 14px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 150ms ease;
+    }
+    .floating-bar.visible { transform: translateX(-50%) translateY(0); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(5, 7, 11, 0.72);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(820px, 100%);
+      max-height: 88vh;
+      background: var(--panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head, .modal-foot {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-foot { border-bottom: 0; border-top: 1px solid var(--border); background: var(--panel-2); }
+    .modal-body { padding: 14px 16px; overflow-y: auto; display: grid; gap: 10px; }
+    .prompt-area {
+      width: 100%;
+      min-height: 280px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      resize: vertical;
+    }
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .cmd-item:hover { background: var(--hover); }
+    .toast {
+      position: fixed;
+      top: 62px;
+      right: 20px;
+      z-index: 95;
+      background: var(--panel);
+      border: 1px solid var(--cyan);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="deck-header">
+    <div class="deck-top">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span class="badge b-cyan" id="hdr-badge">SY</span>
+        <div>
+          <strong style="font-size:14.5px;" id="hdr-title">Shipyard</strong>
+          <span style="margin-left:8px;font-family:var(--font-mono);font-size:11.5px;color:var(--faint);" id="hdr-ver">prod — · head —</span>
+        </div>
+      </div>
+
+      <button class="cmd-trigger" id="btn-open-cmd" type="button">
+        <span>Jump to ticket, plan, or action…</span>
+        <span class="kbd">⌘K / /</span>
+      </button>
+
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <button class="btn btn-cyan" id="btn-clean-review">✦ Clean Review</button>
+        <button class="btn" id="btn-reload">↻ Reload</button>
+        <label class="btn" style="cursor:pointer;">↑ Load<input type="file" id="file-import" accept=".json,.js" style="display:none;" /></label>
+        <button class="btn" id="btn-export">↓ Export</button>
+        <button class="btn" id="btn-theme">◐ Theme</button>
+      </div>
+    </div>
+    <nav class="tab-strip" id="tab-strip">
+      <button class="tab-btn active" data-tab="overview">Overview</button>
+      <button class="tab-btn" data-tab="tickets">Tickets <span class="cnt" id="cnt-tickets">0</span></button>
+      <button class="tab-btn" data-tab="plans">Plans <span class="cnt" id="cnt-plans">0</span></button>
+      <button class="tab-btn" data-tab="reviews">Reviews <span class="cnt" id="cnt-reviews">0</span></button>
+      <button class="tab-btn" data-tab="changelog">Changelog <span class="cnt" id="cnt-changelog">0</span></button>
+      <button class="tab-btn" data-tab="suggestions">Suggested <span class="cnt" id="cnt-suggestions">0</span></button>
+      <button class="tab-btn" data-tab="notes">Notes <span class="cnt" id="cnt-notes">0</span></button>
+      <button class="tab-btn" data-tab="guardrails">Guardrails <span class="cnt" id="cnt-guardrails">0</span></button>
+    </nav>
+  </header>
+
+  <main class="main" id="main-host"></main>
+
+  <div class="floating-bar" id="selection-bar">
+    <span style="font-family:var(--font-mono);font-size:12px;" id="sel-summary">0 selected</span>
+    <button class="btn" id="btn-clear-sel">Clear</button>
+    <button class="btn btn-cyan" id="btn-open-harness">Compile Harness Prompt →</button>
+  </div>
+
+  <!-- Command Palette -->
+  <div class="modal-backdrop" id="cmd-modal" role="dialog" aria-modal="true">
+    <div class="modal" style="width:min(620px,100%);">
+      <div class="modal-head">
+        <input id="cmd-input" class="input" style="width:100%;border:0;background:transparent;font-size:14px;" placeholder="Type ticket ID, keyword, 'review', 'theme', or 'density'…" />
+      </div>
+      <div class="modal-body" id="cmd-results" style="max-height:360px;"></div>
+    </div>
+  </div>
+
+  <!-- Harness Modal -->
+  <div class="modal-backdrop" id="harness-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <strong style="font-size:14.5px;">Harness Prompt Compiler</strong>
+          <div style="font-size:11.5px;color:var(--faint);" id="harness-stats">Ready</div>
+        </div>
+        <button class="btn" id="btn-close-harness">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;" id="harness-modes">
+            <button class="btn b-cyan" data-mode="single">Single</button>
+            <button class="btn" data-mode="swarm">Swarm</button>
+            <button class="btn" data-mode="cross-harness">Cross-Harness Boss</button>
+            <button class="btn" data-mode="audit">Read-Only Audit</button>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);">
+            <input type="checkbox" class="chk" id="chk-include-notes" checked /> Hazards &amp; Invariants
+          </label>
+        </div>
+        <div id="harness-delegates-row" style="display:none;padding:10px;border:1px solid var(--border);border-radius:6px;background:var(--panel-2);font-size:12px;">
+          <div style="display:flex;flex-wrap:wrap;gap:12px;">
+            <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" class="chk" id="chk-del-codex" checked /> Codex</label>
+            <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" class="chk" id="chk-del-claude" checked /> Claude</label>
+            <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" class="chk" id="chk-del-agy" checked /> Antigravity</label>
+            <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" class="chk" id="chk-del-worktree" checked /> Git worktree</label>
+          </div>
+        </div>
+        <input id="harness-extra" class="input" placeholder="Optional constraints…" />
+        <textarea id="harness-output" class="prompt-area" spellcheck="false"></textarea>
+      </div>
+      <div class="modal-foot">
+        <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--faint);">offline-safe</span>
+        <button class="btn btn-cyan" id="btn-copy-harness">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Review Modal -->
+  <div class="modal-backdrop" id="review-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <strong style="font-size:14.5px;">Clean Zero-Base Review</strong>
+          <div style="font-size:11.5px;color:var(--faint);" id="review-stats">Ready</div>
+        </div>
+        <button class="btn" id="btn-close-review">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;" id="review-kinds">
+            <button class="btn b-cyan" data-rev-kind="comprehensive">Comprehensive</button>
+            <button class="btn" data-rev-kind="security">Security</button>
+            <button class="btn" data-rev-kind="ui">UI / UX</button>
+            <button class="btn" data-rev-kind="architecture">Architecture</button>
+          </div>
+          <div style="display:flex;gap:6px;" id="review-exec">
+            <button class="btn b-cyan" data-rev-exec="parallel">Parallel</button>
+            <button class="btn" data-rev-exec="single">Single</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;" id="review-repos"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);">
+          <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" class="chk" id="chk-rev-live" checked /> Live telemetry check</label>
+          <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" class="chk" id="chk-rev-artifact" checked /> Save .ai-artifacts report</label>
+          <label style="display:inline-flex;align-items:center;gap:5px;">Supersedes <select id="rev-supersedes" class="select"></select></label>
+        </div>
+        <input id="review-extra" class="input" placeholder="Optional extra focus…" />
+        <textarea id="review-output" class="prompt-area" spellcheck="false"></textarea>
+      </div>
+      <div class="modal-foot">
+        <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--faint);">zero-assumptions audit</span>
+        <button class="btn btn-cyan" id="btn-copy-review">Copy Review Prompt</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./demo-data.js"></script>
+  <script src="./shared-core.js"></script>
+  <script>
+    (function () {
+      const C = window.SlateCore;
+      C.mountExplorationBar("04");
+
+      const state = {
+        data: C.getInitialData(),
+        tab: "overview",
+        density: "comfortable",
+        filter: { status: "active", repo: "all", priority: "all", q: "" },
+        expanded: new Set(),
+        selected: new Map(),
+        harness: { mode: "single", includeNotes: true, extraNote: "", delegateHarnesses: { codex: true, claude: true, agy: true }, delegateWorktree: true },
+        review: { kind: "comprehensive", exec: "parallel", repos: null, includeLive: true, writeArtifact: true, supersedes: "", extra: "" }
+      };
+
+      const savedTheme = localStorage.getItem("cd-theme");
+      if (savedTheme === "light") document.documentElement.classList.remove("dark");
+
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2000);
+      }
+
+      function toggleSelect(kind, id) {
+        const key = `${kind}:${id}`;
+        if (state.selected.has(key)) state.selected.delete(key);
+        else state.selected.set(key, { kind, id });
+        renderSelectionBar();
+        syncCheckboxes();
+      }
+
+      function syncCheckboxes() {
+        document.querySelectorAll("[data-sel-key]").forEach((cb) => {
+          cb.checked = state.selected.has(cb.getAttribute("data-sel-key"));
+        });
+      }
+
+      function renderSelectionBar() {
+        const bar = document.getElementById("selection-bar");
+        const n = state.selected.size;
+        bar.classList.toggle("visible", n > 0);
+        document.getElementById("sel-summary").textContent = `${n} item${n === 1 ? "" : "s"} queued`;
+      }
+
+      function renderHeader() {
+        const d = state.data;
+        const p = d.project || {};
+        document.getElementById("hdr-badge").textContent = ((p.ui && p.ui.badgeText) || p.name || "S").slice(0, 2).toUpperCase();
+        document.getElementById("hdr-title").textContent = p.name || "Project";
+        document.getElementById("hdr-ver").textContent = `prod ${p.liveProdVersion || "—"} · head ${p.currentHeadVersion || "—"} · ${p.updatedBy || "agent"}`;
+
+        document.getElementById("cnt-tickets").textContent = (d.tickets || []).filter((t) => C.isActiveStatus(t.status)).length;
+        document.getElementById("cnt-plans").textContent = (d.plans || []).length;
+        document.getElementById("cnt-reviews").textContent = (d.reviews || []).length;
+        document.getElementById("cnt-changelog").textContent = (d.changelog || []).length;
+        document.getElementById("cnt-suggestions").textContent = (d.suggestions || []).length;
+        document.getElementById("cnt-notes").textContent = (d.agentNotes || []).length;
+        document.getElementById("cnt-guardrails").textContent = (d.invariants || []).length;
+        document.querySelectorAll("#tab-strip .tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+      }
+
+      function getFilteredTickets() {
+        const f = state.filter;
+        const q = f.q.trim().toLowerCase();
+        return (state.data.tickets || []).filter((t) => {
+          if (f.status === "active" && !C.isActiveStatus(t.status)) return false;
+          if (f.status === "needs-human" && !C.isNeedsHuman(t.status)) return false;
+          if (!["all", "active", "needs-human"].includes(f.status) && t.status !== f.status) return false;
+          if (f.repo !== "all" && t.repo !== f.repo) return false;
+          if (f.priority !== "all" && t.priority !== f.priority) return false;
+          if (q) {
+            const hay = [t.id, t.title, t.context, t.nextStep, t.repo, t.type, (t.tags || []).join(" ")].join(" ").toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderTicketRowsOnly() {
+        const host = document.getElementById("tk-table-host");
+        if (!host) return;
+        host.className = "tk-table-wrap " + (state.density === "compact" ? "compact" : "");
+        const items = getFilteredTickets();
+        const owner = C.ownerLabel(state.data);
+        if (!items.length) {
+          host.innerHTML = `<div style="padding:28px;text-align:center;color:var(--faint);">No tickets match filter.</div>`;
+          return;
+        }
+        host.innerHTML = items.map((t) => {
+          const sm = C.getStatusMeta(t.status, owner);
+          const selKey = `ticket:${t.id}`;
+          const isExp = state.expanded.has(t.id);
+          const stTone = sm.tone === "amber" ? "b-amber" : sm.tone === "green" ? "b-emerald" : "b-cyan";
+          const prTone = t.priority === "P0" ? "b-red" : t.priority === "P1" ? "b-amber" : "";
+          return `
+            <div class="tk-row" data-toggle-tk="${C.esc(t.id)}">
+              <input type="checkbox" class="chk" data-sel-key="${C.esc(selKey)}" ${state.selected.has(selKey) ? "checked" : ""} />
+              <span class="badge">${C.esc(t.id)}</span>
+              <span class="badge ${stTone} tk-hide-sm">${C.esc(sm.label)}</span>
+              <span class="badge ${prTone} tk-hide-sm">${C.esc(t.priority)}</span>
+              <span style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${C.esc(t.title)}</span>
+              <span class="badge tk-hide-sm">${C.esc(t.repo)}</span>
+              <span class="tk-hide-sm" style="font-family:var(--font-mono);font-size:11.5px;color:var(--faint);">${C.esc(t.agent || "unassigned")}</span>
+              <button class="btn" data-quick-harness="${C.esc(selKey)}">Prompt</button>
+            </div>
+            <div class="tk-detail ${isExp ? "open" : ""}" data-detail-for="${C.esc(t.id)}">
+              <div style="display:grid;gap:8px;font-size:12.5px;">
+                <div><strong style="color:var(--cyan);">NEXT:</strong> ${C.esc(t.nextStep)}</div>
+                <div style="color:var(--muted);"><strong>CONTEXT:</strong> ${C.esc(t.context)}</div>
+                <div style="color:var(--muted);"><strong>DONE WHEN:</strong> ${C.esc(t.doneWhen)}</div>
+                ${(t.links && t.links.length) ? `<div style="display:flex;gap:5px;flex-wrap:wrap;">${t.links.map((l) => `<span class="badge">${C.esc(l)}</span>`).join("")}</div>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderMain() {
+        const d = state.data;
+        const host = document.getElementById("main-host");
+        const owner = C.ownerLabel(d);
+
+        if (state.tab === "overview") {
+          const ov = d.overview || {};
+          const open = (d.tickets || []).filter((t) => C.isActiveStatus(t.status));
+          const needs = open.filter((t) => C.isNeedsHuman(t.status));
+          host.innerHTML = `
+            <div class="status-strip">
+              <div class="bento-card">
+                <div style="font-size:11px;color:var(--faint);text-transform:uppercase;">Prod / Staging</div>
+                <div style="font-size:20px;font-weight:750;font-family:var(--font-mono);margin-top:2px;">${C.esc(d.project.liveProdVersion)} <span style="color:var(--faint);font-size:13px;">/ ${C.esc(d.project.liveStagingVersion)}</span></div>
+              </div>
+              <div class="bento-card">
+                <div style="font-size:11px;color:var(--faint);text-transform:uppercase;">Local HEAD</div>
+                <div style="font-size:20px;font-weight:750;font-family:var(--font-mono);color:var(--cyan);margin-top:2px;">${C.esc(d.project.currentHeadVersion)}</div>
+              </div>
+              <div class="bento-card">
+                <div style="font-size:11px;color:var(--faint);text-transform:uppercase;">Open / Needs ${C.esc(owner)}</div>
+                <div style="font-size:20px;font-weight:750;font-family:var(--font-mono);margin-top:2px;">${open.length} <span style="color:var(--amber);font-size:14px;">(${needs.length} blocked)</span></div>
+              </div>
+              <div class="bento-card">
+                <div style="font-size:11px;color:var(--faint);text-transform:uppercase;">Active Plans / Reviews</div>
+                <div style="font-size:20px;font-weight:750;font-family:var(--font-mono);margin-top:2px;">${(d.plans || []).filter((p) => p.status !== "done").length} / ${(d.reviews || []).length}</div>
+              </div>
+            </div>
+
+            <div class="bento-grid">
+              <div class="bento-card" style="border-color:rgba(251,191,36,0.35);">
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--amber);margin-bottom:8px;">Action Required (${needs.length})</div>
+                <div style="display:grid;gap:8px;">
+                  ${needs.map((t) => `
+                    <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--panel-2);">
+                      <div style="min-width:0;">
+                        <a href="#" data-jump-ticket="${C.esc(t.id)}" style="color:var(--text);font-weight:650;text-decoration:none;">${C.esc(t.id)} · ${C.esc(t.title)}</a>
+                        <div style="font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${C.esc(t.nextStep)}</div>
+                      </div>
+                      <button class="btn" data-quick-harness="ticket:${C.esc(t.id)}">Prompt</button>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div class="bento-card">
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--cyan);margin-bottom:8px;">System Briefing</div>
+                <div style="font-weight:650;margin-bottom:6px;">${C.esc(ov.headline)}</div>
+                <p style="margin:0 0 8px;color:var(--muted);">${C.esc(ov.summary)}</p>
+                <ul style="margin:0;padding-left:18px;font-size:12px;color:var(--muted);">
+                  ${(ov.highlights || []).map((h) => `<li>${C.esc(h)}</li>`).join("")}
+                </ul>
+              </div>
+
+              <div class="bento-card">
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--faint);margin-bottom:8px;">Repositories</div>
+                <div style="display:grid;gap:8px;">
+                  ${(ov.repositories || []).map((r) => `
+                    <div style="display:flex;justify-content:space-between;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+                      <div>
+                        <strong>${C.esc(r.name)}</strong> <span class="badge">${C.esc(r.branch)}@${C.esc(r.headCommit)}</span>
+                        <div style="font-size:12px;color:var(--muted);margin-top:2px;">${C.esc(r.summary)}</div>
+                      </div>
+                      <span class="badge ${r.deployedVersion === r.tag ? "b-emerald" : "b-amber"}">${C.esc(r.deployedVersion)}→${C.esc(r.tag)}</span>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div class="bento-card">
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--faint);margin-bottom:8px;">Pinned Hazards &amp; Environments</div>
+                <div style="display:grid;gap:8px;">
+                  ${(d.agentNotes || []).filter((n) => n.pinned).map((n) => `
+                    <div style="padding:8px 10px;border:1px solid var(--border);border-left:3px solid var(--red);border-radius:6px;background:var(--panel-2);">
+                      <strong style="font-size:12.5px;">${C.esc(n.title)}</strong>
+                      <div style="font-size:12px;color:var(--muted);">${C.esc(n.body)}</div>
+                    </div>
+                  `).join("")}
+                  ${(ov.environments || []).map((e) => `
+                    <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+                      <span><strong>${C.esc(e.name)}</strong> · <span style="color:var(--muted);">${C.esc(e.awsAccount)}</span></span>
+                      <span class="badge ${e.status === "healthy" ? "b-emerald" : "b-amber"}">${C.esc(e.version)}</span>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (state.tab === "tickets") {
+          const repos = [...new Set((d.tickets || []).map((t) => t.repo).filter(Boolean))].sort();
+          const f = state.filter;
+          host.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1;">
+                <input id="dk-search" class="input" style="min-width:220px;flex:0 1 300px;" placeholder="Search ID, title, tag, file…" value="${C.esc(f.q)}" />
+                <select id="dk-status" class="select">
+                  <option value="active" ${f.status === "active" ? "selected" : ""}>Active</option>
+                  <option value="needs-human" ${f.status === "needs-human" ? "selected" : ""}>Needs ${C.esc(owner)}</option>
+                  <option value="in-progress" ${f.status === "in-progress" ? "selected" : ""}>In Progress</option>
+                  <option value="todo" ${f.status === "todo" ? "selected" : ""}>Todo</option>
+                  <option value="in-review" ${f.status === "in-review" ? "selected" : ""}>In Review</option>
+                  <option value="done" ${f.status === "done" ? "selected" : ""}>Done</option>
+                  <option value="all" ${f.status === "all" ? "selected" : ""}>All</option>
+                </select>
+                <select id="dk-repo" class="select">
+                  <option value="all">All repos</option>
+                  ${repos.map((r) => `<option value="${C.esc(r)}" ${f.repo === r ? "selected" : ""}>${C.esc(r)}</option>`).join("")}
+                </select>
+                <select id="dk-prio" class="select">
+                  <option value="all">All P0–P3</option>
+                  ${["P0", "P1", "P2", "P3"].map((p) => `<option value="${p}" ${f.priority === p ? "selected" : ""}>${p}</option>`).join("")}
+                </select>
+              </div>
+              <button class="btn" id="btn-density">Density: ${state.density === "compact" ? "Compact" : "Comfortable"}</button>
+            </div>
+            <div id="tk-table-host"></div>
+          `;
+          renderTicketRowsOnly();
+          document.getElementById("dk-search").addEventListener("input", (e) => { state.filter.q = e.target.value; renderTicketRowsOnly(); });
+          document.getElementById("dk-status").addEventListener("change", (e) => { state.filter.status = e.target.value; renderTicketRowsOnly(); });
+          document.getElementById("dk-repo").addEventListener("change", (e) => { state.filter.repo = e.target.value; renderTicketRowsOnly(); });
+          document.getElementById("dk-prio").addEventListener("change", (e) => { state.filter.priority = e.target.value; renderTicketRowsOnly(); });
+          document.getElementById("btn-density").addEventListener("click", (e) => {
+            state.density = state.density === "compact" ? "comfortable" : "compact";
+            e.target.textContent = "Density: " + (state.density === "compact" ? "Compact" : "Comfortable");
+            renderTicketRowsOnly();
+          });
+        } else if (state.tab === "plans") {
+          host.innerHTML = `<div class="bento-grid">${(d.plans || []).map((p) => {
+            const selKey = `plan:${p.id}`;
+            return `
+              <div class="bento-card">
+                <div style="display:flex;justify-content:space-between;gap:8px;">
+                  <div style="display:flex;gap:8px;align-items:flex-start;">
+                    <input type="checkbox" class="chk" data-sel-key="${C.esc(selKey)}" ${state.selected.has(selKey) ? "checked" : ""} style="margin-top:3px;" />
+                    <div>
+                      <span class="badge b-cyan">${C.esc(p.id)}</span>
+                      <span class="badge">${C.esc(p.status)}</span>
+                      <span class="badge">${C.esc(p.target)}</span>
+                      <h3 style="margin:6px 0 4px;font-size:15px;">${C.esc(p.title)}</h3>
+                    </div>
+                  </div>
+                  <button class="btn" data-quick-harness="${C.esc(selKey)}">Prompt</button>
+                </div>
+                <p style="margin:4px 0 8px;color:var(--muted);">${C.esc(p.goal)}</p>
+                <div style="display:grid;gap:4px;font-size:12px;">
+                  ${(p.milestones || []).map((m) => `<div>${m.status === "done" ? "✓" : m.status === "in-progress" ? "●" : "○"} ${C.esc(m.title)}</div>`).join("")}
+                </div>
+              </div>
+            `;
+          }).join("")}</div>`;
+        } else if (state.tab === "reviews") {
+          host.innerHTML = `<div style="display:grid;gap:12px;">${(d.reviews || []).map((r) => `
+            <div class="bento-card">
+              <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                <div>
+                  <span class="badge b-cyan">${C.esc(r.id)}</span>
+                  <span class="badge">${C.esc(r.status)}</span>
+                  <span class="badge">${C.esc(r.date)}</span>
+                  <h3 style="margin:6px 0 0;font-size:15px;">${C.esc(r.title)}</h3>
+                </div>
+                <button class="btn" data-rerun-review="${C.esc(r.id)}">✦ Re-Review</button>
+              </div>
+              <div style="font-weight:600;margin-bottom:4px;">${C.esc(r.verdict)}</div>
+              <p style="margin:0 0 8px;color:var(--muted);">${C.esc(r.summary)}</p>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${(r.ticketIds || []).map((id) => `<button class="btn" data-jump-ticket="${C.esc(id)}">${C.esc(id)}</button>`).join("")}
+              </div>
+            </div>
+          `).join("")}</div>`;
+        } else if (state.tab === "changelog") {
+          host.innerHTML = `<div style="display:grid;gap:10px;">${(d.changelog || []).map((c) => `
+            <div class="bento-card">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <div><span class="badge ${c.status === "prod" ? "b-emerald" : "b-amber"}">${C.esc(c.version)}</span> <strong style="margin-left:6px;">${C.esc(c.title)}</strong></div>
+                <span class="badge">${C.esc(c.date)}</span>
+              </div>
+              <p style="margin:4px 0 6px;color:var(--muted);">${C.esc(c.summary)}</p>
+              <ul style="margin:0;padding-left:18px;font-size:12px;">${(c.highlights || []).map((h) => `<li>${C.esc(h)}</li>`).join("")}</ul>
+            </div>
+          `).join("")}</div>`;
+        } else if (state.tab === "suggestions") {
+          host.innerHTML = `<div class="bento-grid">${(d.suggestions || []).map((s) => {
+            const selKey = `suggestion:${s.id}`;
+            return `
+              <div class="bento-card">
+                <div style="display:flex;justify-content:space-between;gap:8px;">
+                  <div style="display:flex;gap:8px;align-items:flex-start;">
+                    <input type="checkbox" class="chk" data-sel-key="${C.esc(selKey)}" ${state.selected.has(selKey) ? "checked" : ""} style="margin-top:3px;" />
+                    <div>
+                      <span class="badge b-cyan">${C.esc(s.id)}</span>
+                      <span class="badge b-emerald">Impact: ${C.esc(s.impact)}</span>
+                      <h4 style="margin:6px 0 4px;">${C.esc(s.title)}</h4>
+                    </div>
+                  </div>
+                  <button class="btn" data-quick-harness="${C.esc(selKey)}">Prompt</button>
+                </div>
+                <p style="margin:4px 0 0;color:var(--muted);font-size:12.5px;">${C.esc(s.rationale)}</p>
+              </div>
+            `;
+          }).join("")}</div>`;
+        } else if (state.tab === "notes") {
+          host.innerHTML = `<div style="display:grid;gap:10px;">${(d.agentNotes || []).map((n) => `
+            <div class="bento-card" style="border-left:3px solid ${n.category === "hazard" ? "var(--red)" : "var(--amber)"};">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <div><span class="badge">${C.esc(n.id)}</span> <span class="badge">${C.esc(n.category)}</span> <strong style="margin-left:6px;">${C.esc(n.title)}</strong></div>
+                <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--faint);">${C.esc(n.author)} · ${C.esc(n.date)}</span>
+              </div>
+              <p style="margin:0;color:var(--muted);">${C.esc(n.body)}</p>
+            </div>
+          `).join("")}</div>`;
+        } else if (state.tab === "guardrails") {
+          host.innerHTML = `<div class="bento-grid">${(d.invariants || []).map((inv) => `
+            <div class="bento-card">
+              <div style="margin-bottom:4px;"><span class="badge b-cyan">${C.esc(inv.id)}</span> <span class="badge">${C.esc(inv.area)}</span></div>
+              <div style="font-weight:650;margin-bottom:4px;">${C.esc(inv.rule)}</div>
+              <div style="font-size:12px;color:var(--muted);">${C.esc(inv.why)}</div>
+            </div>
+          `).join("")}</div>`;
+        }
+      }
+
+      function renderCmdResults(q) {
+        const d = state.data;
+        const term = String(q || "").trim().toLowerCase();
+        const items = [];
+        items.push({ label: "Action: Trigger Clean Zero-Base Review", kind: "action", action: "review" });
+        items.push({ label: "Action: Toggle Dark / Light Theme", kind: "action", action: "theme" });
+        items.push({ label: "Action: Toggle Ticket Density", kind: "action", action: "density" });
+        for (const t of d.tickets || []) {
+          items.push({ label: `${t.id} — ${t.title} [${t.status}]`, kind: "ticket", id: t.id });
+        }
+        for (const p of d.plans || []) {
+          items.push({ label: `${p.id} — ${p.title}`, kind: "plan", id: p.id });
+        }
+        for (const r of d.reviews || []) {
+          items.push({ label: `${r.id} — ${r.title}`, kind: "review", id: r.id });
+        }
+        const filtered = term ? items.filter((x) => x.label.toLowerCase().includes(term)) : items.slice(0, 10);
+        document.getElementById("cmd-results").innerHTML = filtered.slice(0, 14).map((it) => `
+          <div class="cmd-item" data-cmd-kind="${C.esc(it.kind)}" data-cmd-id="${C.esc(it.id || "")}" data-cmd-action="${C.esc(it.action || "")}">
+            <span>${C.esc(it.label)}</span>
+            <span class="badge">${C.esc(it.kind)}</span>
+          </div>
+        `).join("") || `<div style="padding:12px;color:var(--faint);">No matches</div>`;
+      }
+
+      function openCmdModal() {
+        renderCmdResults("");
+        const m = document.getElementById("cmd-modal");
+        m.classList.add("open");
+        const inp = document.getElementById("cmd-input");
+        inp.value = "";
+        setTimeout(() => inp.focus(), 20);
+      }
+
+      function openHarnessModal() {
+        if (!state.selected.size) { toast("Select items first"); return; }
+        document.getElementById("harness-delegates-row").style.display = state.harness.mode === "cross-harness" ? "block" : "none";
+        const out = C.buildHarnessPrompt(state.data, state.selected.values(), state.harness);
+        document.getElementById("harness-output").value = out;
+        document.getElementById("harness-stats").textContent = `${state.selected.size} selected · ${out.length.toLocaleString()} chars`;
+        document.getElementById("harness-modal").classList.add("open");
+      }
+
+      function syncReviewOutput() {
+        const out = C.buildCleanReviewPrompt(state.data, state.review);
+        document.getElementById("review-output").value = out;
+        document.getElementById("review-stats").textContent = `${C.nextReviewId(state.data)} · ${out.length.toLocaleString()} chars`;
+      }
+
+      function openReviewModal(supersedesId) {
+        const d = state.data || {};
+        const repos = ((d.overview && d.overview.repositories) || []).map((r) => r.name);
+        if (!state.review.repos) state.review.repos = repos.slice();
+        if (typeof supersedesId === "string") state.review.supersedes = supersedesId;
+        document.getElementById("review-repos").innerHTML = repos.map((r) => `
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;">
+            <input type="checkbox" class="chk" data-rev-repo="${C.esc(r)}" ${state.review.repos.includes(r) ? "checked" : ""} /> ${C.esc(r)}
+          </label>
+        `).join("");
+        document.getElementById("rev-supersedes").innerHTML = `<option value="">None</option>` + (d.reviews || []).map((r) => `<option value="${C.esc(r.id)}" ${state.review.supersedes === r.id ? "selected" : ""}>${C.esc(r.id)}</option>`).join("");
+        syncReviewOutput();
+        document.getElementById("review-modal").classList.add("open");
+      }
+
+      function renderAll() {
+        renderHeader();
+        renderMain();
+        renderSelectionBar();
+      }
+
+      document.addEventListener("click", (e) => {
+        const tabBtn = e.target.closest("#tab-strip .tab-btn[data-tab]");
+        if (tabBtn) { state.tab = tabBtn.dataset.tab; renderHeader(); renderMain(); return; }
+        if (e.target.matches("[data-sel-key]")) {
+          e.stopPropagation();
+          const [kind, id] = e.target.getAttribute("data-sel-key").split(":");
+          toggleSelect(kind, id);
+          return;
+        }
+        const quick = e.target.closest("[data-quick-harness]");
+        if (quick) {
+          e.stopPropagation();
+          const [kind, id] = quick.getAttribute("data-quick-harness").split(":");
+          state.selected.clear();
+          state.selected.set(`${kind}:${id}`, { kind, id });
+          renderSelectionBar();
+          syncCheckboxes();
+          openHarnessModal();
+          return;
+        }
+        const jump = e.target.closest("[data-jump-ticket]");
+        if (jump) {
+          e.preventDefault();
+          const tid = jump.getAttribute("data-jump-ticket");
+          state.tab = "tickets";
+          state.filter.status = "all";
+          state.expanded.add(tid);
+          renderAll();
+          return;
+        }
+        const toggleRow = e.target.closest("[data-toggle-tk]");
+        if (toggleRow && !e.target.closest("input, button")) {
+          const tid = toggleRow.getAttribute("data-toggle-tk");
+          if (state.expanded.has(tid)) state.expanded.delete(tid);
+          else state.expanded.add(tid);
+          const det = document.querySelector(`[data-detail-for="${CSS.escape(tid)}"]`);
+          if (det) det.classList.toggle("open");
+          return;
+        }
+        const cmdIt = e.target.closest(".cmd-item");
+        if (cmdIt) {
+          document.getElementById("cmd-modal").classList.remove("open");
+          const kind = cmdIt.dataset.cmdKind;
+          if (kind === "action") {
+            const act = cmdIt.dataset.cmdAction;
+            if (act === "review") openReviewModal();
+            else if (act === "theme") {
+              document.documentElement.classList.toggle("dark");
+              localStorage.setItem("cd-theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
+            } else if (act === "density") {
+              state.density = state.density === "compact" ? "comfortable" : "compact";
+              state.tab = "tickets";
+              renderAll();
+            }
+          } else if (kind === "ticket") {
+            state.tab = "tickets";
+            state.filter.status = "all";
+            state.expanded.add(cmdIt.dataset.cmdId);
+            renderAll();
+          } else if (kind === "plan") {
+            state.tab = "plans";
+            renderAll();
+          } else if (kind === "review") {
+            state.tab = "reviews";
+            renderAll();
+          }
+          return;
+        }
+        const rerun = e.target.closest("[data-rerun-review]");
+        if (rerun) openReviewModal(rerun.getAttribute("data-rerun-review"));
+      });
+
+      document.getElementById("btn-open-cmd").addEventListener("click", openCmdModal);
+      document.getElementById("cmd-modal").addEventListener("click", (e) => { if (e.target.id === "cmd-modal") e.target.classList.remove("open"); });
+      document.getElementById("cmd-input").addEventListener("input", (e) => renderCmdResults(e.target.value));
+
+      document.getElementById("btn-theme").addEventListener("click", () => {
+        document.documentElement.classList.toggle("dark");
+        localStorage.setItem("cd-theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
+      });
+      document.getElementById("btn-reload").addEventListener("click", () => { state.data = C.getInitialData(); renderAll(); toast("Reloaded"); });
+      document.getElementById("btn-export").addEventListener("click", () => { C.downloadJson(state.data, "status-tracker.json"); toast("Exported JSON"); });
+      document.getElementById("file-import").addEventListener("change", async (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        try { state.data = C.parseTrackerFile(await f.text()); state.selected.clear(); renderAll(); toast(`Loaded ${f.name}`); }
+        catch (err) { toast("Invalid file: " + err.message); }
+        e.target.value = "";
+      });
+      document.getElementById("btn-clear-sel").addEventListener("click", () => { state.selected.clear(); renderSelectionBar(); syncCheckboxes(); });
+      document.getElementById("btn-open-harness").addEventListener("click", openHarnessModal);
+      document.getElementById("btn-close-harness").addEventListener("click", () => document.getElementById("harness-modal").classList.remove("open"));
+      document.getElementById("harness-modes").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-mode]");
+        if (!b) return;
+        state.harness.mode = b.dataset.mode;
+        document.querySelectorAll("#harness-modes [data-mode]").forEach((x) => x.classList.toggle("b-cyan", x === b));
+        openHarnessModal();
+      });
+      document.getElementById("chk-include-notes").addEventListener("change", (e) => { state.harness.includeNotes = e.target.checked; openHarnessModal(); });
+      document.getElementById("chk-del-codex").addEventListener("change", (e) => { state.harness.delegateHarnesses.codex = e.target.checked; openHarnessModal(); });
+      document.getElementById("chk-del-claude").addEventListener("change", (e) => { state.harness.delegateHarnesses.claude = e.target.checked; openHarnessModal(); });
+      document.getElementById("chk-del-agy").addEventListener("change", (e) => { state.harness.delegateHarnesses.agy = e.target.checked; openHarnessModal(); });
+      document.getElementById("chk-del-worktree").addEventListener("change", (e) => { state.harness.delegateWorktree = e.target.checked; openHarnessModal(); });
+      document.getElementById("harness-extra").addEventListener("input", (e) => {
+        state.harness.extraNote = e.target.value;
+        document.getElementById("harness-output").value = C.buildHarnessPrompt(state.data, state.selected.values(), state.harness);
+      });
+      document.getElementById("btn-copy-harness").addEventListener("click", () => {
+        C.copyToClipboard(document.getElementById("harness-output").value).then(() => toast("Prompt copied"));
+      });
+
+      document.getElementById("btn-clean-review").addEventListener("click", () => openReviewModal());
+      document.getElementById("btn-close-review").addEventListener("click", () => document.getElementById("review-modal").classList.remove("open"));
+      document.getElementById("review-kinds").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-rev-kind]");
+        if (!b) return;
+        state.review.kind = b.dataset.revKind;
+        document.querySelectorAll("#review-kinds [data-rev-kind]").forEach((x) => x.classList.toggle("b-cyan", x === b));
+        syncReviewOutput();
+      });
+      document.getElementById("review-exec").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-rev-exec]");
+        if (!b) return;
+        state.review.exec = b.dataset.revExec;
+        document.querySelectorAll("#review-exec [data-rev-exec]").forEach((x) => x.classList.toggle("b-cyan", x === b));
+        syncReviewOutput();
+      });
+      document.getElementById("review-repos").addEventListener("change", () => {
+        state.review.repos = [...document.querySelectorAll("#review-repos [data-rev-repo]:checked")].map((x) => x.getAttribute("data-rev-repo"));
+        syncReviewOutput();
+      });
+      document.getElementById("chk-rev-live").addEventListener("change", (e) => { state.review.includeLive = e.target.checked; syncReviewOutput(); });
+      document.getElementById("chk-rev-artifact").addEventListener("change", (e) => { state.review.writeArtifact = e.target.checked; syncReviewOutput(); });
+      document.getElementById("rev-supersedes").addEventListener("change", (e) => { state.review.supersedes = e.target.value; syncReviewOutput(); });
+      document.getElementById("review-extra").addEventListener("input", (e) => { state.review.extra = e.target.value; syncReviewOutput(); });
+      document.getElementById("btn-copy-review").addEventListener("click", () => {
+        C.copyToClipboard(document.getElementById("review-output").value).then(() => toast("Review prompt copied"));
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          openCmdModal();
+        } else if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+          e.preventDefault();
+          openCmdModal();
+        } else if (e.key === "Escape") {
+          document.getElementById("cmd-modal").classList.remove("open");
+          document.getElementById("harness-modal").classList.remove("open");
+          document.getElementById("review-modal").classList.remove("open");
+        }
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

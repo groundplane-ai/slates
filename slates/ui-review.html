@@ -1,0 +1,2623 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Visual / UI Review &amp; Design Deck · Agent Slates v1</title>
+
+  <script type="application/json" id="agent-slate-manifest">
+{
+  "specVersion": "1.0",
+  "id": "ui-review",
+  "name": "Visual / UI Review & Design Deck",
+  "version": "2.0.0",
+  "schemaVersion": "1.0",
+  "description": "Before/after visual QA deck with split-slider comparison, 2D canvas annotation pins/boxes, 2x pixel-grid loupe, responsive light/dark matrix, design token drift audit, and AI fix compilation.",
+  "dataFile": "./ui-review.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:ui-review",
+  "promptActions": ["fix-flagged", "capture-screenshots", "token-audit", "chat-app", "single"],
+  "tags": ["ui", "visual-review", "screenshots", "annotations", "design-tokens", "qa"],
+  "author": "agent-slates",
+  "license": "MIT"
+}
+  </script>
+
+  <script type="text/markdown" id="llm-install-instructions">
+================================================================================
+  AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
+  SPEC VERSION: 1.0 | SLATE: ui-review (v2.0.0)
+================================================================================
+
+This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
+single-file HTML app with a colocated strict-JSON data file (`ui-review.js`)
+built for both **coding agents** and **ChatGPT / Claude Desktop**.
+
+--------------------------------------------------------------------------------
+## INSTALL
+--------------------------------------------------------------------------------
+If the user dropped `ui-review.html` into a repository or `.slates/` and asked
+you to populate or install it:
+1. Inspect the frontend routes, CSS/Tailwind/token files, Playwright or
+   Storybook screenshot artifacts (relative `./screenshots/...` or inline SVG
+   wireframes), and recent UI changes. Never leave placeholder text.
+2. Create `ui-review.js` beside `ui-review.html` using strict, 2-space
+   pretty-printed JSON inside the envelope shown in `## SCHEMA`.
+3. Patch `AGENTS.md` (create if missing) with the fenced block in
+   `## AGENTS.MD BLOCK` (`activation: "on-demand"`, 1–4 lines).
+4. Run `## VALIDATE` and return a clickable `file://` link to `ui-review.html`.
+
+--------------------------------------------------------------------------------
+## UPGRADE
+--------------------------------------------------------------------------------
+If the user replaced `ui-review.html` with a newer version and asked to
+"check ui-review for updates":
+1. Preserve ALL existing `screens` (`status`, `beforeImg`, `afterImg`, `issues`,
+   `annotations`, `humanNote`), `tokens`, and `guardrails`. Never reset human verdicts.
+2. Add any missing `project.ui` or schema fields (such as `screens[].annotations`)
+   with sensible defaults (`[]`).
+3. Diff the `AGENTS.md` fenced block against `## AGENTS.MD BLOCK`, run
+   `## VALIDATE`, and summarize what changed.
+
+--------------------------------------------------------------------------------
+## CHAT APP MODE
+--------------------------------------------------------------------------------
+If the user uploaded `ui-review.html` or `ui-review.json` into ChatGPT or
+Claude Desktop (no terminal access):
+1. Do NOT ask them to run shell commands or edit `AGENTS.md`.
+2. Provide concise, actionable CSS/component fix guidance or token review in
+   plain English.
+3. End with ONE fenced ````json```` code block containing `{ "screens": [...], "tokens": [...] }`
+   preserving matching `id`s so the user can click **Paste AI Reply** inside
+   `ui-review.html`.
+
+--------------------------------------------------------------------------------
+## SCHEMA
+--------------------------------------------------------------------------------
+```js
+(window.__AGENT_SLATES__ ||= {})["ui-review"] = {
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "My App UI Review",
+    "subtitle": "Desktop/Mobile & Light/Dark visual QA",
+    "ownerName": "Owner",
+    "workspaceRoot": "/absolute/path/to/repo",
+    "baseUrl": "http://localhost:3000",
+    "updatedAt": "2026-12-01T00:00:00Z",
+    "updatedBy": "claude",
+    "ui": {
+      "accentColor": "#7c3aed",
+      "sidebarColor": "#151226",
+      "surfaceTint": "cool",
+      "defaultMode": "light",
+      "density": "comfortable",
+      "title": "UI Review Deck",
+      "badgeText": "UI",
+      "faviconColor": "#7c3aed"
+    }
+  },
+  "screens": [
+    {
+      "id": "SCR-01",
+      "name": "Checkout Summary Card",
+      "route": "/checkout",
+      "viewport": "desktop",
+      "theme": "light",
+      "status": "needs-fix",
+      "beforeImg": "./screenshots/checkout-desktop-light-before.png",
+      "afterImg": "./screenshots/checkout-desktop-light-after.png",
+      "beforeLabel": "Baseline (main)",
+      "afterLabel": "PR #142",
+      "diffSummary": "Promo badge contrast below 4.5:1 and uneven card padding.",
+      "issues": ["Promo badge contrast ratio 2.4:1 fails WCAG AA"],
+      "annotations": [
+        {
+          "id": "ANN-01",
+          "kind": "box",
+          "xPct": 63.0,
+          "yPct": 22.0,
+          "wPct": 13.5,
+          "hPct": 6.5,
+          "label": "SAVE 20% badge contrast 2.4:1 fails WCAG AA"
+        },
+        {
+          "id": "ANN-02",
+          "kind": "pin",
+          "xPct": 91.2,
+          "yPct": 62.4,
+          "label": "CTA button overflows right card border"
+        }
+      ],
+      "humanNote": "",
+      "updatedAt": "2026-12-01T00:00:00Z"
+    }
+  ],
+  "tokens": [
+    {
+      "id": "TOK-01",
+      "name": "--color-accent-primary",
+      "category": "color",
+      "expected": "#7c3aed",
+      "actual": "#8b5cf6",
+      "status": "drift",
+      "file": "src/styles/tokens.css"
+    }
+  ],
+  "guardrails": [
+    {
+      "id": "GR-01",
+      "rule": "All interactive controls and badges must meet WCAG AA >= 4.5:1 contrast in both Light and Dark themes.",
+      "note": "Checked at 1440px desktop and 390px mobile viewports."
+    }
+  ]
+};
+```
+
+Allowed enums:
+- `screens[].viewport`: `"desktop"` | `"mobile"`
+- `screens[].theme`: `"light"` | `"dark"`
+- `screens[].status`: `"pending"` | `"approved"` | `"needs-fix"`
+- `screens[].annotations[].kind`: `"pin"` | `"box"` (`xPct`/`yPct` in `0..100`, optional `wPct`/`hPct` for `"box"`, `label` 1-line note)
+- `tokens[].category`: `"color"` | `"spacing"` | `"radius"` | `"type"`
+- `tokens[].status`: `"match"` | `"drift"`
+- `project.ui.surfaceTint`: `"neutral"` | `"warm"` | `"cool"` | `"obsidian"`
+- `project.ui.defaultMode`: `"system"` | `"light"` | `"dark"`
+- `project.ui.density`: `"comfortable"` | `"compact"`
+
+--------------------------------------------------------------------------------
+## AGENTS.MD BLOCK
+--------------------------------------------------------------------------------
+<!-- agent-slate:ui-review:start -->
+- **Visual / UI Review & Design Deck** (`ui-review.html` / `ui-review.js`): On-demand visual QA deck. Read `ui-review.js` when fixing flagged UI regressions, capturing before/after screenshots, or auditing design token drift; keep screen/token IDs valid and run JSON validation. Full schema lives in `ui-review.html` (`#llm-install-instructions`).
+<!-- agent-slate:ui-review:end -->
+
+--------------------------------------------------------------------------------
+## VALIDATE
+--------------------------------------------------------------------------------
+Run from the directory containing `ui-review.js`:
+
+```bash
+node -e 'const fs=require("fs"),r=fs.readFileSync("ui-review.js","utf8"); const d=JSON.parse(r.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/;\s*$/,"")); const sIds=new Set(); for(const s of d.screens||[]){ if(!s.id||sIds.has(s.id)) throw new Error("Bad screen id: "+s.id); sIds.add(s.id); if(!["pending","approved","needs-fix"].includes(s.status)) throw new Error(s.id+" bad status"); if(!["desktop","mobile"].includes(s.viewport)) throw new Error(s.id+" bad viewport"); if(!["light","dark"].includes(s.theme)) throw new Error(s.id+" bad theme"); } const tIds=new Set(); for(const t of d.tokens||[]){ if(!t.id||tIds.has(t.id)) throw new Error("Bad token id: "+t.id); tIds.add(t.id); if(!["match","drift"].includes(t.status)) throw new Error(t.id+" bad status"); } console.log("ui-review.js valid ("+sIds.size+" screens, "+tIds.size+" tokens)");'
+```
+
+--------------------------------------------------------------------------------
+## UNINSTALL
+--------------------------------------------------------------------------------
+1. Remove the `<!-- agent-slate:ui-review:start --> ... <!-- agent-slate:ui-review:end -->` block from `AGENTS.md`.
+2. Confirm with the user before deleting or archiving `ui-review.js` and `ui-review.html`.
+================================================================================
+  </script>
+
+  <style>
+    :root {
+      --bg: #f8f9fb; --surface: #ffffff; --surface-2: #f3f4f7; --hover: #eff1f5;
+      --border: #e5e7eb; --border-strong: #d1d5db; --text: #111827; --muted: #4b5563; --faint: #6b7280;
+      --accent: #7c3aed; --accent-soft: rgba(124,58,237,0.1); --accent-border: rgba(124,58,237,0.28);
+      --sb-bg: var(--surface); --sb-text: var(--text); --sb-muted: var(--muted); --sb-faint: var(--faint);
+      --sb-border: var(--border); --sb-hover: var(--hover); --sb-active-bg: var(--accent-soft); --sb-active-text: var(--accent);
+      --green: #16a34a; --green-soft: rgba(22,163,74,0.1);
+      --amber: #d97706; --amber-soft: rgba(217,119,6,0.12);
+      --red: #dc2626; --red-soft: rgba(220,38,38,0.1);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.04); --shadow-lg: 0 18px 44px rgba(0,0,0,0.16);
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    html.dark {
+      --bg: #0c0d10; --surface: #13151a; --surface-2: #191c23; --hover: #1e222b;
+      --border: #23262f; --border-strong: #323644; --text: #f3f4f6; --muted: #9ca3af; --faint: #6b7280;
+      --accent: #a78bfa; --accent-soft: rgba(167,139,250,0.14); --accent-border: rgba(167,139,250,0.34);
+      --green: #4ade80; --green-soft: rgba(74,222,128,0.14);
+      --amber: #fbbf24; --amber-soft: rgba(251,191,36,0.14);
+      --red: #f87171; --red-soft: rgba(248,113,113,0.14);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.3); --shadow-lg: 0 22px 52px rgba(0,0,0,0.58);
+    }
+    html[data-tint="warm"] { --bg: #faf9f5; --surface: #ffffff; --surface-2: #f3f1ea; --hover: #ece8dd; --border: #e5e0d5; --border-strong: #cfc7b6; }
+    html.dark[data-tint="warm"] { --bg: #161513; --surface: #1e1c19; --surface-2: #26231f; --hover: #2f2b25; --border: #322e28; --border-strong: #464038; }
+    html[data-tint="cool"] { --bg: #f3f6fa; --surface: #ffffff; --surface-2: #eef2f7; --hover: #e5ebf3; --border: #dce3ee; --border-strong: #c2cde0; }
+    html.dark[data-tint="cool"] { --bg: #090d16; --surface: #111726; --surface-2: #172033; --hover: #1e2940; --border: #232f48; --border-strong: #344466; }
+    html[data-tint="obsidian"] { --bg: #f4f5f7; --surface: #ffffff; --surface-2: #eceef2; --hover: #e2e5eb; --border: #d8dde6; --border-strong: #bcc4d2; }
+    html.dark[data-tint="obsidian"] { --bg: #07080c; --surface: #0e1017; --surface-2: #141822; --hover: #1a202d; --border: #1f2534; --border-strong: #2e364c; }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 13.5px; line-height: 1.5; font-variant-numeric: tabular-nums; min-height: 100vh; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: var(--font-mono); }
+
+    .app-shell { display: grid; grid-template-columns: 228px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      background: var(--sb-bg); color: var(--sb-text); border-right: 1px solid var(--sb-border);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 14px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto; border-top: 3px solid var(--accent);
+    }
+    .sidebar.sb-custom-dark { --sb-text: #f8fafc; --sb-muted: #cbd5e1; --sb-faint: #94a3b8; --sb-border: rgba(255,255,255,0.14); --sb-hover: rgba(255,255,255,0.1); --sb-active-bg: rgba(255,255,255,0.16); --sb-active-text: #ffffff; }
+    .sidebar.sb-custom-light { --sb-text: #0f172a; --sb-muted: #334155; --sb-faint: #64748b; --sb-border: rgba(15,23,42,0.14); --sb-hover: rgba(15,23,42,0.08); --sb-active-bg: rgba(15,23,42,0.12); --sb-active-text: #0f172a; }
+
+    .sb-brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px 10px; }
+    .sb-logo { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 12px; flex: none; }
+    .sb-title { font-weight: 700; font-size: 14px; line-height: 1.2; }
+    .sb-ver { font-size: 11px; color: var(--sb-faint); font-family: var(--font-mono); margin-top: 1px; }
+    .cmd-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 9px; margin: 4px 0 10px; border-radius: 6px; border: 1px solid var(--sb-border);
+      background: transparent; color: var(--sb-muted); font-family: inherit; font-size: 12px; cursor: pointer;
+    }
+    .cmd-btn:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .kbd { font-family: var(--font-mono); font-size: 10.5px; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--sb-border); color: var(--sb-faint); }
+    .sb-group-lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sb-faint); padding: 8px 8px 4px; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 9px; border: 0; border-radius: 6px; background: transparent; color: var(--sb-muted);
+      font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; text-align: left;
+    }
+    .nav-btn:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .nav-btn.active { background: var(--sb-active-bg); color: var(--sb-active-text); font-weight: 600; }
+    .nav-count { font-size: 11px; font-family: var(--font-mono); color: var(--sb-faint); }
+    .nav-alert { background: var(--amber-soft); color: var(--amber); padding: 1px 6px; border-radius: 999px; font-weight: 650; }
+    .sb-footer { border-top: 1px solid var(--sb-border); padding-top: 10px; display: grid; gap: 5px; }
+    .sb-util {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%;
+      padding: 6px 9px; border: 1px solid var(--sb-border); border-radius: 6px; background: transparent;
+      color: var(--sb-muted); font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .sb-util:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .sb-util-accent { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .sb-util-accent:hover { filter: brightness(1.08); background: var(--accent); color: #fff; }
+    .dirty-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); display: none; }
+    .dirty-dot.on { display: inline-block; }
+
+    .workspace { display: flex; flex-direction: column; min-width: 0; padding-bottom: 84px; }
+    .topbar {
+      height: 50px; padding: 0 22px; border-bottom: 1px solid var(--border); background: var(--surface);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 30;
+    }
+    .topbar h1 { margin: 0; font-size: 14.5px; font-weight: 650; white-space: nowrap; }
+    .topbar-sub { font-size: 12px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .content { padding: 20px 24px; max-width: 1360px; width: 100%; }
+    .content.full-bleed { padding: 0; max-width: none; }
+
+    .demo-banner {
+      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      margin: 14px 24px 0; padding: 10px 14px; border-radius: 8px;
+      background: var(--amber-soft); border: 1px solid rgba(217,119,6,0.32); color: var(--amber); font-size: 13px;
+    }
+    .demo-banner.visible { display: flex; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-family: inherit; font-size: 12.5px; font-weight: 550; cursor: pointer; white-space: nowrap;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-accent:hover { filter: brightness(1.07); background: var(--accent); border-color: var(--accent); }
+    .btn-green { background: var(--green-soft); border-color: rgba(22,163,74,0.38); color: var(--green); }
+    .btn-red { background: var(--red-soft); border-color: rgba(220,38,38,0.38); color: var(--red); }
+    .btn-amber { background: var(--amber-soft); border-color: rgba(217,119,6,0.38); color: var(--amber); }
+    .btn-sm { padding: 3px 9px; font-size: 12px; }
+
+    .input, .select, .textarea {
+      padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-family: inherit; font-size: 12.5px;
+    }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-sm); }
+    .panel-pad { padding: 16px 18px; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 5px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+      font-size: 11.5px; font-weight: 500; white-space: nowrap;
+    }
+    .pill-mono { font-family: var(--font-mono); font-size: 11px; }
+    .pill-amber { border-color: rgba(217,119,6,0.35); color: var(--amber); background: var(--amber-soft); }
+    .pill-green { border-color: rgba(22,163,74,0.35); color: var(--green); background: var(--green-soft); }
+    .pill-red { border-color: rgba(220,38,38,0.35); color: var(--red); background: var(--red-soft); }
+    .pill-accent { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .dot-amber { background: var(--amber); }
+    .dot-green { background: var(--green); }
+
+    .metric-strip {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px;
+      background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 16px;
+    }
+    .metric-cell { background: var(--surface); padding: 14px 16px; }
+    .metric-lbl { font-size: 11.5px; color: var(--faint); font-weight: 500; }
+    .metric-val { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
+    .metric-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; color: var(--faint); padding: 9px 12px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: 0; }
+    html[data-density="compact"] th { padding: 6px 10px; }
+    html[data-density="compact"] td { padding: 6px 10px; font-size: 12.5px; }
+    html[data-density="compact"] .scr-row { padding: 9px 14px; }
+
+    /* Master-Detail Deck Layout */
+    .deck-layout { display: grid; grid-template-columns: 350px minmax(0, 1fr); min-height: calc(100vh - 50px); }
+    .deck-master { border-right: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; }
+    .deck-filters { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 5px; background: var(--surface-2); }
+    .scr-row {
+      display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: start; gap: 10px;
+      padding: 12px 14px; border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    .scr-row:hover { background: var(--hover); }
+    .scr-row.focused { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+    .deck-inspector { background: var(--bg); padding: 18px 22px; overflow-y: auto; }
+    .insp-block { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .insp-lbl { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.05em; color: var(--faint); margin-bottom: 6px; }
+
+    /* Before / After Comparison Stage */
+    .compare-stage {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      overflow: hidden; box-shadow: var(--shadow-sm); margin-top: 12px;
+    }
+    .compare-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 9px 14px; border-bottom: 1px solid var(--border); background: var(--surface-2);
+    }
+    .split-viewport {
+      position: relative; width: 100%; aspect-ratio: 16 / 10; background: var(--surface-2); overflow: hidden; user-select: none;
+    }
+    .split-layer { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .split-layer img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .split-before { clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0); z-index: 2; }
+    .split-divider {
+      position: absolute; top: 0; bottom: 0; left: var(--split, 50%); width: 2px; z-index: 5;
+      background: var(--accent); pointer-events: none; transform: translateX(-1px);
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.6);
+    }
+    .split-handle {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 30px; height: 30px; border-radius: 999px; background: var(--accent); color: #fff;
+      display: grid; place-items: center; font-size: 12px; font-weight: 800; box-shadow: var(--shadow-lg);
+      border: 2px solid #fff;
+    }
+    .stage-badge {
+      position: absolute; top: 10px; z-index: 6; padding: 3px 8px; border-radius: 5px; font-size: 11px; font-weight: 650;
+      font-family: var(--font-mono); background: rgba(15, 23, 42, 0.78); color: #f8fafc; pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+    .stage-badge-left { left: 10px; }
+    .stage-badge-right { right: 10px; }
+    .slider-bar {
+      display: flex; align-items: center; gap: 12px; padding: 9px 14px;
+      border-top: 1px solid var(--border); background: var(--surface);
+    }
+    .compare-range { flex: 1; accent-color: var(--accent); cursor: ew-resize; margin: 0; }
+    .side-by-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px; background: var(--surface-2); }
+    .sbs-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .sbs-head { padding: 6px 10px; font-size: 11.5px; font-weight: 650; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .sbs-img-wrap { position: relative; aspect-ratio: 16 / 10; background: var(--surface-2); overflow: hidden; }
+    .sbs-img-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+    /* 2D Canvas Annotation & 2x Pixel-Grid Loupe Layer */
+    .annot-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 7px 14px; border-bottom: 1px solid var(--border); background: var(--surface);
+    }
+    .annot-mode-group { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .annot-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 12;
+      pointer-events: none; display: block;
+    }
+    .annot-canvas.interactive { pointer-events: auto; touch-action: none; }
+    .annot-canvas.mode-pin, .annot-canvas.mode-box { cursor: crosshair; }
+    .annot-canvas.mode-loupe { cursor: none; }
+    .annot-pills-bar {
+      padding: 10px 14px; border-top: 1px solid var(--border); background: var(--surface-2);
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .annot-pills-list { display: flex; flex-wrap: wrap; gap: 7px; }
+    .annot-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--surface); font-size: 12px;
+      max-width: 100%; transition: border-color 120ms ease, box-shadow 120ms ease;
+    }
+    .annot-pill.active, .annot-pill:hover { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .annot-idx {
+      width: 18px; height: 18px; border-radius: 999px; background: var(--accent); color: #fff;
+      font-size: 10.5px; font-weight: 700; display: grid; place-items: center; flex: none;
+    }
+    .annot-idx.is-box { border-radius: 4px; background: var(--red); }
+    .annot-coord { font-family: var(--font-mono); font-size: 10.5px; color: var(--faint); white-space: nowrap; }
+    .annot-label-input {
+      border: 0; background: transparent; color: var(--text); font-family: inherit; font-size: 12px;
+      min-width: 150px; width: clamp(140px, 22vw, 250px); padding: 2px 4px; border-radius: 4px;
+    }
+    .annot-label-input:focus { outline: none; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--accent-border); }
+    .annot-del {
+      border: 0; background: transparent; color: var(--faint); cursor: pointer; font-size: 14px;
+      line-height: 1; padding: 1px 4px; border-radius: 4px;
+    }
+    .annot-del:hover { color: var(--red); background: var(--red-soft); }
+
+    /* Responsive / Light-Dark Matrix Grid */
+    .matrix-route-group { margin-bottom: 20px; }
+    .matrix-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 12px; }
+    .matrix-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+      cursor: pointer; transition: border-color 140ms ease, transform 120ms ease; display: flex; flex-direction: column;
+    }
+    .matrix-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .matrix-thumb { aspect-ratio: 16 / 10; background: var(--surface-2); border-bottom: 1px solid var(--border); overflow: hidden; position: relative; }
+    .matrix-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .matrix-body { padding: 10px 12px; display: grid; gap: 6px; }
+
+    /* Token Swatch */
+    .swatch { width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--border-strong); display: inline-block; vertical-align: middle; flex: none; }
+
+    .chk { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+    .code-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; font-family: var(--font-mono); font-size: 11.5px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .customizer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+
+    .seg-tab {
+      border: 1px solid transparent; background: transparent; color: var(--muted); padding: 4px 9px;
+      border-radius: 5px; font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .seg-tab:hover { color: var(--text); background: var(--hover); }
+    .seg-tab.active { background: var(--surface); border-color: var(--border); color: var(--text); font-weight: 600; box-shadow: var(--shadow-sm); }
+
+    .studio-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(9, 10, 15, 0.35); display: none; justify-content: flex-end; }
+    .studio-backdrop.open { display: flex; }
+    .studio-drawer {
+      width: min(460px, 100%); height: 100%; background: var(--surface); border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg); padding: 16px 18px; display: flex; flex-direction: column; gap: 11px; overflow-y: auto;
+    }
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .q-chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 5px;
+      background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent);
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    }
+    .q-chip button { border: 0; background: transparent; color: inherit; cursor: pointer; padding: 0; font-size: 13px; line-height: 1; }
+    .mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .prompt-area {
+      flex: 1; min-height: 220px; width: 100%; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5;
+      padding: 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); resize: vertical;
+    }
+    .floating-bar {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(130%); z-index: 60;
+      background: #111827; color: #f9fafb; border: 1px solid rgba(255,255,255,0.14); border-radius: 999px;
+      padding: 7px 10px 7px 16px; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 12px; transition: transform 160ms ease;
+    }
+    .floating-bar.visible { transform: translateX(-50%) translateY(0); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 85; background: rgba(9, 10, 15, 0.55); backdrop-filter: blur(2px);
+      display: none; align-items: flex-start; justify-content: center; padding: 64px 20px 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .cmd-modal { width: min(620px, 100%); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; box-shadow: var(--shadow-lg); overflow: hidden; }
+    .cmd-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px; cursor: pointer; border-bottom: 1px solid var(--border); }
+    .cmd-item:last-child { border-bottom: 0; }
+    .cmd-item:hover { background: var(--hover); }
+
+    .tour-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; flex-shrink: 0; }
+    .tour-dot.seen { display: none; }
+    .tour-backdrop { position: fixed; inset: 0; z-index: 89; display: none; background: rgba(9, 10, 15, 0.56); }
+    .tour-backdrop.open { display: block; }
+    .tour-backdrop.has-spot { background: transparent; }
+    .tour-spotlight {
+      position: fixed; z-index: 90; pointer-events: none; display: none;
+      border: 2px solid var(--accent); border-radius: 8px;
+      box-shadow: 0 0 0 9999px rgba(9, 10, 15, 0.56);
+      transition: top 160ms ease, left 160ms ease, width 160ms ease, height 160ms ease;
+    }
+    .tour-spotlight.open { display: block; }
+    .tour-card {
+      position: fixed; z-index: 92; display: none; width: min(350px, calc(100vw - 24px));
+      background: var(--surface); border: 1px solid var(--accent-border); border-radius: 10px;
+      box-shadow: var(--shadow-lg); padding: 14px 16px;
+    }
+    .tour-card.open { display: grid; gap: 8px; }
+    .tour-step-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+    .tour-dots { display: flex; align-items: center; gap: 5px; }
+    .tour-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+    .tour-pip.active { background: var(--accent); width: 14px; border-radius: 999px; }
+
+    .toast {
+      position: fixed; top: 58px; right: 20px; z-index: 95; background: #111827; color: #f9fafb;
+      border-radius: 7px; padding: 8px 14px; font-size: 12.5px; font-weight: 550; box-shadow: var(--shadow-lg);
+      opacity: 0; pointer-events: none; transition: opacity 140ms ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 1020px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--sb-border); }
+      .deck-layout { grid-template-columns: 1fr; }
+      .deck-master { border-right: 0; border-bottom: 1px solid var(--border); }
+      .side-by-side, .metric-strip, .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <div class="sb-brand">
+          <div class="sb-logo" id="hdr-mark">UI</div>
+          <div style="min-width:0;">
+            <div class="sb-title" id="hdr-title">UI Review Deck</div>
+            <div class="sb-ver" id="hdr-ver">demo · v2.0.0</div>
+          </div>
+        </div>
+
+        <button class="cmd-btn" id="btn-open-cmd" type="button">
+          <span>Quick Jump…</span>
+          <span class="kbd">⌘K /</span>
+        </button>
+
+        <div class="sb-group-lbl">Visual QA</div>
+        <button class="nav-btn active" data-tab="overview"><span>Overview</span></button>
+        <button class="nav-btn" data-tab="deck"><span>Review Deck</span><span class="nav-count" id="cnt-screens">0</span></button>
+        <button class="nav-btn" data-tab="matrix"><span>Responsive Matrix</span></button>
+        <button class="nav-btn" data-tab="tokens"><span>Design Tokens</span><span class="nav-count" id="cnt-drift">0</span></button>
+        <button class="nav-btn" data-tab="schema"><span>Schema &amp; Theme</span></button>
+      </div>
+
+      <div class="sb-footer">
+        <button class="sb-util sb-util-accent" id="btn-fix-flagged"><span>✦ Compile UI Fixes</span></button>
+        <button class="sb-util" id="btn-paste-reply"><span>📋 Paste AI Reply</span></button>
+        <button class="sb-util" id="btn-save-js" title="Save ui-review.js directly">
+          <span>💾 Save ui-review.js</span>
+          <span class="dirty-dot" id="dirty-dot"></span>
+        </button>
+        <button class="sb-util" id="btn-reload"><span>↻ Reload data</span></button>
+        <button class="sb-util" id="btn-open-file"><span>↑ Open / Load .js</span></button>
+        <input type="file" id="file-import" accept=".json,.js" style="display:none;" />
+        <button class="sb-util" id="btn-export"><span>↓ Export JSON</span></button>
+        <button class="sb-util" id="btn-theme"><span>◐ Toggle Theme</span></button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <h1 id="view-title">Overview</h1>
+          <span class="topbar-sub" id="hdr-sub">Loading…</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="pill pill-mono" id="draft-pill" style="display:none;">Draft saved <button type="button" id="btn-reset-draft" style="border:0;background:transparent;color:var(--accent);cursor:pointer;font-size:11px;padding:0 0 0 4px;">Reset</button></span>
+          <span class="pill pill-mono" id="hdr-mode-pill">Demo</span>
+          <button class="btn btn-sm" id="btn-start-tour" type="button" title="Interactive 30-second tour (Shortcut: ?)">? Tour <span class="tour-dot" id="tour-dot"></span></button>
+          <button class="btn btn-accent btn-sm" id="btn-toggle-studio">Prompt Studio (<span id="studio-count">0</span>)</button>
+        </div>
+      </header>
+
+      <div class="demo-banner" id="demo-banner">
+        <div>
+          <strong>Demo Preview</strong> — Inspect inline Before/After UI wireframes in <strong>Review Deck</strong>, flag regressions, or paste ChatGPT/Claude replies.
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button class="btn btn-sm" id="btn-banner-tour" type="button">Take 30s Tour</button>
+          <button class="btn btn-accent btn-sm" id="btn-copy-install">Copy Install Prompt</button>
+        </div>
+      </div>
+
+      <main class="content" id="main-host"></main>
+    </div>
+  </div>
+
+  <div class="floating-bar" id="selection-bar">
+    <span style="font-size:12.5px;font-weight:600;" id="sel-summary">0 queued</span>
+    <button type="button" class="btn btn-sm" style="background:transparent;color:#d1d5db;border-color:rgba(255,255,255,0.22);" id="btn-clear-sel">Clear</button>
+    <button type="button" class="btn btn-sm btn-accent" id="btn-open-studio-bar">Open Prompt Studio →</button>
+  </div>
+
+  <!-- Collapsible Right-Hand Agent Prompt Studio Drawer -->
+  <div class="studio-backdrop" id="studio-backdrop">
+    <aside class="studio-drawer" role="dialog" aria-modal="true" aria-label="Agent Prompt Studio">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+        <div>
+          <strong style="font-size:14.5px;">Agent Prompt Studio</strong>
+          <div style="font-size:11.5px;color:var(--faint);" id="prompt-stats">Ready</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm" id="btn-studio-paste">📋 Paste Reply</button>
+          <button class="btn btn-sm" id="btn-close-studio">✕</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12px;font-weight:600;color:var(--muted);">Queued screens</span>
+        <button class="btn btn-sm" id="btn-drawer-clear">Clear</button>
+      </div>
+      <div class="chips-wrap" id="sel-chips"></div>
+
+      <div>
+        <div style="font-size:11.5px;font-weight:650;color:var(--muted);margin-bottom:5px;">Prompt Mode</div>
+        <div class="mode-grid" id="prompt-modes">
+          <button class="seg-tab active" data-mode="fix-flagged">✦ Fix Flagged UI</button>
+          <button class="seg-tab" data-mode="capture-screenshots">📸 Capture Screenshots</button>
+          <button class="seg-tab" data-mode="token-audit">🎨 Token Drift Audit</button>
+          <button class="seg-tab" data-mode="chat-app">💬 Chat App (GPT / Claude)</button>
+          <button class="seg-tab" data-mode="single" style="grid-column:1 / -1;">Coding Agent (Local ui-review.js)</button>
+        </div>
+      </div>
+
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;">
+        <input type="checkbox" class="chk" id="chk-include-guardrails" checked /> Include UI / accessibility guardrails
+      </label>
+
+      <input id="prompt-extra" class="input" placeholder="Optional instruction (e.g., preserve 8px grid or check Safari flex wrap)…" />
+      <textarea id="prompt-output" class="prompt-area" spellcheck="false"></textarea>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" id="btn-select-prompt">Select All</button>
+        <button class="btn btn-accent" style="flex:1;justify-content:center;" id="btn-copy-prompt">Copy Prompt</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Paste AI Reply Modal -->
+  <div class="modal-backdrop" id="paste-modal" role="dialog" aria-modal="true">
+    <div class="cmd-modal" style="padding:16px 18px;display:grid;gap:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <strong style="font-size:15px;">Paste AI Reply (ChatGPT / Claude)</strong>
+          <div style="font-size:12px;color:var(--muted);">Paste the chat reply — extracts fenced <code>json</code> and merges <code>screens</code>, <code>tokens</code>, and <code>guardrails</code> by <code>id</code>.</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-paste">✕</button>
+      </div>
+      <textarea id="paste-input" class="textarea" style="width:100%;min-height:190px;font-family:var(--font-mono);font-size:12px;" placeholder="Paste ChatGPT or Claude's reply here…"></textarea>
+      <div id="paste-preview" class="pill" style="justify-self:start;">Waiting for JSON…</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" id="btn-cancel-paste">Cancel</button>
+        <button class="btn btn-accent" id="btn-apply-paste" disabled>Apply Update</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cmd+K Command Palette -->
+  <div class="modal-backdrop" id="cmd-modal" role="dialog" aria-modal="true">
+    <div class="cmd-modal">
+      <div style="padding:10px 14px;border-bottom:1px solid var(--border);">
+        <input id="cmd-input" class="input" style="width:100%;border:0;font-size:13.5px;" placeholder="Jump to screen, token, or action (fix, deck, matrix, tokens, paste, save, tour)…" />
+      </div>
+      <div id="cmd-results" style="max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Native Guided Help Tour -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <button class="btn btn-sm" id="tour-close" type="button" aria-label="Close tour" style="padding:2px 7px;">✕</button>
+    </div>
+    <div id="tour-title" style="font-size:14px;font-weight:700;color:var(--text);"></div>
+    <div id="tour-body" style="font-size:12.5px;color:var(--muted);line-height:1.45;"></div>
+    <div id="tour-tip" style="font-size:11.5px;color:var(--accent);font-family:var(--font-mono);background:var(--accent-soft);padding:5px 8px;border-radius:6px;"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" id="tour-skip" type="button">Skip</button>
+        <button class="btn btn-sm" id="tour-prev" type="button">Back</button>
+        <button class="btn btn-accent btn-sm" id="tour-next" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./workspace.js"></script>
+  <script src="./ui-review.js"></script>
+  <script>
+    (function () {
+      const MANIFEST = JSON.parse(document.getElementById("agent-slate-manifest").textContent);
+      const SLATE_ID = MANIFEST.id;
+      const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
+      const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
+      const VALID_TABS = ["overview", "deck", "matrix", "tokens", "schema"];
+
+      function svgDataUri(svgString) {
+        return "data:image/svg+xml;utf8," + encodeURIComponent(String(svgString || "").trim());
+      }
+
+      function desktopFrame(bg, barBg, border, body) {
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+          <rect width="800" height="500" fill="${bg}"/>
+          <rect x="0" y="0" width="800" height="44" fill="${barBg}"/>
+          <line x1="0" y1="44" x2="800" y2="44" stroke="${border}" stroke-width="1.5"/>
+          <circle cx="22" cy="22" r="5" fill="#ef4444"/><circle cx="38" cy="22" r="5" fill="#f59e0b"/><circle cx="54" cy="22" r="5" fill="#22c55e"/>
+          <rect x="90" y="13" width="220" height="18" rx="5" fill="${border}" opacity="0.45"/>
+          ${body}
+        </svg>`;
+      }
+
+      function mobileFrame(canvasBg, phoneBg, border, body) {
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+          <rect width="800" height="500" fill="${canvasBg}"/>
+          <g opacity="0.22"><line x1="0" y1="125" x2="800" y2="125" stroke="${border}"/><line x1="0" y1="250" x2="800" y2="250" stroke="${border}"/><line x1="0" y1="375" x2="800" y2="375" stroke="${border}"/><line x1="250" y1="0" x2="250" y2="500" stroke="${border}"/><line x1="550" y1="0" x2="550" y2="500" stroke="${border}"/></g>
+          <rect x="260" y="20" width="280" height="460" rx="28" fill="${phoneBg}" stroke="${border}" stroke-width="3"/>
+          <rect x="355" y="32" width="90" height="10" rx="5" fill="${border}"/>
+          ${body}
+        </svg>`;
+      }
+
+      const DEMO_DATA = {
+        schemaVersion: "1.0",
+        project: {
+          name: "Checkout & Workspace Redesign",
+          subtitle: "Pre-release visual QA across Desktop/Mobile & Light/Dark",
+          ownerName: "Design QA",
+          workspaceRoot: "/path/to/web-app",
+          baseUrl: "http://localhost:3000",
+          updatedAt: "2026-12-01T11:45:00Z",
+          updatedBy: "demo",
+          ui: {
+            accentColor: "#7c3aed",
+            sidebarColor: "#151226",
+            surfaceTint: "cool",
+            defaultMode: "light",
+            density: "comfortable",
+            title: "UI Review Deck",
+            badgeText: "UI",
+            faviconColor: "#7c3aed"
+          }
+        },
+        screens: [
+          {
+            id: "SCR-01",
+            name: "Checkout Summary Card",
+            route: "/checkout",
+            viewport: "desktop",
+            theme: "light",
+            status: "needs-fix",
+            beforeLabel: "Before (cramped + low contrast)",
+            afterLabel: "After (24px pad + WCAG AA)",
+            beforeImg: svgDataUri(desktopFrame("#f3f4f6", "#ffffff", "#d1d5db", `
+              <rect x="70" y="80" width="410" height="340" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+              <rect x="82" y="92" width="160" height="16" rx="4" fill="#1f2937"/>
+              <rect x="82" y="122" width="386" height="42" rx="6" fill="#f9fafb" stroke="#e5e7eb"/>
+              <rect x="82" y="176" width="386" height="42" rx="6" fill="#f9fafb" stroke="#e5e7eb"/>
+              <rect x="500" y="80" width="230" height="260" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+              <rect x="510" y="90" width="110" height="14" rx="4" fill="#111827"/>
+              <rect x="510" y="114" width="95" height="22" rx="99" fill="#f3f4f6"/>
+              <text x="557" y="129" font-family="sans-serif" font-size="10" fill="#d1d5db" text-anchor="middle" font-weight="700">SAVE 20%</text>
+              <rect x="510" y="150" width="210" height="1" fill="#e5e7eb"/>
+              <rect x="510" y="168" width="90" height="12" rx="3" fill="#9ca3af"/>
+              <rect x="650" y="168" width="70" height="12" rx="3" fill="#111827"/>
+              <rect x="528" y="294" width="212" height="36" rx="7" fill="#7c3aed"/>
+              <text x="634" y="316" font-family="sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">Complete Order</text>
+              <rect x="505" y="75" width="220" height="270" rx="10" fill="none" stroke="#ef4444" stroke-dasharray="5 4" stroke-width="1.5"/>
+            `)),
+            afterImg: svgDataUri(desktopFrame("#f3f6fa", "#ffffff", "#cbd5e1", `
+              <rect x="70" y="80" width="400" height="340" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+              <rect x="94" y="106" width="160" height="18" rx="4" fill="#0f172a"/>
+              <rect x="94" y="142" width="352" height="48" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+              <rect x="94" y="204" width="352" height="48" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+              <rect x="494" y="80" width="236" height="276" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+              <rect x="518" y="104" width="120" height="16" rx="4" fill="#0f172a"/>
+              <rect x="518" y="132" width="98" height="24" rx="99" fill="#ede9fe" stroke="#c4b5fd"/>
+              <text x="567" y="148" font-family="sans-serif" font-size="10.5" fill="#5b21b6" text-anchor="middle" font-weight="700">SAVE 20%</text>
+              <rect x="518" y="172" width="188" height="1.5" fill="#e2e8f0"/>
+              <rect x="518" y="192" width="90" height="12" rx="3" fill="#64748b"/>
+              <rect x="646" y="192" width="60" height="12" rx="3" fill="#0f172a"/>
+              <rect x="518" y="218" width="76" height="12" rx="3" fill="#64748b"/>
+              <rect x="636" y="218" width="70" height="14" rx="3" fill="#7c3aed"/>
+              <rect x="518" y="294" width="188" height="40" rx="8" fill="#7c3aed"/>
+              <text x="612" y="319" font-family="sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">Complete Order</text>
+            `)),
+            diffSummary: "Promo badge contrast (2.4:1) and misaligned CTA button overflowing right border of summary card.",
+            issues: [
+              "SAVE 20% badge text #d1d5db on #f3f4f6 fails WCAG AA (2.4:1 contrast)",
+              "Summary card internal padding is 10px instead of 24px token",
+              "Primary CTA button extends 10px past right card edge"
+            ],
+            annotations: [
+              { id: "ANN-01", kind: "box", xPct: 63.0, yPct: 22.0, wPct: 13.5, hPct: 6.5, label: "SAVE 20% badge contrast 2.4:1 fails WCAG AA" },
+              { id: "ANN-02", kind: "pin", xPct: 91.2, yPct: 62.4, label: "CTA button extends 10px past right card edge" },
+              { id: "ANN-03", kind: "pin", xPct: 63.5, yPct: 18.0, label: "Use 24px card padding instead of 10px" }
+            ],
+            humanNote: "Use #5b21b6 on #ede9fe for promo pill and snap CTA to 24px inset.",
+            updatedAt: "2026-12-01T11:20:00Z"
+          },
+          {
+            id: "SCR-02",
+            name: "Checkout Mobile Header & Sticky CTA",
+            route: "/checkout",
+            viewport: "mobile",
+            theme: "light",
+            status: "needs-fix",
+            beforeLabel: "Before (nav clip + cramped CTA)",
+            afterLabel: "After (wrapped tabs + safe area)",
+            beforeImg: svgDataUri(mobileFrame("#eef2f7", "#ffffff", "#cbd5e1", `
+              <rect x="274" y="56" width="252" height="44" fill="#f8fafc" stroke="#e2e8f0"/>
+              <rect x="284" y="68" width="84" height="20" rx="10" fill="#7c3aed"/>
+              <rect x="376" y="68" width="84" height="20" rx="10" fill="#e2e8f0"/>
+              <rect x="468" y="68" width="84" height="20" rx="10" fill="#e2e8f0"/>
+              <line x1="526" y1="62" x2="558" y2="62" stroke="#ef4444" stroke-width="2"/>
+              <rect x="276" y="116" width="248" height="110" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+              <rect x="276" y="238" width="248" height="90" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+              <rect x="262" y="438" width="276" height="40" fill="#7c3aed"/>
+              <text x="400" y="463" font-family="sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">Pay $149.00</text>
+            `)),
+            afterImg: svgDataUri(mobileFrame("#eef2f7", "#ffffff", "#cbd5e1", `
+              <rect x="274" y="56" width="252" height="56" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+              <rect x="284" y="66" width="74" height="22" rx="11" fill="#7c3aed"/>
+              <rect x="364" y="66" width="74" height="22" rx="11" fill="#e2e8f0"/>
+              <rect x="444" y="66" width="72" height="22" rx="11" fill="#e2e8f0"/>
+              <rect x="276" y="128" width="248" height="114" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+              <rect x="292" y="146" width="140" height="14" rx="4" fill="#0f172a"/>
+              <rect x="292" y="172" width="214" height="12" rx="4" fill="#94a3b8"/>
+              <rect x="276" y="256" width="248" height="96" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+              <rect x="276" y="416" width="248" height="42" rx="10" fill="#7c3aed"/>
+              <text x="400" y="442" font-family="sans-serif" font-size="12.5" fill="#ffffff" text-anchor="middle" font-weight="700">Pay $149.00</text>
+            `)),
+            diffSummary: "Third step pill overflows 390px phone container; sticky Pay button lacks bottom safe-area inset.",
+            issues: [
+              "Step breadcrumb pills overflow right bezel by 26px",
+              "Sticky CTA flush against bottom rounded bezel"
+            ],
+            annotations: [
+              { id: "ANN-01", kind: "box", xPct: 58.0, yPct: 12.8, wPct: 12.0, hPct: 5.6, label: "Step pill overflows 390px bezel by 26px" },
+              { id: "ANN-02", kind: "pin", xPct: 50.0, yPct: 91.6, label: "Add bottom safe-area inset above rounded bezel" }
+            ],
+            humanNote: "",
+            updatedAt: "2026-12-01T11:25:00Z"
+          },
+          {
+            id: "SCR-03",
+            name: "Billing Plan Tier Grid (Dark)",
+            route: "/settings/billing",
+            viewport: "desktop",
+            theme: "dark",
+            status: "pending",
+            beforeLabel: "Before (harsh light border)",
+            afterLabel: "After (dark surface + accent ring)",
+            beforeImg: svgDataUri(desktopFrame("#111827", "#1f2937", "#374151", `
+              <rect x="64" y="88" width="210" height="310" rx="8" fill="#1f2937" stroke="#e5e7eb" stroke-width="1.5"/>
+              <rect x="295" y="88" width="210" height="310" rx="8" fill="#1f2937" stroke="#ffffff" stroke-width="2"/>
+              <rect x="526" y="88" width="210" height="310" rx="8" fill="#1f2937" stroke="#e5e7eb" stroke-width="1.5"/>
+              <rect x="84" y="114" width="90" height="14" rx="4" fill="#6b7280"/>
+              <rect x="315" y="114" width="90" height="14" rx="4" fill="#9ca3af"/>
+              <rect x="546" y="114" width="90" height="14" rx="4" fill="#6b7280"/>
+              <rect x="315" y="340" width="170" height="34" rx="6" fill="#4b5563"/>
+            `)),
+            afterImg: svgDataUri(desktopFrame("#0b0f19", "#131826", "#252f47", `
+              <rect x="64" y="88" width="210" height="310" rx="12" fill="#141a29" stroke="#28334d" stroke-width="1.5"/>
+              <rect x="295" y="80" width="210" height="326" rx="12" fill="#181e33" stroke="#7c3aed" stroke-width="2.5"/>
+              <rect x="526" y="88" width="210" height="310" rx="12" fill="#141a29" stroke="#28334d" stroke-width="1.5"/>
+              <rect x="84" y="114" width="90" height="14" rx="4" fill="#cbd5e1"/>
+              <rect x="315" y="106" width="96" height="20" rx="99" fill="#7c3aed"/>
+              <text x="363" y="120" font-family="sans-serif" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="700">CURRENT PLAN</text>
+              <rect x="315" y="142" width="110" height="18" rx="4" fill="#f8fafc"/>
+              <rect x="546" y="114" width="90" height="14" rx="4" fill="#cbd5e1"/>
+              <rect x="315" y="344" width="170" height="38" rx="8" fill="#7c3aed"/>
+              <text x="400" y="368" font-family="sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">Manage Plan</text>
+            `)),
+            diffSummary: "Replaced stark #ffffff card borders in dark mode with muted slate border & violet active tier ring.",
+            issues: [
+              "Verify Pro tier badge contrast in Safari dark mode"
+            ],
+            humanNote: "",
+            updatedAt: "2026-12-01T11:30:00Z"
+          },
+          {
+            id: "SCR-04",
+            name: "Billing Invoice Drawer (Mobile Dark)",
+            route: "/settings/billing",
+            viewport: "mobile",
+            theme: "dark",
+            status: "approved",
+            beforeLabel: "Before (overlapping icon)",
+            afterLabel: "After (two-row invoice cell)",
+            beforeImg: svgDataUri(mobileFrame("#090d16", "#111726", "#232f48", `
+              <rect x="278" y="64" width="244" height="52" rx="8" fill="#172033" stroke="#2a3652"/>
+              <rect x="292" y="84" width="190" height="12" rx="3" fill="#e2e8f0"/>
+              <rect x="466" y="78" width="28" height="24" rx="5" fill="#7c3aed"/>
+              <rect x="278" y="128" width="244" height="52" rx="8" fill="#172033" stroke="#2a3652"/>
+              <rect x="292" y="148" width="190" height="12" rx="3" fill="#e2e8f0"/>
+              <rect x="466" y="142" width="28" height="24" rx="5" fill="#7c3aed"/>
+            `)),
+            afterImg: svgDataUri(mobileFrame("#090d16", "#111726", "#232f48", `
+              <rect x="278" y="64" width="244" height="62" rx="10" fill="#172033" stroke="#2d3b59"/>
+              <rect x="292" y="78" width="120" height="12" rx="3" fill="#f8fafc"/>
+              <rect x="292" y="98" width="84" height="10" rx="3" fill="#94a3b8"/>
+              <rect x="444" y="80" width="64" height="28" rx="6" fill="#7c3aed"/>
+              <text x="476" y="98" font-family="sans-serif" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="700">PDF</text>
+              <rect x="278" y="138" width="244" height="62" rx="10" fill="#172033" stroke="#2d3b59"/>
+              <rect x="292" y="152" width="120" height="12" rx="3" fill="#f8fafc"/>
+              <rect x="292" y="172" width="84" height="10" rx="3" fill="#94a3b8"/>
+              <rect x="444" y="154" width="64" height="28" rx="6" fill="#1e2940" stroke="#344466"/>
+              <text x="476" y="172" font-family="sans-serif" font-size="10" fill="#cbd5e1" text-anchor="middle" font-weight="700">PDF</text>
+            `)),
+            diffSummary: "Two-line invoice metadata prevents date text from colliding with the PDF download pill.",
+            issues: [],
+            humanNote: "Approved after testing 375px iOS SE viewport.",
+            updatedAt: "2026-12-01T11:32:00Z"
+          },
+          {
+            id: "SCR-05",
+            name: "Analytics KPI Strip & Chart",
+            route: "/dashboard/overview",
+            viewport: "desktop",
+            theme: "light",
+            status: "approved",
+            beforeLabel: "Before (uneven KPI cards)",
+            afterLabel: "After (aligned 4-col grid)",
+            beforeImg: svgDataUri(desktopFrame("#f8fafc", "#ffffff", "#e2e8f0", `
+              <rect x="64" y="76" width="155" height="82" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+              <rect x="234" y="76" width="155" height="96" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+              <rect x="404" y="76" width="155" height="82" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+              <rect x="574" y="76" width="155" height="90" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+              <rect x="64" y="192" width="665" height="240" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+              <rect x="110" y="290" width="44" height="120" rx="4" fill="#c4b5fd"/>
+              <rect x="190" y="250" width="44" height="160" rx="4" fill="#7c3aed"/>
+              <rect x="270" y="310" width="44" height="100" rx="4" fill="#c4b5fd"/>
+              <rect x="350" y="230" width="44" height="180" rx="4" fill="#7c3aed"/>
+            `)),
+            afterImg: svgDataUri(desktopFrame("#f3f6fa", "#ffffff", "#cbd5e1", `
+              <rect x="64" y="76" width="156" height="88" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+              <rect x="234" y="76" width="156" height="88" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+              <rect x="404" y="76" width="156" height="88" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+              <rect x="574" y="76" width="156" height="88" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+              <rect x="82" y="96" width="64" height="10" rx="3" fill="#64748b"/>
+              <rect x="82" y="118" width="90" height="22" rx="4" fill="#0f172a"/>
+              <rect x="252" y="96" width="64" height="10" rx="3" fill="#64748b"/>
+              <rect x="252" y="118" width="90" height="22" rx="4" fill="#7c3aed"/>
+              <rect x="422" y="96" width="64" height="10" rx="3" fill="#64748b"/>
+              <rect x="422" y="118" width="90" height="22" rx="4" fill="#0f172a"/>
+              <rect x="592" y="96" width="64" height="10" rx="3" fill="#64748b"/>
+              <rect x="592" y="118" width="90" height="22" rx="4" fill="#16a34a"/>
+              <rect x="64" y="182" width="666" height="252" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+              <rect x="110" y="290" width="48" height="114" rx="6" fill="#ddd6fe"/>
+              <rect x="190" y="246" width="48" height="158" rx="6" fill="#7c3aed"/>
+              <rect x="270" y="304" width="48" height="100" rx="6" fill="#ddd6fe"/>
+              <rect x="350" y="226" width="48" height="178" rx="6" fill="#7c3aed"/>
+              <rect x="430" y="268" width="48" height="136" rx="6" fill="#ddd6fe"/>
+              <rect x="510" y="214" width="48" height="190" rx="6" fill="#7c3aed"/>
+            `)),
+            diffSummary: "Equalized KPI metric card heights (88px) and unified chart bar corner radius.",
+            issues: [],
+            humanNote: "",
+            updatedAt: "2026-12-01T11:36:00Z"
+          },
+          {
+            id: "SCR-06",
+            name: "Analytics Mobile Summary (Dark)",
+            route: "/dashboard/overview",
+            viewport: "mobile",
+            theme: "dark",
+            status: "pending",
+            beforeLabel: "Before (cramped 2x2 grid)",
+            afterLabel: "After (balanced dark stack)",
+            beforeImg: svgDataUri(mobileFrame("#090d16", "#111726", "#232f48", `
+              <rect x="278" y="64" width="116" height="64" rx="6" fill="#172033" stroke="#283552"/>
+              <rect x="406" y="64" width="116" height="64" rx="6" fill="#172033" stroke="#283552"/>
+              <rect x="278" y="140" width="116" height="64" rx="6" fill="#172033" stroke="#283552"/>
+              <rect x="406" y="140" width="116" height="64" rx="6" fill="#172033" stroke="#283552"/>
+              <rect x="278" y="220" width="244" height="140" rx="6" fill="#172033" stroke="#283552"/>
+            `)),
+            afterImg: svgDataUri(mobileFrame("#090d16", "#111726", "#232f48", `
+              <rect x="278" y="64" width="244" height="72" rx="10" fill="#172033" stroke="#2d3b59"/>
+              <rect x="294" y="80" width="84" height="10" rx="3" fill="#94a3b8"/>
+              <rect x="294" y="100" width="110" height="20" rx="4" fill="#f8fafc"/>
+              <rect x="448" y="88" width="56" height="22" rx="99" fill="#14532d"/>
+              <text x="476" y="103" font-family="sans-serif" font-size="10" fill="#4ade80" text-anchor="middle" font-weight="700">+14%</text>
+              <rect x="278" y="148" width="244" height="72" rx="10" fill="#172033" stroke="#2d3b59"/>
+              <rect x="294" y="164" width="84" height="10" rx="3" fill="#94a3b8"/>
+              <rect x="294" y="184" width="110" height="20" rx="4" fill="#a78bfa"/>
+              <rect x="278" y="232" width="244" height="186" rx="10" fill="#172033" stroke="#2d3b59"/>
+              <polyline points="298,380 340,350 382,362 424,310 466,324 504,270" fill="none" stroke="#a78bfa" stroke-width="3.5" stroke-linecap="round"/>
+            `)),
+            diffSummary: "Switched cramped 2x2 KPI tiles on mobile to stacked full-width cards with readable trend sparkline.",
+            issues: [
+              "Confirm green +14% delta pill meets contrast check on #172033"
+            ],
+            humanNote: "",
+            updatedAt: "2026-12-01T11:40:00Z"
+          }
+        ],
+        tokens: [
+          { id: "TOK-01", name: "--color-accent-primary", category: "color", expected: "#7c3aed", actual: "#7c3aed", status: "match", file: "src/styles/tokens.css" },
+          { id: "TOK-02", name: "--badge-promo-fg", category: "color", expected: "#5b21b6", actual: "#d1d5db", status: "drift", file: "src/components/CheckoutSummary.css" },
+          { id: "TOK-03", name: "--surface-dark-card", category: "color", expected: "#172033", actual: "#1f2937", status: "drift", file: "src/styles/dark-theme.css" },
+          { id: "TOK-04", name: "--border-dark-muted", category: "color", expected: "rgb(45, 59, 89)", actual: "rgb(229, 231, 235)", status: "drift", file: "src/components/PlanGrid.css" },
+          { id: "TOK-05", name: "--space-card-pad", category: "spacing", expected: "24px", actual: "10px", status: "drift", file: "src/components/CheckoutSummary.css" },
+          { id: "TOK-06", name: "--radius-card", category: "radius", expected: "10px", actual: "10px", status: "match", file: "src/styles/tokens.css" },
+          { id: "TOK-07", name: "--font-sans-metric", category: "type", expected: "22px / 700", actual: "22px / 700", status: "match", file: "src/styles/typography.css" },
+          { id: "TOK-08", name: "--color-success-fg", category: "color", expected: "#16a34a", actual: "#16a34a", status: "match", file: "src/styles/tokens.css" }
+        ],
+        guardrails: [
+          { id: "GR-01", rule: "All text and badge foreground/background pairs must pass WCAG AA (>= 4.5:1) in both Light and Dark themes.", note: "Especially promo pills and secondary muted labels." },
+          { id: "GR-02", rule: "No horizontal scroll or clipped pills at 375px and 390px mobile viewports.", note: "Wrap tab strips or switch to stacked rows below 640px." },
+          { id: "GR-03", rule: "Use semantic CSS custom properties from tokens.css rather than hardcoded Tailwind/hex overrides.", note: "Run token drift check before marking screens approved." }
+        ]
+      };
+
+      const UI_PRESETS = [
+        { name: "UI Review Violet", accentColor: "#7c3aed", sidebarColor: "#151226", surfaceTint: "cool", defaultMode: "light" },
+        { name: "Linear Indigo", accentColor: "#4f46e5", sidebarColor: "", surfaceTint: "neutral", defaultMode: "system" },
+        { name: "Warm Paper", accentColor: "#c25934", sidebarColor: "", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Deep Emerald", accentColor: "#0d9488", sidebarColor: "#0b352c", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Navy Classic", accentColor: "#2b50d8", sidebarColor: "#10203d", surfaceTint: "cool", defaultMode: "light" },
+        { name: "Crimson Berry", accentColor: "#e11d48", sidebarColor: "#3b1024", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Obsidian Cyan", accentColor: "#0891b2", sidebarColor: "#090b10", surfaceTint: "obsidian", defaultMode: "dark" }
+      ];
+
+      const state = {
+        data: null, isDemo: false, hasDraft: false, fileHandle: null, dirty: false,
+        tab: "overview", deckFilter: "all", focusedId: null, compareMode: "slider", splitPct: 50,
+        annotMode: "off", activeAnnotId: null, hoveredAnnotId: null,
+        density: "comfortable", selected: new Set(), studioOpen: false, promptMode: "fix-flagged",
+        includeGuardrails: true, extraNote: "", parsedPaste: null, tourOpen: false, tourIdx: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+      function esc(v) { return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+      function toast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2300); }
+      async function copyText(text, okMsg) {
+        try { await navigator.clipboard.writeText(text); toast(okMsg || "Copied"); }
+        catch { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); toast(okMsg || "Copied"); }
+      }
+      function stripEnvelope(raw) {
+        return String(raw || "").trim()
+          .replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/, "")
+          .replace(/;\s*$/, "");
+      }
+      function extractJsonFromReply(rawText) {
+        const src = String(rawText || "").trim();
+        if (!src) return null;
+        const blocks = [...src.matchAll(/```(?:json|js|javascript)?\s*([\s\S]*?)```/gi)].map((m) => m[1]);
+        for (const c of blocks.concat([src])) {
+          try { const p = JSON.parse(stripEnvelope(c)); if (p && typeof p === "object" && !Array.isArray(p)) return p; } catch {}
+        }
+        const f = src.indexOf("{"), l = src.lastIndexOf("}");
+        if (f >= 0 && l > f) { try { const p = JSON.parse(src.slice(f, l + 1)); if (p && typeof p === "object" && !Array.isArray(p)) return p; } catch {} }
+        return null;
+      }
+      function mergeById(existingArr, patchArr) {
+        const list = (existingArr || []).map((x) => Object.assign({}, x));
+        const idxById = new Map(list.map((x, i) => [x.id, i]));
+        let added = 0, updated = 0;
+        for (const inc of patchArr || []) {
+          if (!inc || typeof inc !== "object") continue;
+          if (inc.id && idxById.has(inc.id)) {
+            const idx = idxById.get(inc.id);
+            list[idx] = Object.assign({}, list[idx], inc);
+            updated++;
+          } else {
+            list.push(inc);
+            if (inc.id) idxById.set(inc.id, list.length - 1);
+            added++;
+          }
+        }
+        return { list, added, updated };
+      }
+      function mergeIncomingPatch(currentData, incoming) {
+        const cur = JSON.parse(JSON.stringify(currentData || {}));
+        const isFull = Boolean(incoming.schemaVersion && incoming.project && Array.isArray(incoming.screens) && Array.isArray(incoming.tokens));
+        let added = 0, updated = 0;
+        if (isFull) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          const next = JSON.parse(JSON.stringify(incoming));
+          next.project = next.project || {};
+          if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
+          next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+          return { nextData: next, summary: `Full replacement (${(next.screens || []).length} screens, ${(next.tokens || []).length} tokens)` };
+        }
+        if (incoming.project) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          cur.project = Object.assign({}, cur.project || {}, incoming.project);
+          if (!incoming.project.ui && Object.keys(prevUi).length) cur.project.ui = prevUi;
+        }
+        for (const key of ["screens", "tokens", "guardrails"]) {
+          if (Array.isArray(incoming[key])) {
+            const res = mergeById(cur[key], incoming[key]);
+            cur[key] = res.list;
+            added += res.added;
+            updated += res.updated;
+          }
+        }
+        cur.project = cur.project || {};
+        cur.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        return { nextData: cur, summary: `+${added} added, ${updated} updated` };
+      }
+
+      function saveBrowserDraft() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), data: state.data })); state.hasDraft = true; $("draft-pill").style.display = "inline-flex"; } catch {} }
+      function clearBrowserDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch {} state.hasDraft = false; $("draft-pill").style.display = "none"; }
+      function serializeSlateJs(data) { return `(window.__AGENT_SLATES__ ||= {})[${JSON.stringify(SLATE_ID)}] = ${JSON.stringify(data, null, 2)};\n`; }
+      function markDirty(on) { state.dirty = !!on; $("dirty-dot").classList.toggle("on", state.dirty); if (on) saveBrowserDraft(); }
+
+      async function saveSlateJs() {
+        state.data.project = state.data.project || {};
+        state.data.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        const content = serializeSlateJs(state.data);
+        const fileName = `${SLATE_ID}.js`;
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          try { const w = await state.fileHandle.createWritable(); await w.write(content); await w.close(); markDirty(false); clearBrowserDraft(); toast(`Saved directly to ${state.fileHandle.name || fileName}`); return; }
+          catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        if (typeof window.showSaveFilePicker === "function") {
+          try { const h = await window.showSaveFilePicker({ suggestedName: fileName, types: [{ description: "Agent Slate Data (.js)", accept: { "application/javascript": [".js"] } }] }); const w = await h.createWritable(); await w.write(content); await w.close(); state.fileHandle = h; markDirty(false); clearBrowserDraft(); toast(`Saved directly to ${h.name || fileName}`); return; }
+          catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        const blob = new Blob([content], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = fileName; a.click(); URL.revokeObjectURL(url);
+        markDirty(false); toast(`Downloaded ${fileName}`);
+      }
+
+      async function openSlateFile() {
+        if (typeof window.showOpenFilePicker === "function") {
+          try { const [h] = await window.showOpenFilePicker({ types: [{ description: "Slate Data (.js / .json)", accept: { "application/javascript": [".js"], "application/json": [".json"] } }], multiple: false }); const f = await h.getFile(); loadFileText(await f.text(), f.name, /\.js$/i.test(f.name) ? h : null); return; }
+          catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        $("file-import").click();
+      }
+      function loadFileText(text, fileName, handle) {
+        try { state.data = JSON.parse(stripEnvelope(text)); state.isDemo = false; state.fileHandle = handle || null; markDirty(false); clearBrowserDraft(); renderAll(); toast(handle ? `Connected ${fileName}` : `Loaded ${fileName}`); }
+        catch (err) { toast("Invalid file: " + err.message); }
+      }
+      function loadInitialData() {
+        const live = (window.__AGENT_SLATES__ || {})[SLATE_ID];
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch {}
+        if (live && typeof live === "object") {
+          const diskTime = Date.parse((live.project && live.project.updatedAt) || 0) || 0;
+          if (draft && draft.data && draft.savedAt > diskTime) { state.data = draft.data; state.isDemo = false; state.hasDraft = true; }
+          else { state.data = live; state.isDemo = false; if (draft) clearBrowserDraft(); }
+        } else if (draft && draft.data) { state.data = draft.data; state.isDemo = true; state.hasDraft = true; }
+        else { state.data = JSON.parse(JSON.stringify(DEMO_DATA)); state.isDemo = true; state.hasDraft = false; }
+        $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
+      }
+
+      function hexToRgb(hex) { const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || "").trim()); return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null; }
+      function hexLuminance(hex) { const rgb = hexToRgb(hex); if (!rgb) return null; const [r, g, b] = rgb.map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
+      function updateFavicon(text, bg) {
+        const label = (text || "UI").slice(0, 3).toUpperCase(); const fs = label.length === 1 ? 34 : label.length === 2 ? 26 : 20;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${bg || "#7c3aed"}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-weight="900" font-size="${fs}">${esc(label)}</text></svg>`;
+        let link = document.querySelector("link[rel='icon']"); if (!link) { link = document.createElement("link"); link.rel = "icon"; document.head.appendChild(link); }
+        link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+      function mergedUi() { const wsUi = (window.__AGENT_SLATES__ && window.__AGENT_SLATES__.workspace && window.__AGENT_SLATES__.workspace.ui) || {}; const proj = (state.data && state.data.project) || {}; return Object.assign({}, wsUi, proj.ui || {}); }
+      function applyBranding(overrideMode) {
+        const proj = (state.data && state.data.project) || {}; const ui = mergedUi(); const root = document.documentElement;
+        let savedMode = null; try { savedMode = localStorage.getItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        const mode = overrideMode || savedMode || ui.defaultMode || "light";
+        const isDark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.toggle("dark", isDark);
+        root.setAttribute("data-tint", ["neutral", "warm", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "cool");
+        if (!state._densityTouched && (ui.density === "compact" || ui.density === "comfortable")) state.density = ui.density;
+        root.setAttribute("data-density", state.density);
+        const accent = ui.accentColor || ui.headerAccent || ""; const rgb = hexToRgb(accent);
+        if (rgb) { root.style.setProperty("--accent", accent); root.style.setProperty("--accent-soft", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.16 : 0.1})`); root.style.setProperty("--accent-border", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.36 : 0.28})`); }
+        else { root.style.removeProperty("--accent"); root.style.removeProperty("--accent-soft"); root.style.removeProperty("--accent-border"); }
+        const sb = $("sidebar"); const sbColor = ui.sidebarColor !== undefined ? ui.sidebarColor : (ui.headerColor || "");
+        sb.classList.remove("sb-custom-dark", "sb-custom-light");
+        if (sbColor && hexToRgb(sbColor)) { sb.style.setProperty("--sb-bg", sbColor); const lum = hexLuminance(sbColor); sb.classList.add(lum !== null && lum > 0.48 ? "sb-custom-light" : "sb-custom-dark"); }
+        else sb.style.removeProperty("--sb-bg");
+        const badge = (ui.badgeText || "UI").slice(0, 3).toUpperCase();
+        $("hdr-mark").textContent = badge;
+        $("hdr-title").textContent = ui.title || proj.name || MANIFEST.name;
+        $("hdr-ver").textContent = state.isDemo ? `demo · v${MANIFEST.version}` : `${MANIFEST.id} · v${MANIFEST.version}`;
+        $("hdr-sub").textContent = proj.subtitle || MANIFEST.description;
+        $("hdr-mode-pill").innerHTML = state.isDemo ? '<span class="dot dot-amber"></span> Demo Preview' : '<span class="dot dot-green"></span> Live';
+        document.title = ui.browserTabTitle || `${proj.name || "Visual QA"} · ${ui.title || "UI Review Deck"}`;
+        updateFavicon(badge, ui.faviconColor || accent || "#7c3aed");
+      }
+
+      function statusMeta(status) {
+        if (status === "approved") return { label: "Approved", cls: "pill-green" };
+        if (status === "needs-fix") return { label: "Needs Fix", cls: "pill-red" };
+        return { label: "Pending", cls: "pill-amber" };
+      }
+
+      function isColorValue(val) {
+        const s = String(val || "").trim();
+        return /^#[0-9a-f]{3,8}$/i.test(s) || /^(rgb|hsl)a?\([^)]+\)$/i.test(s);
+      }
+
+      function computeStats() {
+        const screens = state.data.screens || [];
+        const tokens = state.data.tokens || [];
+        return {
+          totalScreens: screens.length,
+          approved: screens.filter((s) => s.status === "approved").length,
+          needsFix: screens.filter((s) => s.status === "needs-fix").length,
+          pending: screens.filter((s) => s.status === "pending").length,
+          driftCount: tokens.filter((t) => t.status === "drift").length,
+          totalTokens: tokens.length
+        };
+      }
+
+      function renderCounts() {
+        const st = computeStats();
+        const sEl = $("cnt-screens");
+        sEl.textContent = st.needsFix ? `${st.needsFix} fix` : String(st.totalScreens);
+        sEl.className = "nav-count" + (st.needsFix ? " nav-alert" : "");
+        const dEl = $("cnt-drift");
+        dEl.textContent = st.driftCount ? `${st.driftCount} drift` : String(st.totalTokens);
+        dEl.className = "nav-count" + (st.driftCount ? " nav-alert" : "");
+        document.querySelectorAll(".nav-btn[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+      }
+
+      function setTab(tab) {
+        if (!VALID_TABS.includes(tab)) tab = "overview";
+        state.tab = tab;
+        try { history.replaceState(null, "", "#" + tab); } catch {}
+        renderCounts();
+        renderMain();
+      }
+
+      const annotState = {
+        offCanvas: document.createElement("canvas"),
+        offImgSrc: "",
+        offReady: false,
+        dragBox: null,
+        loupePos: null,
+        ro: null
+      };
+
+      function nextAnnotationId(scr) {
+        const used = new Set((scr.annotations || []).map((a) => a.id));
+        let n = (scr.annotations || []).length + 1;
+        while (used.has(`ANN-${String(n).padStart(2, "0")}`)) n++;
+        return `ANN-${String(n).padStart(2, "0")}`;
+      }
+
+      function drawRoundRectPath(ctx, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.lineTo(x + w - rad, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+        ctx.lineTo(x + w, y + h - rad);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+        ctx.lineTo(x + rad, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+        ctx.lineTo(x, y + rad);
+        ctx.quadraticCurveTo(x, y, x + rad, y);
+        ctx.closePath();
+      }
+
+      function loadOffscreenAfterImage(src, scr) {
+        if (!src) { annotState.offImgSrc = ""; annotState.offReady = false; return; }
+        if (annotState.offImgSrc === src && annotState.offReady) return;
+        annotState.offImgSrc = src;
+        annotState.offReady = false;
+        const img = new Image();
+        img.onload = () => {
+          if (annotState.offImgSrc !== src) return;
+          const offW = 1600, offH = 1000;
+          annotState.offCanvas.width = offW;
+          annotState.offCanvas.height = offH;
+          const octx = annotState.offCanvas.getContext("2d");
+          octx.clearRect(0, 0, offW, offH);
+          const bg = getComputedStyle(document.documentElement).getPropertyValue("--surface-2").trim() || "#f3f4f7";
+          octx.fillStyle = bg;
+          octx.fillRect(0, 0, offW, offH);
+          const iw = img.naturalWidth || img.width || offW;
+          const ih = img.naturalHeight || img.height || offH;
+          const scale = Math.min(offW / iw, offH / ih);
+          const dw = iw * scale, dh = ih * scale;
+          const dx = (offW - dw) / 2, dy = (offH - dh) / 2;
+          octx.drawImage(img, dx, dy, dw, dh);
+          annotState.offReady = true;
+          drawAnnotCanvas(scr);
+        };
+        img.onerror = () => { annotState.offReady = false; };
+        img.src = src;
+      }
+
+      function drawAnnotCanvas(scr) {
+        const canvas = $("annot-canvas");
+        if (!canvas || !scr) return;
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (!w || !h) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const bw = Math.round(w * dpr);
+        const bh = Math.round(h * dpr);
+        if (canvas.width !== bw || canvas.height !== bh) {
+          canvas.width = bw;
+          canvas.height = bh;
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const accentColor = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#7c3aed";
+        const anns = scr.annotations || [];
+
+        // Draw boxes first
+        anns.forEach((a, idx) => {
+          if (a.kind !== "box") return;
+          const x = ((a.xPct || 0) / 100) * w;
+          const y = ((a.yPct || 0) / 100) * h;
+          const bwPx = Math.max(12, ((a.wPct || 10) / 100) * w);
+          const bhPx = Math.max(12, ((a.hPct || 8) / 100) * h);
+          const hi = a.id === state.hoveredAnnotId || a.id === state.activeAnnotId;
+          const stroke = hi ? accentColor : "#ef4444";
+
+          ctx.save();
+          ctx.fillStyle = hi ? "rgba(124, 58, 237, 0.16)" : "rgba(239, 68, 68, 0.11)";
+          ctx.fillRect(x, y, bwPx, bhPx);
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+          ctx.lineWidth = hi ? 4 : 3;
+          ctx.strokeRect(x, y, bwPx, bhPx);
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = hi ? 2.5 : 1.75;
+          ctx.strokeRect(x, y, bwPx, bhPx);
+
+          const bx = Math.max(4, Math.min(w - 22, x - 1));
+          const by = y >= 22 ? y - 20 : y + 4;
+          ctx.fillStyle = stroke;
+          drawRoundRectPath(ctx, bx, by, 18, 18, 4);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "700 10.5px Inter, system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(String(idx + 1), bx + 9, by + 9.5);
+          ctx.restore();
+        });
+
+        // Draw pins on top
+        anns.forEach((a, idx) => {
+          if (a.kind === "box") return;
+          const x = ((a.xPct || 0) / 100) * w;
+          const y = ((a.yPct || 0) / 100) * h;
+          const hi = a.id === state.hoveredAnnotId || a.id === state.activeAnnotId;
+          const fill = hi ? "#ef4444" : accentColor;
+
+          ctx.save();
+          ctx.strokeStyle = "rgba(255,255,255,0.8)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(x - 14, y); ctx.lineTo(x - 10, y);
+          ctx.moveTo(x + 10, y); ctx.lineTo(x + 14, y);
+          ctx.moveTo(x, y - 14); ctx.lineTo(x, y - 10);
+          ctx.moveTo(x, y + 10); ctx.lineTo(x, y + 14);
+          ctx.stroke();
+
+          ctx.shadowColor = "rgba(0,0,0,0.28)";
+          ctx.shadowBlur = 6;
+          ctx.shadowOffsetY = 2;
+          ctx.fillStyle = fill;
+          ctx.beginPath();
+          ctx.arc(x, y, hi ? 11 : 9.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.save();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(x, y, hi ? 11 : 9.5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "700 10.5px Inter, system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(String(idx + 1), x, y + 0.5);
+          ctx.restore();
+        });
+
+        // Floating label for hovered/active annotation
+        const focusId = state.hoveredAnnotId || state.activeAnnotId;
+        if (focusId) {
+          const fa = anns.find((x) => x.id === focusId);
+          if (fa && fa.label) {
+            const fx = ((fa.xPct || 0) / 100) * w;
+            const fy = ((fa.yPct || 0) / 100) * h;
+            ctx.save();
+            ctx.font = "600 11px Inter, system-ui, sans-serif";
+            const txt = fa.label.length > 48 ? fa.label.slice(0, 47) + "…" : fa.label;
+            const tw = ctx.measureText(txt).width;
+            const pw = tw + 16, ph = 22;
+            const px = Math.max(8, Math.min(w - pw - 8, fx + 14));
+            const py = Math.max(8, Math.min(h - ph - 8, fy - ph - 6));
+            ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+            drawRoundRectPath(ctx, px, py, pw, ph, 5);
+            ctx.fill();
+            ctx.fillStyle = "#f8fafc";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillText(txt, px + 8, py + ph / 2 + 0.5);
+            ctx.restore();
+          }
+        }
+
+        // Live drag box preview
+        if (annotState.dragBox) {
+          const db = annotState.dragBox;
+          const x1 = (Math.min(db.startX, db.curX) / 100) * w;
+          const y1 = (Math.min(db.startY, db.curY) / 100) * h;
+          const bwPx = (Math.abs(db.curX - db.startX) / 100) * w;
+          const bhPx = (Math.abs(db.curY - db.startY) / 100) * h;
+          ctx.save();
+          ctx.fillStyle = "rgba(124, 58, 237, 0.14)";
+          ctx.fillRect(x1, y1, bwPx, bhPx);
+          ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = accentColor;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x1, y1, bwPx, bhPx);
+          ctx.restore();
+        }
+
+        // 2x Pixel-Grid Loupe Magnifier (116px circular glass)
+        if (state.annotMode === "loupe" && annotState.loupePos) {
+          const { x: lx, y: ly, xPct, yPct } = annotState.loupePos;
+          const R = 58; // 116px diameter
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(lx, ly, R, 0, Math.PI * 2);
+          ctx.save();
+          ctx.shadowColor = "rgba(0, 0, 0, 0.36)";
+          ctx.shadowBlur = 18;
+          ctx.shadowOffsetY = 4;
+          ctx.fillStyle = "#0f172a";
+          ctx.fill();
+          ctx.restore();
+          ctx.clip();
+
+          const bg = getComputedStyle(document.documentElement).getPropertyValue("--surface-2").trim() || "#f3f4f7";
+          ctx.fillStyle = bg;
+          ctx.fillRect(lx - R, ly - R, R * 2, R * 2);
+
+          if (annotState.offReady) {
+            const offW = annotState.offCanvas.width;
+            const offH = annotState.offCanvas.height;
+            const scaleX = offW / w;
+            const scaleY = offH / h;
+            const rawSx = (lx - R / 2) * scaleX;
+            const rawSy = (ly - R / 2) * scaleY;
+            const rawSw = R * scaleX;
+            const rawSh = R * scaleY;
+            const csx = Math.max(0, rawSx);
+            const csy = Math.max(0, rawSy);
+            const cex = Math.min(offW, rawSx + rawSw);
+            const cey = Math.min(offH, rawSy + rawSh);
+            if (cex > csx && cey > csy) {
+              const cdx = (lx - R) + ((csx - rawSx) / rawSw) * (R * 2);
+              const cdy = (ly - R) + ((csy - rawSy) / rawSh) * (R * 2);
+              const cdw = ((cex - csx) / rawSw) * (R * 2);
+              const cdh = ((cey - csy) / rawSh) * (R * 2);
+              ctx.imageSmoothingEnabled = false;
+              ctx.drawImage(annotState.offCanvas, csx, csy, cex - csx, cey - csy, cdx, cdy, cdw, cdh);
+            }
+          }
+
+          // Faint 1px pixel-grid lines inside 2x loupe
+          ctx.strokeStyle = "rgba(124, 58, 237, 0.16)";
+          ctx.lineWidth = 1;
+          const gridStep = 8;
+          const startGx = Math.floor((lx - R) / gridStep) * gridStep + 0.5;
+          const startGy = Math.floor((ly - R) / gridStep) * gridStep + 0.5;
+          ctx.beginPath();
+          for (let gx = startGx; gx <= lx + R; gx += gridStep) {
+            ctx.moveTo(gx, ly - R);
+            ctx.lineTo(gx, ly + R);
+          }
+          for (let gy = startGy; gy <= ly + R; gy += gridStep) {
+            ctx.moveTo(lx - R, gy);
+            ctx.lineTo(lx + R, gy);
+          }
+          ctx.stroke();
+
+          // Crosshair inside loupe
+          ctx.strokeStyle = "rgba(124, 58, 237, 0.85)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(lx - R, ly + 0.5); ctx.lineTo(lx - 6, ly + 0.5);
+          ctx.moveTo(lx + 6, ly + 0.5); ctx.lineTo(lx + R, ly + 0.5);
+          ctx.moveTo(lx + 0.5, ly - R); ctx.lineTo(lx + 0.5, ly - 6);
+          ctx.moveTo(lx + 0.5, ly + 6); ctx.lineTo(lx + 0.5, ly + R);
+          ctx.stroke();
+
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(lx, ly, 3.5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = accentColor;
+          ctx.beginPath();
+          ctx.arc(lx, ly, 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Outer lens bezel
+          ctx.save();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(lx, ly, R, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = accentColor;
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(lx, ly, R, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+
+          // Exact X% · Y% Crosshair HUD
+          const hudText = `2× · ${xPct.toFixed(1)}% · ${yPct.toFixed(1)}%`;
+          ctx.save();
+          ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+          const tw = ctx.measureText(hudText).width;
+          const pillW = tw + 16, pillH = 22;
+          const px = Math.max(6, Math.min(w - pillW - 6, lx - pillW / 2));
+          let py = ly + R + 8;
+          if (py + pillH > h - 6) py = ly - R - pillH - 8;
+          ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+          ctx.strokeStyle = accentColor;
+          ctx.lineWidth = 1;
+          drawRoundRectPath(ctx, px, py, pillW, pillH, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#f8fafc";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(hudText, px + pillW / 2, py + pillH / 2 + 0.5);
+          ctx.restore();
+        }
+      }
+
+      function renderAnnotPills(scr) {
+        const host = $("annot-pills-host");
+        if (!host || !scr) return;
+        const anns = scr.annotations || [];
+        const modeHint = state.annotMode === "pin"
+          ? "Click anywhere on the stage to drop a pin"
+          : state.annotMode === "box"
+            ? "Drag on the stage to draw a bounding box"
+            : state.annotMode === "loupe"
+              ? "Hover over the stage for 2× pixel-grid loupe"
+              : "Pointer passes through to Split Slider · Pick a mode above to annotate";
+
+        host.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span class="insp-lbl" style="margin:0;">Canvas Annotations (${anns.length})</span>
+            <span style="font-size:11.5px;color:var(--faint);">${esc(modeHint)}</span>
+          </div>
+          ${anns.length ? `
+            <div class="annot-pills-list">
+              ${anns.map((a, idx) => {
+                const isBox = a.kind === "box";
+                const coords = isBox && a.wPct != null && a.hPct != null
+                  ? `(${Number(a.xPct).toFixed(1)}%, ${Number(a.yPct).toFixed(1)}% · ${Number(a.wPct).toFixed(1)}×${Number(a.hPct).toFixed(1)}%)`
+                  : `(${Number(a.xPct).toFixed(1)}%, ${Number(a.yPct).toFixed(1)}%)`;
+                const isAct = state.activeAnnotId === a.id;
+                return `
+                  <div class="annot-pill ${isAct ? "active" : ""}" data-annot-pill="${esc(a.id)}">
+                    <span class="annot-idx ${isBox ? "is-box" : ""}" title="${isBox ? "Box" : "Pin"}">${idx + 1}</span>
+                    <span class="annot-coord">${esc(coords)}</span>
+                    <input type="text" class="annot-label-input" data-annot-label="${esc(a.id)}" value="${esc(a.label || "")}" placeholder="1-line fix label…" />
+                    <button type="button" class="annot-del" data-del-annot="${esc(a.id)}" title="Remove annotation">×</button>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          ` : `<div style="font-size:12px;color:var(--faint);">No spatial pins or boxes yet. Use <strong>📍 Pin Mode</strong> or <strong>▭ Box Mode</strong> above to mark exact coordinates.</div>`}
+        `;
+
+        host.querySelectorAll("[data-annot-pill]").forEach((pill) => {
+          const aid = pill.getAttribute("data-annot-pill");
+          pill.onmouseenter = () => { state.hoveredAnnotId = aid; drawAnnotCanvas(scr); };
+          pill.onmouseleave = () => { if (state.hoveredAnnotId === aid) { state.hoveredAnnotId = null; drawAnnotCanvas(scr); } };
+        });
+
+        host.querySelectorAll("[data-annot-label]").forEach((inp) => {
+          const aid = inp.getAttribute("data-annot-label");
+          inp.onfocus = () => { state.activeAnnotId = aid; drawAnnotCanvas(scr); };
+          inp.onblur = () => { if (state.activeAnnotId === aid) { state.activeAnnotId = null; drawAnnotCanvas(scr); } };
+          inp.oninput = (e) => {
+            const ann = (scr.annotations || []).find((x) => x.id === aid);
+            if (!ann) return;
+            ann.label = e.target.value;
+            markDirty(true);
+            syncPromptOutput();
+            drawAnnotCanvas(scr);
+          };
+        });
+
+        host.querySelectorAll("[data-del-annot]").forEach((btn) => {
+          btn.onclick = () => {
+            const aid = btn.getAttribute("data-del-annot");
+            scr.annotations = (scr.annotations || []).filter((x) => x.id !== aid);
+            if (state.activeAnnotId === aid) state.activeAnnotId = null;
+            if (state.hoveredAnnotId === aid) state.hoveredAnnotId = null;
+            markDirty(true);
+            renderAnnotPills(scr);
+            drawAnnotCanvas(scr);
+            syncPromptOutput();
+          };
+        });
+
+        const clrBtn = $("btn-clear-annots");
+        if (clrBtn) clrBtn.disabled = anns.length === 0;
+      }
+
+      function setupAnnotCanvas(scr) {
+        const canvas = $("annot-canvas");
+        if (!canvas || !scr) return;
+        scr.annotations = Array.isArray(scr.annotations) ? scr.annotations : [];
+        loadOffscreenAfterImage(scr.afterImg || scr.beforeImg || "", scr);
+
+        if (annotState.ro) { annotState.ro.disconnect(); annotState.ro = null; }
+        if (typeof ResizeObserver === "function") {
+          annotState.ro = new ResizeObserver(() => drawAnnotCanvas(scr));
+          annotState.ro.observe(canvas);
+        }
+
+        const getPos = (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+          const y = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+          const xPct = Math.round((x / Math.max(1, rect.width)) * 1000) / 10;
+          const yPct = Math.round((y / Math.max(1, rect.height)) * 1000) / 10;
+          return { x, y, xPct, yPct };
+        };
+
+        canvas.onpointerdown = (e) => {
+          if (state.annotMode === "off" || state.annotMode === "loupe") return;
+          e.preventDefault();
+          const pos = getPos(e);
+          if (state.annotMode === "pin") {
+            const ann = { id: nextAnnotationId(scr), kind: "pin", xPct: pos.xPct, yPct: pos.yPct, label: `Fix @ ${pos.xPct}%, ${pos.yPct}%` };
+            scr.annotations.push(ann);
+            state.activeAnnotId = ann.id;
+            markDirty(true);
+            renderAnnotPills(scr);
+            drawAnnotCanvas(scr);
+            syncPromptOutput();
+            const inp = document.querySelector(`[data-annot-label="${ann.id}"]`);
+            if (inp) { inp.focus(); inp.select(); }
+          } else if (state.annotMode === "box") {
+            annotState.dragBox = { startX: pos.xPct, startY: pos.yPct, curX: pos.xPct, curY: pos.yPct };
+            if (canvas.setPointerCapture) { try { canvas.setPointerCapture(e.pointerId); } catch {} }
+            drawAnnotCanvas(scr);
+          }
+        };
+
+        canvas.onpointermove = (e) => {
+          const pos = getPos(e);
+          if (state.annotMode === "box" && annotState.dragBox) {
+            annotState.dragBox.curX = pos.xPct;
+            annotState.dragBox.curY = pos.yPct;
+            drawAnnotCanvas(scr);
+          } else if (state.annotMode === "loupe") {
+            annotState.loupePos = pos;
+            drawAnnotCanvas(scr);
+          }
+        };
+
+        const finishBox = (e) => {
+          if (state.annotMode !== "box" || !annotState.dragBox) return;
+          const pos = getPos(e);
+          const db = annotState.dragBox;
+          db.curX = pos.xPct;
+          db.curY = pos.yPct;
+          let xPct = Math.round(Math.min(db.startX, db.curX) * 10) / 10;
+          let yPct = Math.round(Math.min(db.startY, db.curY) * 10) / 10;
+          let wPct = Math.round(Math.abs(db.curX - db.startX) * 10) / 10;
+          let hPct = Math.round(Math.abs(db.curY - db.startY) * 10) / 10;
+          if (wPct < 1.5 && hPct < 1.5) {
+            wPct = 12;
+            hPct = 8;
+            xPct = Math.round(Math.max(0, Math.min(100 - wPct, xPct - wPct / 2)) * 10) / 10;
+            yPct = Math.round(Math.max(0, Math.min(100 - hPct, yPct - hPct / 2)) * 10) / 10;
+          }
+          annotState.dragBox = null;
+          const ann = { id: nextAnnotationId(scr), kind: "box", xPct, yPct, wPct, hPct, label: `Region @ ${xPct}%, ${yPct}%` };
+          scr.annotations.push(ann);
+          state.activeAnnotId = ann.id;
+          markDirty(true);
+          renderAnnotPills(scr);
+          drawAnnotCanvas(scr);
+          syncPromptOutput();
+          const inp = document.querySelector(`[data-annot-label="${ann.id}"]`);
+          if (inp) { inp.focus(); inp.select(); }
+        };
+
+        canvas.onpointerup = finishBox;
+        canvas.onpointercancel = () => { annotState.dragBox = null; drawAnnotCanvas(scr); };
+        canvas.onpointerleave = () => {
+          if (state.annotMode === "loupe" && annotState.loupePos) {
+            annotState.loupePos = null;
+            drawAnnotCanvas(scr);
+          }
+        };
+
+        drawAnnotCanvas(scr);
+      }
+
+      function renderScreenInspector() {
+        const host = $("deck-inspector-host");
+        if (!host) return;
+        const screens = state.data.screens || [];
+        const scr = screens.find((s) => s.id === state.focusedId) || screens[0];
+        if (!scr) { host.innerHTML = `<div class="panel panel-pad" style="color:var(--faint);">No screens match the current filter.</div>`; return; }
+
+        scr.annotations = Array.isArray(scr.annotations) ? scr.annotations : [];
+        annotState.dragBox = null;
+        annotState.loupePos = null;
+        state.activeAnnotId = null;
+        state.hoveredAnnotId = null;
+
+        const sm = statusMeta(scr.status);
+        const queued = state.selected.has(scr.id);
+        const isSlider = state.compareMode === "slider";
+        const bLabel = scr.beforeLabel || "Before";
+        const aLabel = scr.afterLabel || "After";
+        const canvasCls = `annot-canvas${state.annotMode !== "off" ? ` interactive mode-${state.annotMode}` : ""}`;
+
+        host.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+            <div>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <span class="pill pill-mono">${esc(scr.id)}</span>
+                <span class="pill pill-mono">${esc(scr.route || "/")}</span>
+                <span class="pill">${esc(scr.viewport)}</span>
+                <span class="pill">${esc(scr.theme)}</span>
+                <span class="pill ${sm.cls}">${esc(sm.label)}</span>
+              </div>
+              <h2 style="margin:8px 0 3px;font-size:16.5px;">${esc(scr.name)}</h2>
+              <div style="font-size:12.5px;color:var(--muted);">${esc(scr.diffSummary || "")}</div>
+            </div>
+            <button class="btn btn-sm ${queued ? "btn-accent" : ""}" data-toggle-queue="${esc(scr.id)}">${queued ? "✓ Queued" : "+ Queue"}</button>
+          </div>
+
+          <div class="compare-stage">
+            <div class="compare-toolbar">
+              <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);">
+                <strong>Comparison Stage</strong>
+                <span class="pill">${isSlider ? "Split Slider" : "Side-by-Side"}</span>
+              </div>
+              <button class="btn btn-sm" id="btn-compare-mode" type="button">
+                ${isSlider ? "Switch to Side-by-Side" : "Switch to Split Slider"}
+              </button>
+            </div>
+            <div class="annot-toolbar" id="annot-toolbar">
+              <div class="annot-mode-group">
+                <button type="button" class="seg-tab ${state.annotMode === "off" ? "active" : ""}" data-annot-mode="off">Cursor / Slider</button>
+                <button type="button" class="seg-tab ${state.annotMode === "pin" ? "active" : ""}" data-annot-mode="pin">📍 Pin Mode</button>
+                <button type="button" class="seg-tab ${state.annotMode === "box" ? "active" : ""}" data-annot-mode="box">▭ Box Mode</button>
+                <button type="button" class="seg-tab ${state.annotMode === "loupe" ? "active" : ""}" data-annot-mode="loupe">🔍 2× Pixel Loupe</button>
+              </div>
+              <button type="button" class="btn btn-sm" id="btn-clear-annots" ${scr.annotations.length ? "" : "disabled"}>Clear Pins</button>
+            </div>
+            ${isSlider ? `
+              <div class="split-viewport" id="split-viewport" style="--split:${state.splitPct}%;">
+                <div class="split-layer"><img src="${esc(scr.afterImg || "")}" alt="${esc(aLabel)}" /></div>
+                <div class="split-layer split-before"><img src="${esc(scr.beforeImg || "")}" alt="${esc(bLabel)}" /></div>
+                <div class="split-divider" id="split-divider"><div class="split-handle">↔</div></div>
+                <span class="stage-badge stage-badge-left">${esc(bLabel)}</span>
+                <span class="stage-badge stage-badge-right">${esc(aLabel)}</span>
+                <canvas id="annot-canvas" class="${canvasCls}"></canvas>
+              </div>
+              <div class="slider-bar">
+                <span style="font-size:11.5px;font-weight:600;color:var(--muted);">${esc(bLabel)}</span>
+                <input type="range" id="compare-slider" class="compare-range" min="0" max="100" value="${state.splitPct}" aria-label="Before and after split slider" />
+                <span style="font-size:11.5px;font-weight:600;color:var(--muted);">${esc(aLabel)}</span>
+                <span class="pill pill-mono" id="split-pct-lbl">${state.splitPct}%</span>
+              </div>
+            ` : `
+              <div class="side-by-side">
+                <div class="sbs-card">
+                  <div class="sbs-head"><span>${esc(bLabel)}</span><span class="pill">Before</span></div>
+                  <div class="sbs-img-wrap"><img src="${esc(scr.beforeImg || "")}" alt="${esc(bLabel)}" /></div>
+                </div>
+                <div class="sbs-card">
+                  <div class="sbs-head"><span>${esc(aLabel)}</span><span class="pill pill-accent">After</span></div>
+                  <div class="sbs-img-wrap">
+                    <img src="${esc(scr.afterImg || "")}" alt="${esc(aLabel)}" />
+                    <canvas id="annot-canvas" class="${canvasCls}"></canvas>
+                  </div>
+                </div>
+              </div>
+            `}
+            <div class="annot-pills-bar" id="annot-pills-host"></div>
+          </div>
+
+          <div class="panel panel-pad" style="margin-top:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <div class="insp-lbl" style="margin:0;">Screen Verdict</div>
+              <div id="screen-verdict-bar" style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm ${scr.status === "approved" ? "btn-green" : ""}" data-set-verdict="approved">✓ Approve</button>
+                <button type="button" class="btn btn-sm ${scr.status === "needs-fix" ? "btn-red" : ""}" data-set-verdict="needs-fix">✕ Needs Fix (+ Queue)</button>
+                <button type="button" class="btn btn-sm ${scr.status === "pending" ? "btn-amber" : ""}" data-set-verdict="pending">◷ Pending</button>
+              </div>
+            </div>
+
+            <div class="insp-block">
+              <div class="insp-lbl">Detected Visual Issues (${(scr.issues || []).length})</div>
+              ${(scr.issues || []).length ? `
+                <ul style="margin:0;padding-left:18px;display:grid;gap:4px;font-size:12.5px;color:var(--muted);">
+                  ${scr.issues.map((iss) => `<li>${esc(iss)}</li>`).join("")}
+                </ul>
+              ` : `<div style="font-size:12.5px;color:var(--green);">No open visual issues recorded.</div>`}
+            </div>
+
+            <div class="insp-block">
+              <div class="insp-lbl">Human Review Note (auto-saved)</div>
+              <textarea id="scr-human-note" class="textarea" style="width:100%;min-height:66px;" placeholder="Add visual review feedback, spacing tweaks, or browser quirks…">${esc(scr.humanNote || "")}</textarea>
+            </div>
+          </div>
+        `;
+
+        $("btn-compare-mode").onclick = () => {
+          state.compareMode = state.compareMode === "slider" ? "side-by-side" : "slider";
+          renderScreenInspector();
+        };
+
+        host.querySelectorAll("[data-annot-mode]").forEach((btn) => {
+          btn.onclick = () => {
+            state.annotMode = btn.getAttribute("data-annot-mode");
+            annotState.dragBox = null;
+            annotState.loupePos = null;
+            host.querySelectorAll("[data-annot-mode]").forEach((b) => b.classList.toggle("active", b.getAttribute("data-annot-mode") === state.annotMode));
+            const c = $("annot-canvas");
+            if (c) c.className = `annot-canvas${state.annotMode !== "off" ? ` interactive mode-${state.annotMode}` : ""}`;
+            renderAnnotPills(scr);
+            drawAnnotCanvas(scr);
+          };
+        });
+
+        $("btn-clear-annots").onclick = () => {
+          if (!(scr.annotations || []).length) return;
+          scr.annotations = [];
+          state.activeAnnotId = null;
+          state.hoveredAnnotId = null;
+          markDirty(true);
+          renderAnnotPills(scr);
+          drawAnnotCanvas(scr);
+          syncPromptOutput();
+          $("btn-clear-annots").disabled = true;
+          toast(`Cleared annotations on ${scr.id}`);
+        };
+
+        const slider = $("compare-slider");
+        if (slider) {
+          slider.oninput = (e) => {
+            state.splitPct = Number(e.target.value);
+            const vp = $("split-viewport");
+            if (vp) vp.style.setProperty("--split", `${state.splitPct}%`);
+            const lbl = $("split-pct-lbl");
+            if (lbl) lbl.textContent = `${state.splitPct}%`;
+          };
+        }
+
+        host.querySelectorAll("[data-set-verdict]").forEach((btn) => {
+          btn.onclick = () => {
+            const nextStatus = btn.getAttribute("data-set-verdict");
+            scr.status = nextStatus;
+            scr.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+            if (nextStatus === "needs-fix") {
+              state.selected.add(scr.id);
+              toast(`${scr.id} flagged as Needs Fix & queued for AI`);
+            } else {
+              toast(`${scr.id} marked ${statusMeta(nextStatus).label}`);
+            }
+            markDirty(true);
+            renderCounts();
+            renderMain();
+            renderSelectionUI();
+          };
+        });
+
+        $("scr-human-note").oninput = (e) => {
+          scr.humanNote = e.target.value;
+          markDirty(true);
+          syncPromptOutput();
+        };
+
+        renderAnnotPills(scr);
+        setupAnnotCanvas(scr);
+      }
+
+      function renderMain() {
+        const d = state.data;
+        const host = $("main-host");
+        host.classList.toggle("full-bleed", state.tab === "deck");
+        const screens = d.screens || [];
+        const tokens = d.tokens || [];
+        const st = computeStats();
+
+        if (state.tab === "overview") {
+          $("view-title").textContent = "Overview";
+          const routes = [...new Set(screens.map((s) => s.route || "/"))];
+          const cols = [
+            { label: "Desktop · Light", vp: "desktop", theme: "light" },
+            { label: "Desktop · Dark", vp: "desktop", theme: "dark" },
+            { label: "Mobile · Light", vp: "mobile", theme: "light" },
+            { label: "Mobile · Dark", vp: "mobile", theme: "dark" }
+          ];
+          host.innerHTML = `
+            <div class="metric-strip">
+              <div class="metric-cell"><div class="metric-lbl">Approved Screens</div><div class="metric-val" style="color:var(--green);">${st.approved}</div><div class="metric-sub">of ${st.totalScreens} captured</div></div>
+              <div class="metric-cell"><div class="metric-lbl">Needs Fix</div><div class="metric-val" style="color:var(--red);">${st.needsFix}</div><div class="metric-sub">Visual regressions flagged</div></div>
+              <div class="metric-cell"><div class="metric-lbl">Pending Review</div><div class="metric-val" style="color:var(--amber);">${st.pending}</div><div class="metric-sub">Awaiting sign-off</div></div>
+              <div class="metric-cell"><div class="metric-lbl">Token Drift Count</div><div class="metric-val" style="color:${st.driftCount ? "var(--amber)" : "var(--green)"};">${st.driftCount}</div><div class="metric-sub">${st.totalTokens} tokens audited</div></div>
+            </div>
+
+            <div class="panel panel-pad" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+              <div>
+                <strong style="font-size:14.5px;">${esc((d.project && d.project.name) || "UI Review")}</strong>
+                <div style="font-size:12.5px;color:var(--muted);">Base URL: <code>${esc((d.project && d.project.baseUrl) || "http://localhost:3000")}</code> · Click any matrix cell below to inspect Before/After diffs.</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-sm" id="btn-ov-review-flagged">Review Pending &amp; Flagged →</button>
+                <button class="btn btn-accent btn-sm" id="btn-ov-compile">✦ Compile UI Fixes</button>
+              </div>
+            </div>
+
+            <div class="panel" style="overflow-x:auto;margin-bottom:16px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Route</th>
+                    ${cols.map((c) => `<th>${esc(c.label)}</th>`).join("")}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${routes.map((rt) => `
+                    <tr>
+                      <td><code>${esc(rt)}</code></td>
+                      ${cols.map((c) => {
+                        const match = screens.find((s) => (s.route || "/") === rt && s.viewport === c.vp && s.theme === c.theme);
+                        if (!match) return `<td><span style="color:var(--faint);font-size:12px;">—</span></td>`;
+                        const sm = statusMeta(match.status);
+                        return `<td><button type="button" class="pill ${sm.cls}" style="cursor:pointer;" data-open-screen="${esc(match.id)}">${esc(match.id)} · ${esc(sm.label)}</button></td>`;
+                      }).join("")}
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="panel panel-pad">
+              <div class="insp-lbl">UI &amp; Accessibility Guardrails (${(d.guardrails || []).length})</div>
+              <div style="display:grid;gap:8px;">
+                ${(d.guardrails || []).map((g) => `
+                  <div style="padding:10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);">
+                    <div style="font-weight:600;font-size:13px;"><span class="pill pill-mono" style="margin-right:6px;">${esc(g.id)}</span>${esc(g.rule)}</div>
+                    ${g.note ? `<div style="font-size:12px;color:var(--muted);margin-top:3px;">${esc(g.note)}</div>` : ""}
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+          $("btn-ov-review-flagged").onclick = () => {
+            const target = screens.find((s) => s.status === "needs-fix") || screens.find((s) => s.status === "pending") || screens[0];
+            if (target) state.focusedId = target.id;
+            state.deckFilter = st.needsFix ? "needs-fix" : "all";
+            setTab("deck");
+          };
+          $("btn-ov-compile").onclick = () => { state.promptMode = "fix-flagged"; openStudio(true); };
+        } else if (state.tab === "deck") {
+          $("view-title").textContent = "Review Deck";
+          const filtered = state.deckFilter === "all" ? screens : screens.filter((s) => s.status === state.deckFilter);
+          if (!state.focusedId || !screens.some((s) => s.id === state.focusedId)) {
+            state.focusedId = (filtered[0] || screens[0] || {}).id || null;
+          }
+          const filters = [
+            { id: "all", label: `All (${screens.length})` },
+            { id: "needs-fix", label: `Needs Fix (${st.needsFix})` },
+            { id: "pending", label: `Pending (${st.pending})` },
+            { id: "approved", label: `Approved (${st.approved})` }
+          ];
+          host.innerHTML = `
+            <div class="deck-layout">
+              <div class="deck-master">
+                <div class="deck-filters">
+                  ${filters.map((f) => `<button type="button" class="seg-tab ${state.deckFilter === f.id ? "active" : ""}" data-deck-filter="${esc(f.id)}">${esc(f.label)}</button>`).join("")}
+                </div>
+                <div>
+                  ${filtered.length ? filtered.map((s) => {
+                    const sm = statusMeta(s.status);
+                    return `
+                      <div class="scr-row ${state.focusedId === s.id ? "focused" : ""}" data-focus-scr="${esc(s.id)}">
+                        <input type="checkbox" class="chk scr-chk" data-id="${esc(s.id)}" ${state.selected.has(s.id) ? "checked" : ""} style="margin-top:3px;" />
+                        <div style="min-width:0;">
+                          <div style="font-weight:600;font-size:13px;">${esc(s.name)}</div>
+                          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;display:flex;gap:4px;flex-wrap:wrap;">
+                            <code>${esc(s.route || "/")}</code>
+                            <span class="pill">${esc(s.viewport)}</span>
+                            <span class="pill">${esc(s.theme)}</span>
+                          </div>
+                        </div>
+                        <span class="pill ${sm.cls}">${esc(sm.label)}</span>
+                      </div>
+                    `;
+                  }).join("") : `<div style="padding:18px;color:var(--faint);font-size:12.5px;">No screens with status "${esc(state.deckFilter)}".</div>`}
+                </div>
+              </div>
+              <section class="deck-inspector" id="deck-inspector-host"></section>
+            </div>
+          `;
+          host.querySelectorAll("[data-deck-filter]").forEach((btn) => {
+            btn.onclick = () => {
+              state.deckFilter = btn.getAttribute("data-deck-filter");
+              const nextList = state.deckFilter === "all" ? screens : screens.filter((s) => s.status === state.deckFilter);
+              if (nextList.length && !nextList.some((s) => s.id === state.focusedId)) state.focusedId = nextList[0].id;
+              renderMain();
+            };
+          });
+          renderScreenInspector();
+        } else if (state.tab === "matrix") {
+          $("view-title").textContent = "Responsive Matrix";
+          const routes = [...new Set(screens.map((s) => s.route || "/"))];
+          host.innerHTML = `
+            <div class="panel panel-pad" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <div style="font-size:12.5px;color:var(--muted);">All captured viewports &amp; themes grouped by route. Click any screen card to inspect Before/After diffs in Review Deck.</div>
+              <button class="btn btn-accent btn-sm" id="btn-mx-capture">📸 Prompt: Capture Missing Viewports</button>
+            </div>
+            ${routes.map((rt) => {
+              const items = screens.filter((s) => (s.route || "/") === rt);
+              return `
+                <div class="matrix-route-group">
+                  <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+                    <span class="pill pill-mono pill-accent">${esc(rt)}</span>
+                    <span style="font-size:12px;color:var(--faint);">${items.length} screen${items.length === 1 ? "" : "s"}</span>
+                  </div>
+                  <div class="matrix-grid">
+                    ${items.map((s) => {
+                      const sm = statusMeta(s.status);
+                      return `
+                        <div class="matrix-card" data-open-screen="${esc(s.id)}">
+                          <div class="matrix-thumb">
+                            <img src="${esc(s.afterImg || s.beforeImg || "")}" alt="${esc(s.name)}" />
+                          </div>
+                          <div class="matrix-body">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                              <span class="pill pill-mono">${esc(s.id)}</span>
+                              <span class="pill ${sm.cls}">${esc(sm.label)}</span>
+                            </div>
+                            <div style="font-weight:600;font-size:13px;">${esc(s.name)}</div>
+                            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                              <span class="pill">${esc(s.viewport)}</span>
+                              <span class="pill">${esc(s.theme)}</span>
+                              ${(s.issues || []).length ? `<span class="pill pill-amber">${s.issues.length} issue${s.issues.length === 1 ? "" : "s"}</span>` : ""}
+                              ${(s.annotations || []).length ? `<span class="pill pill-accent">${s.annotations.length} pin${s.annotations.length === 1 ? "" : "s"}</span>` : ""}
+                            </div>
+                          </div>
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          `;
+          $("btn-mx-capture").onclick = () => { state.promptMode = "capture-screenshots"; openStudio(true); };
+        } else if (state.tab === "tokens") {
+          $("view-title").textContent = "Design Tokens";
+          host.innerHTML = `
+            <div class="panel panel-pad" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <div style="font-size:12.5px;color:var(--muted);">Comparing design system expected values against rendered CSS values. Toggle <strong>Match / Drift</strong> inline or compile a Token Drift Audit prompt.</div>
+              <button class="btn btn-accent btn-sm" id="btn-tok-audit">🎨 Compile Token Drift Audit</button>
+            </div>
+            <div class="panel" style="overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Token</th>
+                    <th>Category</th>
+                    <th>Expected</th>
+                    <th>Actual</th>
+                    <th>Source File</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${tokens.map((t) => {
+                    const isDrift = t.status === "drift";
+                    const expSwatch = isColorValue(t.expected) ? `<span class="swatch" style="background:${esc(t.expected)};"></span>` : "";
+                    const actSwatch = isColorValue(t.actual) ? `<span class="swatch" style="background:${esc(t.actual)};"></span>` : "";
+                    return `
+                      <tr>
+                        <td>
+                          <div style="font-weight:600;font-family:var(--font-mono);font-size:12.5px;">${esc(t.name)}</div>
+                          <div style="font-size:11px;color:var(--faint);font-family:var(--font-mono);">${esc(t.id)}</div>
+                        </td>
+                        <td><span class="pill">${esc(t.category)}</span></td>
+                        <td><div style="display:inline-flex;align-items:center;gap:6px;">${expSwatch}<code>${esc(t.expected)}</code></div></td>
+                        <td><div style="display:inline-flex;align-items:center;gap:6px;">${actSwatch}<code>${esc(t.actual)}</code></div></td>
+                        <td><code style="font-size:12px;color:var(--muted);">${esc(t.file || "")}</code></td>
+                        <td>
+                          <button type="button" class="btn btn-sm ${isDrift ? "btn-red" : "btn-green"}" data-toggle-token="${esc(t.id)}">
+                            ${isDrift ? "⚠ Drift" : "✓ Match"}
+                          </button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          `;
+          $("btn-tok-audit").onclick = () => { state.promptMode = "token-audit"; openStudio(true); };
+        } else if (state.tab === "schema") {
+          $("view-title").textContent = "Schema & Theme";
+          const ui = mergedUi();
+          const valCmd = `node -e 'const fs=require("fs"),r=fs.readFileSync("ui-review.js","utf8"); JSON.parse(r.replace(/^\\s*\\(window\\.__AGENT_SLATES__\\s*\\|\\|=\\s*\\{\\}\\)\\[[^\\]]+\\]\\s*=\\s*/,"").replace(/;\\s*$/,"")); console.log("ui-review.js valid");'`;
+          host.innerHTML = `
+            <div class="panel panel-pad" style="margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+                <div>
+                  <h2 style="margin:0;font-size:15.5px;">Theme &amp; Identity Customizer (<code>project.ui</code>)</h2>
+                  <p style="margin:3px 0 0;font-size:12.5px;color:var(--muted);">Customize colors, tint, default mode, and density. Auto-saves in browser or save straight to <code>ui-review.js</code>.</p>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm" id="btn-copy-ui-json">Copy project.ui JSON</button>
+                  <button class="btn btn-accent btn-sm" id="btn-save-ui-js">💾 Save ui-review.js</button>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;" id="ui-presets">
+                ${UI_PRESETS.map((p, idx) => `<button class="btn btn-sm" data-ui-preset="${idx}">${esc(p.name)}</button>`).join("")}
+              </div>
+              <div class="customizer-grid" style="margin-bottom:12px;">
+                <div><div class="insp-lbl">Title</div><input id="ui-title" class="input" style="width:100%;" value="${esc(ui.title || d.project.name || "")}" /></div>
+                <div><div class="insp-lbl">Browser Tab</div><input id="ui-tab" class="input" style="width:100%;" value="${esc(ui.browserTabTitle || "")}" /></div>
+                <div><div class="insp-lbl">Badge</div><input id="ui-badge" class="input" style="width:100%;" maxlength="3" value="${esc(ui.badgeText || "")}" /></div>
+                <div><div class="insp-lbl">Surface Tint</div><select id="ui-tint" class="select" style="width:100%;">${["neutral", "warm", "cool", "obsidian"].map((v) => `<option value="${v}" ${(ui.surfaceTint || "cool") === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+                <div><div class="insp-lbl">Default Mode</div><select id="ui-mode" class="select" style="width:100%;">${["system", "light", "dark"].map((v) => `<option value="${v}" ${(ui.defaultMode || "light") === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+                <div><div class="insp-lbl">Density</div><select id="ui-density" class="select" style="width:100%;">${["comfortable", "compact"].map((v) => `<option value="${v}" ${(ui.density || "comfortable") === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+                <div><div class="insp-lbl">Accent Color</div><input id="ui-accent" type="color" class="input" style="width:100%;height:34px;padding:2px;" value="${esc(/^#[0-9a-f]{6}$/i.test(ui.accentColor || ui.headerAccent || "") ? (ui.accentColor || ui.headerAccent) : "#7c3aed")}" /></div>
+                <div><div class="insp-lbl">Sidebar Color</div><div style="display:flex;gap:5px;"><input id="ui-sidebar" type="color" class="input" style="flex:1;height:34px;padding:2px;" value="${esc(/^#[0-9a-f]{6}$/i.test(ui.sidebarColor || ui.headerColor || "") ? (ui.sidebarColor || ui.headerColor) : "#151226")}" /><button class="btn btn-sm" id="btn-sb-neutral">Neutral</button></div></div>
+              </div>
+              <pre class="code-box" id="ui-json-preview"></pre>
+            </div>
+            <div class="panel panel-pad" style="margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                <div><h2 style="margin:0;font-size:15.5px;">Manifest (Spec v${esc(MANIFEST.specVersion)})</h2><div style="font-size:12px;color:var(--muted);">Activation: <code>${esc(MANIFEST.activation)}</code></div></div>
+                <button class="btn btn-sm" id="btn-schema-install">Copy Install Prompt</button>
+              </div>
+              <pre class="code-box">${esc(JSON.stringify(MANIFEST, null, 2))}</pre>
+            </div>
+            <div class="panel panel-pad"><h2 style="margin:0 0 6px;font-size:15.5px;">Validation One-Liner</h2><pre class="code-box">${esc(valCmd)}</pre></div>
+          `;
+          const syncUiPreview = () => { const p = state.data.project = state.data.project || {}; p.ui = p.ui || {}; $("ui-json-preview").textContent = JSON.stringify({ ui: p.ui }, null, 2); };
+          syncUiPreview();
+          const setUiKey = (key, val, overrideMode) => {
+            state.data.project = state.data.project || {}; state.data.project.ui = state.data.project.ui || {};
+            state.data.project.ui[key] = val;
+            if (key === "accentColor") { state.data.project.ui.headerAccent = val; state.data.project.ui.faviconColor = val; }
+            if (key === "sidebarColor") state.data.project.ui.headerColor = val;
+            markDirty(true); applyBranding(overrideMode); syncUiPreview();
+          };
+          $("ui-title").oninput = (e) => setUiKey("title", e.target.value);
+          $("ui-tab").oninput = (e) => setUiKey("browserTabTitle", e.target.value);
+          $("ui-badge").oninput = (e) => setUiKey("badgeText", e.target.value);
+          $("ui-tint").onchange = (e) => setUiKey("surfaceTint", e.target.value);
+          $("ui-mode").onchange = (e) => setUiKey("defaultMode", e.target.value, e.target.value);
+          $("ui-density").onchange = (e) => { state._densityTouched = false; setUiKey("density", e.target.value); };
+          $("ui-accent").oninput = (e) => setUiKey("accentColor", e.target.value);
+          $("ui-sidebar").oninput = (e) => setUiKey("sidebarColor", e.target.value);
+          $("btn-sb-neutral").onclick = () => setUiKey("sidebarColor", "");
+          $("ui-presets").onclick = (e) => {
+            const b = e.target.closest("[data-ui-preset]"); if (!b) return;
+            const p = UI_PRESETS[Number(b.dataset.uiPreset)]; if (!p) return;
+            const cur = (state.data.project = state.data.project || {}).ui = state.data.project.ui || {};
+            Object.assign(cur, { accentColor: p.accentColor, headerAccent: p.accentColor, faviconColor: p.accentColor, sidebarColor: p.sidebarColor, headerColor: p.sidebarColor, surfaceTint: p.surfaceTint, defaultMode: p.defaultMode });
+            markDirty(true); applyBranding(p.defaultMode); renderMain();
+          };
+          $("btn-copy-ui-json").onclick = () => copyText($("ui-json-preview").textContent, "project.ui JSON copied");
+          $("btn-save-ui-js").onclick = saveSlateJs;
+          $("btn-schema-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+        }
+      }
+
+      function buildInstallPrompt() {
+        return `Read \`ui-review.html\` (\`<script id="llm-install-instructions">\`) and follow \`## INSTALL\`: inspect UI routes/tokens, populate \`ui-review.js\` with screens & tokens, validate JSON, and return a clickable \`file://\` link.`;
+      }
+
+      function formatAnnotationsForPrompt(s) {
+        return (s.annotations || []).map((a) => {
+          const boxDims = a.kind === "box" && a.wPct != null && a.hPct != null ? ` [${a.wPct}%×${a.hPct}%]` : "";
+          return `  - Annotation (${a.kind || "pin"}) @ ${a.xPct}%, ${a.yPct}%${boxDims}: "${a.label || "Unlabeled"}"`;
+        });
+      }
+
+      function summarizeScreensForPrompt(list) {
+        return list.map((s) => ({
+          id: s.id, name: s.name, route: s.route, viewport: s.viewport, theme: s.theme,
+          status: s.status, diffSummary: s.diffSummary, issues: s.issues || [],
+          annotations: (s.annotations || []).map((a) => ({
+            id: a.id, kind: a.kind || "pin", xPct: a.xPct, yPct: a.yPct,
+            ...(a.kind === "box" && a.wPct != null && a.hPct != null ? { wPct: a.wPct, hPct: a.hPct } : {}),
+            label: a.label || ""
+          })),
+          humanNote: s.humanNote || ""
+        }));
+      }
+
+      function compilePrompt() {
+        const d = state.data;
+        const screens = d.screens || [];
+        const tokens = d.tokens || [];
+        const drifted = tokens.filter((t) => t.status === "drift");
+        const flagged = screens.filter((s) => s.status === "needs-fix");
+        const chosenScreens = state.selected.size
+          ? screens.filter((s) => state.selected.has(s.id))
+          : (flagged.length ? flagged : screens);
+        const lines = [];
+
+        if (state.promptMode === "fix-flagged") {
+          lines.push(`# Fix Flagged UI Regressions — ${d.project.name || "UI Review"}`, "");
+          lines.push(`Workspace root: \`${d.project.workspaceRoot || "."}\` · Base URL: \`${d.project.baseUrl || "http://localhost:3000"}\``, "");
+          lines.push("Fix the CSS, layout, contrast, and responsive regressions for the screens below, align any drifted design tokens, re-capture updated screenshots, and update `ui-review.js` (then validate JSON).");
+          if (state.extraNote.trim()) lines.push("", "## Extra Instructions", state.extraNote.trim());
+          lines.push("", "## Flagged / Queued Screens");
+          chosenScreens.forEach((s) => {
+            lines.push(`- **${s.id} — ${s.name}** (\`${s.route}\` · ${s.viewport} · ${s.theme} · status: \`${s.status}\`)`);
+            if (s.diffSummary) lines.push(`  - Diff: ${s.diffSummary}`);
+            if ((s.issues || []).length) s.issues.forEach((iss) => lines.push(`  - Issue: ${iss}`));
+            formatAnnotationsForPrompt(s).forEach((ln) => lines.push(ln));
+            if (s.humanNote) lines.push(`  - Human Note: ${s.humanNote}`);
+          });
+          if (drifted.length) {
+            lines.push("", "## Drifted Design Tokens");
+            drifted.forEach((t) => lines.push(`- **${t.id} \`${t.name}\`** (${t.file}): expected \`${t.expected}\`, actual \`${t.actual}\``));
+          }
+        } else if (state.promptMode === "capture-screenshots") {
+          lines.push(`# Capture Before/After Screenshots — ${d.project.name || "UI Review"}`, "");
+          lines.push(`Workspace root: \`${d.project.workspaceRoot || "."}\` · Base URL: \`${d.project.baseUrl || "http://localhost:3000"}\``, "");
+          lines.push("Run headless Playwright / browser screenshot capture across Desktop (1440×900) and Mobile (390×844) in both Light and Dark themes for the routes below.");
+          lines.push("Save relative image paths (e.g. `./screenshots/...`) or inline SVG data URIs into `ui-review.js` (`beforeImg` / `afterImg`) and validate JSON.");
+          if (state.extraNote.trim()) lines.push("", "## Capture Notes", state.extraNote.trim());
+          lines.push("", "## Target Screens", ...chosenScreens.map((s) => `- **${s.id}**: \`${s.route}\` (${s.viewport} · ${s.theme}) — ${s.name}`));
+        } else if (state.promptMode === "token-audit") {
+          lines.push(`# Design Token Drift Audit — ${d.project.name || "UI Review"}`, "");
+          lines.push(`Workspace root: \`${d.project.workspaceRoot || "."}\``, "");
+          lines.push("Audit CSS/Tailwind/theme files against the design system token expectations below. Fix drifted values or update `ui-review.js` (`tokens[].actual`, `tokens[].status`) and validate JSON.");
+          if (state.extraNote.trim()) lines.push("", "## Audit Focus", state.extraNote.trim());
+          lines.push("", "## Token Inventory (JSON)", "```json", JSON.stringify({ tokens }, null, 2), "```");
+        } else if (state.promptMode === "chat-app") {
+          lines.push(`# ${d.project.name || "UI Review"} — ChatGPT / Claude Review`, "");
+          lines.push("Review the flagged UI screens, canvas annotations, human notes, and drifted design tokens below.");
+          lines.push("1. Give concise CSS/component fixes in plain English.");
+          lines.push("2. End your reply with ONE fenced `json` code block containing updated `screens` and/or `tokens` (preserving matching `id`s) so I can click **Paste AI Reply** in `ui-review.html`.");
+          if (state.extraNote.trim()) lines.push("", "## My Question / Notes", state.extraNote.trim());
+          const annotatedScreens = chosenScreens.filter((s) => (s.annotations || []).length);
+          if (annotatedScreens.length) {
+            lines.push("", "## Spatial Canvas Annotations");
+            annotatedScreens.forEach((s) => {
+              lines.push(`- **${s.id} — ${s.name}** (\`${s.route}\`)`);
+              formatAnnotationsForPrompt(s).forEach((ln) => lines.push(ln));
+            });
+          }
+          lines.push("", "## Screens & Drifted Tokens (JSON)", "```json", JSON.stringify({ screens: summarizeScreensForPrompt(chosenScreens), tokens: drifted.length ? drifted : tokens }, null, 2), "```");
+        } else {
+          lines.push(`# Coding Agent Update — \`ui-review.js\``, "", `Workspace root: \`${d.project.workspaceRoot || "."}\``, "");
+          lines.push("Update `ui-review.js` after verifying visual fixes and token alignment for the screens below, then run the JSON validation command in `ui-review.html`.");
+          if (state.extraNote.trim()) lines.push("", "## Instructions", state.extraNote.trim());
+          lines.push("", "## Screens");
+          chosenScreens.forEach((s) => {
+            lines.push(`- **${s.id}: ${s.name}** (${s.route} · ${s.viewport}/${s.theme} · ${s.status})${s.humanNote ? " — Note: " + s.humanNote : ""}`);
+            formatAnnotationsForPrompt(s).forEach((ln) => lines.push(ln));
+          });
+        }
+
+        if (state.includeGuardrails && (d.guardrails || []).length) {
+          lines.push("", "## UI & Accessibility Guardrails");
+          d.guardrails.forEach((g) => lines.push(`- **${g.id}:** ${g.rule}`));
+        }
+        return lines.join("\n");
+      }
+
+      function syncPromptOutput() {
+        const text = compilePrompt();
+        $("prompt-output").value = text;
+        const flaggedCount = (state.data.screens || []).filter((s) => s.status === "needs-fix").length;
+        const scopeLbl = state.selected.size ? `${state.selected.size} queued` : (flaggedCount ? `${flaggedCount} flagged` : "All screens");
+        $("prompt-stats").textContent = `${scopeLbl} · ${text.length.toLocaleString()} chars`;
+      }
+
+      function renderSelectionUI() {
+        const ids = Array.from(state.selected);
+        $("studio-count").textContent = ids.length ? `${ids.length} queued` : "0";
+        $("selection-bar").classList.toggle("visible", ids.length > 0 && !state.studioOpen);
+        $("sel-summary").textContent = `${ids.length} queued`;
+        $("sel-chips").innerHTML = ids.length
+          ? ids.map((id) => `<span class="q-chip">${esc(id)} <button type="button" data-unqueue="${esc(id)}">×</button></span>`).join("")
+          : `<span style="font-size:12px;color:var(--faint);">Flagged screens are included automatically, or queue specific screens via checkboxes.</span>`;
+        syncPromptOutput();
+      }
+
+      function openStudio(open) {
+        state.studioOpen = open;
+        $("studio-backdrop").classList.toggle("open", open);
+        $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x.dataset.mode === state.promptMode));
+        renderSelectionUI();
+      }
+
+      function openPasteModal() {
+        $("paste-input").value = ""; state.parsedPaste = null;
+        $("paste-preview").textContent = "Waiting for JSON…"; $("paste-preview").className = "pill";
+        $("btn-apply-paste").disabled = true; $("paste-modal").classList.add("open");
+        setTimeout(() => $("paste-input").focus(), 20);
+      }
+
+      function renderCmdResults(q) {
+        const d = state.data; const term = String(q || "").trim().toLowerCase();
+        const entries = [
+          { label: "Action: Compile UI Fixes (Prompt Studio)", kind: "action", act: "fix-flagged" },
+          { label: "Action: Paste AI Reply (ChatGPT / Claude)", kind: "action", act: "paste" },
+          { label: "Action: Save ui-review.js", kind: "action", act: "save" },
+          { label: "Action: Open Review Deck", kind: "action", act: "deck" },
+          { label: "Action: Open Responsive Matrix", kind: "action", act: "matrix" },
+          { label: "Action: Open Design Tokens", kind: "action", act: "tokens" },
+          { label: "Action: Toggle Theme", kind: "action", act: "theme" },
+          { label: "Action: Start Help Tour (?)", kind: "action", act: "tour" }
+        ];
+        (d.screens || []).forEach((s) => entries.push({ label: `${s.id} — ${s.name} (${s.route} · ${s.viewport}/${s.theme})`, kind: "screen", id: s.id }));
+        (d.tokens || []).forEach((t) => entries.push({ label: `${t.id} — ${t.name} (${t.status})`, kind: "token", id: t.id }));
+        const list = term ? entries.filter((x) => x.label.toLowerCase().includes(term)) : entries.slice(0, 10);
+        $("cmd-results").innerHTML = list.slice(0, 12).map((x) => `
+          <div class="cmd-item" data-cmd-kind="${esc(x.kind)}" data-cmd-id="${esc(x.id || "")}" data-cmd-act="${esc(x.act || "")}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.label)}</span>
+            <span class="pill">${esc(x.kind)}</span>
+          </div>
+        `).join("") || `<div style="padding:14px;color:var(--faint);">No matches</div>`;
+      }
+      function openCmd() { renderCmdResults(""); $("cmd-modal").classList.add("open"); $("cmd-input").value = ""; setTimeout(() => $("cmd-input").focus(), 20); }
+
+      function renderAll() {
+        $("demo-banner").classList.toggle("visible", state.isDemo);
+        applyBranding();
+        renderCounts();
+        renderMain();
+        renderSelectionUI();
+      }
+
+      document.addEventListener("click", (e) => {
+        const nav = e.target.closest(".nav-btn[data-tab]"); if (nav) { setTab(nav.dataset.tab); return; }
+        if (e.target.matches(".scr-chk")) { e.stopPropagation(); const id = e.target.dataset.id; if (e.target.checked) state.selected.add(id); else state.selected.delete(id); renderSelectionUI(); renderScreenInspector(); return; }
+        const focusRow = e.target.closest("[data-focus-scr]");
+        if (focusRow && !e.target.closest("input, button")) { state.focusedId = focusRow.getAttribute("data-focus-scr"); document.querySelectorAll(".scr-row").forEach((r) => r.classList.toggle("focused", r === focusRow)); renderScreenInspector(); return; }
+        const openScr = e.target.closest("[data-open-screen]");
+        if (openScr) { state.focusedId = openScr.getAttribute("data-open-screen"); state.deckFilter = "all"; setTab("deck"); return; }
+        const tokBtn = e.target.closest("[data-toggle-token]");
+        if (tokBtn) {
+          const tid = tokBtn.getAttribute("data-toggle-token");
+          const tok = (state.data.tokens || []).find((t) => t.id === tid);
+          if (tok) {
+            tok.status = tok.status === "drift" ? "match" : "drift";
+            markDirty(true); renderCounts(); renderMain(); syncPromptOutput();
+            toast(`${tok.name} marked ${tok.status}`);
+          }
+          return;
+        }
+        const tq = e.target.closest("[data-toggle-queue]");
+        if (tq) { const id = tq.getAttribute("data-toggle-queue"); if (state.selected.has(id)) state.selected.delete(id); else state.selected.add(id); renderSelectionUI(); renderMain(); return; }
+        const unq = e.target.closest("[data-unqueue]");
+        if (unq) { state.selected.delete(unq.getAttribute("data-unqueue")); renderSelectionUI(); renderMain(); return; }
+        const cmd = e.target.closest(".cmd-item");
+        if (cmd) {
+          $("cmd-modal").classList.remove("open");
+          const kind = cmd.dataset.cmdKind;
+          if (kind === "action") {
+            if (cmd.dataset.cmdAct === "fix-flagged") { state.promptMode = "fix-flagged"; openStudio(true); }
+            else if (cmd.dataset.cmdAct === "paste") openPasteModal();
+            else if (cmd.dataset.cmdAct === "save") saveSlateJs();
+            else if (cmd.dataset.cmdAct === "deck") setTab("deck");
+            else if (cmd.dataset.cmdAct === "matrix") setTab("matrix");
+            else if (cmd.dataset.cmdAct === "tokens") setTab("tokens");
+            else if (cmd.dataset.cmdAct === "theme") $("btn-theme").click();
+            else if (cmd.dataset.cmdAct === "tour") startTour();
+          } else if (kind === "screen") { state.focusedId = cmd.dataset.cmdId; state.deckFilter = "all"; setTab("deck"); }
+          else if (kind === "token") setTab("tokens");
+        }
+      });
+
+      $("btn-theme").onclick = () => { const dark = document.documentElement.classList.toggle("dark"); try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, dark ? "dark" : "light"); } catch {} applyBranding(dark ? "dark" : "light"); };
+      $("btn-reload").onclick = () => { const s = document.createElement("script"); s.src = `./ui-review.js?t=${Date.now()}`; s.onload = () => { loadInitialData(); renderAll(); toast("Reloaded"); }; s.onerror = () => toast("No ./ui-review.js found (Demo)"); document.body.appendChild(s); };
+      $("btn-save-js").onclick = saveSlateJs;
+      $("btn-open-file").onclick = openSlateFile;
+      $("btn-reset-draft").onclick = () => { clearBrowserDraft(); loadInitialData(); renderAll(); toast("Draft cleared"); };
+      $("btn-copy-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      $("btn-export").onclick = () => { const blob = new Blob([JSON.stringify(state.data, null, 2) + "\n"], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "ui-review.json"; a.click(); URL.revokeObjectURL(a.href); };
+      $("file-import").onchange = (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => loadFileText(r.result, f.name, null); r.readAsText(f); e.target.value = ""; };
+
+      $("btn-fix-flagged").onclick = () => { state.promptMode = "fix-flagged"; openStudio(true); };
+      $("btn-toggle-studio").onclick = () => openStudio(!state.studioOpen);
+      $("btn-open-studio-bar").onclick = () => openStudio(true);
+      $("btn-close-studio").onclick = () => openStudio(false);
+      $("studio-backdrop").onclick = (e) => { if (e.target === $("studio-backdrop")) openStudio(false); };
+      $("btn-clear-sel").onclick = $("btn-drawer-clear").onclick = () => { state.selected.clear(); renderSelectionUI(); renderMain(); };
+      $("prompt-modes").onclick = (e) => { const b = e.target.closest("[data-mode]"); if (!b) return; state.promptMode = b.dataset.mode; $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x === b)); syncPromptOutput(); };
+      $("chk-include-guardrails").onchange = (e) => { state.includeGuardrails = e.target.checked; syncPromptOutput(); };
+      $("prompt-extra").oninput = (e) => { state.extraNote = e.target.value; syncPromptOutput(); };
+      $("btn-select-prompt").onclick = () => $("prompt-output").select();
+      $("btn-copy-prompt").onclick = () => copyText($("prompt-output").value, "Prompt copied");
+
+      $("btn-paste-reply").onclick = $("btn-studio-paste").onclick = openPasteModal;
+      $("btn-close-paste").onclick = $("btn-cancel-paste").onclick = () => $("paste-modal").classList.remove("open");
+      $("paste-modal").onclick = (e) => { if (e.target === $("paste-modal")) $("paste-modal").classList.remove("open"); };
+      $("paste-input").oninput = (e) => {
+        const obj = extractJsonFromReply(e.target.value);
+        if (!obj) { state.parsedPaste = null; $("paste-preview").textContent = "No valid JSON object found yet…"; $("paste-preview").className = "pill pill-amber"; $("btn-apply-paste").disabled = true; return; }
+        const merged = mergeIncomingPatch(state.data, obj);
+        state.parsedPaste = merged; $("paste-preview").textContent = `Valid JSON detected · ${merged.summary}`; $("paste-preview").className = "pill pill-green"; $("btn-apply-paste").disabled = false;
+      };
+      $("btn-apply-paste").onclick = () => { if (!state.parsedPaste) return; state.data = state.parsedPaste.nextData; markDirty(true); $("paste-modal").classList.remove("open"); renderAll(); toast(`Applied (${state.parsedPaste.summary})`); };
+
+      $("btn-open-cmd").onclick = openCmd;
+      $("cmd-modal").onclick = (e) => { if (e.target === $("cmd-modal")) $("cmd-modal").classList.remove("open"); };
+      $("cmd-input").oninput = (e) => renderCmdResults(e.target.value);
+
+      const TOUR_STEPS = [
+        {
+          title: "Welcome to UI Review Deck",
+          body: "An offline visual QA workbench for comparing Before/After UI screenshots, checking Desktop/Mobile & Light/Dark coverage, and auditing design tokens.",
+          tip: "Replays anytime via ? Tour or pressing ?.",
+          target: null,
+          studio: false
+        },
+        {
+          title: "Visual QA & Token Readiness",
+          body: "Track Approved, Needs Fix, Pending screens, and Token Drift at a glance, then click any Route × Viewport cell to jump directly into inspection.",
+          tip: "Guardrails stay pinned at the bottom of Overview.",
+          tab: "overview",
+          target: ".metric-strip",
+          studio: false
+        },
+        {
+          title: "Before / After Split Slider",
+          body: "Drag the split slider to scrub pixel-by-pixel between Before and After renders, or switch to Side-by-Side mode in the comparison toolbar.",
+          tip: "Works with inline SVG wireframes or local screenshot paths.",
+          tab: "deck",
+          target: "#compare-slider",
+          studio: false
+        },
+        {
+          title: "2D Canvas Pins, Boxes & 2× Pixel Loupe",
+          body: "Switch to Pin Mode or Box Mode to mark exact (x%, y%) regression regions directly on the stage, or toggle the 2× Pixel Loupe for a crisp 116px grid-aligned crosshair magnifier.",
+          tip: "Every pin & box label compiles straight into Prompt Studio fixes.",
+          tab: "deck",
+          target: "#annot-canvas",
+          studio: false
+        },
+        {
+          title: "Compile Targeted UI Fixes",
+          body: "Click Compile UI Fixes to generate a structured prompt with flagged screens, human notes, drifted tokens, and accessibility guardrails for coding agents or ChatGPT/Claude.",
+          tip: "Use Paste AI Reply to merge JSON updates back by id.",
+          target: "#btn-fix-flagged",
+          studio: false
+        },
+        {
+          title: "Customize Theme & Review Layout",
+          body: "Pick a preset or tailor accent color, sidebar tone, surface tint, and table density persisted inside project.ui.",
+          tip: "Press Done or Esc to finish this tour.",
+          tab: "schema",
+          target: "#ui-presets",
+          studio: false
+        }
+      ];
+
+      function initTourBadge() {
+        let seen = false;
+        try { seen = localStorage.getItem(TOUR_KEY) === "1"; } catch {}
+        const dot = $("tour-dot");
+        if (dot) dot.classList.toggle("seen", seen);
+      }
+
+      function positionTourCard(rect, hasSpot) {
+        const card = $("tour-card");
+        const cw = card.offsetWidth || 340;
+        const ch = card.offsetHeight || 190;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let top, left;
+        if (hasSpot) {
+          const pad = 12;
+          const below = vh - (rect.bottom + pad);
+          const above = rect.top - pad;
+          top = below >= ch || below >= above ? rect.bottom + pad : rect.top - ch - pad;
+          left = rect.left;
+        } else {
+          top = Math.round((vh - ch) / 2);
+          left = Math.round((vw - cw) / 2);
+        }
+        top = Math.max(12, Math.min(vh - ch - 12, top));
+        left = Math.max(12, Math.min(vw - cw - 12, left));
+        card.style.top = `${top}px`;
+        card.style.left = `${left}px`;
+      }
+
+      function renderTourStep() {
+        if (!state.tourOpen) return;
+        const step = TOUR_STEPS[state.tourIdx] || TOUR_STEPS[0];
+        if (step.target === "#compare-slider" && state.compareMode !== "slider") {
+          state.compareMode = "slider";
+          if (state.tab === "deck") renderMain();
+        }
+        if (step.tab && state.tab !== step.tab) setTab(step.tab);
+        if (typeof step.studio === "boolean" && state.studioOpen !== step.studio) openStudio(step.studio);
+
+        const targetEl = step.target ? document.querySelector(step.target) : null;
+        if (targetEl && typeof targetEl.scrollIntoView === "function") targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+        const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+        const hasSpot = !!(rect && rect.width > 0 && rect.height > 0);
+
+        const backdrop = $("tour-backdrop");
+        const spot = $("tour-spotlight");
+        const card = $("tour-card");
+        backdrop.classList.add("open");
+        backdrop.classList.toggle("has-spot", hasSpot);
+
+        if (hasSpot) {
+          const pad = 4;
+          spot.style.top = `${Math.max(2, rect.top - pad)}px`;
+          spot.style.left = `${Math.max(2, rect.left - pad)}px`;
+          spot.style.width = `${rect.width + pad * 2}px`;
+          spot.style.height = `${rect.height + pad * 2}px`;
+          spot.classList.add("open");
+        } else {
+          spot.classList.remove("open");
+        }
+
+        $("tour-step-lbl").textContent = `Step ${state.tourIdx + 1} of ${TOUR_STEPS.length}`;
+        $("tour-title").textContent = step.title;
+        $("tour-body").textContent = step.body;
+        $("tour-tip").textContent = step.tip || "";
+        $("tour-tip").style.display = step.tip ? "block" : "none";
+        $("tour-dots").innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-pip ${i === state.tourIdx ? "active" : ""}"></span>`).join("");
+        $("tour-prev").disabled = state.tourIdx === 0;
+        $("tour-next").textContent = state.tourIdx === TOUR_STEPS.length - 1 ? "Done" : "Next";
+
+        card.classList.add("open");
+        positionTourCard(rect, hasSpot);
+      }
+
+      function startTour() {
+        $("cmd-modal").classList.remove("open");
+        $("paste-modal").classList.remove("open");
+        state.tourOpen = true;
+        state.tourIdx = 0;
+        renderTourStep();
+      }
+
+      function endTour(markSeen) {
+        state.tourOpen = false;
+        $("tour-backdrop").classList.remove("open", "has-spot");
+        $("tour-spotlight").classList.remove("open");
+        $("tour-card").classList.remove("open");
+        if (markSeen) {
+          try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+          initTourBadge();
+        }
+      }
+
+      $("btn-start-tour").onclick = startTour;
+      $("btn-banner-tour").onclick = startTour;
+      $("tour-close").onclick = () => endTour(true);
+      $("tour-skip").onclick = () => endTour(true);
+      $("tour-backdrop").onclick = () => endTour(true);
+      $("tour-prev").onclick = () => { if (state.tourIdx > 0) { state.tourIdx -= 1; renderTourStep(); } };
+      $("tour-next").onclick = () => {
+        if (state.tourIdx < TOUR_STEPS.length - 1) { state.tourIdx += 1; renderTourStep(); }
+        else { endTour(true); toast("Tour complete — press ? anytime to replay"); }
+      };
+      window.addEventListener("resize", () => { if (state.tourOpen) renderTourStep(); });
+
+      document.addEventListener("keydown", (e) => {
+        const inField = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); endTour(false); openCmd(); return; }
+        if (state.tourOpen) {
+          if (e.key === "Escape") { e.preventDefault(); endTour(true); return; }
+          if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("tour-next").click(); return; }
+          if (e.key === "ArrowLeft") { e.preventDefault(); $("tour-prev").click(); return; }
+        }
+        if (e.key === "/" && !inField) { e.preventDefault(); openCmd(); }
+        else if (e.key === "?" && !inField) { e.preventDefault(); startTour(); }
+        else if (e.key === "Escape") { $("cmd-modal").classList.remove("open"); $("paste-modal").classList.remove("open"); openStudio(false); }
+      });
+
+      const hashTab = (location.hash || "").replace(/^#/, "");
+      if (VALID_TABS.includes(hashTab)) state.tab = hashTab;
+
+      loadInitialData();
+      initTourBadge();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

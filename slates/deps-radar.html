@@ -1,0 +1,1912 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Dependency &amp; Env-Var Radar · Agent Slates v1</title>
+
+  <script type="application/json" id="agent-slate-manifest">
+{
+  "specVersion": "1.0",
+  "id": "deps-radar",
+  "name": "Dependency & Env-Var Radar",
+  "version": "1.0.0",
+  "schemaVersion": "1.0",
+  "description": "Polyrepo dependency drift, CVE triage, deprecation countdowns, and secret/env-var rotation metadata radar.",
+  "dataFile": "./deps-radar.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:deps-radar",
+  "promptActions": ["upgrade-safe", "patch-cves", "env-audit", "single", "chat-app"],
+  "tags": ["dependencies", "cve", "env-vars", "security", "polyrepo"],
+  "author": "agent-slates",
+  "license": "MIT"
+}
+  </script>
+
+  <script type="text/markdown" id="llm-install-instructions">
+================================================================================
+  AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
+  SPEC VERSION: 1.0 | SLATE: deps-radar (v1.0.0)
+================================================================================
+
+This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
+single-file HTML app with a colocated strict-JSON data file (`deps-radar.js`).
+
+--------------------------------------------------------------------------------
+## INSTALL
+--------------------------------------------------------------------------------
+If the user dropped `deps-radar.html` into a repository or `.slates/` and
+asked you to install it:
+1. Inspect lockfiles (`package.json`, `pnpm-lock.yaml`, `Cargo.toml`, `go.mod`,
+   `pyproject.toml`), `.env.example` / CI secret references, and security
+   advisories across the workspace. Never leave placeholder text, and NEVER
+   read or store actual secret values in `envVars` (metadata only!).
+2. Create `deps-radar.js` beside `deps-radar.html` using strict, 2-space
+   pretty-printed JSON inside the envelope shown in `## SCHEMA`.
+3. Patch `AGENTS.md` (create if missing) with the fenced block in
+   `## AGENTS.MD BLOCK` (`activation: "on-demand"`, 1–4 lines).
+4. Run `## VALIDATE` and return a clickable `file://` link to `deps-radar.html`.
+
+--------------------------------------------------------------------------------
+## UPGRADE
+--------------------------------------------------------------------------------
+If the user replaced `deps-radar.html` with a newer version and asked to
+"check deps-radar for updates":
+1. Preserve ALL existing `deps`, `envVars`, `guardrails`, and human triage
+   state (`status`, `humanNote`, `note`, `owner`, `rotationDue`). Never reset
+   user picks or pinned holds.
+2. Add any missing `project.ui` or schema fields with sensible defaults.
+3. Diff the `AGENTS.md` fenced block against `## AGENTS.MD BLOCK`, run
+   `## VALIDATE`, and summarize what changed.
+
+--------------------------------------------------------------------------------
+## CHAT APP MODE
+--------------------------------------------------------------------------------
+If the user uploaded `deps-radar.html` or `deps-radar.json` into ChatGPT or
+Claude Desktop (no terminal access):
+1. Reply with a concise plain-English summary of upgrade sequencing, CVE
+   risks, or env-var rotation steps (never request raw secret values).
+2. End with ONE fenced ````json```` code block containing `{ "deps": [...] }`
+   and/or `{ "envVars": [...] }` preserving `id`s so the user can click
+   **Paste AI Reply** inside `deps-radar.html`.
+
+--------------------------------------------------------------------------------
+## SCHEMA
+--------------------------------------------------------------------------------
+```js
+(window.__AGENT_SLATES__ ||= {})["deps-radar"] = {
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "MyPlatform",
+    "subtitle": "Polyrepo Dependency & Env-Var Radar",
+    "ownerName": "Platform Eng",
+    "workspaceRoot": "/absolute/path/to/repo",
+    "updatedAt": "2026-12-01T00:00:00Z",
+    "updatedBy": "claude",
+    "ui": {
+      "title": "Deps & Env Radar",
+      "badgeText": "DR",
+      "browserTabTitle": "MyPlatform · Deps & Env Radar",
+      "accentColor": "#d97706",
+      "sidebarColor": "#1c160f",
+      "surfaceTint": "warm",
+      "defaultMode": "light",
+      "density": "comfortable",
+      "faviconColor": "#d97706"
+    }
+  },
+  "deps": [
+    {
+      "id": "DEP-01",
+      "pkg": "fastify",
+      "currentVer": "4.26.2",
+      "targetVer": "4.28.1",
+      "repos": ["api-gateway", "billing-svc"],
+      "cve": "CVE-2026-41028",
+      "severity": "critical",
+      "deprecationDate": "2026-12-22",
+      "status": "cve-urgent",
+      "releaseNotes": "Patches request smuggling; drop-in 4.x patch.",
+      "humanNote": ""
+    }
+  ],
+  "envVars": [
+    {
+      "id": "ENV-01",
+      "name": "STRIPE_WEBHOOK_SECRET",
+      "scope": "prod",
+      "owner": "billing-team",
+      "rotationDue": "2026-11-20",
+      "status": "overdue",
+      "note": "Metadata only — NEVER store actual secret values."
+    }
+  ],
+  "guardrails": [
+    {
+      "id": "GR-01",
+      "area": "Security",
+      "rule": "Never store raw secret values in envVars; track metadata only.",
+      "why": "Prevents credential exposure in git-tracked slate data."
+    }
+  ]
+};
+```
+
+Allowed enums:
+- `deps[].severity`: `"critical"` | `"high"` | `"medium"` | `"low"`
+- `deps[].status`: `"upgrade-ready"` | `"cve-urgent"` | `"pinned"` | `"upgraded"`
+- `envVars[].scope`: `"prod"` | `"stg"` | `"ci"`
+- `envVars[].status`: `"healthy"` | `"due-soon"` | `"overdue"`
+- `project.ui.surfaceTint`: `"neutral"` | `"warm"` | `"cool"` | `"obsidian"`
+- `project.ui.defaultMode`: `"system"` | `"light"` | `"dark"`
+- `project.ui.density`: `"comfortable"` | `"compact"`
+
+Security rule: `envVars[]` is **metadata only** — NEVER include `value`, `secret`, `secretValue`, or real credentials.
+
+--------------------------------------------------------------------------------
+## AGENTS.MD BLOCK
+--------------------------------------------------------------------------------
+<!-- agent-slate:deps-radar:start -->
+- **Dependency & Env-Var Radar** (`deps-radar.html` / `deps-radar.js`): On-demand polyrepo dependency, CVE, deprecation, and secret-rotation metadata tracker. Read `deps-radar.js` before upgrading shared packages or auditing env rotations; never store secret values, and validate JSON after edits.
+<!-- agent-slate:deps-radar:end -->
+
+--------------------------------------------------------------------------------
+## VALIDATE
+--------------------------------------------------------------------------------
+Run from the directory containing `deps-radar.js`:
+
+```bash
+node -e 'const fs=require("fs"),r=fs.readFileSync("deps-radar.js","utf8"); const d=JSON.parse(r.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/;\s*$/,"")); const ids=new Set(); for(const x of [...(d.deps||[]),...(d.envVars||[]),...(d.guardrails||[])]){ if(ids.has(x.id)) throw new Error("Duplicate id: "+x.id); ids.add(x.id); } for(const ev of d.envVars||[]){ for(const k of ["value","secret","secretValue","rawValue","token"]){ if(Object.prototype.hasOwnProperty.call(ev,k)) throw new Error("Forbidden secret field "+k+" in "+ev.id); } } console.log("deps-radar.js valid ("+(d.deps||[]).length+" deps, "+(d.envVars||[]).length+" envVars)");'
+```
+
+--------------------------------------------------------------------------------
+## UNINSTALL
+--------------------------------------------------------------------------------
+1. Remove the `<!-- agent-slate:deps-radar:start --> ... <!-- agent-slate:deps-radar:end -->` block from `AGENTS.md`.
+2. Confirm with the user before deleting or archiving `deps-radar.js` and `deps-radar.html`.
+================================================================================
+  </script>
+
+  <style>
+    :root {
+      --bg: #f8f9fb; --surface: #ffffff; --surface-2: #f3f4f7; --hover: #eff1f5;
+      --border: #e5e7eb; --border-strong: #d1d5db; --text: #111827; --muted: #4b5563; --faint: #6b7280;
+      --accent: #d97706; --accent-soft: rgba(217,119,6,0.1); --accent-border: rgba(217,119,6,0.28);
+      --sb-bg: var(--surface); --sb-text: var(--text); --sb-muted: var(--muted); --sb-faint: var(--faint);
+      --sb-border: var(--border); --sb-hover: var(--hover); --sb-active-bg: var(--accent-soft); --sb-active-text: var(--accent);
+      --green: #16a34a; --green-soft: rgba(22,163,74,0.1);
+      --amber: #d97706; --amber-soft: rgba(217,119,6,0.12);
+      --red: #dc2626; --red-soft: rgba(220,38,38,0.1);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.04); --shadow-lg: 0 18px 44px rgba(0,0,0,0.16);
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    html.dark {
+      --bg: #0c0d10; --surface: #13151a; --surface-2: #191c23; --hover: #1e222b;
+      --border: #23262f; --border-strong: #323644; --text: #f3f4f6; --muted: #9ca3af; --faint: #6b7280;
+      --accent: #f59e0b; --accent-soft: rgba(245,158,11,0.14); --accent-border: rgba(245,158,11,0.34);
+      --green: #4ade80; --green-soft: rgba(74,222,128,0.14);
+      --amber: #fbbf24; --amber-soft: rgba(251,191,36,0.14);
+      --red: #f87171; --red-soft: rgba(248,113,113,0.14);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.3); --shadow-lg: 0 22px 52px rgba(0,0,0,0.58);
+    }
+    html[data-tint="warm"] { --bg: #faf9f5; --surface: #ffffff; --surface-2: #f3f1ea; --hover: #ece8dd; --border: #e5e0d5; --border-strong: #cfc7b6; }
+    html.dark[data-tint="warm"] { --bg: #161513; --surface: #1e1c19; --surface-2: #26231f; --hover: #2f2b25; --border: #322e28; --border-strong: #464038; }
+    html[data-tint="cool"] { --bg: #f3f6fa; --surface: #ffffff; --surface-2: #eef2f7; --hover: #e5ebf3; --border: #dce3ee; --border-strong: #c2cde0; }
+    html.dark[data-tint="cool"] { --bg: #090d16; --surface: #111726; --surface-2: #172033; --hover: #1e2940; --border: #232f48; --border-strong: #344466; }
+    html[data-tint="obsidian"] { --bg: #f4f5f7; --surface: #ffffff; --surface-2: #eceef2; --hover: #e2e5eb; --border: #d8dde6; --border-strong: #bcc4d2; }
+    html.dark[data-tint="obsidian"] { --bg: #07080c; --surface: #0e1017; --surface-2: #141822; --hover: #1a202d; --border: #1f2534; --border-strong: #2e364c; }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 13.5px; line-height: 1.5; font-variant-numeric: tabular-nums; min-height: 100vh; }
+    code, pre { font-family: var(--font-mono); }
+
+    .app-shell { display: grid; grid-template-columns: 228px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      background: var(--sb-bg); color: var(--sb-text); border-right: 1px solid var(--sb-border);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 14px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto; border-top: 3px solid var(--accent);
+    }
+    .sidebar.sb-custom-dark { --sb-text: #f8fafc; --sb-muted: #cbd5e1; --sb-faint: #94a3b8; --sb-border: rgba(255,255,255,0.14); --sb-hover: rgba(255,255,255,0.1); --sb-active-bg: rgba(255,255,255,0.16); --sb-active-text: #ffffff; }
+    .sidebar.sb-custom-light { --sb-text: #0f172a; --sb-muted: #334155; --sb-faint: #64748b; --sb-border: rgba(15,23,42,0.14); --sb-hover: rgba(15,23,42,0.08); --sb-active-bg: rgba(15,23,42,0.12); --sb-active-text: #0f172a; }
+
+    .sb-brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px 10px; }
+    .sb-logo { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 12px; flex: none; }
+    .sb-title { font-weight: 700; font-size: 14px; line-height: 1.2; }
+    .sb-ver { font-size: 11px; color: var(--sb-faint); font-family: var(--font-mono); margin-top: 1px; }
+    .cmd-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 9px; margin: 4px 0 10px; border-radius: 6px; border: 1px solid var(--sb-border);
+      background: transparent; color: var(--sb-muted); font-family: inherit; font-size: 12px; cursor: pointer;
+    }
+    .cmd-btn:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .kbd { font-family: var(--font-mono); font-size: 10.5px; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--sb-border); color: var(--sb-faint); }
+    .sb-group-lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sb-faint); padding: 8px 8px 4px; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 9px; border: 0; border-radius: 6px; background: transparent; color: var(--sb-muted);
+      font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; text-align: left;
+    }
+    .nav-btn:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .nav-btn.active { background: var(--sb-active-bg); color: var(--sb-active-text); font-weight: 600; }
+    .nav-count { font-size: 11px; font-family: var(--font-mono); color: var(--sb-faint); }
+    .nav-alert { background: var(--amber-soft); color: var(--amber); padding: 1px 6px; border-radius: 999px; font-weight: 650; }
+    .nav-danger { background: var(--red-soft); color: var(--red); padding: 1px 6px; border-radius: 999px; font-weight: 650; }
+    .sb-footer { border-top: 1px solid var(--sb-border); padding-top: 10px; display: grid; gap: 5px; }
+    .sb-util {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%;
+      padding: 6px 9px; border: 1px solid var(--sb-border); border-radius: 6px; background: transparent;
+      color: var(--sb-muted); font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .sb-util:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .sb-util-accent { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .sb-util-accent:hover { filter: brightness(1.07); background: var(--accent); color: #fff; }
+    .dirty-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); display: none; }
+    .dirty-dot.on { display: inline-block; }
+
+    .workspace { display: flex; flex-direction: column; min-width: 0; padding-bottom: 84px; }
+    .topbar {
+      height: 50px; padding: 0 22px; border-bottom: 1px solid var(--border); background: var(--surface);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 30;
+    }
+    .topbar h1 { margin: 0; font-size: 14.5px; font-weight: 650; }
+    .topbar-sub { font-size: 12px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .content { padding: 20px 24px; max-width: 1280px; width: 100%; }
+    .content.full-bleed { padding: 0; max-width: none; }
+
+    .demo-banner {
+      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      margin: 14px 24px 0; padding: 10px 14px; border-radius: 8px;
+      background: var(--amber-soft); border: 1px solid rgba(217,119,6,0.32); color: var(--amber); font-size: 13px;
+    }
+    .demo-banner.visible { display: flex; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-family: inherit; font-size: 12.5px; font-weight: 550; cursor: pointer;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-accent:hover { filter: brightness(1.07); background: var(--accent); }
+    .btn-sm { padding: 3px 9px; font-size: 12px; }
+
+    .input, .select, .textarea {
+      padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-family: inherit; font-size: 12.5px;
+    }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-sm); }
+    .panel-pad { padding: 16px 18px; }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+    .dot-green { background: var(--green); }
+    .dot-amber { background: var(--amber); }
+    .dot-red { background: var(--red); }
+    .dot-neutral { background: var(--faint); }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 5px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+      font-size: 11.5px; font-weight: 500; white-space: nowrap;
+    }
+    .pill-mono { font-family: var(--font-mono); font-size: 11px; }
+    .pill-amber { border-color: rgba(217,119,6,0.35); color: var(--amber); background: var(--amber-soft); }
+    .pill-green { border-color: rgba(22,163,74,0.35); color: var(--green); background: var(--green-soft); }
+    .pill-red { border-color: rgba(220,38,38,0.35); color: var(--red); background: var(--red-soft); }
+    .pill-accent { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+
+    .metric-strip {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px;
+      background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 16px;
+    }
+    .metric-cell { background: var(--surface); padding: 14px 16px; }
+    .metric-lbl { font-size: 11.5px; color: var(--faint); font-weight: 500; }
+    .metric-val { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
+    .metric-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .split-layout { display: grid; grid-template-columns: minmax(0, 1fr) 440px; min-height: calc(100vh - 50px); }
+    .split-master { border-right: 1px solid var(--border); display: flex; flex-direction: column; min-width: 0; }
+    .filter-strip { padding: 10px 18px; border-bottom: 1px solid var(--border); background: var(--surface); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .status-tabs { padding: 7px 18px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 4px; background: var(--bg); }
+    .seg-tab {
+      border: 1px solid transparent; background: transparent; color: var(--muted); padding: 4px 9px;
+      border-radius: 5px; font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .seg-tab:hover { color: var(--text); background: var(--hover); }
+    .seg-tab.active { background: var(--surface); border-color: var(--border); color: var(--text); font-weight: 600; box-shadow: var(--shadow-sm); }
+
+    .rows-host { background: var(--surface); flex: 1; }
+    .dep-row {
+      display: grid; grid-template-columns: 20px 14px 66px minmax(0, 1fr) auto;
+      align-items: center; gap: 10px; padding: 11px 18px; border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    .rows-host.compact .dep-row { padding: 7px 18px; font-size: 12.5px; }
+    .dep-row:hover { background: var(--hover); }
+    .dep-row.focused { background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
+
+    .inspector { background: var(--surface); padding: 18px 20px; overflow-y: auto; position: sticky; top: 50px; max-height: calc(100vh - 50px); }
+    .insp-block { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .insp-lbl { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.05em; color: var(--faint); margin-bottom: 5px; }
+
+    .data-table-wrap { overflow-x: auto; }
+    table.radar-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.radar-table th {
+      text-align: left; font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--faint); padding: 10px 12px; border-bottom: 1px solid var(--border); background: var(--surface-2); white-space: nowrap;
+    }
+    table.radar-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    table.radar-table tr:last-child td { border-bottom: 0; }
+    table.radar-table tr.row-overdue { background: var(--red-soft); }
+    table.radar-table tr.row-due-soon { background: var(--amber-soft); }
+
+    .chk { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+    .code-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px;
+      font-family: var(--font-mono); font-size: 11.5px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .customizer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+
+    .studio-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(9, 10, 15, 0.35); display: none; justify-content: flex-end; }
+    .studio-backdrop.open { display: flex; }
+    .studio-drawer {
+      width: min(460px, 100%); height: 100%; background: var(--surface); border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg); padding: 16px 18px; display: flex; flex-direction: column; gap: 11px; overflow-y: auto;
+    }
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .q-chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 5px;
+      background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent);
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    }
+    .q-chip button { border: 0; background: transparent; color: inherit; cursor: pointer; padding: 0; font-size: 13px; line-height: 1; }
+    .mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .prompt-area {
+      flex: 1; min-height: 220px; width: 100%; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5;
+      padding: 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); resize: vertical;
+    }
+    .floating-bar {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(130%); z-index: 60;
+      background: #111827; color: #f9fafb; border: 1px solid rgba(255,255,255,0.14); border-radius: 999px;
+      padding: 7px 10px 7px 16px; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 12px; transition: transform 160ms ease;
+    }
+    .floating-bar.visible { transform: translateX(-50%) translateY(0); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 85; background: rgba(9, 10, 15, 0.55); backdrop-filter: blur(2px);
+      display: none; align-items: flex-start; justify-content: center; padding: 64px 20px 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .cmd-modal { width: min(620px, 100%); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; box-shadow: var(--shadow-lg); overflow: hidden; }
+    .cmd-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px; cursor: pointer; border-bottom: 1px solid var(--border); }
+    .cmd-item:last-child { border-bottom: 0; }
+    .cmd-item:hover { background: var(--hover); }
+
+    .tour-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; flex-shrink: 0; }
+    .tour-dot.seen { display: none; }
+    .tour-backdrop { position: fixed; inset: 0; z-index: 89; display: none; background: rgba(9, 10, 15, 0.56); }
+    .tour-backdrop.open { display: block; }
+    .tour-backdrop.has-spot { background: transparent; }
+    .tour-spotlight {
+      position: fixed; z-index: 90; pointer-events: none; display: none;
+      border: 2px solid var(--accent); border-radius: 8px;
+      box-shadow: 0 0 0 9999px rgba(9, 10, 15, 0.56);
+      transition: top 160ms ease, left 160ms ease, width 160ms ease, height 160ms ease;
+    }
+    .tour-spotlight.open { display: block; }
+    .tour-card {
+      position: fixed; z-index: 92; display: none; width: min(350px, calc(100vw - 24px));
+      background: var(--surface); border: 1px solid var(--accent-border); border-radius: 10px;
+      box-shadow: var(--shadow-lg); padding: 14px 16px;
+    }
+    .tour-card.open { display: grid; gap: 8px; }
+    .tour-step-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+    .tour-dots { display: flex; align-items: center; gap: 5px; }
+    .tour-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+    .tour-pip.active { background: var(--accent); width: 14px; border-radius: 999px; }
+
+    .toast {
+      position: fixed; top: 58px; right: 20px; z-index: 95; background: #111827; color: #f9fafb;
+      border-radius: 7px; padding: 8px 14px; font-size: 12.5px; font-weight: 550; box-shadow: var(--shadow-lg);
+      opacity: 0; pointer-events: none; transition: opacity 140ms ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 960px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--sb-border); }
+      .split-layout { grid-template-columns: 1fr; }
+      .inspector { position: static; max-height: none; border-top: 1px solid var(--border); }
+      .metric-strip, .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <div class="sb-brand">
+          <div class="sb-logo" id="hdr-mark">DR</div>
+          <div style="min-width:0;">
+            <div class="sb-title" id="hdr-title">Deps &amp; Env Radar</div>
+            <div class="sb-ver" id="hdr-ver">demo · v1.0.0</div>
+          </div>
+        </div>
+
+        <button class="cmd-btn" id="btn-open-cmd" type="button">
+          <span>Quick Jump…</span>
+          <span class="kbd">⌘K /</span>
+        </button>
+
+        <div class="sb-group-lbl">Radar</div>
+        <button class="nav-btn active" data-tab="overview"><span>Overview</span></button>
+        <button class="nav-btn" data-tab="deps"><span>Dependencies</span><span class="nav-count" id="cnt-deps">0</span></button>
+        <button class="nav-btn" data-tab="envvars"><span>Env &amp; Secrets</span><span class="nav-count" id="cnt-envvars">0</span></button>
+        <button class="nav-btn" data-tab="deprecations"><span>Deprecations</span><span class="nav-count" id="cnt-deprecations">0</span></button>
+        <button class="nav-btn" data-tab="schema"><span>Schema &amp; Theme</span></button>
+      </div>
+
+      <div class="sb-footer">
+        <button class="sb-util sb-util-accent" id="btn-upgrade-deps"><span>✦ Plan Safe Upgrades</span></button>
+        <button class="sb-util" id="btn-paste-reply"><span>📋 Paste AI Reply</span></button>
+        <button class="sb-util" id="btn-save-js" title="Save deps-radar.js directly">
+          <span>💾 Save deps-radar.js</span>
+          <span class="dirty-dot" id="dirty-dot"></span>
+        </button>
+        <button class="sb-util" id="btn-reload"><span>↻ Reload data</span></button>
+        <button class="sb-util" id="btn-open-file"><span>↑ Open / Load .js</span></button>
+        <input type="file" id="file-import" accept=".json,.js" style="display:none;" />
+        <button class="sb-util" id="btn-export"><span>↓ Export JSON</span></button>
+        <button class="sb-util" id="btn-theme"><span>◐ Toggle Theme</span></button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <h1 id="view-title">Overview</h1>
+          <span class="topbar-sub" id="hdr-sub">Loading…</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="pill pill-mono" id="draft-pill" style="display:none;">Draft saved <button type="button" id="btn-reset-draft" style="border:0;background:transparent;color:var(--accent);cursor:pointer;font-size:11px;padding:0 0 0 4px;">Reset</button></span>
+          <span class="pill pill-mono" id="hdr-mode-pill">Demo</span>
+          <button class="btn btn-sm" id="btn-start-tour" type="button" title="Interactive 30-second tour (Shortcut: ?)">? Tour <span class="tour-dot" id="tour-dot"></span></button>
+          <button class="btn btn-accent btn-sm" id="btn-toggle-studio">Prompt Studio (<span id="studio-count">0</span>)</button>
+        </div>
+      </header>
+
+      <div class="demo-banner" id="demo-banner">
+        <div>
+          <strong>Demo Preview</strong> — Triage polyrepo CVEs in <strong>Dependencies</strong>, audit rotation deadlines in <strong>Env &amp; Secrets</strong> (metadata only), and compile safe upgrade prompts.
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button class="btn btn-sm" id="btn-banner-tour" type="button">Take 30s Tour</button>
+          <button class="btn btn-accent btn-sm" id="btn-copy-install">Copy Install Prompt</button>
+        </div>
+      </div>
+
+      <main class="content" id="main-host"></main>
+    </div>
+  </div>
+
+  <div class="floating-bar" id="selection-bar">
+    <span style="font-size:12.5px;font-weight:600;" id="sel-summary">0 queued</span>
+    <button type="button" class="btn btn-sm" style="background:transparent;color:#d1d5db;border-color:rgba(255,255,255,0.22);" id="btn-clear-sel">Clear</button>
+    <button type="button" class="btn btn-sm btn-accent" id="btn-open-studio-bar">Open Prompt Studio →</button>
+  </div>
+
+  <!-- Collapsible Right-Hand Agent Prompt Studio Drawer -->
+  <div class="studio-backdrop" id="studio-backdrop">
+    <aside class="studio-drawer" role="dialog" aria-modal="true" aria-label="Agent Prompt Studio">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+        <div>
+          <strong style="font-size:14.5px;">Agent Prompt Studio</strong>
+          <div style="font-size:11.5px;color:var(--faint);" id="prompt-stats">Ready</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm" id="btn-studio-paste">📋 Paste Reply</button>
+          <button class="btn btn-sm" id="btn-close-studio">✕</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12px;font-weight:600;color:var(--muted);">Queued packages &amp; env items</span>
+        <button class="btn btn-sm" id="btn-drawer-clear">Clear</button>
+      </div>
+      <div class="chips-wrap" id="sel-chips"></div>
+
+      <div>
+        <div style="font-size:11.5px;font-weight:650;color:var(--muted);margin-bottom:5px;">Prompt Action</div>
+        <div class="mode-grid" id="prompt-modes">
+          <button class="seg-tab active" data-mode="upgrade-safe">✦ Plan Safe Upgrades</button>
+          <button class="seg-tab" data-mode="patch-cves">🛡 Patch Urgent CVEs</button>
+          <button class="seg-tab" data-mode="env-audit">🔑 Env Rotation Audit</button>
+          <button class="seg-tab" data-mode="single">Single Agent PRs</button>
+          <button class="seg-tab" data-mode="chat-app" style="grid-column:span 2;">💬 Chat App (ChatGPT / Claude Desktop)</button>
+        </div>
+      </div>
+
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;">
+        <input type="checkbox" class="chk" id="chk-include-guardrails" checked /> Include guardrails &amp; rotation alerts
+      </label>
+
+      <input id="prompt-extra" class="input" placeholder="Optional constraints (e.g., canary billing-svc first, zero-downtime rotation)…" />
+      <textarea id="prompt-output" class="prompt-area" spellcheck="false"></textarea>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" id="btn-select-prompt">Select All</button>
+        <button class="btn btn-accent" style="flex:1;justify-content:center;" id="btn-copy-prompt">Copy Prompt</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Paste AI Reply Modal -->
+  <div class="modal-backdrop" id="paste-modal" role="dialog" aria-modal="true">
+    <div class="cmd-modal" style="padding:16px 18px;display:grid;gap:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <strong style="font-size:15px;">Paste AI Reply (ChatGPT / Claude)</strong>
+          <div style="font-size:12px;color:var(--muted);">Paste the reply — extracts the fenced <code>json</code> block and merges matching <code>deps</code> / <code>envVars</code> IDs.</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-paste">✕</button>
+      </div>
+      <textarea id="paste-input" class="textarea" style="width:100%;min-height:190px;font-family:var(--font-mono);font-size:12px;" placeholder="Paste ChatGPT or Claude's reply here…"></textarea>
+      <div id="paste-preview" class="pill" style="justify-self:start;">Waiting for JSON…</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" id="btn-cancel-paste">Cancel</button>
+        <button class="btn btn-accent" id="btn-apply-paste" disabled>Apply Update</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cmd+K Command Palette -->
+  <div class="modal-backdrop" id="cmd-modal" role="dialog" aria-modal="true">
+    <div class="cmd-modal">
+      <div style="padding:10px 14px;border-bottom:1px solid var(--border);">
+        <input id="cmd-input" class="input" style="width:100%;border:0;font-size:13.5px;" placeholder="Jump to package, CVE, env var, or action (upgrade, paste, save, theme, tour)…" />
+      </div>
+      <div id="cmd-results" style="max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Native Guided Help Tour -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <button class="btn btn-sm" id="tour-close" type="button" aria-label="Close tour" style="padding:2px 7px;">✕</button>
+    </div>
+    <div id="tour-title" style="font-size:14px;font-weight:700;color:var(--text);"></div>
+    <div id="tour-body" style="font-size:12.5px;color:var(--muted);line-height:1.45;"></div>
+    <div id="tour-tip" style="font-size:11.5px;color:var(--accent);font-family:var(--font-mono);background:var(--accent-soft);padding:5px 8px;border-radius:6px;"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" id="tour-skip" type="button">Skip</button>
+        <button class="btn btn-sm" id="tour-prev" type="button">Back</button>
+        <button class="btn btn-accent btn-sm" id="tour-next" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./workspace.js"></script>
+  <script src="./deps-radar.js"></script>
+  <script>
+    (function () {
+      const MANIFEST = JSON.parse(document.getElementById("agent-slate-manifest").textContent);
+      const SLATE_ID = MANIFEST.id;
+      const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
+      const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
+      const VALID_TABS = ["overview", "deps", "envvars", "deprecations", "schema"];
+      const FORBIDDEN_SECRET_KEYS = ["value", "secret", "secretValue", "rawValue", "token"];
+
+      const DEMO_DATA = {
+        schemaVersion: "1.0",
+        project: {
+          name: "Acme Cloud",
+          subtitle: "Polyrepo Dependency, CVE & Env-Var Rotation Radar",
+          ownerName: "Platform Eng",
+          workspaceRoot: "/Users/eng/code/acme-polyrepo",
+          updatedAt: "2026-12-01T10:00:00Z",
+          updatedBy: "claude",
+          ui: {
+            accentColor: "#d97706",
+            sidebarColor: "#1c160f",
+            surfaceTint: "warm",
+            defaultMode: "light",
+            density: "comfortable",
+            title: "Deps & Env Radar",
+            badgeText: "DR",
+            faviconColor: "#d97706",
+            browserTabTitle: "Acme Cloud · Deps & Env Radar"
+          }
+        },
+        deps: [
+          {
+            id: "DEP-01",
+            pkg: "fastify",
+            currentVer: "4.26.2",
+            targetVer: "4.28.1",
+            repos: ["api-gateway", "billing-svc", "auth-edge"],
+            cve: "CVE-2026-41028",
+            severity: "critical",
+            deprecationDate: "2026-12-22",
+            status: "cve-urgent",
+            releaseNotes: "Patches request smuggling on malformed Content-Type headers; drop-in 4.x security release.",
+            humanNote: "Canary on auth-edge first before rolling to api-gateway."
+          },
+          {
+            id: "DEP-02",
+            pkg: "next",
+            currentVer: "14.2.15",
+            targetVer: "15.1.3",
+            repos: ["web-app", "docs-portal"],
+            cve: "CVE-2026-39814",
+            severity: "high",
+            deprecationDate: "2027-01-15",
+            status: "cve-urgent",
+            releaseNotes: "Mitigates SSR middleware header bypass; Next 15 makes cookies() and headers() async.",
+            humanNote: "Run official codemod for async request APIs in web-app."
+          },
+          {
+            id: "DEP-03",
+            pkg: "node-postgres (pg)",
+            currentVer: "8.11.5",
+            targetVer: "8.13.1",
+            repos: ["billing-svc", "worker-jobs"],
+            cve: "CVE-2026-35201",
+            severity: "high",
+            deprecationDate: "2026-12-30",
+            status: "pinned",
+            releaseNotes: "Fixes SCRAM auth downgrade edge case and TLS pool reconnect leak.",
+            humanNote: "Pinned pending pg-pool 3.7 connection-drain soak test in billing-svc."
+          },
+          {
+            id: "DEP-04",
+            pkg: "jose",
+            currentVer: "5.2.4",
+            targetVer: "5.9.6",
+            repos: ["auth-edge", "api-gateway", "worker-jobs"],
+            cve: "",
+            severity: "medium",
+            deprecationDate: "2027-03-01",
+            status: "upgrade-ready",
+            releaseNotes: "Improves EdDSA key caching and unifies WebCrypto behavior on Node 22.",
+            humanNote: ""
+          },
+          {
+            id: "DEP-05",
+            pkg: "@opentelemetry/sdk-node",
+            currentVer: "0.51.1",
+            targetVer: "0.55.0",
+            repos: ["api-gateway", "billing-svc", "worker-jobs", "web-app"],
+            cve: "",
+            severity: "low",
+            deprecationDate: "2027-02-10",
+            status: "upgrade-ready",
+            releaseNotes: "Standardizes OTLP HTTP exporter retry backoff across all 4 polyrepo services.",
+            humanNote: "Verify metric cardinality stays flat in staging."
+          },
+          {
+            id: "DEP-06",
+            pkg: "zod",
+            currentVer: "3.22.4",
+            targetVer: "3.24.1",
+            repos: ["sdk-ts", "api-gateway", "web-app"],
+            cve: "",
+            severity: "low",
+            deprecationDate: "",
+            status: "upgrade-ready",
+            releaseNotes: "20% faster schema parsing and tighter TypeScript 5.6 inference.",
+            humanNote: ""
+          },
+          {
+            id: "DEP-07",
+            pkg: "stripe",
+            currentVer: "16.12.0",
+            targetVer: "17.4.0",
+            repos: ["billing-svc"],
+            cve: "",
+            severity: "medium",
+            deprecationDate: "2027-01-31",
+            status: "upgraded",
+            releaseNotes: "Upgraded to API version 2025-11-17; webhook signature verifier unchanged.",
+            humanNote: "Verified in production billing-svc v2.14.0."
+          }
+        ],
+        envVars: [
+          {
+            id: "ENV-01",
+            name: "STRIPE_WEBHOOK_SECRET",
+            scope: "prod",
+            owner: "billing-team",
+            rotationDue: "2026-11-20",
+            status: "overdue",
+            note: "Dual-secret roll supported via STRIPE_WEBHOOK_SECRET_PREVIOUS in billing-svc."
+          },
+          {
+            id: "ENV-02",
+            name: "JWT_SIGNING_PRIVATE_KEY_KID",
+            scope: "prod",
+            owner: "security-eng",
+            rotationDue: "2026-11-28",
+            status: "overdue",
+            note: "Publish new JWKS kid 24h before retiring old signing key across auth-edge."
+          },
+          {
+            id: "ENV-03",
+            name: "DATABASE_URL_BILLING",
+            scope: "prod",
+            owner: "infra-db",
+            rotationDue: "2026-12-12",
+            status: "due-soon",
+            note: "Use RDS blue/green role swap to rotate without dropping active transactions."
+          },
+          {
+            id: "ENV-04",
+            name: "GITHUB_APP_PRIVATE_KEY_ID",
+            scope: "ci",
+            owner: "devex",
+            rotationDue: "2026-12-18",
+            status: "due-soon",
+            note: "Used by polyrepo release bot to open automated upgrade PRs."
+          },
+          {
+            id: "ENV-05",
+            name: "OTEL_EXPORTER_OTLP_HEADERS_KEY",
+            scope: "stg",
+            owner: "observability",
+            rotationDue: "2027-01-25",
+            status: "healthy",
+            note: "Rotated via Terraform Vault dynamic lease every 90 days."
+          },
+          {
+            id: "ENV-06",
+            name: "REDIS_TLS_CLIENT_CERT_SERIAL",
+            scope: "prod",
+            owner: "platform-core",
+            rotationDue: "2027-02-14",
+            status: "healthy",
+            note: "mTLS cert auto-renewed by cert-manager; serial tracked for audit."
+          }
+        ],
+        guardrails: [
+          {
+            id: "GR-01",
+            area: "Security",
+            rule: "NEVER store actual secret values, tokens, passwords, or private keys in envVars or deps-radar.js — metadata only.",
+            why: "Keeps repository-committed radar files safe from accidental credential exposure."
+          },
+          {
+            id: "GR-02",
+            area: "CVEs",
+            rule: "Critical and high CVEs must be patched in lockfiles within 48h and rolled across all affected polyrepo services together.",
+            why: "Prevents partial polyrepo drift where edge proxies patch while backend workers stay vulnerable."
+          },
+          {
+            id: "GR-03",
+            area: "Upgrades",
+            rule: "Never unpin a dependency with status 'pinned' without resolving its humanNote blocker and passing integration tests.",
+            why: "Respects explicit engineering holds for breaking driver or runtime behavior."
+          },
+          {
+            id: "GR-04",
+            area: "Rotations",
+            rule: "Production secrets must use overlapping dual-key validity windows during rotation for zero-downtime cutovers.",
+            why: "Eliminates transient 401/500 spikes across rolling container deployments."
+          }
+        ]
+      };
+
+      const UI_PRESETS = [
+        { name: "Amber Warm (Default)", accentColor: "#d97706", sidebarColor: "#1c160f", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Linear Indigo", accentColor: "#4f46e5", sidebarColor: "", surfaceTint: "neutral", defaultMode: "system" },
+        { name: "Deep Emerald", accentColor: "#0d9488", sidebarColor: "#0b352c", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Navy Classic", accentColor: "#2b50d8", sidebarColor: "#10203d", surfaceTint: "cool", defaultMode: "light" },
+        { name: "Crimson Security", accentColor: "#e11d48", sidebarColor: "#3b1024", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Obsidian Cyan", accentColor: "#0891b2", sidebarColor: "#090b10", surfaceTint: "obsidian", defaultMode: "dark" }
+      ];
+
+      const state = {
+        data: null, isDemo: false, hasDraft: false, fileHandle: null, dirty: false,
+        tab: "overview", depStatusFilter: "all", depSeverityFilter: "all", depSearch: "",
+        envScopeFilter: "all", envStatusFilter: "all", envSearch: "",
+        focusedDepId: null, density: "comfortable",
+        selected: new Set(), studioOpen: false, promptMode: "upgrade-safe", includeGuardrails: true, extraNote: "", parsedPaste: null,
+        tourOpen: false, tourIdx: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+      function esc(v) { return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+      function toast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2300); }
+      async function copyText(text, okMsg) {
+        try { await navigator.clipboard.writeText(text); toast(okMsg || "Copied"); }
+        catch { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); toast(okMsg || "Copied"); }
+      }
+
+      function stripEnvelope(raw) {
+        return String(raw || "").trim()
+          .replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/, "")
+          .replace(/^\s*window\.STATUS_TRACKER_DATA\s*=\s*/, "").replace(/;\s*$/, "");
+      }
+
+      function extractJsonFromReply(rawText) {
+        const src = String(rawText || "").trim();
+        if (!src) return null;
+        const blocks = [...src.matchAll(/```(?:json|js|javascript)?\s*([\s\S]*?)```/gi)].map((m) => m[1]);
+        for (const c of blocks.concat([src])) {
+          try { const p = JSON.parse(stripEnvelope(c)); if (p && typeof p === "object" && !Array.isArray(p)) return p; } catch {}
+        }
+        const f = src.indexOf("{"), l = src.lastIndexOf("}");
+        if (f >= 0 && l > f) { try { const p = JSON.parse(src.slice(f, l + 1)); if (p && typeof p === "object" && !Array.isArray(p)) return p; } catch {} }
+        return null;
+      }
+
+      function sanitizeEnvVar(ev) {
+        if (!ev || typeof ev !== "object") return ev;
+        const clean = Object.assign({}, ev);
+        for (const k of FORBIDDEN_SECRET_KEYS) delete clean[k];
+        return clean;
+      }
+
+      function mergeById(existingArr, patchArr, sanitizer) {
+        const list = (existingArr || []).map((x) => Object.assign({}, x));
+        const idxById = new Map(list.map((x, i) => [x.id, i]));
+        let added = 0, updated = 0;
+        for (const rawInc of patchArr || []) {
+          if (!rawInc || typeof rawInc !== "object") continue;
+          const inc = sanitizer ? sanitizer(rawInc) : rawInc;
+          if (inc.id && idxById.has(inc.id)) {
+            const idx = idxById.get(inc.id);
+            list[idx] = Object.assign({}, list[idx], inc);
+            updated++;
+          } else {
+            list.push(inc);
+            if (inc.id) idxById.set(inc.id, list.length - 1);
+            added++;
+          }
+        }
+        return { list, added, updated };
+      }
+
+      function mergeIncomingPatch(currentData, incoming) {
+        const cur = JSON.parse(JSON.stringify(currentData || {}));
+        const isFull = Boolean(incoming.schemaVersion || (incoming.project && Array.isArray(incoming.deps) && Array.isArray(incoming.envVars)));
+        let added = 0, updated = 0;
+        if (isFull) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          const next = JSON.parse(JSON.stringify(incoming));
+          next.project = next.project || {};
+          if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
+          if (Array.isArray(next.envVars)) next.envVars = next.envVars.map(sanitizeEnvVar);
+          next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+          return { nextData: next, summary: `Full replacement (${(next.deps || []).length} deps, ${(next.envVars || []).length} envVars)` };
+        }
+        if (incoming.project) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          cur.project = Object.assign({}, cur.project || {}, incoming.project);
+          if (!incoming.project.ui && Object.keys(prevUi).length) cur.project.ui = prevUi;
+        }
+        for (const key of ["deps", "envVars", "guardrails"]) {
+          if (Array.isArray(incoming[key])) {
+            const res = mergeById(cur[key], incoming[key], key === "envVars" ? sanitizeEnvVar : null);
+            cur[key] = res.list;
+            added += res.added;
+            updated += res.updated;
+          }
+        }
+        cur.project = cur.project || {};
+        cur.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        return { nextData: cur, summary: `+${added} added, ${updated} updated` };
+      }
+
+      function saveBrowserDraft() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), data: state.data })); state.hasDraft = true; $("draft-pill").style.display = "inline-flex"; } catch {} }
+      function clearBrowserDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch {} state.hasDraft = false; $("draft-pill").style.display = "none"; }
+      function serializeSlateJs(data) { return `(window.__AGENT_SLATES__ ||= {})[${JSON.stringify(SLATE_ID)}] = ${JSON.stringify(data, null, 2)};\n`; }
+      function markDirty(on) { state.dirty = !!on; $("dirty-dot").classList.toggle("on", state.dirty); if (on) saveBrowserDraft(); }
+
+      async function saveSlateJs() {
+        state.data.project = state.data.project || {};
+        state.data.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        if (Array.isArray(state.data.envVars)) state.data.envVars = state.data.envVars.map(sanitizeEnvVar);
+        const content = serializeSlateJs(state.data);
+        const fileName = `${SLATE_ID}.js`;
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          try { const w = await state.fileHandle.createWritable(); await w.write(content); await w.close(); markDirty(false); clearBrowserDraft(); toast(`Saved directly to ${state.fileHandle.name || fileName}`); return; }
+          catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        if (typeof window.showSaveFilePicker === "function") {
+          try { const h = await window.showSaveFilePicker({ suggestedName: fileName, types: [{ description: "Agent Slate Data (.js)", accept: { "application/javascript": [".js"] } }] }); const w = await h.createWritable(); await w.write(content); await w.close(); state.fileHandle = h; markDirty(false); clearBrowserDraft(); toast(`Saved directly to ${h.name || fileName}`); return; }
+          catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        const blob = new Blob([content], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = fileName; a.click(); URL.revokeObjectURL(url);
+        markDirty(false); toast(`Downloaded ${fileName}`);
+      }
+
+      async function openSlateFile() {
+        if (typeof window.showOpenFilePicker === "function") {
+          try { const [h] = await window.showOpenFilePicker({ types: [{ description: "Slate Data (.js / .json)", accept: { "application/javascript": [".js"], "application/json": [".json"] } }], multiple: false }); const f = await h.getFile(); loadFileText(await f.text(), f.name, /\.js$/i.test(f.name) ? h : null); return; }
+          catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        $("file-import").click();
+      }
+
+      function loadFileText(text, fileName, handle) {
+        try {
+          const parsed = JSON.parse(stripEnvelope(text));
+          if (Array.isArray(parsed.envVars)) parsed.envVars = parsed.envVars.map(sanitizeEnvVar);
+          state.data = parsed;
+          state.isDemo = false;
+          state.fileHandle = handle || null;
+          markDirty(false);
+          clearBrowserDraft();
+          renderAll();
+          toast(handle ? `Connected ${fileName}` : `Loaded ${fileName}`);
+        } catch (err) { toast("Invalid file: " + err.message); }
+      }
+
+      function loadInitialData() {
+        const live = (window.__AGENT_SLATES__ || {})[SLATE_ID];
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch {}
+        if (live && typeof live === "object") {
+          const diskTime = Date.parse((live.project && live.project.updatedAt) || 0) || 0;
+          if (draft && draft.data && draft.savedAt > diskTime) { state.data = draft.data; state.isDemo = false; state.hasDraft = true; }
+          else { state.data = live; state.isDemo = false; if (draft) clearBrowserDraft(); }
+        } else if (draft && draft.data) { state.data = draft.data; state.isDemo = true; state.hasDraft = true; }
+        else { state.data = JSON.parse(JSON.stringify(DEMO_DATA)); state.isDemo = true; state.hasDraft = false; }
+        if (Array.isArray(state.data.envVars)) state.data.envVars = state.data.envVars.map(sanitizeEnvVar);
+        $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
+      }
+
+      function hexToRgb(hex) { const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || "").trim()); return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null; }
+      function hexLuminance(hex) { const rgb = hexToRgb(hex); if (!rgb) return null; const [r, g, b] = rgb.map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
+      function updateFavicon(text, bg) {
+        const label = (text || "DR").slice(0, 3).toUpperCase(); const fs = label.length === 1 ? 34 : label.length === 2 ? 26 : 20;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${bg || "#d97706"}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-weight="900" font-size="${fs}">${esc(label)}</text></svg>`;
+        let link = document.querySelector("link[rel='icon']"); if (!link) { link = document.createElement("link"); link.rel = "icon"; document.head.appendChild(link); }
+        link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+
+      function mergedUi() { const wsUi = (window.__AGENT_SLATES__ && window.__AGENT_SLATES__.workspace && window.__AGENT_SLATES__.workspace.ui) || {}; const proj = (state.data && state.data.project) || {}; return Object.assign({}, wsUi, proj.ui || {}); }
+      function applyBranding(overrideMode) {
+        const proj = (state.data && state.data.project) || {}; const ui = mergedUi(); const root = document.documentElement;
+        let savedMode = null; try { savedMode = localStorage.getItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        const mode = overrideMode || savedMode || ui.defaultMode || "light";
+        const isDark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.toggle("dark", isDark);
+        root.setAttribute("data-tint", ["neutral","warm","cool","obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "warm");
+        if (!state._densityTouched && (ui.density === "compact" || ui.density === "comfortable")) state.density = ui.density;
+        const accent = ui.accentColor || ui.headerAccent || ""; const rgb = hexToRgb(accent);
+        if (rgb) { root.style.setProperty("--accent", accent); root.style.setProperty("--accent-soft", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.16 : 0.1})`); root.style.setProperty("--accent-border", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.36 : 0.28})`); }
+        else { root.style.removeProperty("--accent"); root.style.removeProperty("--accent-soft"); root.style.removeProperty("--accent-border"); }
+        const sb = $("sidebar"); const sbColor = ui.sidebarColor !== undefined ? ui.sidebarColor : (ui.headerColor || "");
+        sb.classList.remove("sb-custom-dark", "sb-custom-light");
+        if (sbColor && hexToRgb(sbColor)) { sb.style.setProperty("--sb-bg", sbColor); const lum = hexLuminance(sbColor); sb.classList.add(lum !== null && lum > 0.48 ? "sb-custom-light" : "sb-custom-dark"); }
+        else sb.style.removeProperty("--sb-bg");
+        const badge = (ui.badgeText || "DR").slice(0, 3).toUpperCase();
+        $("hdr-mark").textContent = badge;
+        $("hdr-title").textContent = ui.title || proj.name || MANIFEST.name;
+        $("hdr-ver").textContent = state.isDemo ? `demo · v${MANIFEST.version}` : `${MANIFEST.id} · v${MANIFEST.version}`;
+        $("hdr-sub").textContent = `${proj.subtitle || MANIFEST.description}`;
+        $("hdr-mode-pill").innerHTML = state.isDemo ? '<span class="dot dot-amber"></span> Demo Preview' : '<span class="dot dot-green"></span> Live';
+        document.title = ui.browserTabTitle || `${ui.title || proj.name || "Project"} · Deps & Env Radar`;
+        updateFavicon(badge, ui.faviconColor || accent || "#d97706");
+      }
+
+      function severityPillClass(sev) {
+        if (sev === "critical") return "pill-red";
+        if (sev === "high") return "pill-amber";
+        if (sev === "medium") return "pill-accent";
+        return "";
+      }
+
+      function depStatusMeta(status) {
+        if (status === "cve-urgent") return { label: "CVE Urgent", pill: "pill-red", dot: "dot-red" };
+        if (status === "upgrade-ready") return { label: "Upgrade Ready", pill: "pill-amber", dot: "dot-amber" };
+        if (status === "pinned") return { label: "Pinned", pill: "", dot: "dot-neutral" };
+        if (status === "upgraded") return { label: "Upgraded", pill: "pill-green", dot: "dot-green" };
+        return { label: status || "Unknown", pill: "", dot: "dot-neutral" };
+      }
+
+      function envStatusMeta(status) {
+        if (status === "overdue") return { label: "Overdue", pill: "pill-red", dot: "dot-red" };
+        if (status === "due-soon") return { label: "Due Soon", pill: "pill-amber", dot: "dot-amber" };
+        return { label: "Healthy", pill: "pill-green", dot: "dot-green" };
+      }
+
+      function daysUntil(dateStr) {
+        if (!dateStr) return null;
+        const t = Date.parse(dateStr + "T00:00:00Z");
+        if (Number.isNaN(t)) return null;
+        const now = new Date();
+        const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+        return Math.round((t - todayUtc) / 86400000);
+      }
+
+      function computeRadarStats(d) {
+        const deps = d.deps || [];
+        const envVars = d.envVars || [];
+        const cveAlerts = deps.filter((x) => Boolean(x.cve) && x.status !== "upgraded");
+        const urgentCves = deps.filter((x) => x.status === "cve-urgent");
+        const driftDeps = deps.filter((x) => x.status !== "upgraded" && x.currentVer !== x.targetVer);
+        const driftRepoCount = driftDeps.reduce((acc, x) => acc + ((x.repos || []).length || 1), 0);
+        const overdueEnvs = envVars.filter((e) => e.status === "overdue");
+        const dueSoonEnvs = envVars.filter((e) => e.status === "due-soon");
+        const upcomingDeps = deps.filter((x) => Boolean(x.deprecationDate) && x.status !== "upgraded");
+        return { deps, envVars, cveAlerts, urgentCves, driftDeps, driftRepoCount, overdueEnvs, dueSoonEnvs, upcomingDeps };
+      }
+
+      function renderCounts() {
+        const st = computeRadarStats(state.data);
+        const depEl = $("cnt-deps");
+        depEl.textContent = st.urgentCves.length ? `${st.urgentCves.length} urgent` : String(st.deps.length);
+        depEl.className = "nav-count" + (st.urgentCves.length ? " nav-danger" : "");
+
+        const envEl = $("cnt-envvars");
+        const envAlert = st.overdueEnvs.length + st.dueSoonEnvs.length;
+        envEl.textContent = st.overdueEnvs.length ? `${st.overdueEnvs.length} overdue` : envAlert ? `${envAlert} due` : String(st.envVars.length);
+        envEl.className = "nav-count" + (st.overdueEnvs.length ? " nav-danger" : envAlert ? " nav-alert" : "");
+
+        $("cnt-deprecations").textContent = st.upcomingDeps.length;
+        document.querySelectorAll(".nav-btn[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+      }
+
+      function setTab(tab) {
+        if (!VALID_TABS.includes(tab)) tab = "overview";
+        state.tab = tab;
+        renderCounts();
+        renderMain();
+      }
+
+      function getFilteredDeps() {
+        return (state.data.deps || []).filter((dep) => {
+          if (state.depStatusFilter !== "all" && dep.status !== state.depStatusFilter) return false;
+          if (state.depSeverityFilter !== "all" && dep.severity !== state.depSeverityFilter) return false;
+          if (state.depSearch.trim()) {
+            const q = state.depSearch.trim().toLowerCase();
+            const hay = [dep.id, dep.pkg, dep.currentVer, dep.targetVer, dep.cve, dep.severity, (dep.repos || []).join(" "), dep.releaseNotes, dep.humanNote].join(" ").toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderDepRowsOnly() {
+        const host = $("dep-rows-host");
+        if (!host) return;
+        host.className = "rows-host " + (state.density === "compact" ? "compact" : "");
+        const items = getFilteredDeps();
+        if (!items.length) { host.innerHTML = `<div style="padding:32px;text-align:center;color:var(--faint);">No dependencies match current filters.</div>`; return; }
+        if (!state.focusedDepId || !items.some((x) => x.id === state.focusedDepId)) state.focusedDepId = items[0].id;
+        host.innerHTML = items.map((dep) => {
+          const meta = depStatusMeta(dep.status);
+          const repoCnt = (dep.repos || []).length;
+          return `
+            <div class="dep-row ${state.focusedDepId === dep.id ? "focused" : ""}" data-focus-dep="${esc(dep.id)}">
+              <input type="checkbox" class="chk item-chk" data-id="${esc(dep.id)}" ${state.selected.has(dep.id) ? "checked" : ""} />
+              <span class="dot ${meta.dot}"></span>
+              <span style="font-family:var(--font-mono);font-size:12px;color:var(--faint);">${esc(dep.id)}</span>
+              <div style="min-width:0;">
+                <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                  <strong style="font-size:13px;">${esc(dep.pkg)}</strong>
+                  <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--muted);">${esc(dep.currentVer)} → ${esc(dep.targetVer)}</span>
+                  <span style="font-size:11.5px;color:var(--faint);">${repoCnt} ${repoCnt === 1 ? "repo" : "repos"}</span>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:5px;">
+                ${dep.cve ? `<span class="pill pill-mono ${severityPillClass(dep.severity)}">${esc(dep.cve)}</span>` : `<span class="pill ${severityPillClass(dep.severity)}">${esc(dep.severity)}</span>`}
+                <span class="pill ${meta.pill}">${esc(meta.label)}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderDepInspector() {
+        const host = $("dep-inspector-host");
+        if (!host) return;
+        const dep = (state.data.deps || []).find((x) => x.id === state.focusedDepId) || (state.data.deps || [])[0];
+        if (!dep) { host.innerHTML = `<div style="color:var(--faint);">Select a dependency to inspect.</div>`; return; }
+        const queued = state.selected.has(dep.id);
+        const meta = depStatusMeta(dep.status);
+        const days = daysUntil(dep.deprecationDate);
+        host.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <span class="pill pill-mono">${esc(dep.id)}</span>
+              <span class="pill ${severityPillClass(dep.severity)}">${esc(dep.severity || "low")}</span>
+              ${dep.cve ? `<span class="pill pill-mono pill-red">${esc(dep.cve)}</span>` : `<span class="pill">No active CVE</span>`}
+            </div>
+            <button class="btn btn-sm ${queued ? "btn-accent" : ""}" data-toggle-queue="${esc(dep.id)}">${queued ? "✓ Queued" : "+ Queue"}</button>
+          </div>
+
+          <h2 style="margin:12px 0 4px;font-size:16.5px;line-height:1.3;">${esc(dep.pkg)}</h2>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--font-mono);font-size:12.5px;">
+            <span class="pill pill-mono">${esc(dep.currentVer)}</span>
+            <span style="color:var(--faint);">→</span>
+            <span class="pill pill-mono pill-accent">${esc(dep.targetVer)}</span>
+            <span class="pill ${meta.pill}">${esc(meta.label)}</span>
+          </div>
+
+          <div class="insp-block">
+            <div class="insp-lbl">Triage Status</div>
+            <select class="select" data-dep-status="${esc(dep.id)}" style="width:100%;">
+              ${[["cve-urgent","cve-urgent — Patch immediately"],["upgrade-ready","upgrade-ready — Safe to schedule"],["pinned","pinned — Hold (see note)"],["upgraded","upgraded — Rollout complete"]].map(([val, lbl]) => `<option value="${val}" ${dep.status === val ? "selected" : ""}>${esc(lbl)}</option>`).join("")}
+            </select>
+          </div>
+
+          <div class="insp-block">
+            <div class="insp-lbl">Affected Polyrepo Services (${(dep.repos || []).length})</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
+              ${(dep.repos || []).map((r) => `<span class="pill pill-mono">${esc(r)}</span>`).join("") || `<span style="color:var(--faint);">None listed</span>`}
+            </div>
+          </div>
+
+          <div class="insp-block">
+            <div class="insp-lbl">Deprecation Horizon</div>
+            <div style="font-size:12.5px;color:var(--muted);">
+              ${dep.deprecationDate ? `<span class="pill pill-mono ${days !== null && days <= 30 ? "pill-red" : "pill-amber"}">${esc(dep.deprecationDate)}</span> ${days !== null ? (days < 0 ? `(${Math.abs(days)}d past)` : `(in ${days}d)`) : ""}` : `<span style="color:var(--faint);">No deprecation date scheduled</span>`}
+            </div>
+          </div>
+
+          <div class="insp-block">
+            <div class="insp-lbl">Release Notes &amp; Migration Impact</div>
+            <div style="font-size:12.5px;color:var(--muted);line-height:1.5;">${esc(dep.releaseNotes || "No release notes recorded.")}</div>
+          </div>
+
+          <div class="insp-block">
+            <div class="insp-lbl">Human Note / Pin Rationale (auto-saved)</div>
+            <textarea id="dep-human-note" class="textarea" style="width:100%;min-height:70px;" placeholder="Add canary plan, codemod notes, or pin blocker…">${esc(dep.humanNote || "")}</textarea>
+          </div>
+        `;
+        $("dep-human-note").oninput = (e) => { dep.humanNote = e.target.value; markDirty(true); syncPromptOutput(); };
+      }
+
+      function getFilteredEnvVars() {
+        return (state.data.envVars || []).filter((ev) => {
+          if (state.envScopeFilter !== "all" && ev.scope !== state.envScopeFilter) return false;
+          if (state.envStatusFilter !== "all" && ev.status !== state.envStatusFilter) return false;
+          if (state.envSearch.trim()) {
+            const q = state.envSearch.trim().toLowerCase();
+            if (![ev.id, ev.name, ev.scope, ev.owner, ev.rotationDue, ev.status, ev.note].join(" ").toLowerCase().includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderEnvVarsTable() {
+        const host = $("env-table-host");
+        if (!host) return;
+        const rows = getFilteredEnvVars();
+        if (!rows.length) { host.innerHTML = `<div style="padding:28px;text-align:center;color:var(--faint);">No env-var metadata entries match current filters.</div>`; return; }
+        host.innerHTML = `
+          <div class="data-table-wrap">
+            <table class="radar-table">
+              <thead>
+                <tr>
+                  <th style="width:32px;"></th>
+                  <th>ID</th>
+                  <th>Secret / Env Key Name</th>
+                  <th>Scope</th>
+                  <th>Owner</th>
+                  <th>Rotation Due</th>
+                  <th>Status</th>
+                  <th>Rotation Notes (Metadata Only)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map((ev) => {
+                  const meta = envStatusMeta(ev.status);
+                  const rowCls = ev.status === "overdue" ? "row-overdue" : ev.status === "due-soon" ? "row-due-soon" : "";
+                  return `
+                    <tr class="${rowCls}">
+                      <td><input type="checkbox" class="chk item-chk" data-id="${esc(ev.id)}" ${state.selected.has(ev.id) ? "checked" : ""} /></td>
+                      <td><span class="pill pill-mono">${esc(ev.id)}</span></td>
+                      <td><code style="font-weight:650;font-size:12px;">${esc(ev.name)}</code></td>
+                      <td><span class="pill pill-mono">${esc(ev.scope)}</span></td>
+                      <td style="color:var(--muted);">${esc(ev.owner)}</td>
+                      <td><span class="pill pill-mono ${meta.pill}">${esc(ev.rotationDue || "—")}</span></td>
+                      <td>
+                        <select class="select" data-env-status="${esc(ev.id)}" style="padding:3px 7px;font-size:12px;">
+                          ${["overdue","due-soon","healthy"].map((s) => `<option value="${s}" ${ev.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                        </select>
+                      </td>
+                      <td style="color:var(--muted);max-width:340px;">${esc(ev.note || "")}</td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function renderMain() {
+        const d = state.data;
+        const host = $("main-host");
+        host.classList.toggle("full-bleed", state.tab === "deps");
+        const st = computeRadarStats(d);
+
+        if (state.tab === "overview") {
+          $("view-title").textContent = "Overview";
+          const rotAlertCount = st.overdueEnvs.length + st.dueSoonEnvs.length;
+          host.innerHTML = `
+            <div class="metric-strip">
+              <div class="metric-cell"><div class="metric-lbl">CVE Alerts</div><div class="metric-val" style="color:${st.cveAlerts.length ? "var(--red)" : "var(--green)"};">${st.cveAlerts.length}</div><div class="metric-sub">${st.urgentCves.length} marked cve-urgent</div></div>
+              <div class="metric-cell"><div class="metric-lbl">Polyrepo Drift</div><div class="metric-val" style="color:var(--accent);">${st.driftDeps.length} pkgs</div><div class="metric-sub">${st.driftRepoCount} service targets</div></div>
+              <div class="metric-cell"><div class="metric-lbl">Rotations Due / Overdue</div><div class="metric-val" style="color:${st.overdueEnvs.length ? "var(--red)" : "var(--amber)"};">${rotAlertCount}</div><div class="metric-sub">${st.overdueEnvs.length} overdue · ${st.dueSoonEnvs.length} due soon</div></div>
+              <div class="metric-cell"><div class="metric-lbl">Deprecations Upcoming</div><div class="metric-val">${st.upcomingDeps.length}</div><div class="metric-sub">Tracked across ${st.deps.length} packages</div></div>
+            </div>
+
+            <div class="panel panel-pad" style="margin-bottom:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+                <div>
+                  <h2 style="margin:0;font-size:16px;">${esc((d.project && d.project.name) || "Workspace")} — Polyrepo Hygiene &amp; Security Radar</h2>
+                  <p style="margin:4px 0 0;color:var(--muted);font-size:13px;">Coordinate lockfile patches across repos without breaking pinned dependencies, and track secret rotation deadlines using metadata only.</p>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="btn btn-sm" id="btn-ov-deps">Inspect Packages →</button>
+                  <button class="btn btn-sm" id="btn-ov-envs">Audit Env Metadata →</button>
+                  <button class="btn btn-accent btn-sm" id="btn-ov-upgrade">✦ Plan Safe Upgrades</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="panel panel-pad">
+                <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--faint);margin-bottom:8px;">Urgent CVE &amp; Upgrade Alerts (${st.cveAlerts.length})</div>
+                <div style="display:grid;gap:8px;">
+                  ${st.cveAlerts.map((dep) => `
+                    <div style="padding:9px 11px;border:1px solid var(--border);border-left:3px solid ${dep.severity === "critical" ? "var(--red)" : "var(--amber)"};border-radius:6px;background:var(--surface-2);display:flex;justify-content:space-between;gap:8px;align-items:center;">
+                      <div style="min-width:0;">
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                          <strong>${esc(dep.pkg)}</strong>
+                          <span class="pill pill-mono ${severityPillClass(dep.severity)}">${esc(dep.cve)}</span>
+                          <span class="pill ${depStatusMeta(dep.status).pill}">${esc(dep.status)}</span>
+                        </div>
+                        <div style="font-size:12px;color:var(--muted);margin-top:2px;">${esc(dep.currentVer)} → ${esc(dep.targetVer)} · ${(dep.repos || []).join(", ")}</div>
+                      </div>
+                      <button class="btn btn-sm" data-jump-dep="${esc(dep.id)}">Triage</button>
+                    </div>
+                  `).join("") || `<div style="color:var(--green);">No active CVE alerts remaining!</div>`}
+                </div>
+              </div>
+
+              <div class="panel panel-pad">
+                <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--faint);margin-bottom:8px;">Rotation Deadlines — Metadata Only (${rotAlertCount})</div>
+                <div style="display:grid;gap:8px;">
+                  ${[...st.overdueEnvs, ...st.dueSoonEnvs].map((ev) => {
+                    const isOver = ev.status === "overdue";
+                    return `
+                      <div style="padding:9px 11px;border:1px solid var(--border);border-left:3px solid ${isOver ? "var(--red)" : "var(--amber)"};border-radius:6px;background:${isOver ? "var(--red-soft)" : "var(--surface-2)"};display:flex;justify-content:space-between;gap:8px;align-items:center;">
+                        <div style="min-width:0;">
+                          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                            <code style="font-weight:650;">${esc(ev.name)}</code>
+                            <span class="pill pill-mono">${esc(ev.scope)}</span>
+                            <span class="pill ${isOver ? "pill-red" : "pill-amber"}">${esc(ev.status)}</span>
+                          </div>
+                          <div style="font-size:12px;color:var(--muted);margin-top:2px;">Due ${esc(ev.rotationDue)} · Owner: ${esc(ev.owner)}</div>
+                        </div>
+                        <button class="btn btn-sm" data-jump-env="${esc(ev.id)}">Review</button>
+                      </div>
+                    `;
+                  }).join("") || `<div style="color:var(--green);">All tracked secret rotations are healthy!</div>`}
+                </div>
+              </div>
+            </div>
+          `;
+          $("btn-ov-deps").onclick = () => setTab("deps");
+          $("btn-ov-envs").onclick = () => setTab("envvars");
+          $("btn-ov-upgrade").onclick = () => { state.promptMode = "upgrade-safe"; openStudio(true); };
+        } else if (state.tab === "deps") {
+          $("view-title").textContent = "Dependencies";
+          host.innerHTML = `
+            <div class="split-layout">
+              <div class="split-master">
+                <div class="status-tabs" id="dep-status-pills">
+                  ${[["all","All"],["cve-urgent","CVE Urgent"],["upgrade-ready","Upgrade Ready"],["pinned","Pinned"],["upgraded","Upgraded"]].map(([k,l]) => `<button class="seg-tab ${state.depStatusFilter === k ? "active" : ""}" data-dep-filter="${k}">${l}</button>`).join("")}
+                </div>
+                <div class="filter-strip">
+                  <input id="dep-search" class="input" style="flex:1;min-width:170px;" placeholder="Filter package, repo, or CVE…" value="${esc(state.depSearch)}" />
+                  <select id="dep-sev-filter" class="select">
+                    ${[["all","All severities"],["critical","Critical"],["high","High"],["medium","Medium"],["low","Low"]].map(([k,l]) => `<option value="${k}" ${state.depSeverityFilter === k ? "selected" : ""}>${l}</option>`).join("")}
+                  </select>
+                  <button class="btn btn-sm" id="btn-density">Density: ${state.density === "compact" ? "Compact" : "Comfortable"}</button>
+                </div>
+                <div class="rows-host" id="dep-rows-host"></div>
+              </div>
+              <aside class="inspector" id="dep-inspector-host"></aside>
+            </div>
+          `;
+          renderDepRowsOnly();
+          renderDepInspector();
+          $("dep-search").oninput = (e) => { state.depSearch = e.target.value; renderDepRowsOnly(); renderDepInspector(); };
+          $("dep-sev-filter").onchange = (e) => { state.depSeverityFilter = e.target.value; renderDepRowsOnly(); renderDepInspector(); };
+          $("btn-density").onclick = (e) => { state._densityTouched = true; state.density = state.density === "compact" ? "comfortable" : "compact"; e.target.textContent = "Density: " + (state.density === "compact" ? "Compact" : "Comfortable"); renderDepRowsOnly(); };
+          $("dep-status-pills").onclick = (e) => {
+            const b = e.target.closest("[data-dep-filter]");
+            if (!b) return;
+            state.depStatusFilter = b.dataset.depFilter;
+            $("dep-status-pills").querySelectorAll("[data-dep-filter]").forEach((x) => x.classList.toggle("active", x === b));
+            renderDepRowsOnly();
+            renderDepInspector();
+          };
+        } else if (state.tab === "envvars") {
+          $("view-title").textContent = "Env & Secrets";
+          host.innerHTML = `
+            <div class="panel panel-pad" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <div>
+                <strong>Secret &amp; Env-Var Rotation Metadata</strong>
+                <div style="font-size:12px;color:var(--muted);">Overdue rotations are highlighted in red. <strong>Metadata only</strong> — never store actual secret values here.</div>
+              </div>
+              <button class="btn btn-sm btn-accent" id="btn-audit-env">🔑 Plan Rotation Audit</button>
+            </div>
+            <div class="panel" style="overflow:hidden;">
+              <div class="filter-strip">
+                <input id="env-search" class="input" style="flex:1;min-width:180px;" placeholder="Filter env var name, owner, or note…" value="${esc(state.envSearch)}" />
+                <select id="env-scope-filter" class="select">
+                  ${[["all","All scopes"],["prod","prod"],["stg","stg"],["ci","ci"]].map(([k,l]) => `<option value="${k}" ${state.envScopeFilter === k ? "selected" : ""}>${l}</option>`).join("")}
+                </select>
+                <select id="env-status-filter" class="select">
+                  ${[["all","All statuses"],["overdue","overdue"],["due-soon","due-soon"],["healthy","healthy"]].map(([k,l]) => `<option value="${k}" ${state.envStatusFilter === k ? "selected" : ""}>${l}</option>`).join("")}
+                </select>
+              </div>
+              <div id="env-table-host"></div>
+            </div>
+          `;
+          renderEnvVarsTable();
+          $("env-search").oninput = (e) => { state.envSearch = e.target.value; renderEnvVarsTable(); };
+          $("env-scope-filter").onchange = (e) => { state.envScopeFilter = e.target.value; renderEnvVarsTable(); };
+          $("env-status-filter").onchange = (e) => { state.envStatusFilter = e.target.value; renderEnvVarsTable(); };
+          $("btn-audit-env").onclick = () => { state.promptMode = "env-audit"; openStudio(true); };
+        } else if (state.tab === "deprecations") {
+          $("view-title").textContent = "Deprecations";
+          const dated = (d.deps || [])
+            .filter((x) => Boolean(x.deprecationDate))
+            .slice()
+            .sort((a, b) => a.deprecationDate.localeCompare(b.deprecationDate));
+          const undated = (d.deps || []).filter((x) => !x.deprecationDate);
+          host.innerHTML = `
+            <div class="panel panel-pad" style="margin-bottom:14px;">
+              <h2 style="margin:0;font-size:15.5px;">Upcoming Deprecation Countdown</h2>
+              <p style="margin:4px 0 0;font-size:12.5px;color:var(--muted);">Sorted chronologically by <code>deprecationDate</code> across all polyrepo packages.</p>
+            </div>
+            <div style="display:grid;gap:10px;">
+              ${dated.map((dep) => {
+                const days = daysUntil(dep.deprecationDate);
+                const meta = depStatusMeta(dep.status);
+                const badgeCls = dep.status === "upgraded" ? "pill-green" : (days !== null && days <= 30) ? "pill-red" : "pill-amber";
+                const countdownText = dep.status === "upgraded" ? "Upgraded" : days === null ? dep.deprecationDate : days < 0 ? `${Math.abs(days)}d overdue` : days === 0 ? "Today" : `${days}d remaining`;
+                return `
+                  <div class="panel panel-pad" style="border-left:3px solid ${dep.status === "upgraded" ? "var(--green)" : (days !== null && days <= 30) ? "var(--red)" : "var(--amber)"};">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <span class="pill pill-mono">${esc(dep.id)}</span>
+                        <strong style="font-size:14px;">${esc(dep.pkg)}</strong>
+                        <span style="font-family:var(--font-mono);font-size:12px;color:var(--muted);">${esc(dep.currentVer)} → ${esc(dep.targetVer)}</span>
+                        <span class="pill ${meta.pill}">${esc(meta.label)}</span>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:6px;">
+                        <span class="pill pill-mono ${badgeCls}">${esc(dep.deprecationDate)} · ${esc(countdownText)}</span>
+                        <button class="btn btn-sm" data-jump-dep="${esc(dep.id)}">Inspect</button>
+                      </div>
+                    </div>
+                    <div style="margin-top:6px;font-size:12.5px;color:var(--muted);">${esc(dep.releaseNotes || "")}</div>
+                    <div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap;">
+                      ${(dep.repos || []).map((r) => `<span class="pill pill-mono">${esc(r)}</span>`).join("")}
+                    </div>
+                  </div>
+                `;
+              }).join("") || `<div class="panel panel-pad" style="color:var(--faint);">No deprecation dates recorded.</div>`}
+            </div>
+            ${undated.length ? `
+              <div class="panel panel-pad" style="margin-top:14px;">
+                <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--faint);margin-bottom:6px;">No Deprecation Date Scheduled (${undated.length})</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  ${undated.map((dep) => `<button class="btn btn-sm" data-jump-dep="${esc(dep.id)}">${esc(dep.id)} · ${esc(dep.pkg)} (${esc(dep.currentVer)} → ${esc(dep.targetVer)})</button>`).join("")}
+                </div>
+              </div>
+            ` : ""}
+          `;
+        } else if (state.tab === "schema") {
+          $("view-title").textContent = "Schema & Theme";
+          const ui = mergedUi();
+          const valCmd = `node -e 'const fs=require("fs"),r=fs.readFileSync("deps-radar.js","utf8"); const d=JSON.parse(r.replace(/^\\s*\\(window\\.__AGENT_SLATES__\\s*\\|\\|=\\s*\\{\\}\\)\\[[^\\]]+\\]\\s*=\\s*/,"").replace(/;\\s*$/,"")); for(const ev of d.envVars||[]){ for(const k of ["value","secret","secretValue","rawValue","token"]){ if(Object.prototype.hasOwnProperty.call(ev,k)) throw new Error("Forbidden secret field "+k); } } console.log("deps-radar.js valid");'`;
+          host.innerHTML = `
+            <div class="panel panel-pad" style="margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+                <div>
+                  <h2 style="margin:0;font-size:15.5px;">Theme &amp; Identity Customizer (<code>project.ui</code>)</h2>
+                  <p style="margin:3px 0 0;font-size:12.5px;color:var(--muted);">Customize colors, tint, default mode, and density per project.</p>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm" id="btn-copy-ui-json">Copy project.ui JSON</button>
+                  <button class="btn btn-accent btn-sm" id="btn-save-ui-js">💾 Save deps-radar.js</button>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;" id="ui-presets">
+                ${UI_PRESETS.map((p, idx) => `<button class="btn btn-sm" data-ui-preset="${idx}">${esc(p.name)}</button>`).join("")}
+              </div>
+              <div class="customizer-grid" style="margin-bottom:12px;">
+                <div><div class="insp-lbl">Title</div><input id="ui-title" class="input" style="width:100%;" value="${esc(ui.title || (d.project && d.project.name) || "")}" /></div>
+                <div><div class="insp-lbl">Browser Tab</div><input id="ui-tab" class="input" style="width:100%;" value="${esc(ui.browserTabTitle || "")}" /></div>
+                <div><div class="insp-lbl">Badge</div><input id="ui-badge" class="input" style="width:100%;" maxlength="3" value="${esc(ui.badgeText || "")}" /></div>
+                <div><div class="insp-lbl">Surface Tint</div><select id="ui-tint" class="select" style="width:100%;">${["neutral","warm","cool","obsidian"].map((v) => `<option value="${v}" ${(ui.surfaceTint || "warm") === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+                <div><div class="insp-lbl">Default Mode</div><select id="ui-mode" class="select" style="width:100%;">${["system","light","dark"].map((v) => `<option value="${v}" ${(ui.defaultMode || "light") === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+                <div><div class="insp-lbl">Density</div><select id="ui-density" class="select" style="width:100%;">${["comfortable","compact"].map((v) => `<option value="${v}" ${(ui.density || "comfortable") === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+                <div><div class="insp-lbl">Accent Color</div><input id="ui-accent" type="color" class="input" style="width:100%;height:34px;padding:2px;" value="${esc(/^#[0-9a-f]{6}$/i.test(ui.accentColor || ui.headerAccent || "") ? (ui.accentColor || ui.headerAccent) : "#d97706")}" /></div>
+                <div><div class="insp-lbl">Sidebar Color</div><div style="display:flex;gap:5px;"><input id="ui-sidebar" type="color" class="input" style="flex:1;height:34px;padding:2px;" value="${esc(/^#[0-9a-f]{6}$/i.test(ui.sidebarColor || ui.headerColor || "") ? (ui.sidebarColor || ui.headerColor) : "#1c160f")}" /><button class="btn btn-sm" id="btn-sb-neutral">Neutral</button></div></div>
+              </div>
+              <pre class="code-box" id="ui-json-preview"></pre>
+            </div>
+
+            <div class="panel panel-pad" style="margin-bottom:14px;">
+              <h2 style="margin:0 0 8px;font-size:15.5px;">Dependency &amp; Rotation Guardrails (${(d.guardrails || []).length})</h2>
+              <div style="display:grid;gap:8px;">
+                ${(d.guardrails || []).map((g) => `
+                  <div style="padding:10px 12px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);">
+                    <div style="display:flex;gap:6px;margin-bottom:4px;"><span class="pill pill-mono">${esc(g.id)}</span><span class="pill pill-accent">${esc(g.area)}</span></div>
+                    <div style="font-weight:650;margin-bottom:2px;">${esc(g.rule)}</div>
+                    <div style="font-size:12px;color:var(--muted);">${esc(g.why)}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="panel panel-pad" style="margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                <div><h2 style="margin:0;font-size:15.5px;">Manifest (Spec v${esc(MANIFEST.specVersion)})</h2><div style="font-size:12px;color:var(--muted);">Activation: <code>${esc(MANIFEST.activation)}</code></div></div>
+                <button class="btn btn-sm" id="btn-schema-install">Copy Install Prompt</button>
+              </div>
+              <pre class="code-box">${esc(JSON.stringify(MANIFEST, null, 2))}</pre>
+            </div>
+
+            <div class="panel panel-pad"><h2 style="margin:0 0 6px;font-size:15.5px;">Validation One-Liner</h2><pre class="code-box">${esc(valCmd)}</pre></div>
+          `;
+          const syncUiPreview = () => { const p = state.data.project = state.data.project || {}; p.ui = p.ui || {}; $("ui-json-preview").textContent = JSON.stringify({ ui: p.ui }, null, 2); };
+          syncUiPreview();
+          const setUiKey = (key, val, overrideMode) => {
+            state.data.project = state.data.project || {}; state.data.project.ui = state.data.project.ui || {};
+            state.data.project.ui[key] = val;
+            if (key === "accentColor") { state.data.project.ui.headerAccent = val; state.data.project.ui.faviconColor = val; }
+            if (key === "sidebarColor") state.data.project.ui.headerColor = val;
+            markDirty(true); applyBranding(overrideMode); syncUiPreview();
+          };
+          $("ui-title").oninput = (e) => setUiKey("title", e.target.value);
+          $("ui-tab").oninput = (e) => setUiKey("browserTabTitle", e.target.value);
+          $("ui-badge").oninput = (e) => setUiKey("badgeText", e.target.value);
+          $("ui-tint").onchange = (e) => setUiKey("surfaceTint", e.target.value);
+          $("ui-mode").onchange = (e) => setUiKey("defaultMode", e.target.value, e.target.value);
+          $("ui-density").onchange = (e) => { state._densityTouched = false; setUiKey("density", e.target.value); };
+          $("ui-accent").oninput = (e) => setUiKey("accentColor", e.target.value);
+          $("ui-sidebar").oninput = (e) => setUiKey("sidebarColor", e.target.value);
+          $("btn-sb-neutral").onclick = () => setUiKey("sidebarColor", "");
+          $("ui-presets").onclick = (e) => {
+            const b = e.target.closest("[data-ui-preset]"); if (!b) return;
+            const p = UI_PRESETS[Number(b.dataset.uiPreset)]; if (!p) return;
+            const cur = (state.data.project = state.data.project || {}).ui = state.data.project.ui || {};
+            Object.assign(cur, { accentColor: p.accentColor, headerAccent: p.accentColor, faviconColor: p.accentColor, sidebarColor: p.sidebarColor, headerColor: p.sidebarColor, surfaceTint: p.surfaceTint, defaultMode: p.defaultMode });
+            markDirty(true); applyBranding(p.defaultMode); renderMain();
+          };
+          $("btn-copy-ui-json").onclick = () => copyText($("ui-json-preview").textContent, "project.ui JSON copied");
+          $("btn-save-ui-js").onclick = saveSlateJs;
+          $("btn-schema-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+        }
+      }
+
+      function buildInstallPrompt() {
+        return `Read \`deps-radar.html\` (\`<script id="llm-install-instructions">\`) and follow \`## INSTALL\` completely for this workspace: inspect lockfiles, CVEs, deprecation dates, and env-var rotation metadata (NEVER store secret values), create \`deps-radar.js\`, patch \`AGENTS.md\`, validate JSON, and return a clickable \`file://\` link.`;
+      }
+
+      function compilePrompt() {
+        const d = state.data;
+        const deps = d.deps || [];
+        const envVars = d.envVars || [];
+        const selIds = state.selected;
+        const chosenDeps = selIds.size ? deps.filter((x) => selIds.has(x.id)) : deps.filter((x) => x.status !== "upgraded");
+        const chosenEnvs = selIds.size ? envVars.filter((x) => selIds.has(x.id)) : envVars.filter((x) => x.status !== "healthy");
+        const lines = [];
+
+        if (state.promptMode === "chat-app") {
+          lines.push(`# ${(d.project && d.project.name) || "Deps & Env Radar"} — ChatGPT / Claude Desktop`, "");
+          lines.push("Review the polyrepo dependency upgrades and env-var rotation metadata below. Never ask for or output raw secret values.");
+          lines.push("1. Recommend safe upgrade sequencing, codemods, and zero-downtime rotation steps.");
+          lines.push("2. End with ONE fenced `json` code block containing updated `deps` and/or `envVars` (preserving `id`s) so I can click **Paste AI Reply**.");
+          if (state.extraNote.trim()) lines.push("", "## Notes", state.extraNote.trim());
+          lines.push("", "## Radar Payload (JSON)", "```json", JSON.stringify({ deps: chosenDeps, envVars: chosenEnvs }, null, 2), "```");
+          return lines.join("\n");
+        }
+
+        if (state.promptMode === "upgrade-safe") {
+          lines.push(`# Plan Safe Polyrepo Upgrades — ${(d.project && d.project.name) || "Workspace"}`, "", `Workspace root: \`${(d.project && d.project.workspaceRoot) || "."}\``, `Radar ledger: \`deps-radar.js\``, "");
+          lines.push("## Instructions");
+          lines.push("1. Sequence upgrades cleanly across affected polyrepo services, respecting any `pinned` holds and `humanNote` constraints.");
+          lines.push("2. Group compatible minor/patch bumps, flag breaking major changes, and update `deps[].status` in `deps-radar.js` after tests pass.");
+        } else if (state.promptMode === "patch-cves") {
+          lines.push(`# Urgent CVE Patch Execution — ${(d.project && d.project.name) || "Workspace"}`, "", `Workspace root: \`${(d.project && d.project.workspaceRoot) || "."}\``, "", "## Instructions");
+          lines.push("Patch every `cve-urgent` / critical / high advisory below across all listed repos, verify lockfiles + security tests, and mark patched entries `upgraded` in `deps-radar.js`.");
+        } else if (state.promptMode === "env-audit") {
+          lines.push(`# Env-Var & Secret Rotation Audit (Metadata Only) — ${(d.project && d.project.name) || "Workspace"}`, "", `Workspace root: \`${(d.project && d.project.workspaceRoot) || "."}\``, "", "## Instructions");
+          lines.push("1. Audit every `overdue` and `due-soon` secret below for dual-key / zero-downtime rotation readiness across repos and CI.");
+          lines.push("2. NEVER read, echo, or commit secret values. Output a rotation runbook and update `envVars[].status` / `rotationDue` metadata in `deps-radar.js`.");
+        } else {
+          lines.push(`# Single-Agent Upgrade PRs — ${(d.project && d.project.name) || "Workspace"}`, "", `Workspace root: \`${(d.project && d.project.workspaceRoot) || "."}\``, "", "## Protocol");
+          lines.push("Execute the queued package upgrades in priority order, run repo test suites, and update `deps-radar.js`.");
+        }
+
+        if (state.extraNote.trim()) lines.push("", "## Constraints from Owner", state.extraNote.trim());
+
+        const depList = state.promptMode === "patch-cves"
+          ? (selIds.size ? chosenDeps : deps.filter((x) => x.status === "cve-urgent" || Boolean(x.cve)))
+          : chosenDeps;
+
+        if (state.promptMode !== "env-audit") {
+          lines.push("", `## Packages (${depList.length})`);
+          depList.forEach((dep) => {
+            lines.push("", `### ${dep.id}: ${dep.pkg} (${dep.currentVer} -> ${dep.targetVer})`);
+            lines.push(`- **Status:** ${dep.status} | **Severity:** ${dep.severity}${dep.cve ? ` | **CVE:** ${dep.cve}` : ""}`);
+            lines.push(`- **Repos:** ${(dep.repos || []).join(", ") || "none"}`);
+            if (dep.deprecationDate) lines.push(`- **Deprecation Date:** ${dep.deprecationDate}`);
+            if (dep.releaseNotes) lines.push(`- **Release Notes:** ${dep.releaseNotes}`);
+            if (dep.humanNote) lines.push(`- **Human Note:** ${dep.humanNote}`);
+          });
+        }
+
+        if (state.promptMode === "env-audit" || state.includeGuardrails) {
+          if (chosenEnvs.length) {
+            lines.push("", `## Env & Secret Rotation Alerts — Metadata Only (${chosenEnvs.length})`);
+            chosenEnvs.forEach((ev) => lines.push(`- **${ev.id} [${ev.scope}] ${ev.name}:** status=${ev.status}, due=${ev.rotationDue}, owner=${ev.owner} — ${ev.note}`));
+          }
+        }
+
+        if (state.includeGuardrails && (d.guardrails || []).length) {
+          lines.push("", "## Guardrails (Do Not Violate)");
+          d.guardrails.forEach((g) => lines.push(`- **${g.id} [${g.area}]:** ${g.rule}`));
+        }
+        return lines.join("\n");
+      }
+
+      function syncPromptOutput() {
+        const text = compilePrompt();
+        $("prompt-output").value = text;
+        $("prompt-stats").textContent = `${state.selected.size ? state.selected.size + " queued" : "Active radar items"} · ${text.length.toLocaleString()} chars`;
+      }
+
+      function renderSelectionUI() {
+        const ids = Array.from(state.selected);
+        $("studio-count").textContent = ids.length ? `${ids.length} queued` : "0";
+        $("selection-bar").classList.toggle("visible", ids.length > 0 && !state.studioOpen);
+        $("sel-summary").textContent = `${ids.length} queued`;
+        $("sel-chips").innerHTML = ids.length
+          ? ids.map((id) => `<span class="q-chip">${esc(id)} <button type="button" data-unqueue="${esc(id)}">×</button></span>`).join("")
+          : `<span style="font-size:12px;color:var(--faint);">All active upgrades &amp; rotation alerts included by default, or check specific rows.</span>`;
+        syncPromptOutput();
+      }
+
+      function openStudio(open) {
+        state.studioOpen = open;
+        $("studio-backdrop").classList.toggle("open", open);
+        $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x.dataset.mode === state.promptMode));
+        renderSelectionUI();
+      }
+
+      function openPasteModal() {
+        $("paste-input").value = ""; state.parsedPaste = null;
+        $("paste-preview").textContent = "Waiting for JSON…"; $("paste-preview").className = "pill";
+        $("btn-apply-paste").disabled = true; $("paste-modal").classList.add("open");
+        setTimeout(() => $("paste-input").focus(), 20);
+      }
+
+      function renderCmdResults(q) {
+        const d = state.data; const term = String(q || "").trim().toLowerCase();
+        const entries = [
+          { label: "Action: Plan Safe Upgrades", kind: "action", act: "upgrade-safe" },
+          { label: "Action: Patch Urgent CVEs", kind: "action", act: "patch-cves" },
+          { label: "Action: Env Rotation Audit", kind: "action", act: "env-audit" },
+          { label: "Action: Paste AI Reply (ChatGPT / Claude)", kind: "action", act: "paste" },
+          { label: "Action: Save deps-radar.js", kind: "action", act: "save" },
+          { label: "Action: Toggle Theme", kind: "action", act: "theme" },
+          { label: "Action: Start Help Tour (?)", kind: "action", act: "tour" }
+        ];
+        (d.deps || []).forEach((dep) => entries.push({ label: `${dep.id} — ${dep.pkg} (${dep.currentVer} → ${dep.targetVer})${dep.cve ? " · " + dep.cve : ""}`, kind: "dep", id: dep.id }));
+        (d.envVars || []).forEach((ev) => entries.push({ label: `${ev.id} — ${ev.name} [${ev.scope}] (${ev.status})`, kind: "env", id: ev.id }));
+        const list = term ? entries.filter((x) => x.label.toLowerCase().includes(term)) : entries.slice(0, 11);
+        $("cmd-results").innerHTML = list.slice(0, 12).map((x) => `
+          <div class="cmd-item" data-cmd-kind="${esc(x.kind)}" data-cmd-id="${esc(x.id || "")}" data-cmd-act="${esc(x.act || "")}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.label)}</span>
+            <span class="pill">${esc(x.kind)}</span>
+          </div>
+        `).join("") || `<div style="padding:14px;color:var(--faint);">No matches</div>`;
+      }
+      function openCmd() { renderCmdResults(""); $("cmd-modal").classList.add("open"); $("cmd-input").value = ""; setTimeout(() => $("cmd-input").focus(), 20); }
+
+      function renderAll() {
+        $("demo-banner").classList.toggle("visible", state.isDemo);
+        applyBranding();
+        renderCounts();
+        renderMain();
+        renderSelectionUI();
+      }
+
+      document.addEventListener("click", (e) => {
+        const nav = e.target.closest(".nav-btn[data-tab]"); if (nav) { setTab(nav.dataset.tab); return; }
+        if (e.target.matches(".item-chk")) {
+          e.stopPropagation();
+          const id = e.target.dataset.id;
+          if (e.target.checked) state.selected.add(id); else state.selected.delete(id);
+          renderSelectionUI();
+          if (state.tab === "deps") renderDepInspector();
+          return;
+        }
+        const focusRow = e.target.closest("[data-focus-dep]");
+        if (focusRow && !e.target.closest("input, button, select")) {
+          state.focusedDepId = focusRow.getAttribute("data-focus-dep");
+          document.querySelectorAll(".dep-row").forEach((r) => r.classList.toggle("focused", r === focusRow));
+          renderDepInspector();
+          return;
+        }
+        const jumpDep = e.target.closest("[data-jump-dep]");
+        if (jumpDep) { state.focusedDepId = jumpDep.getAttribute("data-jump-dep"); state.depStatusFilter = "all"; state.depSeverityFilter = "all"; setTab("deps"); return; }
+        const jumpEnv = e.target.closest("[data-jump-env]");
+        if (jumpEnv) { state.envStatusFilter = "all"; state.envScopeFilter = "all"; setTab("envvars"); return; }
+        const tq = e.target.closest("[data-toggle-queue]");
+        if (tq) {
+          const id = tq.getAttribute("data-toggle-queue");
+          if (state.selected.has(id)) state.selected.delete(id); else state.selected.add(id);
+          renderSelectionUI();
+          renderDepRowsOnly();
+          renderDepInspector();
+          return;
+        }
+        const unq = e.target.closest("[data-unqueue]");
+        if (unq) {
+          state.selected.delete(unq.getAttribute("data-unqueue"));
+          renderSelectionUI();
+          if (state.tab === "deps") { renderDepRowsOnly(); renderDepInspector(); }
+          if (state.tab === "envvars") renderEnvVarsTable();
+          return;
+        }
+        const cmd = e.target.closest(".cmd-item");
+        if (cmd) {
+          $("cmd-modal").classList.remove("open");
+          const kind = cmd.dataset.cmdKind;
+          if (kind === "action") {
+            const act = cmd.dataset.cmdAct;
+            if (act === "upgrade-safe" || act === "patch-cves" || act === "env-audit") { state.promptMode = act; openStudio(true); }
+            else if (act === "paste") openPasteModal();
+            else if (act === "save") saveSlateJs();
+            else if (act === "theme") $("btn-theme").click();
+            else if (act === "tour") startTour();
+          } else if (kind === "dep") { state.focusedDepId = cmd.dataset.cmdId; state.depStatusFilter = "all"; state.depSeverityFilter = "all"; setTab("deps"); }
+          else if (kind === "env") { state.envStatusFilter = "all"; state.envScopeFilter = "all"; setTab("envvars"); }
+        }
+      });
+
+      document.addEventListener("change", (e) => {
+        if (e.target.matches("[data-dep-status]")) {
+          const dep = (state.data.deps || []).find((x) => x.id === e.target.getAttribute("data-dep-status"));
+          if (dep) { dep.status = e.target.value; markDirty(true); renderCounts(); renderDepRowsOnly(); renderDepInspector(); syncPromptOutput(); }
+        } else if (e.target.matches("[data-env-status]")) {
+          const ev = (state.data.envVars || []).find((x) => x.id === e.target.getAttribute("data-env-status"));
+          if (ev) { ev.status = e.target.value; markDirty(true); renderCounts(); renderEnvVarsTable(); syncPromptOutput(); }
+        }
+      });
+
+      $("btn-theme").onclick = () => { const dark = document.documentElement.classList.toggle("dark"); try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, dark ? "dark" : "light"); } catch {} applyBranding(dark ? "dark" : "light"); };
+      $("btn-reload").onclick = () => { const s = document.createElement("script"); s.src = `./deps-radar.js?t=${Date.now()}`; s.onload = () => { loadInitialData(); renderAll(); toast("Reloaded"); }; s.onerror = () => toast("No ./deps-radar.js found (Demo)"); document.body.appendChild(s); };
+      $("btn-save-js").onclick = saveSlateJs;
+      $("btn-open-file").onclick = openSlateFile;
+      $("btn-reset-draft").onclick = () => { clearBrowserDraft(); loadInitialData(); renderAll(); toast("Draft cleared"); };
+      $("btn-copy-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      $("btn-export").onclick = () => { const blob = new Blob([JSON.stringify(state.data, null, 2) + "\n"], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "deps-radar.json"; a.click(); URL.revokeObjectURL(a.href); };
+      $("file-import").onchange = (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => loadFileText(r.result, f.name, null); r.readAsText(f); e.target.value = ""; };
+
+      $("btn-upgrade-deps").onclick = () => { state.promptMode = "upgrade-safe"; openStudio(true); };
+      $("btn-toggle-studio").onclick = () => openStudio(!state.studioOpen);
+      $("btn-open-studio-bar").onclick = () => openStudio(true);
+      $("btn-close-studio").onclick = () => openStudio(false);
+      $("studio-backdrop").onclick = (e) => { if (e.target === $("studio-backdrop")) openStudio(false); };
+      $("btn-clear-sel").onclick = $("btn-drawer-clear").onclick = () => {
+        state.selected.clear();
+        renderSelectionUI();
+        if (state.tab === "deps") { renderDepRowsOnly(); renderDepInspector(); }
+        if (state.tab === "envvars") renderEnvVarsTable();
+      };
+      $("prompt-modes").onclick = (e) => { const b = e.target.closest("[data-mode]"); if (!b) return; state.promptMode = b.dataset.mode; $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x === b)); syncPromptOutput(); };
+      $("chk-include-guardrails").onchange = (e) => { state.includeGuardrails = e.target.checked; syncPromptOutput(); };
+      $("prompt-extra").oninput = (e) => { state.extraNote = e.target.value; syncPromptOutput(); };
+      $("btn-select-prompt").onclick = () => $("prompt-output").select();
+      $("btn-copy-prompt").onclick = () => copyText($("prompt-output").value, "Prompt copied");
+
+      $("btn-paste-reply").onclick = $("btn-studio-paste").onclick = openPasteModal;
+      $("btn-close-paste").onclick = $("btn-cancel-paste").onclick = () => $("paste-modal").classList.remove("open");
+      $("paste-modal").onclick = (e) => { if (e.target === $("paste-modal")) $("paste-modal").classList.remove("open"); };
+      $("paste-input").oninput = (e) => {
+        const obj = extractJsonFromReply(e.target.value);
+        if (!obj) { state.parsedPaste = null; $("paste-preview").textContent = "No valid JSON object found yet…"; $("paste-preview").className = "pill pill-amber"; $("btn-apply-paste").disabled = true; return; }
+        const merged = mergeIncomingPatch(state.data, obj);
+        state.parsedPaste = merged; $("paste-preview").textContent = `Valid JSON detected · ${merged.summary}`; $("paste-preview").className = "pill pill-green"; $("btn-apply-paste").disabled = false;
+      };
+      $("btn-apply-paste").onclick = () => { if (!state.parsedPaste) return; state.data = state.parsedPaste.nextData; markDirty(true); $("paste-modal").classList.remove("open"); renderAll(); toast(`Applied (${state.parsedPaste.summary})`); };
+
+      $("btn-open-cmd").onclick = openCmd;
+      $("cmd-modal").onclick = (e) => { if (e.target === $("cmd-modal")) $("cmd-modal").classList.remove("open"); };
+      $("cmd-input").oninput = (e) => renderCmdResults(e.target.value);
+
+      const TOUR_STEPS = [
+        {
+          title: "Welcome to Deps & Env Radar",
+          body: "Track polyrepo package version drift, active CVEs, deprecation countdowns, and secret rotation deadlines in one offline-safe slate.",
+          tip: "Metadata only — never store secret values. Press ? anytime to replay.",
+          target: null,
+          studio: false
+        },
+        {
+          title: "CVE, Version Drift & Rotation KPIs",
+          body: "See active CVE alerts, polyrepo service drift, overdue secret rotations, and upcoming deprecation deadlines at a glance.",
+          tip: "Jump directly from any urgent alert card to triage it.",
+          tab: "overview",
+          target: ".metric-strip",
+          studio: false
+        },
+        {
+          title: "Inspect Packages & CVE Triage",
+          body: "Select any package row to inspect affected repos, current → target version drift, CVE severity, deprecation date, and inline status.",
+          tip: "Notes and status changes auto-save to browser drafts.",
+          tab: "deps",
+          target: "#dep-inspector-host",
+          studio: false
+        },
+        {
+          title: "Env-Var & Secret Rotation Matrix",
+          body: "Audit prod, staging, and CI secret metadata with overdue rotations highlighted in red and inline status selectors.",
+          tip: "Queue specific env items alongside packages for AI rotation runbooks.",
+          tab: "envvars",
+          target: "#main-host",
+          studio: false
+        },
+        {
+          title: "Compile Safe Upgrade Prompt",
+          body: "Click Plan Safe Upgrades to open Prompt Studio in upgrade-safe, patch-cves, env-audit, single-agent, or Chat App mode.",
+          tip: "Use Paste AI Reply to merge fenced JSON updates back into deps-radar.js.",
+          target: "#btn-upgrade-deps",
+          studio: false
+        },
+        {
+          title: "Customize Theme & Guardrails",
+          body: "Switch presets, tune accent/sidebar colors, review dependency & rotation guardrails, and copy the validation one-liner.",
+          tip: "Press Done or Esc to finish this tour.",
+          tab: "schema",
+          target: "#ui-presets",
+          studio: false
+        }
+      ];
+
+      function initTourBadge() {
+        let seen = false;
+        try { seen = localStorage.getItem(TOUR_KEY) === "1"; } catch {}
+        const dot = $("tour-dot");
+        if (dot) dot.classList.toggle("seen", seen);
+      }
+
+      function positionTourCard(rect, hasSpot) {
+        const card = $("tour-card");
+        const cw = card.offsetWidth || 340;
+        const ch = card.offsetHeight || 190;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let top, left;
+        if (hasSpot) {
+          const pad = 12;
+          const below = vh - (rect.bottom + pad);
+          const above = rect.top - pad;
+          top = below >= ch || below >= above ? rect.bottom + pad : rect.top - ch - pad;
+          left = rect.left;
+        } else {
+          top = Math.round((vh - ch) / 2);
+          left = Math.round((vw - cw) / 2);
+        }
+        top = Math.max(12, Math.min(vh - ch - 12, top));
+        left = Math.max(12, Math.min(vw - cw - 12, left));
+        card.style.top = `${top}px`;
+        card.style.left = `${left}px`;
+      }
+
+      function renderTourStep() {
+        if (!state.tourOpen) return;
+        const step = TOUR_STEPS[state.tourIdx] || TOUR_STEPS[0];
+        if (step.tab && state.tab !== step.tab) setTab(step.tab);
+        if (typeof step.studio === "boolean" && state.studioOpen !== step.studio) openStudio(step.studio);
+
+        const targetEl = step.target ? document.querySelector(step.target) : null;
+        if (targetEl && typeof targetEl.scrollIntoView === "function") targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+        const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+        const hasSpot = !!(rect && rect.width > 0 && rect.height > 0);
+
+        const backdrop = $("tour-backdrop");
+        const spot = $("tour-spotlight");
+        const card = $("tour-card");
+        backdrop.classList.add("open");
+        backdrop.classList.toggle("has-spot", hasSpot);
+
+        if (hasSpot) {
+          const pad = 4;
+          spot.style.top = `${Math.max(2, rect.top - pad)}px`;
+          spot.style.left = `${Math.max(2, rect.left - pad)}px`;
+          spot.style.width = `${rect.width + pad * 2}px`;
+          spot.style.height = `${rect.height + pad * 2}px`;
+          spot.classList.add("open");
+        } else {
+          spot.classList.remove("open");
+        }
+
+        $("tour-step-lbl").textContent = `Step ${state.tourIdx + 1} of ${TOUR_STEPS.length}`;
+        $("tour-title").textContent = step.title;
+        $("tour-body").textContent = step.body;
+        $("tour-tip").textContent = step.tip || "";
+        $("tour-tip").style.display = step.tip ? "block" : "none";
+        $("tour-dots").innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-pip ${i === state.tourIdx ? "active" : ""}"></span>`).join("");
+        $("tour-prev").disabled = state.tourIdx === 0;
+        $("tour-next").textContent = state.tourIdx === TOUR_STEPS.length - 1 ? "Done" : "Next";
+
+        card.classList.add("open");
+        positionTourCard(rect, hasSpot);
+      }
+
+      function startTour() {
+        $("cmd-modal").classList.remove("open");
+        $("paste-modal").classList.remove("open");
+        state.tourOpen = true;
+        state.tourIdx = 0;
+        renderTourStep();
+      }
+
+      function endTour(markSeen) {
+        state.tourOpen = false;
+        $("tour-backdrop").classList.remove("open", "has-spot");
+        $("tour-spotlight").classList.remove("open");
+        $("tour-card").classList.remove("open");
+        if (markSeen) {
+          try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+          initTourBadge();
+        }
+      }
+
+      $("btn-start-tour").onclick = startTour;
+      $("btn-banner-tour").onclick = startTour;
+      $("tour-close").onclick = () => endTour(true);
+      $("tour-skip").onclick = () => endTour(true);
+      $("tour-backdrop").onclick = () => endTour(true);
+      $("tour-prev").onclick = () => { if (state.tourIdx > 0) { state.tourIdx -= 1; renderTourStep(); } };
+      $("tour-next").onclick = () => {
+        if (state.tourIdx < TOUR_STEPS.length - 1) { state.tourIdx += 1; renderTourStep(); }
+        else { endTour(true); toast("Tour complete — press ? anytime to replay"); }
+      };
+      window.addEventListener("resize", () => { if (state.tourOpen) renderTourStep(); });
+
+      document.addEventListener("keydown", (e) => {
+        const inField = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); endTour(false); openCmd(); return; }
+        if (state.tourOpen) {
+          if (e.key === "Escape") { e.preventDefault(); endTour(true); return; }
+          if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("tour-next").click(); return; }
+          if (e.key === "ArrowLeft") { e.preventDefault(); $("tour-prev").click(); return; }
+        }
+        if (e.key === "/" && !inField) { e.preventDefault(); openCmd(); }
+        else if (e.key === "?" && !inField) { e.preventDefault(); startTour(); }
+        else if (e.key === "Escape") { $("cmd-modal").classList.remove("open"); $("paste-modal").classList.remove("open"); openStudio(false); }
+      });
+
+      loadInitialData();
+      initTourBadge();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

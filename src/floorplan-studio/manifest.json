@@ -1,0 +1,40 @@
+{
+  "specVersion": "1.0",
+  "id": "floorplan-studio",
+  "name": "Room & Floorplan Sketchpad",
+  "version": "2.1.0",
+  "schemaVersion": "1.0",
+  "description": "Interactive 2D architectural canvas with Rough.js hand-drawn Sketch Mode & Blueprint Mode, furniture clearance checks, sunbeam simulation, alternate floorplans, and ChatGPT/Claude optimization.",
+  "dataFile": "./floorplan-studio.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:floorplan-studio",
+  "vendor": [
+    {
+      "name": "roughjs",
+      "version": "4.6.6",
+      "license": "MIT",
+      "global": "rough",
+      "file": "rough.js"
+    }
+  ],
+  "promptActions": [
+    "chat-app",
+    "optimize-flow",
+    "alt-layout",
+    "shopping-list",
+    "single"
+  ],
+  "tags": [
+    "canvas",
+    "interactive",
+    "floorplan",
+    "roughjs",
+    "design",
+    "consumer",
+    "non-dev",
+    "chatgpt",
+    "claude-desktop"
+  ],
+  "author": "agent-slates",
+  "license": "MIT"
+}

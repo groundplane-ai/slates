@@ -1,0 +1,256 @@
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" id="hdr-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 20V5a1 1 0 0 1 1-1h15v4H8v12H4z" />
+            <path d="M12 12h8v8h-8z" />
+            <path d="M4 9h3M4 14h3M12 4v3M17 4v3" />
+          </svg>
+        </div>
+        <div class="brand-title-row">
+          <span class="brand-title" id="hdr-title">Floorplan Sketchpad</span>
+          <span class="mode-badge" id="hdr-mode-pill"><span class="dot dot-amber"></span> Sample Preview</span>
+        </div>
+      </div>
+
+      <nav class="nav-pills" aria-label="Main views">
+        <button type="button" class="nav-tab active" data-tab="board">
+          <span>Drafting Board</span>
+          <span class="tab-badge" id="cnt-layouts">2</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="items">
+          <span>Furniture &amp; Fit</span>
+          <span class="tab-badge" id="cnt-items">0</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <span class="draft-pill" id="draft-pill" title="Automatically saved in this browser">● Saved locally</span>
+        <button type="button" class="btn btn-primary" id="btn-ask-ai">✦ Ask AI</button>
+        <button type="button" class="btn tour-btn" id="btn-start-tour" title="Interactive 30-second tour (Shortcut: ?)">? Tour <span class="tour-dot" id="tour-dot"></span></button>
+        <button type="button" class="btn btn-icon" id="btn-open-settings" title="Preferences, Room Size &amp; Save" aria-label="Open preferences">⚙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <div class="demo-banner" id="demo-banner">
+      <div>
+        <strong>Sample Studio Floorplan:</strong> Drag furniture directly on the drafting board, pull a corner handle to resize, press <strong>R</strong> to rotate 90°, or clone a layout to test another arrangement.
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm btn-soft" id="btn-banner-tour">Take 30s Tour</button>
+        <button type="button" class="btn btn-sm" id="btn-banner-install">Copy Coding Agent Install Prompt</button>
+      </div>
+    </div>
+
+    <div id="main-host"></div>
+  </main>
+
+  <!-- Ask AI Modal -->
+  <div class="backdrop" id="ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <h2 id="ai-modal-title" style="margin:0;font-size:18px;letter-spacing:-0.02em;">✦ Ask AI Interior Architect</h2>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Choose a spatial goal, copy the prompt into ChatGPT or Claude, then paste the JSON reply back onto your blueprint.</div>
+        </div>
+        <button type="button" class="btn btn-icon btn-ghost" id="btn-close-ai" aria-label="Close Ask AI">✕</button>
+      </div>
+
+      <div class="goal-choice-grid" id="prompt-modes">
+        <button type="button" class="ai-goal-card active" data-mode="optimize-flow">
+          <div class="ai-goal-title">✨ Optimize traffic flow &amp; clear overlaps</div>
+          <div class="ai-goal-desc">Fix pinch points, preserve locked pieces, and respect 30&quot; walkways</div>
+        </button>
+        <button type="button" class="ai-goal-card" data-mode="alt-layout">
+          <div class="ai-goal-title">📐 Generate alternate Hosting vs WFH layout</div>
+          <div class="ai-goal-desc">Create a fresh second arrangement with the same room &amp; furniture</div>
+        </button>
+        <button type="button" class="ai-goal-card" data-mode="shopping-list">
+          <div class="ai-goal-title">🛋️ Verify dimensions &amp; build shopping list</div>
+          <div class="ai-goal-desc">Check rug/sofa ratios, glare, and output exact sizes to shop for</div>
+        </button>
+        <button type="button" class="ai-goal-card" data-mode="chat-app">
+          <div class="ai-goal-title">💬 Open-ended spatial critique</div>
+          <div class="ai-goal-desc">Review lighting, sightlines, and furniture balance across layouts</div>
+        </button>
+      </div>
+
+      <div>
+        <div class="field-lbl">Optional note for AI (e.g. "fit a 60-inch round dining table" or "keep desk near outlet")</div>
+        <input id="prompt-extra" class="input" style="width:100%;" placeholder="Add any room constraint or request…" />
+      </div>
+
+      <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;">
+        <input type="checkbox" class="chk" id="chk-include-rules" checked />
+        Include my spatial design rules &amp; clearance minimums
+      </label>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span class="field-lbl" style="margin:0;">Ready-to-paste prompt</span>
+          <span id="prompt-stats" style="font-size:11.5px;color:var(--faint);"></span>
+        </div>
+        <textarea id="prompt-output" class="textarea" readonly style="width:100%;min-height:150px;font-family:var(--font-mono);font-size:11.5px;"></textarea>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-soft" id="btn-paste-reply">📋 Paste AI Reply</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" id="btn-select-prompt">Select All</button>
+          <button type="button" class="btn btn-primary" id="btn-copy-prompt">Copy Prompt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paste AI Reply Modal -->
+  <div class="backdrop" id="paste-modal" role="dialog" aria-modal="true" aria-labelledby="paste-modal-title">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <h2 id="paste-modal-title" style="margin:0;font-size:18px;">📋 Paste AI Reply</h2>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Paste ChatGPT or Claude's reply—we'll extract the JSON and update layouts, furniture coordinates, and notes by ID.</div>
+        </div>
+        <button type="button" class="btn btn-icon btn-ghost" id="btn-close-paste" aria-label="Close paste modal">✕</button>
+      </div>
+
+      <textarea id="paste-input" class="textarea" style="width:100%;min-height:190px;font-family:var(--font-mono);font-size:12px;" placeholder="Paste the full AI reply or ```json ... ``` block here…"></textarea>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span id="paste-preview" class="chip">Waiting for reply…</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" id="btn-cancel-paste">Cancel</button>
+          <button type="button" class="btn btn-primary" id="btn-apply-paste" disabled>Apply Updates</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preferences, Room Size & Save Drawer -->
+  <div class="backdrop backdrop-drawer" id="settings-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="settings-drawer" id="settings-drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <h2 id="settings-title" style="margin:0;font-size:18px;letter-spacing:-0.02em;">Preferences &amp; Room Setup</h2>
+          <div style="font-size:12.5px;color:var(--muted);">Room dimensions, spatial rules, themes &amp; file save</div>
+        </div>
+        <button type="button" class="btn btn-icon btn-ghost" id="btn-close-settings" aria-label="Close preferences">✕</button>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-title">Save &amp; Backup</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn btn-primary" id="btn-save-js" style="grid-column:1 / -1;">💾 Save floorplan-studio.js</button>
+          <button type="button" class="btn" id="btn-open-file">📂 Open / Load .js</button>
+          <button type="button" class="btn" id="btn-export">⬇ Export JSON</button>
+          <button type="button" class="btn" id="btn-theme">🌓 Toggle Light / Dark</button>
+          <button type="button" class="btn" id="btn-reset-draft">↺ Reset Draft</button>
+        </div>
+        <button type="button" class="btn btn-soft" id="btn-copy-install">🤖 Copy Coding Agent Install Prompt</button>
+        <button type="button" class="btn btn-soft" id="btn-copy-remix">✨ Remix with AI (Direct-Edit Prompt)</button>
+        <input type="file" id="file-import" accept=".js,.json" style="display:none;" />
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-title">Room Dimensions (ft)</div>
+        <div class="customizer-grid">
+          <div>
+            <div class="field-lbl">Room Width (ft)</div>
+            <input id="set-room-width" type="number" min="6" max="60" step="0.5" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div class="field-lbl">Room Depth (ft)</div>
+            <input id="set-room-depth" type="number" min="6" max="60" step="0.5" class="input" style="width:100%;" />
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-title">Spatial Design Rules</div>
+        <div id="set-rules-list" style="display:grid;gap:6px;"></div>
+        <div style="display:flex;gap:6px;">
+          <input id="set-new-rule" class="input" style="flex:1;" placeholder="Add spatial rule (e.g. 30 in clearance)…" />
+          <button type="button" class="btn btn-sm btn-primary" id="btn-set-add-rule">+ Rule</button>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-title">Look &amp; Theme Presets</div>
+        <div class="preset-grid" id="ui-presets"></div>
+        <div class="customizer-grid">
+          <div>
+            <div class="field-lbl">App Title</div>
+            <input id="ui-title" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div class="field-lbl">Surface Tint</div>
+            <select id="ui-tint" class="select" style="width:100%;">
+              <option value="warm">Drafting Vellum</option>
+              <option value="neutral">Studio Neutral</option>
+              <option value="cool">Blueprint Cool</option>
+              <option value="obsidian">Obsidian</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Accent Color</div>
+            <input id="ui-accent" type="color" class="input" style="width:100%;height:36px;padding:3px;" />
+          </div>
+          <div>
+            <div class="field-lbl">Color Mode</div>
+            <select id="ui-mode" class="select" style="width:100%;">
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="system">Match System</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Toolbar Density</div>
+            <select id="ui-density" class="select" style="width:100%;">
+              <option value="comfortable">Comfortable</option>
+              <option value="compact">Compact</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Project Name</div>
+            <input id="set-project-name" class="input" style="width:100%;" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Jump Modal (Cmd+K / /) -->
+  <div class="backdrop" id="cmd-modal" role="dialog" aria-modal="true" aria-label="Quick Jump">
+    <div class="cmd-modal">
+      <div style="padding:12px 16px;border-bottom:1px solid var(--border);">
+        <input id="cmd-input" class="input" style="width:100%;border:0;background:transparent;font-size:14px;padding:4px 0;" placeholder="Jump to a piece, switch layout, Export PNG, Ask AI, or Tour…" />
+      </div>
+      <div id="cmd-results" style="max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Native 6-Step Guided Tour -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <button type="button" class="btn btn-sm btn-ghost" id="tour-close" aria-label="Close tour" style="padding:2px 8px;">✕</button>
+    </div>
+    <h3 class="tour-title" id="tour-title"></h3>
+    <p class="tour-body" id="tour-body"></p>
+    <div class="tour-tip" id="tour-tip"></div>
+    <div class="tour-footer">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-sm" id="tour-skip">Skip</button>
+        <button type="button" class="btn btn-sm" id="tour-prev">Back</button>
+        <button type="button" class="btn btn-primary btn-sm" id="tour-next">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>

@@ -1,0 +1,2149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Guided Change Walkthrough · Agent Slates v1</title>
+
+  <script type="application/json" id="agent-slate-manifest">
+{
+  "specVersion": "1.0",
+  "id": "review-deck",
+  "name": "Guided Change Walkthrough",
+  "version": "1.0.0",
+  "schemaVersion": "1.0",
+  "description": "Risk-ordered PR and branch walkthrough grouping diffs by intent, touched invariants, test proofs, and inline reviewer verdicts.",
+  "dataFile": "./review-deck.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:review-deck",
+  "promptActions": ["address-feedback", "add-tests", "verify-claims", "single", "chat-app"],
+  "tags": ["code-review", "pr-walkthrough", "diffs", "verification", "testing"],
+  "author": "agent-slates",
+  "license": "MIT"
+}
+  </script>
+
+  <script type="text/markdown" id="llm-install-instructions">
+================================================================================
+  AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
+  SPEC VERSION: 1.0 | SLATE: review-deck (v1.0.0)
+================================================================================
+
+This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
+single-file HTML app with a colocated strict-JSON data file (`review-deck.js`).
+
+--------------------------------------------------------------------------------
+## INSTALL
+--------------------------------------------------------------------------------
+If the user dropped `review-deck.html` into a repository or `.slates/` and
+asked you to install it:
+1. Inspect the active PR, feature branch diff (`git diff <base>..HEAD`), commit
+   history, touched invariants, and actual test command results. Never leave
+   placeholder text or fabricate test runs.
+2. Group changes into 3–8 **intent & risk-ordered chapters** (highest risk
+   first, never alphabetical by file) in `review-deck.js` beside
+   `review-deck.html` using strict, 2-space pretty-printed JSON inside the
+   envelope shown in `## SCHEMA`.
+3. Patch `AGENTS.md` (create if missing) with the fenced block in
+   `## AGENTS.MD BLOCK` (`activation: "on-demand"`, 1–4 lines).
+4. Run `## VALIDATE` and return a clickable `file://` link to `review-deck.html`.
+
+--------------------------------------------------------------------------------
+## UPGRADE
+--------------------------------------------------------------------------------
+If the user replaced `review-deck.html` with a newer version and asked to
+"check review-deck for updates":
+1. Preserve ALL existing `chapters`, `questions`, `guardrails`, reviewer
+   verdicts (`status`), and `humanNote` entries. Never reset reviewer verdicts.
+2. Add any missing `project.ui` or schema fields with sensible defaults.
+3. Diff the `AGENTS.md` fenced block against `## AGENTS.MD BLOCK`, run
+   `## VALIDATE`, and summarize what changed.
+
+--------------------------------------------------------------------------------
+## CHAT APP MODE
+--------------------------------------------------------------------------------
+If the user uploaded `review-deck.html` or `review-deck.json` into ChatGPT or
+Claude Desktop (no terminal access):
+1. Reply with a concise plain-English summary of proposed fixes, tests, or
+   verification findings tied to chapter IDs (`CH-01`, etc.).
+2. End with ONE fenced ````json```` code block containing `{ "chapters": [...], "questions": [...] }`
+   (or the full JSON payload preserving `id`s) so the user can click
+   **Paste AI Reply** inside `review-deck.html`.
+
+--------------------------------------------------------------------------------
+## SCHEMA
+--------------------------------------------------------------------------------
+```js
+(window.__AGENT_SLATES__ ||= {})["review-deck"] = {
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "MyProject",
+    "subtitle": "PR #123 · Feature Walkthrough",
+    "ownerName": "Owner",
+    "workspaceRoot": "/absolute/path/to/repo",
+    "prTitle": "feat: concise PR title",
+    "branch": "feat/my-branch",
+    "baseBranch": "main",
+    "author": "agent + owner",
+    "commitRange": "abc1234..def5678",
+    "updatedAt": "2026-12-01T00:00:00Z",
+    "updatedBy": "claude",
+    "ui": {
+      "title": "Review Deck",
+      "badgeText": "RD",
+      "browserTabTitle": "MyProject · Review Deck",
+      "accentColor": "#059669",
+      "sidebarColor": "#111a16",
+      "surfaceTint": "cool",
+      "defaultMode": "light",
+      "density": "comfortable",
+      "faviconColor": "#059669"
+    }
+  },
+  "chapters": [
+    {
+      "id": "CH-01",
+      "order": 1,
+      "title": "Highest-risk intent group",
+      "risk": "high",
+      "status": "unreviewed",
+      "intent": "Why this logical slice exists and what behavior changed.",
+      "files": ["src/core/auth.ts"],
+      "diffSnippet": "@@ -12,4 +12,6 @@\n-  oldLine();\n+  newLine();",
+      "invariantsTouched": ["INV-01: Constant-time token verification"],
+      "testProof": [
+        {
+          "command": "npm test -- auth.test.ts",
+          "result": "pass",
+          "note": "14 assertions verified"
+        }
+      ],
+      "humanNote": ""
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q-01",
+      "chapterId": "CH-01",
+      "text": "Specific reviewer question or change request?",
+      "status": "open",
+      "answer": ""
+    }
+  ],
+  "guardrails": [
+    {
+      "id": "GR-01",
+      "rule": "Non-negotiable invariant or safety rule",
+      "note": "Why reviewers and agents must preserve it."
+    }
+  ]
+};
+```
+
+Allowed enums:
+- `chapters[].risk`: `"high"` | `"medium"` | `"low"`
+- `chapters[].status`: `"unreviewed"` | `"approved"` | `"changes-requested"` | `"question"`
+- `chapters[].testProof[].result`: `"pass"` | `"fail"` | `"missing"`
+- `questions[].status`: `"open"` | `"answered"` | `"resolved"`
+- `project.ui.surfaceTint`: `"neutral"` | `"warm"` | `"cool"` | `"obsidian"`
+- `project.ui.defaultMode`: `"system"` | `"light"` | `"dark"`
+- `project.ui.density`: `"comfortable"` | `"compact"`
+
+--------------------------------------------------------------------------------
+## AGENTS.MD BLOCK
+--------------------------------------------------------------------------------
+<!-- agent-slate:review-deck:start -->
+- **Guided Change Walkthrough** (`review-deck.html` / `review-deck.js`): On-demand risk-ordered PR/branch review deck. Refresh `review-deck.js` before asking a human to review multi-file changes or after addressing review verdicts; validate JSON before handoff. Full schema lives in `review-deck.html` (`#llm-install-instructions`).
+<!-- agent-slate:review-deck:end -->
+
+--------------------------------------------------------------------------------
+## VALIDATE
+--------------------------------------------------------------------------------
+Run from the directory containing `review-deck.js`:
+
+```bash
+node -e 'const fs=require("fs"),r=fs.readFileSync("review-deck.js","utf8"); const d=JSON.parse(r.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/;\s*$/,"")); const chIds=new Set(); for(const ch of d.chapters||[]){ if(chIds.has(ch.id)) throw new Error("Duplicate chapter: "+ch.id); chIds.add(ch.id); } for(const q of d.questions||[]){ if(q.chapterId && !chIds.has(q.chapterId)) throw new Error(q.id+" unknown chapterId: "+q.chapterId); } console.log("review-deck.js valid ("+chIds.size+" chapters)");'
+```
+
+--------------------------------------------------------------------------------
+## UNINSTALL
+--------------------------------------------------------------------------------
+1. Remove the `<!-- agent-slate:review-deck:start --> ... <!-- agent-slate:review-deck:end -->` block from `AGENTS.md`.
+2. Confirm with the user before deleting or archiving `review-deck.js` and `review-deck.html`.
+================================================================================
+  </script>
+
+  <style>
+    :root {
+      --bg: #f8f9fb; --surface: #ffffff; --surface-2: #f3f4f7; --hover: #eff1f5;
+      --border: #e5e7eb; --border-strong: #d1d5db; --text: #111827; --muted: #4b5563; --faint: #6b7280;
+      --accent: #059669; --accent-soft: rgba(5,150,105,0.1); --accent-border: rgba(5,150,105,0.28);
+      --sb-bg: var(--surface); --sb-text: var(--text); --sb-muted: var(--muted); --sb-faint: var(--faint);
+      --sb-border: var(--border); --sb-hover: var(--hover); --sb-active-bg: var(--accent-soft); --sb-active-text: var(--accent);
+      --green: #16a34a; --green-soft: rgba(22,163,74,0.11);
+      --amber: #d97706; --amber-soft: rgba(217,119,6,0.12);
+      --red: #dc2626; --red-soft: rgba(220,38,38,0.1);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.04); --shadow-lg: 0 18px 44px rgba(0,0,0,0.16);
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    html.dark {
+      --bg: #0c0d10; --surface: #13151a; --surface-2: #191c23; --hover: #1e222b;
+      --border: #23262f; --border-strong: #323644; --text: #f3f4f6; --muted: #9ca3af; --faint: #6b7280;
+      --accent: #34d399; --accent-soft: rgba(52,211,153,0.14); --accent-border: rgba(52,211,153,0.34);
+      --green: #4ade80; --green-soft: rgba(74,222,128,0.14);
+      --amber: #fbbf24; --amber-soft: rgba(251,191,36,0.14);
+      --red: #f87171; --red-soft: rgba(248,113,113,0.14);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.3); --shadow-lg: 0 22px 52px rgba(0,0,0,0.58);
+    }
+    html[data-tint="warm"] { --bg: #faf9f5; --surface: #ffffff; --surface-2: #f3f1ea; --hover: #ece8dd; --border: #e5e0d5; --border-strong: #cfc7b6; }
+    html.dark[data-tint="warm"] { --bg: #161513; --surface: #1e1c19; --surface-2: #26231f; --hover: #2f2b25; --border: #322e28; --border-strong: #464038; }
+    html[data-tint="cool"] { --bg: #f3f6fa; --surface: #ffffff; --surface-2: #eef2f7; --hover: #e5ebf3; --border: #dce3ee; --border-strong: #c2cde0; }
+    html.dark[data-tint="cool"] { --bg: #090d16; --surface: #111726; --surface-2: #172033; --hover: #1e2940; --border: #232f48; --border-strong: #344466; }
+    html[data-tint="obsidian"] { --bg: #f4f5f7; --surface: #ffffff; --surface-2: #eceef2; --hover: #e2e5eb; --border: #d8dde6; --border-strong: #bcc4d2; }
+    html.dark[data-tint="obsidian"] { --bg: #07080c; --surface: #0e1017; --surface-2: #141822; --hover: #1a202d; --border: #1f2534; --border-strong: #2e364c; }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 13.5px; line-height: 1.5; font-variant-numeric: tabular-nums; min-height: 100vh; }
+    code, pre { font-family: var(--font-mono); }
+
+    .app-shell { display: grid; grid-template-columns: 228px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      background: var(--sb-bg); color: var(--sb-text); border-right: 1px solid var(--sb-border);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 14px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto; border-top: 3px solid var(--accent);
+    }
+    .sidebar.sb-custom-dark { --sb-text: #f8fafc; --sb-muted: #cbd5e1; --sb-faint: #94a3b8; --sb-border: rgba(255,255,255,0.14); --sb-hover: rgba(255,255,255,0.1); --sb-active-bg: rgba(255,255,255,0.16); --sb-active-text: #ffffff; }
+    .sidebar.sb-custom-light { --sb-text: #0f172a; --sb-muted: #334155; --sb-faint: #64748b; --sb-border: rgba(15,23,42,0.14); --sb-hover: rgba(15,23,42,0.08); --sb-active-bg: rgba(15,23,42,0.12); --sb-active-text: #0f172a; }
+
+    .sb-brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px 10px; }
+    .sb-logo { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 12px; flex: none; }
+    .sb-title { font-weight: 700; font-size: 14px; line-height: 1.2; }
+    .sb-ver { font-size: 11px; color: var(--sb-faint); font-family: var(--font-mono); margin-top: 1px; }
+    .cmd-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 9px; margin: 4px 0 10px; border-radius: 6px; border: 1px solid var(--sb-border);
+      background: transparent; color: var(--sb-muted); font-family: inherit; font-size: 12px; cursor: pointer;
+    }
+    .cmd-btn:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .kbd { font-family: var(--font-mono); font-size: 10.5px; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--sb-border); color: var(--sb-faint); }
+    .sb-group-lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sb-faint); padding: 8px 8px 4px; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 9px; border: 0; border-radius: 6px; background: transparent; color: var(--sb-muted);
+      font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; text-align: left;
+    }
+    .nav-btn:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .nav-btn.active { background: var(--sb-active-bg); color: var(--sb-active-text); font-weight: 600; }
+    .nav-count { font-size: 11px; font-family: var(--font-mono); color: var(--sb-faint); }
+    .nav-alert { background: var(--amber-soft); color: var(--amber); padding: 1px 6px; border-radius: 999px; font-weight: 650; }
+    .sb-footer { border-top: 1px solid var(--sb-border); padding-top: 10px; display: grid; gap: 5px; }
+    .sb-util {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%;
+      padding: 6px 9px; border: 1px solid var(--sb-border); border-radius: 6px; background: transparent;
+      color: var(--sb-muted); font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .sb-util:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .sb-util-accent { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .sb-util-accent:hover { filter: brightness(1.06); background: var(--accent); color: #fff; }
+    .dirty-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); display: none; }
+    .dirty-dot.on { display: inline-block; }
+
+    .workspace { display: flex; flex-direction: column; min-width: 0; padding-bottom: 84px; }
+    .topbar {
+      height: 50px; padding: 0 22px; border-bottom: 1px solid var(--border); background: var(--surface);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 30;
+    }
+    .topbar h1 { margin: 0; font-size: 14.5px; font-weight: 650; white-space: nowrap; }
+    .topbar-sub { font-size: 12px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .content { padding: 20px 24px; max-width: 1280px; width: 100%; }
+    .content.full-bleed { padding: 0; max-width: none; }
+
+    .demo-banner {
+      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      margin: 14px 24px 0; padding: 10px 14px; border-radius: 8px;
+      background: var(--amber-soft); border: 1px solid rgba(217,119,6,0.32); color: var(--amber); font-size: 13px;
+    }
+    .demo-banner.visible { display: flex; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-family: inherit; font-size: 12.5px; font-weight: 550; cursor: pointer;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-accent:hover { filter: brightness(1.07); background: var(--accent); }
+    .btn-sm { padding: 3px 9px; font-size: 12px; }
+    .btn-verdict.active-approve { background: var(--green-soft); border-color: rgba(22,163,74,0.45); color: var(--green); font-weight: 650; }
+    .btn-verdict.active-question { background: var(--amber-soft); border-color: rgba(217,119,6,0.45); color: var(--amber); font-weight: 650; }
+    .btn-verdict.active-changes { background: var(--red-soft); border-color: rgba(220,38,38,0.45); color: var(--red); font-weight: 650; }
+
+    .input, .select, .textarea {
+      padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-family: inherit; font-size: 12.5px;
+    }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-sm); }
+    .panel-pad { padding: 16px 18px; }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+    .dot-green { background: var(--green); }
+    .dot-amber { background: var(--amber); }
+    .dot-red { background: var(--red); }
+    .dot-neutral { background: var(--faint); }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 5px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+      font-size: 11.5px; font-weight: 500; white-space: nowrap;
+    }
+    .pill-mono { font-family: var(--font-mono); font-size: 11px; }
+    .pill-amber { border-color: rgba(217,119,6,0.35); color: var(--amber); background: var(--amber-soft); }
+    .pill-green { border-color: rgba(22,163,74,0.35); color: var(--green); background: var(--green-soft); }
+    .pill-red { border-color: rgba(220,38,38,0.35); color: var(--red); background: var(--red-soft); }
+    .pill-accent { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+
+    .metric-strip {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px;
+      background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 16px;
+    }
+    .metric-cell { background: var(--surface); padding: 14px 16px; }
+    .metric-lbl { font-size: 11.5px; color: var(--faint); font-weight: 500; }
+    .metric-val { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
+    .metric-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .split-layout { display: grid; grid-template-columns: minmax(320px, 430px) minmax(0, 1fr); min-height: calc(100vh - 50px); }
+    .split-master { border-right: 1px solid var(--border); display: flex; flex-direction: column; min-width: 0; background: var(--surface); }
+    .filter-strip { padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--surface); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .status-tabs { padding: 7px 16px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 4px; background: var(--bg); }
+    .seg-tab {
+      border: 1px solid transparent; background: transparent; color: var(--muted); padding: 4px 9px;
+      border-radius: 5px; font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .seg-tab:hover { color: var(--text); background: var(--hover); }
+    .seg-tab.active { background: var(--surface); border-color: var(--border); color: var(--text); font-weight: 600; box-shadow: var(--shadow-sm); }
+
+    .rows-host { background: var(--surface); flex: 1; }
+    .chapter-card {
+      display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: start;
+      padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    .rows-host.compact .chapter-card { padding: 8px 16px; font-size: 12.5px; }
+    .chapter-card:hover { background: var(--hover); }
+    .chapter-card.focused { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+
+    .inspector { background: var(--surface); padding: 18px 22px; overflow-y: auto; position: sticky; top: 50px; max-height: calc(100vh - 50px); }
+    .insp-block { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .insp-lbl { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.05em; color: var(--faint); margin-bottom: 6px; }
+
+    /* Unified Diff Viewer */
+    .diff-box {
+      border: 1px solid var(--border); border-radius: 7px; overflow-x: auto; background: var(--surface-2);
+      font-family: var(--font-mono); font-size: 11.5px; line-height: 1.48;
+    }
+    .diff-line { padding: 1px 10px; white-space: pre; min-width: max-content; }
+    .diff-add { background: rgba(22,163,74,0.12); color: #15803d; }
+    html.dark .diff-add { background: rgba(74,222,128,0.13); color: #86efac; }
+    .diff-del { background: rgba(220,38,38,0.11); color: #b91c1c; }
+    html.dark .diff-del { background: rgba(248,113,113,0.13); color: #fca5a5; }
+    .diff-hunk { background: var(--accent-soft); color: var(--accent); font-weight: 600; padding-top: 3px; padding-bottom: 3px; }
+    .diff-meta { color: var(--faint); font-weight: 600; }
+    .diff-ctx { color: var(--muted); }
+
+    .proof-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .proof-table th {
+      text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--faint); padding: 10px 12px; border-bottom: 1px solid var(--border); background: var(--surface-2);
+    }
+    .proof-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .proof-table tr:last-child td { border-bottom: 0; }
+    .proof-table tr:hover td { background: var(--hover); }
+
+    .chk { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+    .code-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px;
+      font-family: var(--font-mono); font-size: 11.5px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .customizer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+
+    .studio-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(9, 10, 15, 0.35); display: none; justify-content: flex-end; }
+    .studio-backdrop.open { display: flex; }
+    .studio-drawer {
+      width: min(460px, 100%); height: 100%; background: var(--surface); border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg); padding: 16px 18px; display: flex; flex-direction: column; gap: 11px; overflow-y: auto;
+    }
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .q-chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 5px;
+      background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent);
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    }
+    .q-chip button { border: 0; background: transparent; color: inherit; cursor: pointer; padding: 0; font-size: 13px; line-height: 1; }
+    .mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .prompt-area {
+      flex: 1; min-height: 220px; width: 100%; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5;
+      padding: 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); resize: vertical;
+    }
+    .floating-bar {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(130%); z-index: 60;
+      background: #111827; color: #f9fafb; border: 1px solid rgba(255,255,255,0.14); border-radius: 999px;
+      padding: 7px 10px 7px 16px; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 12px; transition: transform 160ms ease;
+    }
+    .floating-bar.visible { transform: translateX(-50%) translateY(0); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 85; background: rgba(9, 10, 15, 0.55); backdrop-filter: blur(2px);
+      display: none; align-items: flex-start; justify-content: center; padding: 64px 20px 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .cmd-modal { width: min(620px, 100%); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; box-shadow: var(--shadow-lg); overflow: hidden; }
+    .cmd-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px; cursor: pointer; border-bottom: 1px solid var(--border); }
+    .cmd-item:last-child { border-bottom: 0; }
+    .cmd-item:hover { background: var(--hover); }
+
+    .tour-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; flex-shrink: 0; }
+    .tour-dot.seen { display: none; }
+    .tour-backdrop { position: fixed; inset: 0; z-index: 89; display: none; background: rgba(9, 10, 15, 0.56); }
+    .tour-backdrop.open { display: block; }
+    .tour-backdrop.has-spot { background: transparent; }
+    .tour-spotlight {
+      position: fixed; z-index: 90; pointer-events: none; display: none;
+      border: 2px solid var(--accent); border-radius: 8px;
+      box-shadow: 0 0 0 9999px rgba(9, 10, 15, 0.56);
+      transition: top 160ms ease, left 160ms ease, width 160ms ease, height 160ms ease;
+    }
+    .tour-spotlight.open { display: block; }
+    .tour-card {
+      position: fixed; z-index: 92; display: none; width: min(355px, calc(100vw - 24px));
+      background: var(--surface); border: 1px solid var(--accent-border); border-radius: 10px;
+      box-shadow: var(--shadow-lg); padding: 14px 16px;
+    }
+    .tour-card.open { display: grid; gap: 8px; }
+    .tour-step-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+    .tour-dots { display: flex; align-items: center; gap: 5px; }
+    .tour-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+    .tour-pip.active { background: var(--accent); width: 14px; border-radius: 999px; }
+
+    .toast {
+      position: fixed; top: 58px; right: 20px; z-index: 95; background: #111827; color: #f9fafb;
+      border-radius: 7px; padding: 8px 14px; font-size: 12.5px; font-weight: 550; box-shadow: var(--shadow-lg);
+      opacity: 0; pointer-events: none; transition: opacity 140ms ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 960px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--sb-border); }
+      .split-layout { grid-template-columns: 1fr; }
+      .inspector { position: static; max-height: none; border-top: 1px solid var(--border); }
+      .metric-strip, .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <div class="sb-brand">
+          <div class="sb-logo" id="hdr-mark">RD</div>
+          <div style="min-width:0;">
+            <div class="sb-title" id="hdr-title">Review Deck</div>
+            <div class="sb-ver" id="hdr-ver">demo · v1.0.0</div>
+          </div>
+        </div>
+
+        <button class="cmd-btn" id="btn-open-cmd" type="button">
+          <span>Quick Jump…</span>
+          <span class="kbd">⌘K /</span>
+        </button>
+
+        <div class="sb-group-lbl">Change Review</div>
+        <button class="nav-btn active" data-tab="overview"><span>Overview</span></button>
+        <button class="nav-btn" data-tab="walkthrough"><span>Walkthrough</span><span class="nav-count" id="cnt-walkthrough">0</span></button>
+        <button class="nav-btn" data-tab="proof"><span>Proof Matrix</span><span class="nav-count" id="cnt-proof">0</span></button>
+        <button class="nav-btn" data-tab="feedback"><span>Feedback</span><span class="nav-count" id="cnt-feedback">0</span></button>
+        <button class="nav-btn" data-tab="schema"><span>Schema &amp; Theme</span></button>
+      </div>
+
+      <div class="sb-footer">
+        <button class="sb-util sb-util-accent" id="btn-address-feedback" type="button"><span>✦ Address Feedback</span></button>
+        <button class="sb-util" id="btn-paste-reply" type="button"><span>📋 Paste AI Reply</span></button>
+        <button class="sb-util" id="btn-save-js" type="button" title="Save review-deck.js directly">
+          <span>💾 Save review-deck.js</span>
+          <span class="dirty-dot" id="dirty-dot"></span>
+        </button>
+        <button class="sb-util" id="btn-reload" type="button"><span>↻ Reload data</span></button>
+        <button class="sb-util" id="btn-open-file" type="button"><span>↑ Open / Load .js</span></button>
+        <input type="file" id="file-import" accept=".json,.js" style="display:none;" />
+        <button class="sb-util" id="btn-export" type="button"><span>↓ Export JSON</span></button>
+        <button class="sb-util" id="btn-theme" type="button"><span>◐ Toggle Theme</span></button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <h1 id="view-title">Overview</h1>
+          <span class="topbar-sub" id="hdr-sub">Loading…</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="pill pill-mono" id="draft-pill" style="display:none;">Draft saved <button type="button" id="btn-reset-draft" style="border:0;background:transparent;color:var(--accent);cursor:pointer;font-size:11px;padding:0 0 0 4px;">Reset</button></span>
+          <span class="pill pill-mono" id="hdr-mode-pill">Demo</span>
+          <button class="btn btn-sm" id="btn-start-tour" type="button" title="Interactive 30-second tour (Shortcut: ?)">? Tour <span class="tour-dot" id="tour-dot"></span></button>
+          <button class="btn btn-accent btn-sm" id="btn-toggle-studio" type="button">Prompt Studio (<span id="studio-count">0</span>)</button>
+        </div>
+      </header>
+
+      <div class="demo-banner" id="demo-banner">
+        <div>
+          <strong>Demo Preview</strong> — Walk through risk-ordered chapters in <strong>Walkthrough</strong>, record verdicts or missing test proofs, then compile an actionable fix prompt.
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button class="btn btn-sm" id="btn-banner-tour" type="button">Take 30s Tour</button>
+          <button class="btn btn-accent btn-sm" id="btn-copy-install" type="button">Copy Install Prompt</button>
+        </div>
+      </div>
+
+      <main class="content" id="main-host"></main>
+    </div>
+  </div>
+
+  <div class="floating-bar" id="selection-bar">
+    <span style="font-size:12.5px;font-weight:600;" id="sel-summary">0 queued</span>
+    <button type="button" class="btn btn-sm" style="background:transparent;color:#d1d5db;border-color:rgba(255,255,255,0.22);" id="btn-clear-sel">Clear</button>
+    <button type="button" class="btn btn-sm btn-accent" id="btn-open-studio-bar">Open Prompt Studio →</button>
+  </div>
+
+  <!-- Collapsible Right-Hand Agent Prompt Studio Drawer -->
+  <div class="studio-backdrop" id="studio-backdrop">
+    <aside class="studio-drawer" role="dialog" aria-modal="true" aria-label="Agent Prompt Studio">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+        <div>
+          <strong style="font-size:14.5px;">Agent Prompt Studio</strong>
+          <div style="font-size:11.5px;color:var(--faint);" id="prompt-stats">Ready</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm" id="btn-studio-paste" type="button">📋 Paste Reply</button>
+          <button class="btn btn-sm" id="btn-close-studio" type="button">✕</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12px;font-weight:600;color:var(--muted);">Queued chapters</span>
+        <button class="btn btn-sm" id="btn-drawer-clear" type="button">Clear</button>
+      </div>
+      <div class="chips-wrap" id="sel-chips"></div>
+
+      <div>
+        <div style="font-size:11.5px;font-weight:650;color:var(--muted);margin-bottom:5px;">Prompt Action</div>
+        <div class="mode-grid" id="prompt-modes">
+          <button class="seg-tab active" data-mode="address-feedback" type="button">✦ Address Feedback</button>
+          <button class="seg-tab" data-mode="add-tests" type="button">🧪 Add Tests</button>
+          <button class="seg-tab" data-mode="verify-claims" type="button">🔍 Verify Claims</button>
+          <button class="seg-tab" data-mode="single" type="button">Single Agent Fix</button>
+          <button class="seg-tab" data-mode="chat-app" type="button" style="grid-column:span 2;">💬 Chat App (ChatGPT / Claude Desktop)</button>
+        </div>
+      </div>
+
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;">
+        <input type="checkbox" class="chk" id="chk-include-guardrails" checked /> Include guardrails &amp; open questions
+      </label>
+
+      <input id="prompt-extra" class="input" placeholder="Optional constraints (e.g., keep migration backward-compatible)…" />
+      <textarea id="prompt-output" class="prompt-area" spellcheck="false"></textarea>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" id="btn-select-prompt" type="button">Select All</button>
+        <button class="btn btn-accent" style="flex:1;justify-content:center;" id="btn-copy-prompt" type="button">Copy Prompt</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Paste AI Reply Modal -->
+  <div class="modal-backdrop" id="paste-modal" role="dialog" aria-modal="true">
+    <div class="cmd-modal" style="padding:16px 18px;display:grid;gap:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <strong style="font-size:15px;">Paste AI Reply (ChatGPT / Claude)</strong>
+          <div style="font-size:12px;color:var(--muted);">Paste the reply — extracts the fenced <code>json</code> block and merges matching chapter, question, and guardrail IDs.</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-paste" type="button">✕</button>
+      </div>
+      <textarea id="paste-input" class="textarea" style="width:100%;min-height:190px;font-family:var(--font-mono);font-size:12px;" placeholder="Paste ChatGPT or Claude's reply here…"></textarea>
+      <div id="paste-preview" class="pill" style="justify-self:start;">Waiting for JSON…</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" id="btn-cancel-paste" type="button">Cancel</button>
+        <button class="btn btn-accent" id="btn-apply-paste" type="button" disabled>Apply Update</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cmd+K Command Palette -->
+  <div class="modal-backdrop" id="cmd-modal" role="dialog" aria-modal="true">
+    <div class="cmd-modal">
+      <div style="padding:10px 14px;border-bottom:1px solid var(--border);">
+        <input id="cmd-input" class="input" style="width:100%;border:0;font-size:13.5px;" placeholder="Jump to chapter, question, or action (feedback, tests, verify, paste, save, tour)…" />
+      </div>
+      <div id="cmd-results" style="max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Native Guided Help Tour -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <button class="btn btn-sm" id="tour-close" type="button" aria-label="Close tour" style="padding:2px 7px;">✕</button>
+    </div>
+    <div id="tour-title" style="font-size:14px;font-weight:700;color:var(--text);"></div>
+    <div id="tour-body" style="font-size:12.5px;color:var(--muted);line-height:1.45;"></div>
+    <div id="tour-tip" style="font-size:11.5px;color:var(--accent);font-family:var(--font-mono);background:var(--accent-soft);padding:5px 8px;border-radius:6px;"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" id="tour-skip" type="button">Skip</button>
+        <button class="btn btn-sm" id="tour-prev" type="button">Back</button>
+        <button class="btn btn-accent btn-sm" id="tour-next" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./workspace.js"></script>
+  <script src="./review-deck.js"></script>
+  <script>
+    (function () {
+      const MANIFEST = JSON.parse(document.getElementById("agent-slate-manifest").textContent);
+      const SLATE_ID = MANIFEST.id;
+      const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
+      const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
+      const VALID_TABS = ["overview", "walkthrough", "proof", "feedback", "schema"];
+
+      const DEMO_DATA = {
+        schemaVersion: "1.0",
+        project: {
+          name: "LedgerPay",
+          subtitle: "PR #418 · Dual-Key Webhook Rotation & Idempotent Delivery",
+          ownerName: "Maya",
+          workspaceRoot: "/Users/maya/code/ledgerpay",
+          prTitle: "feat(webhooks): dual-key HMAC rotation + idempotent retry queue",
+          branch: "feat/webhook-rotation-idempotency",
+          baseBranch: "main",
+          author: "claude + maya",
+          commitRange: "a48d21e..9f3c71b (7 commits)",
+          updatedAt: "2026-12-01T11:30:00Z",
+          updatedBy: "claude",
+          ui: {
+            accentColor: "#059669",
+            sidebarColor: "#111a16",
+            surfaceTint: "cool",
+            defaultMode: "light",
+            density: "comfortable",
+            title: "Review Deck",
+            badgeText: "RD",
+            browserTabTitle: "LedgerPay · Review Deck",
+            faviconColor: "#059669"
+          }
+        },
+        chapters: [
+          {
+            id: "CH-01",
+            order: 1,
+            title: "Dual-Secret HMAC Verification & Rotation Window",
+            risk: "high",
+            status: "changes-requested",
+            intent: "Accept both primary and previous webhook signing secrets during a bounded 24-hour rotation grace window using constant-time digest comparison so zero-downtime key rotation cannot trigger false 401 drops.",
+            files: [
+              "src/webhooks/verify.ts",
+              "src/config/secrets.ts",
+              "test/webhooks/verify.test.ts"
+            ],
+            diffSnippet: [
+              "diff --git a/src/webhooks/verify.ts b/src/webhooks/verify.ts",
+              "@@ -18,10 +18,19 @@ export function verifyWebhookSignature(rawBody: Buffer, sigHeader: string, cfg: WebhookSecrets): boolean {",
+              "-  const expected = hmacSha256(cfg.signingSecret, rawBody);",
+              "-  return sigHeader === expected;",
+              "+  const candidates = [cfg.primarySecret, cfg.secondarySecret].filter(Boolean);",
+              "+  if (!sigHeader || candidates.length === 0) return false;",
+              "+  const providedBuf = Buffer.from(sigHeader, \"hex\");",
+              "+  return candidates.some((secret) => {",
+              "+    const expectedBuf = Buffer.from(hmacSha256(secret, rawBody), \"hex\");",
+              "+    if (providedBuf.length !== expectedBuf.length) return false;",
+              "+    return crypto.timingSafeEqual(providedBuf, expectedBuf);",
+              "+  });",
+              " }"
+            ].join("\n"),
+            invariantsTouched: [
+              "INV-01: Signature checks must use timingSafeEqual and reject empty/malformed hex headers.",
+              "INV-02: Secondary secret must expire automatically after rotationExpiresAt."
+            ],
+            testProof: [
+              {
+                command: "npm test -- test/webhooks/verify.test.ts",
+                result: "pass",
+                note: "11 passed (primary, secondary fallback, length mismatch)"
+              },
+              {
+                command: "npm test -- test/webhooks/rotation-expiry.test.ts",
+                result: "missing",
+                note: "No test asserting secondarySecret is rejected once rotationExpiresAt elapses"
+              }
+            ],
+            humanNote: "Enforce rotationExpiresAt inside verifyWebhookSignature rather than trusting cron cleanup alone."
+          },
+          {
+            id: "CH-02",
+            order: 2,
+            title: "Idempotency Lock & Outbox Deduplication Transaction",
+            risk: "high",
+            status: "question",
+            intent: "Wrap incoming webhook ingestion in an atomic INSERT ... ON CONFLICT DO NOTHING guard keyed by (tenant_id, event_id) so retried provider deliveries never execute duplicate ledger postings.",
+            files: [
+              "src/webhooks/processor.ts",
+              "migrations/20261201_webhook_dedup.sql"
+            ],
+            diffSnippet: [
+              "diff --git a/src/webhooks/processor.ts b/src/webhooks/processor.ts",
+              "@@ -42,8 +42,15 @@ export async function processWebhookEvent(db: Pool, evt: WebhookEvent) {",
+              "-  await db.query(\"INSERT INTO webhook_events (id, payload) VALUES ($1, $2)\", [evt.id, evt.payload]);",
+              "-  return await applySettlement(db, evt);",
+              "+  return await db.tx(async (tx) => {",
+              "+    const claim = await tx.oneOrNone(",
+              "+      \"INSERT INTO webhook_events (tenant_id, event_id, status) VALUES ($1, $2, 'processing') ON CONFLICT DO NOTHING RETURNING id\",",
+              "+      [evt.tenantId, evt.id]",
+              "+    );",
+              "+    if (!claim) return { deduplicated: true };",
+              "+    const res = await applySettlement(tx, evt);",
+              "+    await tx.none(\"UPDATE webhook_events SET status = 'processed' WHERE id = $1\", [claim.id]);",
+              "+    return res;",
+              "+  });",
+              " }"
+            ].join("\n"),
+            invariantsTouched: [
+              "INV-03: Ledger settlements execute at-most-once per (tenant_id, event_id).",
+              "INV-04: Failed settlement rolls back claim row so retries remain possible."
+            ],
+            testProof: [
+              {
+                command: "npm test -- test/webhooks/idempotency-race.test.ts",
+                result: "fail",
+                note: "Concurrent Promise.all test timed out waiting on connection pool lock in CI harness"
+              }
+            ],
+            humanNote: "Verify whether migration adds composite unique index (tenant_id, event_id) CONCURRENTLY."
+          },
+          {
+            id: "CH-03",
+            order: 3,
+            title: "Exponential Backoff & Dead-Letter Queue Routing",
+            risk: "medium",
+            status: "unreviewed",
+            intent: "Replace fixed 5-second retry intervals with jittered exponential backoff (max 6 attempts) and move permanently failing deliveries into the dead-letter table with replay metadata.",
+            files: [
+              "src/workers/webhookRetry.ts",
+              "src/queues/dlq.ts",
+              "test/workers/webhookRetry.test.ts"
+            ],
+            diffSnippet: [
+              "diff --git a/src/workers/webhookRetry.ts b/src/workers/webhookRetry.ts",
+              "@@ -61,7 +61,12 @@ export function computeNextAttemptMs(attempt: number): number {",
+              "-  return 5_000;",
+              "+  const base = Math.min(300_000, 1_000 * Math.pow(2, attempt));",
+              "+  const jitter = Math.floor(Math.random() * 500);",
+              "+  return base + jitter;",
+              " }",
+              "@@ -89,4 +94,7 @@ export async function handleRetryFailure(job: RetryJob, err: Error) {",
+              "+  if (job.attempt >= 6) {",
+              "+    return moveToDeadLetterQueue(job, err.message);",
+              "+  }",
+              " }"
+            ].join("\n"),
+            invariantsTouched: [
+              "INV-05: Retries cap at 6 attempts and never spin without delay."
+            ],
+            testProof: [
+              {
+                command: "npm test -- test/workers/webhookRetry.test.ts",
+                result: "pass",
+                note: "Backoff bounds & DLQ transition after 6th failure verified"
+              },
+              {
+                command: "npm test -- test/queues/dlq-replay.test.ts",
+                result: "missing",
+                note: "DLQ manual replay path not yet covered by integration test"
+              }
+            ],
+            humanNote: ""
+          },
+          {
+            id: "CH-04",
+            order: 4,
+            title: "Structured Audit Telemetry & Secret-Safe Redaction",
+            risk: "medium",
+            status: "approved",
+            intent: "Emit structured verification failure metrics (primary vs secondary secret mismatch) while stripping signature headers and raw secrets from serialized error logs.",
+            files: [
+              "src/telemetry/auditLog.ts",
+              "src/webhooks/errors.ts"
+            ],
+            diffSnippet: [
+              "diff --git a/src/webhooks/errors.ts b/src/webhooks/errors.ts",
+              "@@ -10,6 +10,10 @@ export function sanitizeWebhookError(headers: Record<string, string>, err: Error) {",
+              "+  const safeHeaders = { ...headers };",
+              "+  delete safeHeaders[\"x-ledger-signature\"];",
+              "+  delete safeHeaders[\"authorization\"];",
+              "+  return { message: err.message, headers: safeHeaders };",
+              " }"
+            ].join("\n"),
+            invariantsTouched: [
+              "INV-06: Signature headers and HMAC secrets never appear in structured logs."
+            ],
+            testProof: [
+              {
+                command: "npm test -- test/webhooks/redaction.test.ts",
+                result: "pass",
+                note: "Verified header scrubbing on 4xx/5xx error paths"
+              }
+            ],
+            humanNote: "Clean redaction helper; also covers lowercase/mixed-case headers after Express normalization."
+          },
+          {
+            id: "CH-05",
+            order: 5,
+            title: "CLI Key-Rotation Dry-Run & Operator Runbook Docs",
+            risk: "low",
+            status: "approved",
+            intent: "Add a dry-run flag to the rotation CLI script and document the 24-hour dual-key rollout sequence for on-call operators.",
+            files: [
+              "scripts/rotate-webhook-secret.ts",
+              "docs/runbooks/webhook-rotation.md"
+            ],
+            diffSnippet: [
+              "diff --git a/scripts/rotate-webhook-secret.ts b/scripts/rotate-webhook-secret.ts",
+              "@@ -24,5 +24,8 @@ async function main() {",
+              "+  if (flags.dryRun) {",
+              "+    console.log(\"[dry-run] Would promote secondary secret and schedule expiry in 24h\");",
+              "+    return;",
+              "+  }",
+              " }"
+            ].join("\n"),
+            invariantsTouched: [],
+            testProof: [
+              {
+                command: "npm run typecheck",
+                result: "pass",
+                note: "0 TypeScript errors across src/ and scripts/"
+              }
+            ],
+            humanNote: ""
+          }
+        ],
+        questions: [
+          {
+            id: "Q-01",
+            chapterId: "CH-01",
+            text: "Does verifyWebhookSignature check rotationExpiresAt before accepting secondarySecret, or only rely on the cleanup cron?",
+            status: "open",
+            answer: ""
+          },
+          {
+            id: "Q-02",
+            chapterId: "CH-02",
+            text: "Is the new unique index on webhook_events(tenant_id, event_id) created with CREATE UNIQUE INDEX CONCURRENTLY so production deploys do not lock writes?",
+            status: "open",
+            answer: ""
+          },
+          {
+            id: "Q-03",
+            chapterId: "CH-03",
+            text: "Should 429 Too Many Requests responses from downstream endpoints count toward the 6-attempt DLQ cap?",
+            status: "answered",
+            answer: "Yes for v1, with Retry-After header honored up to 300s in follow-up PR."
+          },
+          {
+            id: "Q-04",
+            chapterId: "CH-04",
+            text: "Are uppercase X-Ledger-Signature headers normalized before sanitizeWebhookError runs?",
+            status: "resolved",
+            answer: "Confirmed: Fastify/Express lowercases incoming header keys before passing req.headers."
+          }
+        ],
+        guardrails: [
+          {
+            id: "GR-01",
+            rule: "Never compare HMAC signatures with === or !==; always use crypto.timingSafeEqual on equal-length Buffers.",
+            note: "Prevents timing side-channel leaks against webhook signing secrets."
+          },
+          {
+            id: "GR-02",
+            rule: "Database migrations on webhook_events (>40M rows) must use CONCURRENTLY and avoid full-table ACCESS EXCLUSIVE locks.",
+            note: "Required for zero-downtime production rollouts."
+          },
+          {
+            id: "GR-03",
+            rule: "Never claim tests passed unless the exact command ran after the final edit.",
+            note: "Unverified behavior must stay marked missing or fail in testProof."
+          }
+        ]
+      };
+
+      const UI_PRESETS = [
+        { name: "Emerald Deck", accentColor: "#059669", sidebarColor: "#111a16", surfaceTint: "cool", defaultMode: "light" },
+        { name: "Linear Indigo", accentColor: "#4f46e5", sidebarColor: "", surfaceTint: "neutral", defaultMode: "system" },
+        { name: "Warm Paper", accentColor: "#c25934", sidebarColor: "", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Navy Classic", accentColor: "#2b50d8", sidebarColor: "#10203d", surfaceTint: "cool", defaultMode: "light" },
+        { name: "Crimson Audit", accentColor: "#e11d48", sidebarColor: "#3b1024", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Obsidian Cyan", accentColor: "#0891b2", sidebarColor: "#090b10", surfaceTint: "obsidian", defaultMode: "dark" }
+      ];
+
+      const RISK_RANK = { high: 0, medium: 1, low: 2 };
+      const STATUS_LABEL = {
+        "unreviewed": "Unreviewed",
+        "approved": "Approved",
+        "changes-requested": "Changes Requested",
+        "question": "Question"
+      };
+
+      const state = {
+        data: null, isDemo: false, hasDraft: false, fileHandle: null, dirty: false,
+        tab: "overview", statusFilter: "all", riskFilter: "all", search: "", focusedId: null, density: "comfortable",
+        selected: new Set(), studioOpen: false, promptMode: "address-feedback", includeGuardrails: true, extraNote: "", parsedPaste: null,
+        tourOpen: false, tourIdx: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+      function esc(v) { return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+      function toast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2300); }
+      async function copyText(text, okMsg) {
+        try { await navigator.clipboard.writeText(text); toast(okMsg || "Copied"); }
+        catch { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); toast(okMsg || "Copied"); }
+      }
+      function stripEnvelope(raw) {
+        return String(raw || "").trim()
+          .replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/, "")
+          .replace(/;\s*$/, "");
+      }
+      function extractJsonFromReply(rawText) {
+        const src = String(rawText || "").trim();
+        if (!src) return null;
+        const blocks = [...src.matchAll(/```(?:json|js|javascript)?\s*([\s\S]*?)```/gi)].map((m) => m[1]);
+        for (const c of blocks.concat([src])) {
+          try { const p = JSON.parse(stripEnvelope(c)); if (p && typeof p === "object" && !Array.isArray(p)) return p; } catch {}
+        }
+        const f = src.indexOf("{"), l = src.lastIndexOf("}");
+        if (f >= 0 && l > f) { try { const p = JSON.parse(src.slice(f, l + 1)); if (p && typeof p === "object" && !Array.isArray(p)) return p; } catch {} }
+        return null;
+      }
+      function mergeById(existingArr, patchArr) {
+        const list = (existingArr || []).map((x) => Object.assign({}, x));
+        const idxById = new Map(list.map((x, i) => [x.id, i]));
+        let added = 0, updated = 0;
+        for (const inc of patchArr || []) {
+          if (!inc || typeof inc !== "object") continue;
+          if (inc.id && idxById.has(inc.id)) { const idx = idxById.get(inc.id); list[idx] = Object.assign({}, list[idx], inc); updated++; }
+          else { list.push(inc); if (inc.id) idxById.set(inc.id, list.length - 1); added++; }
+        }
+        return { list, added, updated };
+      }
+      function mergeIncomingPatch(currentData, incoming) {
+        const cur = JSON.parse(JSON.stringify(currentData || {}));
+        const isFull = Boolean(incoming.schemaVersion || (incoming.project && Array.isArray(incoming.chapters)));
+        let added = 0, updated = 0;
+        if (isFull) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          const next = JSON.parse(JSON.stringify(incoming));
+          next.project = next.project || {};
+          if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
+          next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+          return { nextData: next, summary: `Full replacement (${(next.chapters || []).length} chapters)` };
+        }
+        if (incoming.project) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          cur.project = Object.assign({}, cur.project || {}, incoming.project);
+          if (!incoming.project.ui && Object.keys(prevUi).length) cur.project.ui = prevUi;
+        }
+        for (const key of ["chapters", "questions", "guardrails"]) {
+          if (Array.isArray(incoming[key])) {
+            const res = mergeById(cur[key], incoming[key]);
+            cur[key] = res.list;
+            added += res.added;
+            updated += res.updated;
+          }
+        }
+        cur.project = cur.project || {};
+        cur.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        return { nextData: cur, summary: `+${added} added, ${updated} updated` };
+      }
+
+      function saveBrowserDraft() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), data: state.data })); state.hasDraft = true; $("draft-pill").style.display = "inline-flex"; } catch {} }
+      function clearBrowserDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch {} state.hasDraft = false; $("draft-pill").style.display = "none"; }
+      function serializeSlateJs(data) { return `(window.__AGENT_SLATES__ ||= {})[${JSON.stringify(SLATE_ID)}] = ${JSON.stringify(data, null, 2)};\n`; }
+      function markDirty(on) { state.dirty = !!on; $("dirty-dot").classList.toggle("on", state.dirty); if (on) saveBrowserDraft(); }
+
+      async function saveSlateJs() {
+        state.data.project = state.data.project || {};
+        state.data.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        const content = serializeSlateJs(state.data);
+        const fileName = `${SLATE_ID}.js`;
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          try { const w = await state.fileHandle.createWritable(); await w.write(content); await w.close(); markDirty(false); clearBrowserDraft(); toast(`Saved directly to ${state.fileHandle.name || fileName}`); return; }
+          catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        if (typeof window.showSaveFilePicker === "function") {
+          try { const h = await window.showSaveFilePicker({ suggestedName: fileName, types: [{ description: "Agent Slate Data (.js)", accept: { "application/javascript": [".js"] } }] }); const w = await h.createWritable(); await w.write(content); await w.close(); state.fileHandle = h; markDirty(false); clearBrowserDraft(); toast(`Saved directly to ${h.name || fileName}`); return; }
+          catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        const blob = new Blob([content], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = fileName; a.click(); URL.revokeObjectURL(url);
+        markDirty(false); toast(`Downloaded ${fileName}`);
+      }
+
+      async function openSlateFile() {
+        if (typeof window.showOpenFilePicker === "function") {
+          try { const [h] = await window.showOpenFilePicker({ types: [{ description: "Slate Data (.js / .json)", accept: { "application/javascript": [".js"], "application/json": [".json"] } }], multiple: false }); const f = await h.getFile(); loadFileText(await f.text(), f.name, /\.js$/i.test(f.name) ? h : null); return; }
+          catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        $("file-import").click();
+      }
+      function loadFileText(text, fileName, handle) {
+        try { state.data = JSON.parse(stripEnvelope(text)); state.isDemo = false; state.fileHandle = handle || null; markDirty(false); clearBrowserDraft(); renderAll(); toast(handle ? `Connected ${fileName}` : `Loaded ${fileName}`); }
+        catch (err) { toast("Invalid file: " + err.message); }
+      }
+      function loadInitialData() {
+        const live = (window.__AGENT_SLATES__ || {})[SLATE_ID];
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch {}
+        if (live && typeof live === "object") {
+          const diskTime = Date.parse((live.project && live.project.updatedAt) || 0) || 0;
+          if (draft && draft.data && draft.savedAt > diskTime) { state.data = draft.data; state.isDemo = false; state.hasDraft = true; }
+          else { state.data = live; state.isDemo = false; if (draft) clearBrowserDraft(); }
+        } else if (draft && draft.data) { state.data = draft.data; state.isDemo = true; state.hasDraft = true; }
+        else { state.data = JSON.parse(JSON.stringify(DEMO_DATA)); state.isDemo = true; state.hasDraft = false; }
+        $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
+      }
+
+      function hexToRgb(hex) { const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || "").trim()); return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null; }
+      function hexLuminance(hex) { const rgb = hexToRgb(hex); if (!rgb) return null; const [r, g, b] = rgb.map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
+      function updateFavicon(text, bg) {
+        const label = (text || "RD").slice(0, 3).toUpperCase(); const fs = label.length === 1 ? 34 : label.length === 2 ? 26 : 20;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${bg || "#059669"}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-weight="900" font-size="${fs}">${esc(label)}</text></svg>`;
+        let link = document.querySelector("link[rel='icon']"); if (!link) { link = document.createElement("link"); link.rel = "icon"; document.head.appendChild(link); }
+        link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+      function mergedUi() { const wsUi = (window.__AGENT_SLATES__ && window.__AGENT_SLATES__.workspace && window.__AGENT_SLATES__.workspace.ui) || {}; const proj = (state.data && state.data.project) || {}; return Object.assign({}, wsUi, proj.ui || {}); }
+      function applyBranding(overrideMode) {
+        const proj = (state.data && state.data.project) || {}; const ui = mergedUi(); const root = document.documentElement;
+        let savedMode = null; try { savedMode = localStorage.getItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        const mode = overrideMode || savedMode || ui.defaultMode || "system";
+        const isDark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.toggle("dark", isDark);
+        root.setAttribute("data-tint", ["neutral","warm","cool","obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "neutral");
+        if (!state._densityTouched && (ui.density === "compact" || ui.density === "comfortable")) state.density = ui.density;
+        const accent = ui.accentColor || ui.headerAccent || ""; const rgb = hexToRgb(accent);
+        if (rgb) { root.style.setProperty("--accent", accent); root.style.setProperty("--accent-soft", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.16 : 0.1})`); root.style.setProperty("--accent-border", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.36 : 0.28})`); }
+        else { root.style.removeProperty("--accent"); root.style.removeProperty("--accent-soft"); root.style.removeProperty("--accent-border"); }
+        const sb = $("sidebar"); const sbColor = ui.sidebarColor !== undefined ? ui.sidebarColor : (ui.headerColor || "");
+        sb.classList.remove("sb-custom-dark", "sb-custom-light");
+        if (sbColor && hexToRgb(sbColor)) { sb.style.setProperty("--sb-bg", sbColor); const lum = hexLuminance(sbColor); sb.classList.add(lum !== null && lum > 0.48 ? "sb-custom-light" : "sb-custom-dark"); }
+        else sb.style.removeProperty("--sb-bg");
+        const badge = (ui.badgeText || "RD").slice(0, 3).toUpperCase();
+        $("hdr-mark").textContent = badge;
+        $("hdr-title").textContent = ui.title || proj.name || MANIFEST.name;
+        $("hdr-ver").textContent = state.isDemo ? `demo · v${MANIFEST.version}` : `${MANIFEST.id} · v${MANIFEST.version}`;
+        $("hdr-sub").textContent = `${proj.subtitle || proj.prTitle || MANIFEST.description}`;
+        $("hdr-mode-pill").innerHTML = state.isDemo ? '<span class="dot dot-amber"></span> Demo Preview' : '<span class="dot dot-green"></span> Live';
+        document.title = ui.browserTabTitle || `${ui.title || proj.name || "Project"} · Review Deck`;
+        updateFavicon(badge, ui.faviconColor || accent || "#059669");
+      }
+
+      function orderedChapters() {
+        return (state.data.chapters || []).slice().sort((a, b) => {
+          const ra = RISK_RANK[a.risk] ?? 9;
+          const rb = RISK_RANK[b.risk] ?? 9;
+          if (ra !== rb) return ra - rb;
+          return (a.order ?? 999) - (b.order ?? 999);
+        });
+      }
+
+      function riskPillHtml(risk) {
+        const r = risk || "medium";
+        const cls = r === "high" ? "pill-red" : r === "medium" ? "pill-amber" : "pill-green";
+        return `<span class="pill ${cls}">${esc(r.toUpperCase())} RISK</span>`;
+      }
+
+      function statusPillHtml(status) {
+        const s = status || "unreviewed";
+        const cls = s === "approved" ? "pill-green" : s === "changes-requested" ? "pill-red" : s === "question" ? "pill-amber" : "";
+        return `<span class="pill ${cls}">${esc(STATUS_LABEL[s] || s)}</span>`;
+      }
+
+      function proofPillHtml(result) {
+        const r = result || "missing";
+        const cls = r === "pass" ? "pill-green" : r === "fail" ? "pill-red" : "pill-amber";
+        return `<span class="pill pill-mono ${cls}">${esc(r.toUpperCase())}</span>`;
+      }
+
+      function renderDiffHtml(snippet) {
+        const lines = String(snippet || "").split("\n");
+        if (!lines.length || (lines.length === 1 && !lines[0])) {
+          return `<div class="diff-box"><div class="diff-line diff-ctx">No diff snippet recorded.</div></div>`;
+        }
+        return `<div class="diff-box">${lines.map((line) => {
+          let cls = "diff-ctx";
+          if (line.startsWith("@@")) cls = "diff-hunk";
+          else if (line.startsWith("+++") || line.startsWith("---") || line.startsWith("diff ") || line.startsWith("index ")) cls = "diff-meta";
+          else if (line.startsWith("+")) cls = "diff-add";
+          else if (line.startsWith("-")) cls = "diff-del";
+          return `<div class="diff-line ${cls}">${esc(line || " ")}</div>`;
+        }).join("")}</div>`;
+      }
+
+      function chapterProofSummary(ch) {
+        const proofs = ch.testProof || [];
+        const bad = proofs.filter((p) => p.result === "fail" || p.result === "missing").length;
+        const pass = proofs.filter((p) => p.result === "pass").length;
+        if (!proofs.length) return { label: "0 proofs", cls: "pill-amber", missingOrFail: 1 };
+        if (bad > 0) return { label: `${pass}/${proofs.length} pass · ${bad} gap`, cls: "pill-red", missingOrFail: bad };
+        return { label: `${pass}/${proofs.length} pass`, cls: "pill-green", missingOrFail: 0 };
+      }
+
+      function computeMetrics() {
+        const chs = orderedChapters();
+        const reviewed = chs.filter((c) => c.status && c.status !== "unreviewed").length;
+        const approved = chs.filter((c) => c.status === "approved").length;
+        const pct = chs.length ? Math.round((reviewed / chs.length) * 100) : 0;
+        const highRiskRemaining = chs.filter((c) => c.risk === "high" && c.status !== "approved").length;
+        let proofTotal = 0, proofMissingOrFail = 0;
+        chs.forEach((c) => (c.testProof || []).forEach((p) => {
+          proofTotal++;
+          if (p.result === "missing" || p.result === "fail") proofMissingOrFail++;
+        }));
+        const openQuestions = (state.data.questions || []).filter((q) => q.status === "open").length;
+        const flaggedChapters = chs.filter((c) => c.status === "changes-requested" || c.status === "question").length;
+        return { chs, reviewed, approved, pct, highRiskRemaining, proofTotal, proofMissingOrFail, openQuestions, flaggedChapters };
+      }
+
+      function renderCounts() {
+        const m = computeMetrics();
+        const remainingReview = m.chs.filter((c) => c.status !== "approved").length;
+        const wtEl = $("cnt-walkthrough");
+        wtEl.textContent = remainingReview ? `${remainingReview} left` : String(m.chs.length);
+        wtEl.className = "nav-count" + (remainingReview ? " nav-alert" : "");
+
+        const pfEl = $("cnt-proof");
+        pfEl.textContent = m.proofMissingOrFail ? `${m.proofMissingOrFail} gaps` : String(m.proofTotal);
+        pfEl.className = "nav-count" + (m.proofMissingOrFail ? " nav-alert" : "");
+
+        const fbCount = m.openQuestions + m.flaggedChapters;
+        const fbEl = $("cnt-feedback");
+        fbEl.textContent = m.openQuestions ? `${m.openQuestions} open` : String((state.data.questions || []).length);
+        fbEl.className = "nav-count" + (fbCount ? " nav-alert" : "");
+
+        document.querySelectorAll(".nav-btn[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+      }
+
+      function syncUrlHash() {
+        try {
+          const target = "#" + state.tab;
+          if (location.hash !== target) history.replaceState(null, "", target);
+        } catch {}
+      }
+
+      function setTab(tab) {
+        if (!VALID_TABS.includes(tab)) tab = "overview";
+        state.tab = tab;
+        syncUrlHash();
+        renderCounts();
+        renderMain();
+      }
+
+      function getFilteredChapters() {
+        return orderedChapters().filter((ch) => {
+          if (state.statusFilter !== "all" && ch.status !== state.statusFilter) return false;
+          if (state.riskFilter !== "all" && ch.risk !== state.riskFilter) return false;
+          if (state.search.trim()) {
+            const q = state.search.trim().toLowerCase();
+            const hay = [ch.id, ch.title, ch.intent, (ch.files || []).join(" "), (ch.invariantsTouched || []).join(" "), ch.humanNote || ""].join(" ").toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderChapterRowsOnly() {
+        const host = $("ch-rows-host");
+        if (!host) return;
+        host.className = "rows-host " + (state.density === "compact" ? "compact" : "");
+        const items = getFilteredChapters();
+        if (!items.length) {
+          host.innerHTML = `<div style="padding:32px;text-align:center;color:var(--faint);">No chapters match current filter.</div>`;
+          return;
+        }
+        if (!state.focusedId || !items.some((x) => x.id === state.focusedId)) state.focusedId = items[0].id;
+        host.innerHTML = items.map((ch) => {
+          const proofSum = chapterProofSummary(ch);
+          return `
+            <div class="chapter-card ${state.focusedId === ch.id ? "focused" : ""}" data-focus-ch="${esc(ch.id)}">
+              <input type="checkbox" class="chk ch-chk" data-id="${esc(ch.id)}" ${state.selected.has(ch.id) ? "checked" : ""} style="margin-top:3px;" />
+              <div style="min-width:0;display:grid;gap:5px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span class="pill pill-mono">${esc(ch.id)}</span>
+                    ${riskPillHtml(ch.risk)}
+                  </div>
+                  ${statusPillHtml(ch.status)}
+                </div>
+                <div style="font-weight:600;font-size:13.5px;line-height:1.3;">${esc(ch.order)}. ${esc(ch.title)}</div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--faint);">
+                  <span>${(ch.files || []).length} files</span>
+                  <span>·</span>
+                  <span class="pill pill-mono ${proofSum.cls}">${esc(proofSum.label)}</span>
+                  ${ch.humanNote ? `<span class="pill">📝 Note</span>` : ""}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderChapterInspector() {
+        const host = $("chapter-inspector-host");
+        if (!host) return;
+        const chs = orderedChapters();
+        const ch = chs.find((x) => x.id === state.focusedId) || chs[0];
+        if (!ch) { host.innerHTML = `<div style="color:var(--faint);">No chapters loaded.</div>`; return; }
+        state.focusedId = ch.id;
+        const queued = state.selected.has(ch.id);
+        const relQuestions = (state.data.questions || []).filter((q) => q.chapterId === ch.id);
+
+        host.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <span class="pill pill-mono">Chapter ${esc(ch.order)} · ${esc(ch.id)}</span>
+              ${riskPillHtml(ch.risk)}
+              ${statusPillHtml(ch.status)}
+            </div>
+            <button class="btn btn-sm ${queued ? "btn-accent" : ""}" type="button" data-toggle-queue="${esc(ch.id)}">${queued ? "✓ Queued" : "+ Queue"}</button>
+          </div>
+
+          <h2 style="margin:12px 0 6px;font-size:16.5px;line-height:1.35;">${esc(ch.title)}</h2>
+          <p style="margin:0 0 10px;color:var(--muted);font-size:13px;">${esc(ch.intent)}</p>
+
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px;">
+            ${(ch.files || []).map((f) => `<span class="pill pill-mono">${esc(f)}</span>`).join("")}
+          </div>
+
+          <div class="insp-block">
+            <div class="insp-lbl">Unified Diff Excerpt</div>
+            ${renderDiffHtml(ch.diffSnippet)}
+          </div>
+
+          <div class="insp-block">
+            <div class="insp-lbl">Touched Invariants &amp; Test Proofs</div>
+            ${(ch.invariantsTouched || []).length ? `
+              <div style="display:grid;gap:5px;margin-bottom:10px;">
+                ${ch.invariantsTouched.map((inv) => `<div class="pill pill-accent" style="white-space:normal;">🛡 ${esc(inv)}</div>`).join("")}
+              </div>
+            ` : `<div style="font-size:12px;color:var(--faint);margin-bottom:8px;">No critical invariants flagged for this chapter.</div>`}
+
+            <div style="display:grid;gap:6px;">
+              ${(ch.testProof || []).map((tp) => `
+                <div style="padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+                  <div style="min-width:0;flex:1;">
+                    <code style="font-size:11.5px;word-break:break-all;">${esc(tp.command)}</code>
+                    ${tp.note ? `<div style="font-size:12px;color:var(--muted);margin-top:2px;">${esc(tp.note)}</div>` : ""}
+                  </div>
+                  ${proofPillHtml(tp.result)}
+                </div>
+              `).join("") || `<div style="font-size:12px;color:var(--amber);">No test proof recorded yet.</div>`}
+            </div>
+          </div>
+
+          <div class="insp-block" id="chapter-verdict-bar">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <div class="insp-lbl" style="margin:0;">Reviewer Verdict &amp; Feedback</div>
+              <span style="font-size:11.5px;color:var(--faint);">Question / Request Changes auto-queues into Prompt Studio</span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+              <button type="button" class="btn btn-sm btn-verdict ${ch.status === "approved" ? "active-approve" : ""}" data-verdict="${esc(ch.id)}:approved">✓ Approve</button>
+              <button type="button" class="btn btn-sm btn-verdict ${ch.status === "question" ? "active-question" : ""}" data-verdict="${esc(ch.id)}:question">? Question</button>
+              <button type="button" class="btn btn-sm btn-verdict ${ch.status === "changes-requested" ? "active-changes" : ""}" data-verdict="${esc(ch.id)}:changes-requested">! Request Changes</button>
+              ${ch.status !== "unreviewed" ? `<button type="button" class="btn btn-sm" data-verdict="${esc(ch.id)}:unreviewed">Reset</button>` : ""}
+            </div>
+            <textarea id="ch-human-note" class="textarea" style="width:100%;min-height:70px;" placeholder="Add inline review feedback or requested changes for this chapter (auto-saved)…">${esc(ch.humanNote || "")}</textarea>
+          </div>
+
+          ${relQuestions.length ? `
+            <div class="insp-block">
+              <div class="insp-lbl">Linked Reviewer Questions (${relQuestions.length})</div>
+              <div style="display:grid;gap:6px;">
+                ${relQuestions.map((q) => `
+                  <div style="padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);font-size:12.5px;">
+                    <div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:3px;">
+                      <strong>${esc(q.id)}</strong>
+                      <span class="pill ${q.status === "resolved" ? "pill-green" : q.status === "open" ? "pill-amber" : "pill-accent"}">${esc(q.status)}</span>
+                    </div>
+                    <div>${esc(q.text)}</div>
+                    ${q.answer ? `<div style="margin-top:4px;color:var(--muted);"><strong>Answer:</strong> ${esc(q.answer)}</div>` : ""}
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          ` : ""}
+        `;
+
+        $("ch-human-note").oninput = (e) => {
+          ch.humanNote = e.target.value;
+          markDirty(true);
+          syncPromptOutput();
+        };
+      }
+
+      function renderMain() {
+        const d = state.data;
+        const proj = d.project || {};
+        const host = $("main-host");
+        host.classList.toggle("full-bleed", state.tab === "walkthrough");
+        const m = computeMetrics();
+
+        if (state.tab === "overview") {
+          $("view-title").textContent = "Overview";
+          host.innerHTML = `
+            <div class="metric-strip">
+              <div class="metric-cell">
+                <div class="metric-lbl">Chapters Reviewed</div>
+                <div class="metric-val" style="color:var(--accent);">${m.pct}%</div>
+                <div class="metric-sub">${m.reviewed} of ${m.chs.length} reviewed · ${m.approved} approved</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-lbl">High-Risk Remaining</div>
+                <div class="metric-val" style="color:${m.highRiskRemaining ? "var(--red)" : "var(--green)"};">${m.highRiskRemaining}</div>
+                <div class="metric-sub">Unapproved high-risk chapters</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-lbl">Missing / Failing Proofs</div>
+                <div class="metric-val" style="color:${m.proofMissingOrFail ? "var(--amber)" : "var(--green)"};">${m.proofMissingOrFail}</div>
+                <div class="metric-sub">Across ${m.proofTotal} tracked checks</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-lbl">Open Reviewer Feedback</div>
+                <div class="metric-val" style="color:${(m.openQuestions + m.flaggedChapters) ? "var(--amber)" : "var(--green)"};">${m.openQuestions + m.flaggedChapters}</div>
+                <div class="metric-sub">${m.openQuestions} open Qs · ${m.flaggedChapters} flagged chapters</div>
+              </div>
+            </div>
+
+            <div class="panel panel-pad" style="margin-bottom:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+                <div>
+                  <h2 style="margin:0;font-size:16.5px;">${esc(proj.prTitle || proj.subtitle || proj.name || "PR Walkthrough")}</h2>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+                    <span class="pill pill-mono">${esc(proj.branch || "feature-branch")} → ${esc(proj.baseBranch || "main")}</span>
+                    <span class="pill pill-mono">${esc(proj.commitRange || "HEAD")}</span>
+                    <span class="pill">Author: ${esc(proj.author || proj.ownerName || "—")}</span>
+                  </div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="btn btn-sm" id="btn-go-walkthrough" type="button">Start Walkthrough →</button>
+                  <button class="btn btn-accent btn-sm" id="btn-ov-feedback" type="button">✦ Address Feedback</button>
+                </div>
+              </div>
+              <div style="height:6px;border-radius:999px;background:var(--surface-2);overflow:hidden;">
+                <div style="height:100%;width:${m.pct}%;background:var(--accent);"></div>
+              </div>
+            </div>
+
+            <div class="panel panel-pad">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+                <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--faint);">Risk-Ordered Chapter Roadmap (${m.chs.length})</div>
+                <span style="font-size:12px;color:var(--muted);">Click any chapter to inspect diffs, invariants, and test proof</span>
+              </div>
+              <div style="display:grid;gap:8px;">
+                ${m.chs.map((ch) => {
+                  const ps = chapterProofSummary(ch);
+                  return `
+                    <div style="padding:11px 13px;border:1px solid var(--border);border-radius:7px;background:var(--surface-2);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                      <div style="min-width:0;flex:1;">
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px;">
+                          <span class="pill pill-mono">${esc(ch.id)}</span>
+                          ${riskPillHtml(ch.risk)}
+                          ${statusPillHtml(ch.status)}
+                          <span class="pill pill-mono ${ps.cls}">${esc(ps.label)}</span>
+                        </div>
+                        <div style="font-weight:650;font-size:13.5px;">${esc(ch.order)}. ${esc(ch.title)}</div>
+                        <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">${esc(ch.intent)}</div>
+                      </div>
+                      <button class="btn btn-sm" type="button" data-jump-ch="${esc(ch.id)}">Inspect →</button>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `;
+          $("btn-go-walkthrough").onclick = () => setTab("walkthrough");
+          $("btn-ov-feedback").onclick = () => { state.promptMode = "address-feedback"; openStudio(true); };
+        } else if (state.tab === "walkthrough") {
+          $("view-title").textContent = "Walkthrough";
+          host.innerHTML = `
+            <div class="split-layout">
+              <div class="split-master">
+                <div class="status-tabs" id="ch-status-pills">
+                  ${[
+                    ["all", "All"],
+                    ["unreviewed", "Unreviewed"],
+                    ["changes-requested", "Changes Req"],
+                    ["question", "Question"],
+                    ["approved", "Approved"]
+                  ].map(([k, l]) => `<button class="seg-tab ${state.statusFilter === k ? "active" : ""}" data-status="${k}" type="button">${l}</button>`).join("")}
+                </div>
+                <div class="filter-strip">
+                  <input id="ch-search" class="input" style="flex:1;min-width:160px;" placeholder="Filter chapters, files, invariants…" value="${esc(state.search)}" />
+                  <select id="ch-risk-filter" class="select">
+                    <option value="all" ${state.riskFilter === "all" ? "selected" : ""}>All risks</option>
+                    <option value="high" ${state.riskFilter === "high" ? "selected" : ""}>High risk</option>
+                    <option value="medium" ${state.riskFilter === "medium" ? "selected" : ""}>Medium risk</option>
+                    <option value="low" ${state.riskFilter === "low" ? "selected" : ""}>Low risk</option>
+                  </select>
+                  <button class="btn btn-sm" id="btn-density" type="button">${state.density === "compact" ? "Compact" : "Comfortable"}</button>
+                </div>
+                <div class="rows-host" id="ch-rows-host"></div>
+              </div>
+              <aside class="inspector" id="chapter-inspector-host"></aside>
+            </div>
+          `;
+          renderChapterRowsOnly();
+          renderChapterInspector();
+          $("ch-search").oninput = (e) => { state.search = e.target.value; renderChapterRowsOnly(); renderChapterInspector(); };
+          $("ch-risk-filter").onchange = (e) => { state.riskFilter = e.target.value; renderChapterRowsOnly(); renderChapterInspector(); };
+          $("btn-density").onclick = (e) => {
+            state._densityTouched = true;
+            state.density = state.density === "compact" ? "comfortable" : "compact";
+            e.target.textContent = state.density === "compact" ? "Compact" : "Comfortable";
+            renderChapterRowsOnly();
+          };
+          $("ch-status-pills").onclick = (e) => {
+            const b = e.target.closest("[data-status]");
+            if (!b) return;
+            state.statusFilter = b.dataset.status;
+            $("ch-status-pills").querySelectorAll("[data-status]").forEach((x) => x.classList.toggle("active", x === b));
+            renderChapterRowsOnly();
+            renderChapterInspector();
+          };
+        } else if (state.tab === "proof") {
+          $("view-title").textContent = "Proof Matrix";
+          const rows = [];
+          m.chs.forEach((ch) => {
+            const proofs = ch.testProof || [];
+            if (!proofs.length) {
+              rows.push({ ch, command: "(no test command recorded)", result: "missing", note: "No verification command linked to this chapter." });
+            } else {
+              proofs.forEach((tp) => rows.push({ ch, command: tp.command, result: tp.result, note: tp.note }));
+            }
+          });
+          const gapChapterIds = [...new Set(rows.filter((r) => r.result === "missing" || r.result === "fail").map((r) => r.ch.id))];
+
+          host.innerHTML = `
+            <div class="panel panel-pad" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+              <div>
+                <h2 style="margin:0;font-size:15.5px;">Invariants &amp; Test Proof Matrix</h2>
+                <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Consolidated verification commands across all ${m.chs.length} chapters. ${m.proofMissingOrFail} missing or failing checks detected.</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-sm" id="btn-verify-claims" type="button">🔍 Verify Claims</button>
+                <button class="btn btn-accent btn-sm" id="btn-queue-all-gaps" type="button">🧪 Queue ${gapChapterIds.length} Chapters for Tests</button>
+              </div>
+            </div>
+
+            <div class="panel" style="overflow:hidden;margin-bottom:16px;">
+              <table class="proof-table">
+                <thead>
+                  <tr>
+                    <th>Chapter</th>
+                    <th>Risk</th>
+                    <th>Command</th>
+                    <th>Status</th>
+                    <th>Evidence / Gap Note</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.map((r) => `
+                    <tr>
+                      <td>
+                        <button type="button" class="btn btn-sm" data-jump-ch="${esc(r.ch.id)}" style="font-family:var(--font-mono);">${esc(r.ch.id)}</button>
+                        <div style="font-size:12px;color:var(--muted);margin-top:3px;">${esc(r.ch.title)}</div>
+                      </td>
+                      <td>${riskPillHtml(r.ch.risk)}</td>
+                      <td><code style="font-size:11.5px;word-break:break-all;">${esc(r.command)}</code></td>
+                      <td>${proofPillHtml(r.result)}</td>
+                      <td style="color:var(--muted);">${esc(r.note || "—")}</td>
+                      <td>
+                        ${(r.result === "missing" || r.result === "fail")
+                          ? `<button type="button" class="btn btn-sm btn-accent" data-queue-add-tests="${esc(r.ch.id)}">+ Add Tests</button>`
+                          : `<span class="pill pill-green">Verified</span>`}
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="panel panel-pad">
+              <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--faint);margin-bottom:8px;">Non-Negotiable Review Guardrails (${(d.guardrails || []).length})</div>
+              <div style="display:grid;gap:8px;">
+                ${(d.guardrails || []).map((g) => `
+                  <div style="padding:10px 12px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);">
+                    <div style="display:flex;gap:6px;align-items:center;margin-bottom:3px;">
+                      <span class="pill pill-mono">${esc(g.id)}</span>
+                      <strong>${esc(g.rule)}</strong>
+                    </div>
+                    <div style="font-size:12px;color:var(--muted);">${esc(g.note || "")}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+
+          $("btn-verify-claims").onclick = () => { state.promptMode = "verify-claims"; openStudio(true); };
+          $("btn-queue-all-gaps").onclick = () => {
+            gapChapterIds.forEach((id) => state.selected.add(id));
+            state.promptMode = "add-tests";
+            renderSelectionUI();
+            openStudio(true);
+          };
+        } else if (state.tab === "feedback") {
+          $("view-title").textContent = "Feedback";
+          const qs = d.questions || [];
+          const flagged = m.chs.filter((c) => c.status === "changes-requested" || c.status === "question" || (c.humanNote && c.humanNote.trim()));
+
+          host.innerHTML = `
+            <div class="panel panel-pad" style="margin-bottom:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                <div>
+                  <h2 style="margin:0;font-size:15.5px;">Log Reviewer Question or Change Request</h2>
+                  <div style="font-size:12px;color:var(--muted);">Tie a question to a risk-ordered chapter; saved automatically to your browser draft.</div>
+                </div>
+                <button class="btn btn-accent btn-sm" id="btn-fb-compile" type="button">✦ Compile Address Feedback</button>
+              </div>
+              <form id="new-q-form" style="display:grid;grid-template-columns:220px minmax(0,1fr) auto;gap:8px;align-items:start;">
+                <select id="new-q-ch" class="select">
+                  ${m.chs.map((ch) => `<option value="${esc(ch.id)}">${esc(ch.id)} · ${esc(ch.title.slice(0, 32))}</option>`).join("")}
+                </select>
+                <input id="new-q-text" class="input" placeholder="Ask a question or describe a requested change…" />
+                <button class="btn btn-accent" type="submit">Add Question</button>
+              </form>
+            </div>
+
+            <div style="display:grid;gap:10px;margin-bottom:16px;">
+              ${qs.map((q) => {
+                const ch = m.chs.find((c) => c.id === q.chapterId);
+                return `
+                  <div class="panel panel-pad" style="border-left:3px solid ${q.status === "open" ? "var(--amber)" : q.status === "resolved" ? "var(--green)" : "var(--accent)"};">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                        <span class="pill pill-mono">${esc(q.id)}</span>
+                        <button type="button" class="btn btn-sm" data-jump-ch="${esc(q.chapterId)}">${esc(q.chapterId)}${ch ? ` · ${esc(ch.title)}` : ""}</button>
+                      </div>
+                      <select class="select" data-q-status="${esc(q.id)}" style="padding:2px 8px;font-size:12px;">
+                        ${["open", "answered", "resolved"].map((s) => `<option value="${s}" ${q.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                      </select>
+                    </div>
+                    <div style="font-weight:600;margin-bottom:8px;">${esc(q.text)}</div>
+                    <textarea class="textarea" data-q-answer="${esc(q.id)}" style="width:100%;min-height:54px;" placeholder="Record answer or resolution note…">${esc(q.answer || "")}</textarea>
+                  </div>
+                `;
+              }).join("") || `<div class="panel panel-pad" style="color:var(--faint);">No reviewer questions logged yet.</div>`}
+            </div>
+
+            <div class="panel panel-pad">
+              <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--faint);margin-bottom:8px;">Chapters with Verdicts / Inline Notes (${flagged.length})</div>
+              <div style="display:grid;gap:8px;">
+                ${flagged.map((ch) => `
+                  <div style="padding:10px 12px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+                    <div style="min-width:0;flex:1;">
+                      <div style="display:flex;gap:6px;align-items:center;margin-bottom:3px;">
+                        <span class="pill pill-mono">${esc(ch.id)}</span>
+                        ${statusPillHtml(ch.status)}
+                        <strong>${esc(ch.title)}</strong>
+                      </div>
+                      <div style="font-size:12.5px;color:var(--muted);">${esc(ch.humanNote || "No inline note added.")}</div>
+                    </div>
+                    <button type="button" class="btn btn-sm" data-jump-ch="${esc(ch.id)}">Open</button>
+                  </div>
+                `).join("") || `<div style="font-size:12.5px;color:var(--faint);">No chapters flagged yet.</div>`}
+              </div>
+            </div>
+          `;
+
+          $("btn-fb-compile").onclick = () => { state.promptMode = "address-feedback"; openStudio(true); };
+          $("new-q-form").onsubmit = (e) => {
+            e.preventDefault();
+            const text = $("new-q-text").value.trim();
+            const chapterId = $("new-q-ch").value;
+            if (!text) return;
+            const maxNum = (d.questions || []).reduce((acc, q) => {
+              const n = parseInt(String(q.id || "").replace(/\D+/g, ""), 10);
+              return Number.isFinite(n) ? Math.max(acc, n) : acc;
+            }, 0);
+            const newId = `Q-${String(maxNum + 1).padStart(2, "0")}`;
+            d.questions = d.questions || [];
+            d.questions.push({ id: newId, chapterId, text, status: "open", answer: "" });
+            state.selected.add(chapterId);
+            markDirty(true);
+            renderCounts();
+            renderSelectionUI();
+            renderMain();
+            toast(`Added ${newId} and queued ${chapterId}`);
+          };
+        } else if (state.tab === "schema") {
+          $("view-title").textContent = "Schema & Theme";
+          const ui = mergedUi();
+          const valCmd = `node -e 'const fs=require("fs"),r=fs.readFileSync("review-deck.js","utf8"); JSON.parse(r.replace(/^\\s*\\(window\\.__AGENT_SLATES__\\s*\\|\\|=\\s*\\{\\}\\)\\[[^\\]]+\\]\\s*=\\s*/,"").replace(/;\\s*$/,"")); console.log("review-deck.js valid");'`;
+          host.innerHTML = `
+            <div class="panel panel-pad" style="margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+                <div>
+                  <h2 style="margin:0;font-size:15.5px;">Theme &amp; Identity Customizer (<code>project.ui</code>)</h2>
+                  <p style="margin:3px 0 0;font-size:12.5px;color:var(--muted);">Customize colors, tint, default mode, and density per repository.</p>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm" id="btn-copy-ui-json" type="button">Copy project.ui JSON</button>
+                  <button class="btn btn-accent btn-sm" id="btn-save-ui-js" type="button">💾 Save review-deck.js</button>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;" id="ui-presets">
+                ${UI_PRESETS.map((p, idx) => `<button class="btn btn-sm" data-ui-preset="${idx}" type="button">${esc(p.name)}</button>`).join("")}
+              </div>
+              <div class="customizer-grid" style="margin-bottom:12px;">
+                <div><div class="insp-lbl">Title</div><input id="ui-title" class="input" style="width:100%;" value="${esc(ui.title || proj.name || "")}" /></div>
+                <div><div class="insp-lbl">Browser Tab</div><input id="ui-tab" class="input" style="width:100%;" value="${esc(ui.browserTabTitle || "")}" /></div>
+                <div><div class="insp-lbl">Badge</div><input id="ui-badge" class="input" style="width:100%;" maxlength="3" value="${esc(ui.badgeText || "")}" /></div>
+                <div><div class="insp-lbl">Surface Tint</div><select id="ui-tint" class="select" style="width:100%;">${["neutral","warm","cool","obsidian"].map((v) => `<option value="${v}" ${(ui.surfaceTint || "neutral") === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+                <div><div class="insp-lbl">Default Mode</div><select id="ui-mode" class="select" style="width:100%;">${["system","light","dark"].map((v) => `<option value="${v}" ${(ui.defaultMode || "system") === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+                <div><div class="insp-lbl">Density</div><select id="ui-density" class="select" style="width:100%;">${["comfortable","compact"].map((v) => `<option value="${v}" ${(ui.density || "comfortable") === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+                <div><div class="insp-lbl">Accent Color</div><input id="ui-accent" type="color" class="input" style="width:100%;height:34px;padding:2px;" value="${esc(/^#[0-9a-f]{6}$/i.test(ui.accentColor || ui.headerAccent || "") ? (ui.accentColor || ui.headerAccent) : "#059669")}" /></div>
+                <div><div class="insp-lbl">Sidebar Color</div><div style="display:flex;gap:5px;"><input id="ui-sidebar" type="color" class="input" style="flex:1;height:34px;padding:2px;" value="${esc(/^#[0-9a-f]{6}$/i.test(ui.sidebarColor || ui.headerColor || "") ? (ui.sidebarColor || ui.headerColor) : "#111a16")}" /><button class="btn btn-sm" id="btn-sb-neutral" type="button">Neutral</button></div></div>
+              </div>
+              <pre class="code-box" id="ui-json-preview"></pre>
+            </div>
+            <div class="panel panel-pad" style="margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                <div><h2 style="margin:0;font-size:15.5px;">Manifest (Spec v${esc(MANIFEST.specVersion)})</h2><div style="font-size:12px;color:var(--muted);">Activation: <code>${esc(MANIFEST.activation)}</code></div></div>
+                <button class="btn btn-sm" id="btn-schema-install" type="button">Copy Install Prompt</button>
+              </div>
+              <pre class="code-box">${esc(JSON.stringify(MANIFEST, null, 2))}</pre>
+            </div>
+            <div class="panel panel-pad"><h2 style="margin:0 0 6px;font-size:15.5px;">Validation One-Liner</h2><pre class="code-box">${esc(valCmd)}</pre></div>
+          `;
+          const syncUiPreview = () => { const p = state.data.project = state.data.project || {}; p.ui = p.ui || {}; $("ui-json-preview").textContent = JSON.stringify({ ui: p.ui }, null, 2); };
+          syncUiPreview();
+          const setUiKey = (key, val, overrideMode) => {
+            state.data.project = state.data.project || {}; state.data.project.ui = state.data.project.ui || {};
+            state.data.project.ui[key] = val;
+            if (key === "accentColor") { state.data.project.ui.headerAccent = val; state.data.project.ui.faviconColor = val; }
+            if (key === "sidebarColor") state.data.project.ui.headerColor = val;
+            markDirty(true); applyBranding(overrideMode); syncUiPreview();
+          };
+          $("ui-title").oninput = (e) => setUiKey("title", e.target.value);
+          $("ui-tab").oninput = (e) => setUiKey("browserTabTitle", e.target.value);
+          $("ui-badge").oninput = (e) => setUiKey("badgeText", e.target.value);
+          $("ui-tint").onchange = (e) => setUiKey("surfaceTint", e.target.value);
+          $("ui-mode").onchange = (e) => setUiKey("defaultMode", e.target.value, e.target.value);
+          $("ui-density").onchange = (e) => { state._densityTouched = false; setUiKey("density", e.target.value); };
+          $("ui-accent").oninput = (e) => setUiKey("accentColor", e.target.value);
+          $("ui-sidebar").oninput = (e) => setUiKey("sidebarColor", e.target.value);
+          $("btn-sb-neutral").onclick = () => setUiKey("sidebarColor", "");
+          $("ui-presets").onclick = (e) => {
+            const b = e.target.closest("[data-ui-preset]"); if (!b) return;
+            const p = UI_PRESETS[Number(b.dataset.uiPreset)]; if (!p) return;
+            const cur = (state.data.project = state.data.project || {}).ui = state.data.project.ui || {};
+            Object.assign(cur, { accentColor: p.accentColor, headerAccent: p.accentColor, faviconColor: p.accentColor, sidebarColor: p.sidebarColor, headerColor: p.sidebarColor, surfaceTint: p.surfaceTint, defaultMode: p.defaultMode });
+            markDirty(true); applyBranding(p.defaultMode); renderMain();
+          };
+          $("btn-copy-ui-json").onclick = () => copyText($("ui-json-preview").textContent, "project.ui JSON copied");
+          $("btn-save-ui-js").onclick = saveSlateJs;
+          $("btn-schema-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+        }
+      }
+
+      function buildInstallPrompt() {
+        return `Read \`review-deck.html\` (\`<script id="llm-install-instructions">\`) and follow \`## INSTALL\` completely for this repo: inspect the active PR/branch diff, group changes by intent & risk into \`review-deck.js\`, patch \`AGENTS.md\`, validate JSON, and return a clickable \`file://\` link.`;
+      }
+
+      function getTargetChaptersForPrompt() {
+        const chs = orderedChapters();
+        if (state.selected.size) return chs.filter((c) => state.selected.has(c.id));
+        if (state.promptMode === "address-feedback") {
+          const flagged = chs.filter((c) => c.status === "changes-requested" || c.status === "question" || (c.humanNote && c.humanNote.trim()));
+          return flagged.length ? flagged : chs;
+        }
+        if (state.promptMode === "add-tests") {
+          const gaps = chs.filter((c) => !(c.testProof || []).length || (c.testProof || []).some((p) => p.result === "missing" || p.result === "fail"));
+          return gaps.length ? gaps : chs;
+        }
+        return chs;
+      }
+
+      function compilePrompt() {
+        const d = state.data;
+        const proj = d.project || {};
+        const chosen = getTargetChaptersForPrompt();
+        const chosenIds = new Set(chosen.map((c) => c.id));
+        const openQs = (d.questions || []).filter((q) => q.status === "open" || chosenIds.has(q.chapterId));
+        const lines = [];
+
+        if (state.promptMode === "chat-app") {
+          lines.push(`# ${proj.prTitle || proj.name || "Review Deck"} — ChatGPT / Claude Desktop`, "");
+          lines.push("Help review or patch the selected PR chapters below. I am using a browser app without filesystem access.");
+          lines.push("1. Give a concise summary of recommended code fixes, missing tests, or answers to open reviewer questions.");
+          lines.push("2. End with ONE fenced `json` code block containing updated `chapters` / `questions` (preserving `id`s) so I can click **Paste AI Reply**.");
+          if (state.extraNote.trim()) lines.push("", "## Notes", state.extraNote.trim());
+          lines.push("", "## Selected Chapters & Questions (JSON)", "```json", JSON.stringify({ chapters: chosen, questions: openQs }, null, 2), "```");
+          return lines.join("\n");
+        }
+
+        const prMeta = `Branch: \`${proj.branch || "HEAD"}\` -> \`${proj.baseBranch || "main"}\` (${proj.commitRange || "current"})`;
+        if (state.promptMode === "address-feedback") {
+          lines.push(`# Address PR Review Feedback — ${proj.prTitle || proj.name}`, "", `Workspace root: \`${proj.workspaceRoot || "."}\``, prMeta, `Review ledger: \`review-deck.js\``, "");
+          lines.push("## Instructions");
+          lines.push("1. Resolve every `changes-requested` / `question` verdict, inline reviewer note, and open question below.");
+          lines.push("2. Run relevant tests after edits, update `testProof[]` with real command outputs, set resolved questions to `answered`, and validate `review-deck.js`.");
+        } else if (state.promptMode === "add-tests") {
+          lines.push(`# Add Missing Test Proofs — ${proj.prTitle || proj.name}`, "", `Workspace root: \`${proj.workspaceRoot || "."}\``, prMeta, `Review ledger: \`review-deck.js\``, "");
+          lines.push("## Instructions");
+          lines.push("1. Write focused tests for every `missing` or `fail` proof entry below without weakening assertions.");
+          lines.push("2. Run each test command after your final edit and record verified results (`pass`/`fail`) in `review-deck.js`.");
+        } else if (state.promptMode === "verify-claims") {
+          lines.push(`# Verify PR Claims & Invariants — ${proj.prTitle || proj.name}`, "", `Workspace root: \`${proj.workspaceRoot || "."}\``, prMeta, `Review ledger: \`review-deck.js\``, "");
+          lines.push("## Instructions");
+          lines.push("1. Independently inspect the touched files and execute every listed test proof command to verify claims against real code.");
+          lines.push("2. Flag any discrepancy between stated intent, invariants, and actual diffs/test outputs inside `review-deck.js`.");
+        } else {
+          lines.push(`# Single-Agent Review Fix Pass — ${proj.prTitle || proj.name}`, "", `Workspace root: \`${proj.workspaceRoot || "."}\``, prMeta, `Review ledger: \`review-deck.js\``, "");
+          lines.push("## Protocol");
+          lines.push("Work through the chapters below in risk order, fix flagged issues and missing test proofs, and update `review-deck.js`.");
+        }
+
+        if (state.extraNote.trim()) lines.push("", "## Constraints from Reviewer", state.extraNote.trim());
+        lines.push("", `## Chapters (${chosen.length})`);
+        chosen.forEach((ch) => {
+          lines.push("", `### ${ch.id} [${String(ch.risk || "medium").toUpperCase()} RISK · ${ch.status || "unreviewed"}]: ${ch.title}`);
+          lines.push(`- **Intent:** ${ch.intent}`);
+          lines.push(`- **Files:** ${(ch.files || []).map((f) => `\`${f}\``).join(", ") || "none"}`);
+          if ((ch.invariantsTouched || []).length) lines.push(`- **Invariants:** ${ch.invariantsTouched.join(" | ")}`);
+          if (ch.humanNote) lines.push(`- **Reviewer Note:** ${ch.humanNote}`);
+          const proofs = ch.testProof || [];
+          if (proofs.length) {
+            lines.push("- **Test Proof:**");
+            proofs.forEach((p) => lines.push(`  - [${String(p.result || "missing").toUpperCase()}] \`${p.command}\`${p.note ? ` — ${p.note}` : ""}`));
+          }
+        });
+
+        if (state.includeGuardrails) {
+          const qsToShow = openQs.filter((q) => q.status === "open");
+          if (qsToShow.length) {
+            lines.push("", "## Open Reviewer Questions");
+            qsToShow.forEach((q) => lines.push(`- **${q.id} (${q.chapterId}):** ${q.text}`));
+          }
+          if ((d.guardrails || []).length) {
+            lines.push("", "## Guardrails (Do Not Violate)");
+            d.guardrails.forEach((g) => lines.push(`- **${g.id}:** ${g.rule}`));
+          }
+        }
+        return lines.join("\n");
+      }
+
+      function syncPromptOutput() {
+        const text = compilePrompt();
+        $("prompt-output").value = text;
+        const targetCount = getTargetChaptersForPrompt().length;
+        $("prompt-stats").textContent = `${state.selected.size ? state.selected.size + " queued" : targetCount + " auto-matched"} · ${text.length.toLocaleString()} chars`;
+      }
+
+      function renderSelectionUI() {
+        const ids = Array.from(state.selected);
+        $("studio-count").textContent = ids.length ? `${ids.length} queued` : "0";
+        $("selection-bar").classList.toggle("visible", ids.length > 0 && !state.studioOpen);
+        $("sel-summary").textContent = `${ids.length} queued`;
+        $("sel-chips").innerHTML = ids.length
+          ? ids.map((id) => `<span class="q-chip">${esc(id)} <button type="button" data-unqueue="${esc(id)}">×</button></span>`).join("")
+          : `<span style="font-size:12px;color:var(--faint);">Auto-targets flagged/unproven chapters, or check specific chapters.</span>`;
+        syncPromptOutput();
+      }
+
+      function openStudio(open) {
+        state.studioOpen = open;
+        $("studio-backdrop").classList.toggle("open", open);
+        $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x.dataset.mode === state.promptMode));
+        renderSelectionUI();
+      }
+
+      function openPasteModal() {
+        $("paste-input").value = ""; state.parsedPaste = null;
+        $("paste-preview").textContent = "Waiting for JSON…"; $("paste-preview").className = "pill";
+        $("btn-apply-paste").disabled = true; $("paste-modal").classList.add("open");
+        setTimeout(() => $("paste-input").focus(), 20);
+      }
+
+      function renderCmdResults(q) {
+        const d = state.data; const term = String(q || "").trim().toLowerCase();
+        const entries = [
+          { label: "Action: Address Feedback (Prompt Studio)", kind: "action", act: "address-feedback" },
+          { label: "Action: Add Missing Tests (Prompt Studio)", kind: "action", act: "add-tests" },
+          { label: "Action: Verify Claims & Invariants", kind: "action", act: "verify-claims" },
+          { label: "Action: Paste AI Reply (ChatGPT / Claude)", kind: "action", act: "paste" },
+          { label: "Action: Save review-deck.js", kind: "action", act: "save" },
+          { label: "Action: Toggle Theme", kind: "action", act: "theme" },
+          { label: "Action: Start Help Tour (?)", kind: "action", act: "tour" }
+        ];
+        orderedChapters().forEach((ch) => entries.push({ label: `${ch.id} [${ch.risk}] — ${ch.title}`, kind: "chapter", id: ch.id }));
+        (d.questions || []).forEach((qu) => entries.push({ label: `${qu.id} (${qu.chapterId}) — ${qu.text}`, kind: "question", id: qu.id }));
+        const list = term ? entries.filter((x) => x.label.toLowerCase().includes(term)) : entries.slice(0, 11);
+        $("cmd-results").innerHTML = list.slice(0, 12).map((x) => `
+          <div class="cmd-item" data-cmd-kind="${esc(x.kind)}" data-cmd-id="${esc(x.id || "")}" data-cmd-act="${esc(x.act || "")}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.label)}</span>
+            <span class="pill">${esc(x.kind)}</span>
+          </div>
+        `).join("") || `<div style="padding:14px;color:var(--faint);">No matches</div>`;
+      }
+      function openCmd() { renderCmdResults(""); $("cmd-modal").classList.add("open"); $("cmd-input").value = ""; setTimeout(() => $("cmd-input").focus(), 20); }
+
+      function renderAll() {
+        $("demo-banner").classList.toggle("visible", state.isDemo);
+        applyBranding();
+        renderCounts();
+        renderMain();
+        renderSelectionUI();
+      }
+
+      document.addEventListener("click", (e) => {
+        const nav = e.target.closest(".nav-btn[data-tab]");
+        if (nav) { setTab(nav.dataset.tab); return; }
+
+        if (e.target.matches(".ch-chk")) {
+          e.stopPropagation();
+          const id = e.target.dataset.id;
+          if (e.target.checked) state.selected.add(id); else state.selected.delete(id);
+          renderSelectionUI();
+          renderChapterInspector();
+          return;
+        }
+
+        const focusRow = e.target.closest("[data-focus-ch]");
+        if (focusRow && !e.target.closest("input, button")) {
+          state.focusedId = focusRow.getAttribute("data-focus-ch");
+          document.querySelectorAll(".chapter-card").forEach((r) => r.classList.toggle("focused", r === focusRow));
+          renderChapterInspector();
+          return;
+        }
+
+        const verdictBtn = e.target.closest("[data-verdict]");
+        if (verdictBtn) {
+          const [chId, verdict] = verdictBtn.getAttribute("data-verdict").split(":");
+          const ch = (state.data.chapters || []).find((x) => x.id === chId);
+          if (ch) {
+            ch.status = verdict;
+            if (verdict === "question" || verdict === "changes-requested") {
+              state.selected.add(chId);
+              toast(`${chId} marked ${STATUS_LABEL[verdict]} & queued for Prompt Studio`);
+            } else {
+              toast(`${chId} marked ${STATUS_LABEL[verdict]}`);
+            }
+            markDirty(true);
+            renderCounts();
+            renderChapterRowsOnly();
+            renderChapterInspector();
+            renderSelectionUI();
+          }
+          return;
+        }
+
+        const jumpCh = e.target.closest("[data-jump-ch]");
+        if (jumpCh) {
+          state.focusedId = jumpCh.getAttribute("data-jump-ch");
+          state.statusFilter = "all";
+          state.riskFilter = "all";
+          setTab("walkthrough");
+          return;
+        }
+
+        const queueAddTests = e.target.closest("[data-queue-add-tests]");
+        if (queueAddTests) {
+          const id = queueAddTests.getAttribute("data-queue-add-tests");
+          state.selected.add(id);
+          state.promptMode = "add-tests";
+          renderSelectionUI();
+          openStudio(true);
+          return;
+        }
+
+        const tq = e.target.closest("[data-toggle-queue]");
+        if (tq) {
+          const id = tq.getAttribute("data-toggle-queue");
+          if (state.selected.has(id)) state.selected.delete(id); else state.selected.add(id);
+          renderSelectionUI();
+          renderChapterRowsOnly();
+          renderChapterInspector();
+          return;
+        }
+
+        const unq = e.target.closest("[data-unqueue]");
+        if (unq) {
+          state.selected.delete(unq.getAttribute("data-unqueue"));
+          renderSelectionUI();
+          renderChapterRowsOnly();
+          renderChapterInspector();
+          return;
+        }
+
+        const cmd = e.target.closest(".cmd-item");
+        if (cmd) {
+          $("cmd-modal").classList.remove("open");
+          const kind = cmd.dataset.cmdKind;
+          if (kind === "action") {
+            const act = cmd.dataset.cmdAct;
+            if (act === "address-feedback" || act === "add-tests" || act === "verify-claims") {
+              state.promptMode = act;
+              openStudio(true);
+            } else if (act === "paste") openPasteModal();
+            else if (act === "save") saveSlateJs();
+            else if (act === "theme") $("btn-theme").click();
+            else if (act === "tour") startTour();
+          } else if (kind === "chapter") {
+            state.focusedId = cmd.dataset.cmdId;
+            state.statusFilter = "all";
+            state.riskFilter = "all";
+            setTab("walkthrough");
+          } else if (kind === "question") {
+            setTab("feedback");
+          }
+        }
+      });
+
+      document.addEventListener("change", (e) => {
+        if (e.target.matches("[data-q-status]")) {
+          const q = (state.data.questions || []).find((x) => x.id === e.target.getAttribute("data-q-status"));
+          if (q) { q.status = e.target.value; markDirty(true); renderCounts(); syncPromptOutput(); }
+        }
+      });
+
+      document.addEventListener("input", (e) => {
+        if (e.target.matches("[data-q-answer]")) {
+          const q = (state.data.questions || []).find((x) => x.id === e.target.getAttribute("data-q-answer"));
+          if (q) { q.answer = e.target.value; markDirty(true); syncPromptOutput(); }
+        }
+      });
+
+      $("btn-theme").onclick = () => { const dark = document.documentElement.classList.toggle("dark"); try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, dark ? "dark" : "light"); } catch {} applyBranding(dark ? "dark" : "light"); };
+      $("btn-reload").onclick = () => { const s = document.createElement("script"); s.src = `./review-deck.js?t=${Date.now()}`; s.onload = () => { loadInitialData(); renderAll(); toast("Reloaded"); }; s.onerror = () => toast("No ./review-deck.js found (Demo)"); document.body.appendChild(s); };
+      $("btn-save-js").onclick = saveSlateJs;
+      $("btn-open-file").onclick = openSlateFile;
+      $("btn-reset-draft").onclick = () => { clearBrowserDraft(); loadInitialData(); renderAll(); toast("Draft cleared"); };
+      $("btn-copy-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      $("btn-export").onclick = () => { const blob = new Blob([JSON.stringify(state.data, null, 2) + "\n"], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "review-deck.json"; a.click(); URL.revokeObjectURL(a.href); };
+      $("file-import").onchange = (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => loadFileText(r.result, f.name, null); r.readAsText(f); e.target.value = ""; };
+
+      $("btn-address-feedback").onclick = () => { state.promptMode = "address-feedback"; openStudio(true); };
+      $("btn-toggle-studio").onclick = () => openStudio(!state.studioOpen);
+      $("btn-open-studio-bar").onclick = () => openStudio(true);
+      $("btn-close-studio").onclick = () => openStudio(false);
+      $("studio-backdrop").onclick = (e) => { if (e.target === $("studio-backdrop")) openStudio(false); };
+      $("btn-clear-sel").onclick = $("btn-drawer-clear").onclick = () => { state.selected.clear(); renderSelectionUI(); renderChapterRowsOnly(); renderChapterInspector(); };
+      $("prompt-modes").onclick = (e) => { const b = e.target.closest("[data-mode]"); if (!b) return; state.promptMode = b.dataset.mode; $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x === b)); syncPromptOutput(); };
+      $("chk-include-guardrails").onchange = (e) => { state.includeGuardrails = e.target.checked; syncPromptOutput(); };
+      $("prompt-extra").oninput = (e) => { state.extraNote = e.target.value; syncPromptOutput(); };
+      $("btn-select-prompt").onclick = () => $("prompt-output").select();
+      $("btn-copy-prompt").onclick = () => copyText($("prompt-output").value, "Prompt copied");
+
+      $("btn-paste-reply").onclick = $("btn-studio-paste").onclick = openPasteModal;
+      $("btn-close-paste").onclick = $("btn-cancel-paste").onclick = () => $("paste-modal").classList.remove("open");
+      $("paste-modal").onclick = (e) => { if (e.target === $("paste-modal")) $("paste-modal").classList.remove("open"); };
+      $("paste-input").oninput = (e) => {
+        const obj = extractJsonFromReply(e.target.value);
+        if (!obj) { state.parsedPaste = null; $("paste-preview").textContent = "No valid JSON object found yet…"; $("paste-preview").className = "pill pill-amber"; $("btn-apply-paste").disabled = true; return; }
+        const merged = mergeIncomingPatch(state.data, obj);
+        state.parsedPaste = merged; $("paste-preview").textContent = `Valid JSON detected · ${merged.summary}`; $("paste-preview").className = "pill pill-green"; $("btn-apply-paste").disabled = false;
+      };
+      $("btn-apply-paste").onclick = () => { if (!state.parsedPaste) return; state.data = state.parsedPaste.nextData; markDirty(true); $("paste-modal").classList.remove("open"); renderAll(); toast(`Applied (${state.parsedPaste.summary})`); };
+
+      $("btn-open-cmd").onclick = openCmd;
+      $("cmd-modal").onclick = (e) => { if (e.target === $("cmd-modal")) $("cmd-modal").classList.remove("open"); };
+      $("cmd-input").oninput = (e) => renderCmdResults(e.target.value);
+
+      const TOUR_STEPS = [
+        {
+          title: "Welcome to Review Deck",
+          body: "Review PRs and multi-file branches by intent & risk instead of alphabetical file lists. Inspect unified diffs, touched invariants, and verified test proofs in one offline workspace.",
+          tip: "Press ? anytime to replay this tour, or ⌘K / / to quick-jump.",
+          target: null,
+          studio: false
+        },
+        {
+          title: "Risk-Ordered PR Readiness",
+          body: "Overview summarizes chapters reviewed, high-risk chapters remaining, missing or failing test proofs, and open reviewer feedback before merge.",
+          tip: "Click any chapter in the Roadmap below to jump straight to its diff.",
+          tab: "overview",
+          target: ".metric-strip",
+          studio: false
+        },
+        {
+          title: "Inspect Diffs & Intent by Chapter",
+          body: "Walkthrough pairs risk-ordered chapter cards with a focused inspector showing intent, touched files, color-coded unified diffs, invariants, and test proof statuses.",
+          tip: "Switch to Proof Matrix anytime to view all test gaps in one table.",
+          tab: "walkthrough",
+          target: "#chapter-inspector-host",
+          studio: false
+        },
+        {
+          title: "Verdict & Inline Review Notes",
+          body: "Record Approve, Question, or Request Changes verdicts and inline notes. Marking Question or Request Changes automatically queues the chapter into Prompt Studio.",
+          tip: "All inline notes and verdicts auto-save as browser drafts.",
+          tab: "walkthrough",
+          target: "#chapter-verdict-bar",
+          studio: false
+        },
+        {
+          title: "Compile Actionable Review Prompt",
+          body: "Click Address Feedback to launch Prompt Studio in address-feedback, add-tests, verify-claims, single, or Chat App mode with every flagged chapter and guardrail attached.",
+          tip: "Use Paste AI Reply to merge ChatGPT or Claude JSON patches by id.",
+          target: "#btn-address-feedback",
+          studio: false
+        },
+        {
+          title: "Customize Theme & Review Layout",
+          body: "Switch presets or tune accent color, sidebar color, surface tint, dark mode, and density per repository—then save directly to review-deck.js.",
+          tip: "Press Done or Esc to finish this tour.",
+          tab: "schema",
+          target: "#ui-presets",
+          studio: false
+        }
+      ];
+
+      function initTourBadge() {
+        let seen = false;
+        try { seen = localStorage.getItem(TOUR_KEY) === "1"; } catch {}
+        const dot = $("tour-dot");
+        if (dot) dot.classList.toggle("seen", seen);
+      }
+
+      function positionTourCard(rect, hasSpot) {
+        const card = $("tour-card");
+        const cw = card.offsetWidth || 350;
+        const ch = card.offsetHeight || 195;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let top, left;
+        if (hasSpot) {
+          const pad = 12;
+          const below = vh - (rect.bottom + pad);
+          const above = rect.top - pad;
+          top = below >= ch || below >= above ? rect.bottom + pad : rect.top - ch - pad;
+          left = rect.left;
+        } else {
+          top = Math.round((vh - ch) / 2);
+          left = Math.round((vw - cw) / 2);
+        }
+        top = Math.max(12, Math.min(vh - ch - 12, top));
+        left = Math.max(12, Math.min(vw - cw - 12, left));
+        card.style.top = `${top}px`;
+        card.style.left = `${left}px`;
+      }
+
+      function renderTourStep() {
+        if (!state.tourOpen) return;
+        const step = TOUR_STEPS[state.tourIdx] || TOUR_STEPS[0];
+        if (step.tab && state.tab !== step.tab) setTab(step.tab);
+        if (typeof step.studio === "boolean" && state.studioOpen !== step.studio) openStudio(step.studio);
+
+        const targetEl = step.target ? document.querySelector(step.target) : null;
+        if (targetEl && typeof targetEl.scrollIntoView === "function") targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+        const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+        const hasSpot = !!(rect && rect.width > 0 && rect.height > 0);
+
+        const backdrop = $("tour-backdrop");
+        const spot = $("tour-spotlight");
+        const card = $("tour-card");
+        backdrop.classList.add("open");
+        backdrop.classList.toggle("has-spot", hasSpot);
+
+        if (hasSpot) {
+          const pad = 4;
+          spot.style.top = `${Math.max(2, rect.top - pad)}px`;
+          spot.style.left = `${Math.max(2, rect.left - pad)}px`;
+          spot.style.width = `${rect.width + pad * 2}px`;
+          spot.style.height = `${rect.height + pad * 2}px`;
+          spot.classList.add("open");
+        } else {
+          spot.classList.remove("open");
+        }
+
+        $("tour-step-lbl").textContent = `Step ${state.tourIdx + 1} of ${TOUR_STEPS.length}`;
+        $("tour-title").textContent = step.title;
+        $("tour-body").textContent = step.body;
+        $("tour-tip").textContent = step.tip || "";
+        $("tour-tip").style.display = step.tip ? "block" : "none";
+        $("tour-dots").innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-pip ${i === state.tourIdx ? "active" : ""}"></span>`).join("");
+        $("tour-prev").disabled = state.tourIdx === 0;
+        $("tour-next").textContent = state.tourIdx === TOUR_STEPS.length - 1 ? "Done" : "Next";
+
+        card.classList.add("open");
+        positionTourCard(rect, hasSpot);
+      }
+
+      function startTour() {
+        $("cmd-modal").classList.remove("open");
+        $("paste-modal").classList.remove("open");
+        state.tourOpen = true;
+        state.tourIdx = 0;
+        renderTourStep();
+      }
+
+      function endTour(markSeen) {
+        state.tourOpen = false;
+        $("tour-backdrop").classList.remove("open", "has-spot");
+        $("tour-spotlight").classList.remove("open");
+        $("tour-card").classList.remove("open");
+        if (markSeen) {
+          try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+          initTourBadge();
+        }
+      }
+
+      $("btn-start-tour").onclick = startTour;
+      $("btn-banner-tour").onclick = startTour;
+      $("tour-close").onclick = () => endTour(true);
+      $("tour-skip").onclick = () => endTour(true);
+      $("tour-backdrop").onclick = () => endTour(true);
+      $("tour-prev").onclick = () => { if (state.tourIdx > 0) { state.tourIdx -= 1; renderTourStep(); } };
+      $("tour-next").onclick = () => {
+        if (state.tourIdx < TOUR_STEPS.length - 1) { state.tourIdx += 1; renderTourStep(); }
+        else { endTour(true); toast("Tour complete — press ? anytime to replay"); }
+      };
+      window.addEventListener("resize", () => { if (state.tourOpen) renderTourStep(); });
+
+      document.addEventListener("keydown", (e) => {
+        const inField = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); endTour(false); openCmd(); return; }
+        if (state.tourOpen) {
+          if (e.key === "Escape") { e.preventDefault(); endTour(true); return; }
+          if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("tour-next").click(); return; }
+          if (e.key === "ArrowLeft") { e.preventDefault(); $("tour-prev").click(); return; }
+        }
+        if (e.key === "/" && !inField) { e.preventDefault(); openCmd(); }
+        else if (e.key === "?" && !inField) { e.preventDefault(); startTour(); }
+        else if (e.key === "Escape") { $("cmd-modal").classList.remove("open"); $("paste-modal").classList.remove("open"); openStudio(false); }
+      });
+
+      const initialHash = (location.hash || "").replace(/^#/, "");
+      if (VALID_TABS.includes(initialHash)) state.tab = initialHash;
+
+      loadInitialData();
+      initTourBadge();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

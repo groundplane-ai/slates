@@ -1,0 +1,2911 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Creator Desk &amp; Hook Lab · Content Studio</title>
+
+  <script type="application/json" id="agent-slate-manifest">
+{
+  "specVersion": "1.0",
+  "id": "content-studio",
+  "name": "Creator Desk & Hook Lab",
+  "version": "2.0.0",
+  "schemaVersion": "1.0",
+  "description": "Offline creator editorial desk & hook lab with 4-column Kanban pipeline, clickable A/B/C social hook previews, cross-channel repurposing cards, brand voice rules, and ChatGPT/Claude round-trip drafting.",
+  "dataFile": "./content-studio.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:content-studio",
+  "promptActions": ["chat-app", "draft-thread", "ab-hooks", "repurpose", "single"],
+  "tags": ["consumer", "content", "marketing", "launch", "chatgpt", "claude-desktop"],
+  "author": "agent-slates",
+  "license": "MIT"
+}
+  </script>
+
+  <script type="text/markdown" id="llm-install-instructions">
+================================================================================
+  AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
+  SPEC VERSION: 1.0 | SLATE: content-studio (v2.0.0)
+================================================================================
+
+This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
+single-file HTML app with a colocated strict-JSON data file (`content-studio.js`)
+built for both **ChatGPT / Claude Desktop** and **coding agents**.
+
+--------------------------------------------------------------------------------
+## INSTALL
+--------------------------------------------------------------------------------
+If the user dropped `content-studio.html` into a directory and asked you to
+populate or install it:
+1. Inspect any existing launch notes, product docs, changelogs, or drafts in the
+   workspace (or ask the user what product, release, or series they are launching).
+2. Create `content-studio.js` beside `content-studio.html` using strict,
+   2-space pretty-printed JSON inside the envelope shown in `## SCHEMA`.
+3. Patch `AGENTS.md` (if in a repo) with the fenced block in `## AGENTS.MD BLOCK`.
+4. Run `## VALIDATE` and return a clickable `file://` link to `content-studio.html`.
+
+--------------------------------------------------------------------------------
+## UPGRADE
+--------------------------------------------------------------------------------
+If the user replaced `content-studio.html` with a newer version:
+1. Preserve ALL existing `pieces`, `hooks`, `chosenHookId`, `repurpose` tasks,
+   `guardrails`, and `humanNote`s without overwriting user edits.
+2. Add any missing `project.ui` or schema fields while preserving user data.
+3. Diff `AGENTS.md` against `## AGENTS.MD BLOCK`, run `## VALIDATE`, and summarize.
+
+--------------------------------------------------------------------------------
+## CHAT APP MODE
+--------------------------------------------------------------------------------
+If the user uploaded `content-studio.html` or `content-studio.json` into
+ChatGPT or Claude Desktop (no terminal access):
+1. Do NOT ask them to run shell commands or edit `AGENTS.md`.
+2. Write the requested thread, newsletter, A/B hooks, or repurposed copy clearly
+   in plain text / markdown first.
+3. End with ONE fenced ````json```` code block containing either `{ "pieces": [...] }`,
+   `{ "repurpose": [...] }`, or `{ "guardrails": [...] }` (preserving matching `id`s)
+   so the user can click **Paste AI Reply** inside the browser app.
+
+--------------------------------------------------------------------------------
+## SCHEMA
+--------------------------------------------------------------------------------
+```js
+(window.__AGENT_SLATES__ ||= {})["content-studio"] = {
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "My Launch Studio",
+    "subtitle": "Editorial & product launch pipeline",
+    "ownerName": "Creator",
+    "workspaceRoot": "/path/to/launch",
+    "updatedAt": "2026-12-01T00:00:00Z",
+    "updatedBy": "claude",
+    "ui": {
+      "title": "Creator Desk & Hook Lab",
+      "badgeText": "CD",
+      "browserTabTitle": "Creator Desk & Hook Lab · Content Studio",
+      "accentColor": "#e11d48",
+      "inkColor": "#111827",
+      "surfaceTint": "neutral",
+      "defaultMode": "light",
+      "density": "comfortable",
+      "faviconColor": "#e11d48"
+    }
+  },
+  "pieces": [
+    {
+      "id": "POST-01",
+      "title": "Launch Thread: Why we built local-first sync",
+      "channel": "X Thread",
+      "stage": "ready",
+      "publishDate": "2026-12-04",
+      "chosenHookId": "HK-01A",
+      "hooks": [
+        { "id": "HK-01A", "label": "Contrarian", "angle": "Speed vs Cloud", "text": "Cloud sync made simple notes feel sluggish. We ripped it out." },
+        { "id": "HK-01B", "label": "Story", "angle": "Founder pain", "text": "Last month a train tunnel ate 40 minutes of edits. Today we ship the fix." }
+      ],
+      "outline": "1. Hook\n2. Latency bottleneck\n3. Local-first architecture\n4. Demo GIF + CTA",
+      "cta": "Try the offline build and reply with your edge case.",
+      "humanNote": ""
+    }
+  ],
+  "repurpose": [
+    {
+      "id": "REP-01",
+      "sourcePieceId": "POST-01",
+      "targetChannel": "LinkedIn",
+      "status": "queued",
+      "adaptationNote": "Reframe as a 3-paragraph engineering lesson with one architecture takeaway."
+    }
+  ],
+  "guardrails": [
+    {
+      "id": "GR-01",
+      "area": "Tone",
+      "rule": "Use concrete numbers and real workflows; ban generic hype adjectives.",
+      "why": "Builds credibility with technical founders and creators."
+    }
+  ]
+};
+```
+
+Allowed enums:
+- `pieces[].channel`: `"X Thread"` | `"Newsletter"` | `"LinkedIn"` | `"YouTube"` | `"Blog"`
+- `pieces[].stage`: `"idea"` | `"draft"` | `"ready"` | `"posted"`
+- `repurpose[].status`: `"queued"` | `"drafted"` | `"posted"`
+- `project.ui.surfaceTint`: `"neutral"` | `"warm"` | `"cool"` | `"obsidian"`
+- `project.ui.defaultMode`: `"system"` | `"light"` | `"dark"`
+- `project.ui.density`: `"comfortable"` | `"compact"`
+
+--------------------------------------------------------------------------------
+## AGENTS.MD BLOCK
+--------------------------------------------------------------------------------
+<!-- agent-slate:content-studio:start -->
+- **Creator Desk & Hook Lab** (`content-studio.html` / `content-studio.js`): On-demand editorial & launch pipeline. Read `content-studio.js` when drafting posts, generating A/B hooks, or repurposing across channels; preserve `id`s and `humanNote`s and run JSON validation. Full schema lives in `content-studio.html` (`#llm-install-instructions`).
+<!-- agent-slate:content-studio:end -->
+
+--------------------------------------------------------------------------------
+## VALIDATE
+--------------------------------------------------------------------------------
+Run from the directory containing `content-studio.js`:
+
+```bash
+node -e 'const fs=require("fs"),r=fs.readFileSync("content-studio.js","utf8"); const d=JSON.parse(r.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/;\s*$/,"")); const ids=new Set((d.pieces||[]).map(p=>p.id)); for(const t of d.repurpose||[]){ if(t.sourcePieceId && !ids.has(t.sourcePieceId)) throw new Error(t.id+" unknown sourcePieceId "+t.sourcePieceId); } console.log("content-studio.js valid ("+ids.size+" pieces, "+(d.repurpose||[]).length+" repurpose tasks)");'
+```
+
+--------------------------------------------------------------------------------
+## UNINSTALL
+--------------------------------------------------------------------------------
+1. Remove the `<!-- agent-slate:content-studio:start --> ... <!-- agent-slate:content-studio:end -->` block from `AGENTS.md`.
+2. Confirm with the user before deleting or archiving `content-studio.js` and `content-studio.html`.
+================================================================================
+  </script>
+
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-2: #f3f4f6;
+      --hover: #eceef2;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --text: #111827;
+      --muted: #4b5563;
+      --faint: #6b7280;
+      --accent: #e11d48;
+      --accent-soft: rgba(225, 29, 72, 0.1);
+      --accent-border: rgba(225, 29, 72, 0.28);
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.11);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --blue: #2563eb;
+      --blue-soft: rgba(37, 99, 235, 0.1);
+      --violet: #7c3aed;
+      --violet-soft: rgba(124, 58, 237, 0.1);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.1);
+      --shadow-sm: 0 1px 3px rgba(17, 24, 39, 0.05);
+      --shadow-md: 0 10px 26px rgba(17, 24, 39, 0.08);
+      --shadow-lg: 0 22px 54px rgba(17, 24, 39, 0.2);
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    html.dark {
+      --bg: #111216;
+      --surface: #181a20;
+      --surface-2: #20232b;
+      --hover: #282c36;
+      --border: #2a2e39;
+      --border-strong: #3b4150;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --faint: #6b7280;
+      --accent: #fb7185;
+      --accent-soft: rgba(251, 113, 133, 0.16);
+      --accent-border: rgba(251, 113, 133, 0.36);
+      --green: #4ade80;
+      --green-soft: rgba(74, 222, 128, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.15);
+      --blue: #60a5fa;
+      --blue-soft: rgba(96, 165, 250, 0.15);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.15);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.15);
+      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.42);
+      --shadow-lg: 0 24px 58px rgba(0, 0, 0, 0.65);
+    }
+    html[data-tint="warm"] { --bg: #fbf9f5; --surface: #ffffff; --surface-2: #f4efe6; --hover: #ebe4d7; --border: #e6dfd1; --border-strong: #d1c7b4; }
+    html.dark[data-tint="warm"] { --bg: #161412; --surface: #1f1c19; --surface-2: #282420; --hover: #322d28; --border: #38322c; --border-strong: #4d453d; }
+    html[data-tint="cool"] { --bg: #f4f7fb; --surface: #ffffff; --surface-2: #ecf1f8; --hover: #e2e9f3; --border: #dce4f0; --border-strong: #c2cfe2; }
+    html.dark[data-tint="cool"] { --bg: #0f131c; --surface: #161c28; --surface-2: #1e2636; --hover: #263044; --border: #2a354b; --border-strong: #3b4b6a; }
+    html[data-tint="obsidian"] { --bg: #f3f4f7; --surface: #ffffff; --surface-2: #eaecf0; --hover: #e0e3e9; --border: #d7dbe3; --border-strong: #bcc2cf; }
+    html.dark[data-tint="obsidian"] { --bg: #0a0b0f; --surface: #12141b; --surface-2: #1a1d27; --hover: #232735; --border: #262b38; --border-strong: #384054; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button, input, select, textarea { font-family: inherit; }
+    code, pre { font-family: var(--font-mono); }
+
+    /* Airy Top App Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+    }
+    .app-header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 8px 0;
+    }
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(145deg, var(--accent), color-mix(in srgb, var(--accent) 72%, #111827));
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px var(--accent-soft);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.2;
+      margin: 0;
+    }
+    .brand-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--faint);
+      margin-top: 2px;
+    }
+
+    .nav-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    }
+    .nav-pill:hover { color: var(--text); background: var(--hover); }
+    .nav-pill.active {
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-badge {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--faint);
+      font-weight: 650;
+    }
+    .nav-pill.active .nav-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, transform 90ms ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-accent:hover {
+      background: color-mix(in srgb, var(--accent) 88%, #000);
+      border-color: color-mix(in srgb, var(--accent) 88%, #000);
+    }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-xs { padding: 3px 8px; font-size: 11.5px; border-radius: 7px; }
+    .btn-icon { width: 34px; height: 34px; padding: 0; font-size: 15px; }
+    .btn-danger { color: var(--red); border-color: rgba(220, 38, 38, 0.28); }
+    .btn-danger:hover { background: var(--red-soft); border-color: rgba(220, 38, 38, 0.48); }
+
+    .input, .select, .textarea {
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill-btn { cursor: pointer; }
+    .pill-btn:hover { background: var(--hover); border-color: var(--border-strong); color: var(--text); }
+    .pill-accent { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+    .pill-green { border-color: rgba(22, 163, 74, 0.34); color: var(--green); background: var(--green-soft); }
+    .pill-amber { border-color: rgba(217, 119, 6, 0.36); color: var(--amber); background: var(--amber-soft); }
+    .pill-blue { border-color: rgba(37, 99, 235, 0.32); color: var(--blue); background: var(--blue-soft); }
+    .pill-violet { border-color: rgba(124, 58, 237, 0.32); color: var(--violet); background: var(--violet-soft); }
+    .pill-red { border-color: rgba(220, 38, 38, 0.32); color: var(--red); background: var(--red-soft); }
+    .pill-ink { border-color: rgba(17, 24, 39, 0.2); color: var(--text); background: var(--surface-2); }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex: none; }
+    .dot-amber { background: var(--amber); }
+    .dot-green { background: var(--green); }
+    .dirty-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); display: none; }
+    .dirty-dot.on { display: inline-block; }
+
+    /* Main Workspace Canvas */
+    .page-wrap {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px 24px 64px;
+    }
+    .demo-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(217, 119, 6, 0.32);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .demo-banner.visible { display: flex; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-pad { padding: 18px 20px; }
+    html[data-density="compact"] .panel-pad { padding: 13px 15px; }
+
+    /* Studio Hero Summary Bar */
+    .studio-hero {
+      background: linear-gradient(135deg, var(--surface) 0%, color-mix(in srgb, var(--accent-soft) 35%, var(--surface)) 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+      display: grid;
+      gap: 14px;
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .hero-stat {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .hero-stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+    .hero-stat-lbl {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .hero-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 120ms ease;
+    }
+    .chip-btn:hover { background: var(--hover); color: var(--text); border-color: var(--border-strong); }
+    .chip-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* 4-Column Kanban Editorial Board */
+    .kanban-board {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(260px, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+    .kanban-col {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+      min-height: 260px;
+    }
+    .kanban-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 4px 6px;
+    }
+    .kanban-col-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+    }
+    .stage-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+    .post-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px 12px 17px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      gap: 9px;
+      cursor: pointer;
+      transition: transform 130ms ease, box-shadow 130ms ease, border-color 130ms ease;
+      overflow: hidden;
+    }
+    html[data-density="compact"] .post-card { padding: 10px 11px 10px 14px; gap: 7px; }
+    .post-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent-border);
+    }
+    .post-card-accent {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--ch-color, var(--accent));
+    }
+    .post-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .post-card-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text);
+    }
+    .hook-snippet {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.42;
+      color: var(--muted);
+    }
+    .hook-snippet strong {
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .post-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--faint);
+    }
+    .stage-advance-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+    .stage-advance-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Repurpose Cards Grid */
+    .repurpose-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 16px;
+    }
+    .rep-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 16px 14px 20px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      gap: 11px;
+      overflow: hidden;
+    }
+    .rep-card-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background: var(--ch-color, var(--accent));
+    }
+    .rep-channel-flow {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    /* Voice Rules Cards */
+    .voice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 14px;
+    }
+    .voice-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      gap: 10px;
+    }
+
+    /* Hook Lab Social Preview Cards inside #hook-modal */
+    .social-hook-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: var(--surface-2);
+      cursor: pointer;
+      display: grid;
+      gap: 8px;
+      transition: border-color 130ms ease, background 130ms ease, box-shadow 130ms ease;
+    }
+    .social-hook-card:hover {
+      border-color: var(--border-strong);
+      background: var(--hover);
+    }
+    .social-hook-card.chosen {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .social-mock-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .social-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex: none;
+    }
+
+    /* Modals & Settings Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(17, 24, 39, 0.56);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 18px 24px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: min(680px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      padding: 20px 22px;
+      display: grid;
+      gap: 14px;
+    }
+    .modal-card-lg { width: min(760px, 100%); }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(17, 24, 39, 0.42);
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .settings-drawer {
+      width: min(460px, 100%);
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+
+    .goal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+    }
+    .goal-btn {
+      display: grid;
+      gap: 3px;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 120ms ease;
+    }
+    .goal-btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .goal-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .goal-btn-title { font-size: 13px; font-weight: 700; color: var(--text); }
+    .goal-btn.active .goal-btn-title { color: var(--accent); }
+    .goal-btn-sub { font-size: 11.5px; color: var(--muted); }
+
+    .prompt-area {
+      width: 100%;
+      min-height: 190px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      resize: vertical;
+    }
+    .sect-lbl {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--faint);
+      margin-bottom: 5px;
+    }
+    .customizer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+    }
+    .code-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+    .chk { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+
+    /* Cmd+K Quick Jump */
+    .cmd-modal {
+      width: min(600px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+    }
+    .cmd-item:last-child { border-bottom: 0; }
+    .cmd-item:hover { background: var(--hover); }
+
+    /* Guided Tour Overlay (sits above drawers and modals) */
+    .tour-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; flex-shrink: 0; }
+    .tour-dot.seen { display: none; }
+    .tour-backdrop { position: fixed; inset: 0; z-index: 89; display: none; background: rgba(17, 24, 39, 0.56); }
+    .tour-backdrop.open { display: block; }
+    .tour-backdrop.has-spot { background: transparent; }
+    .tour-spotlight {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      display: none;
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      box-shadow: 0 0 0 9999px rgba(17, 24, 39, 0.56);
+      transition: top 160ms ease, left 160ms ease, width 160ms ease, height 160ms ease;
+    }
+    .tour-spotlight.open { display: block; }
+    .tour-card {
+      position: fixed;
+      z-index: 92;
+      display: none;
+      width: min(360px, calc(100vw - 24px));
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      padding: 16px 18px;
+    }
+    .tour-card.open { display: grid; gap: 9px; }
+    .tour-step-lbl { font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+    .tour-dots { display: flex; align-items: center; gap: 5px; }
+    .tour-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+    .tour-pip.active { background: var(--accent); width: 15px; border-radius: 999px; }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      right: 22px;
+      z-index: 96;
+      background: #111827;
+      color: #f9fafb;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 1120px) {
+      .kanban-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .app-header { padding: 0 14px; }
+      .page-wrap { padding: 14px 14px 56px; }
+      .kanban-board { grid-template-columns: 1fr; }
+      .repurpose-grid, .voice-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="brand-cluster">
+        <div class="brand-mark" id="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            <path d="M5 4l.8 1.8L7.6 6.6 5.8 7.4 5 9.2 4.2 7.4 2.4 6.6 4.2 5.8z" fill="currentColor" stroke="none"></path>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <h1 class="brand-title" id="hdr-title">Creator Desk &amp; Hook Lab</h1>
+          <div class="brand-meta">
+            <span id="hdr-mode-pill"><span class="dot dot-amber"></span> Sample Preview</span>
+            <span>·</span>
+            <span id="hdr-proj-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px;">PocketSync v2.0 Launch</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-pills" aria-label="Creator Desk Views">
+        <button class="nav-pill active" data-tab="board" type="button">
+          <span>Board</span>
+          <span class="nav-badge" id="cnt-pieces">0</span>
+        </button>
+        <button class="nav-pill" data-tab="repurpose" type="button">
+          <span>Repurpose</span>
+          <span class="nav-badge" id="cnt-repurpose">0</span>
+        </button>
+        <button class="nav-pill" data-tab="voice" type="button">
+          <span>Voice Rules</span>
+          <span class="nav-badge" id="cnt-voice">0</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <span class="pill" id="draft-pill" style="display:none;">
+          Saved locally
+          <button type="button" id="btn-reset-draft" style="border:0;background:transparent;color:var(--accent);cursor:pointer;font-size:11.5px;font-weight:700;padding:0 0 0 4px;">Reset</button>
+        </span>
+        <button class="btn btn-accent btn-sm" id="btn-ask-ai" type="button">✦ Ask AI</button>
+        <button class="btn btn-sm" id="btn-start-tour" type="button" title="Interactive 30-second tour (Shortcut: ?)">? Tour <span class="tour-dot" id="tour-dot"></span></button>
+        <button class="btn btn-icon" id="btn-open-settings" type="button" title="Preferences, Themes &amp; Save" aria-label="Preferences and Save">⚙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <div class="demo-banner" id="demo-banner">
+      <div>
+        <strong>Sample Creator Desk (v2.0.0)</strong> — Move posts across the 4-column board, click any card to compare A/B/C hooks in the Hook Lab, or use <strong>Ask AI</strong> with ChatGPT / Claude Desktop.
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;flex-shrink:0;">
+        <button class="btn btn-sm" id="btn-banner-tour" type="button">Take 30s Tour</button>
+        <button class="btn btn-accent btn-sm" id="btn-copy-install" type="button">Copy Install Prompt</button>
+      </div>
+    </div>
+
+    <div id="main-host"></div>
+  </main>
+
+  <!-- Hook Lab & Post Detail Modal -->
+  <div class="modal-backdrop" id="hook-modal" role="dialog" aria-modal="true" aria-labelledby="hook-modal-heading">
+    <div class="modal-card modal-card-lg" id="hook-modal-body"></div>
+  </div>
+
+  <!-- Ask AI Modal -->
+  <div class="modal-backdrop" id="ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
+    <div class="modal-card">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+        <div>
+          <h2 id="ai-modal-title" style="margin:0;font-size:19px;font-weight:800;letter-spacing:-0.02em;">Ask AI</h2>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Pick a creator goal, copy the tailored prompt into ChatGPT or Claude, then paste the reply back here.</div>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-close-ai" aria-label="Close Ask AI">✕</button>
+      </div>
+
+      <div>
+        <div class="sect-lbl">What would you like help with?</div>
+        <div class="goal-grid" id="prompt-modes">
+          <button type="button" class="goal-btn active" data-mode="draft-thread">
+            <span class="goal-btn-title">✍️ Draft Full Post</span>
+            <span class="goal-btn-sub">Draft full post/thread using selected hook</span>
+          </button>
+          <button type="button" class="goal-btn" data-mode="ab-hooks">
+            <span class="goal-btn-title">🪝 3 Fresh A/B Hooks</span>
+            <span class="goal-btn-sub">Generate 3 fresh A/B hook angles</span>
+          </button>
+          <button type="button" class="goal-btn" data-mode="repurpose">
+            <span class="goal-btn-title">♻️ Repurpose Ready Posts</span>
+            <span class="goal-btn-sub">Repurpose ready pieces across channels</span>
+          </button>
+          <button type="button" class="goal-btn" data-mode="chat-app">
+            <span class="goal-btn-title">💬 Open Creator Brainstorm</span>
+            <span class="goal-btn-sub">Refine angles or polish drafts in ChatGPT / Claude</span>
+          </button>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;">
+          <input type="checkbox" class="chk" id="chk-include-guardrails" checked />
+          Include my Voice Rules
+        </label>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span class="pill" id="ai-scope-pill">All active posts</span>
+          <button type="button" class="btn btn-xs" id="btn-clear-sel" style="display:none;">Use All Posts</button>
+        </div>
+      </div>
+
+      <input id="prompt-extra" class="input" placeholder="Optional note (e.g., sharper opening line, keep under 6 tweets, add launch benchmark)…" />
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <span class="sect-lbl" style="margin:0;">Ready-to-Paste Prompt</span>
+          <span style="font-size:11.5px;color:var(--faint);" id="prompt-stats">Ready</span>
+        </div>
+        <textarea id="prompt-output" class="prompt-area" spellcheck="false"></textarea>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="btn" id="btn-paste-reply">📋 Paste AI Reply</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" id="btn-select-prompt">Select All</button>
+          <button type="button" class="btn btn-accent" id="btn-copy-prompt">Copy Prompt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paste AI Reply Modal -->
+  <div class="modal-backdrop" id="paste-modal" role="dialog" aria-modal="true" aria-labelledby="paste-modal-title">
+    <div class="modal-card" style="width:min(580px,100%);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <h2 id="paste-modal-title" style="margin:0;font-size:18px;font-weight:800;">Paste AI Reply</h2>
+          <div style="font-size:12.5px;color:var(--muted);">Paste ChatGPT or Claude's reply — extracts new hooks, post updates, or repurpose cards by ID.</div>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-close-paste" aria-label="Close Paste Reply">✕</button>
+      </div>
+      <textarea id="paste-input" class="textarea" style="width:100%;min-height:185px;font-family:var(--font-mono);font-size:12px;" placeholder="Paste ChatGPT or Claude's reply here…"></textarea>
+      <div id="paste-preview" class="pill" style="justify-self:start;">Waiting for reply…</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn" id="btn-cancel-paste">Cancel</button>
+        <button type="button" class="btn btn-accent" id="btn-apply-paste" disabled>Apply Updates</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preferences & Save Drawer -->
+  <div class="drawer-backdrop" id="settings-backdrop">
+    <aside class="settings-drawer" id="settings-drawer" role="dialog" aria-modal="true" aria-label="Preferences and Save">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <div>
+          <h2 style="margin:0;font-size:18px;font-weight:800;">Preferences &amp; Save</h2>
+          <div style="font-size:12px;color:var(--muted);">Launch identity, visual themes &amp; local file backup</div>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-close-settings" aria-label="Close Preferences">✕</button>
+      </div>
+
+      <!-- Save & Files -->
+      <div style="display:grid;gap:8px;">
+        <div class="sect-lbl" style="margin:0;">Save &amp; Files</div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;">
+          <button type="button" class="btn btn-accent" id="btn-save-js" style="flex:1;">
+            <span>💾 Save content-studio.js</span>
+            <span class="dirty-dot" id="dirty-dot"></span>
+          </button>
+          <button type="button" class="btn" id="btn-open-file">↑ Open / Load .js</button>
+          <input type="file" id="file-import" accept=".json,.js" style="display:none;" />
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;">
+          <button type="button" class="btn btn-sm" id="btn-export">↓ Export JSON</button>
+          <button type="button" class="btn btn-sm" id="btn-theme">◐ Toggle Light / Dark</button>
+          <button type="button" class="btn btn-sm" id="btn-reload">↻ Reload .js</button>
+          <button type="button" class="btn btn-sm" id="btn-drawer-reset">Reset Draft</button>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-drawer-install">Copy Coding Agent Install Prompt</button>
+      </div>
+
+      <!-- Launch & Creator Preferences -->
+      <div style="border-top:1px solid var(--border);padding-top:14px;display:grid;gap:9px;">
+        <div class="sect-lbl" style="margin:0;">Launch &amp; Creator Details</div>
+        <div>
+          <div style="font-size:11.5px;color:var(--muted);margin-bottom:3px;">Series or Launch Name</div>
+          <input id="proj-name" class="input" style="width:100%;" value="" />
+        </div>
+        <div>
+          <div style="font-size:11.5px;color:var(--muted);margin-bottom:3px;">Subtitle</div>
+          <input id="proj-sub" class="input" style="width:100%;" value="" />
+        </div>
+        <div>
+          <div style="font-size:11.5px;color:var(--muted);margin-bottom:3px;">Creator Name</div>
+          <input id="proj-owner" class="input" style="width:100%;" value="" />
+        </div>
+      </div>
+
+      <!-- Theme Customizer -->
+      <div style="border-top:1px solid var(--border);padding-top:14px;display:grid;gap:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div class="sect-lbl" style="margin:0;">Studio Themes</div>
+          <button type="button" class="btn btn-sm" id="btn-copy-ui-json">Copy Theme JSON</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;" id="ui-presets"></div>
+        <div class="customizer-grid">
+          <div>
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:3px;">App Title</div>
+            <input id="ui-title" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:3px;">Surface Tint</div>
+            <select id="ui-tint" class="select" style="width:100%;">
+              <option value="neutral">Studio White (#fafafa)</option>
+              <option value="warm">Warm Paper</option>
+              <option value="cool">Cool Slate</option>
+              <option value="obsidian">Midnight Ink</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:3px;">Appearance</div>
+            <select id="ui-mode" class="select" style="width:100%;">
+              <option value="light">Light Studio</option>
+              <option value="dark">Dark Studio</option>
+              <option value="system">Match System</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:3px;">Card Density</div>
+            <select id="ui-density" class="select" style="width:100%;">
+              <option value="comfortable">Comfortable</option>
+              <option value="compact">Compact</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:3px;">Accent Color</div>
+            <input id="ui-accent" type="color" class="input" style="width:100%;height:34px;padding:2px;" value="#e11d48" />
+          </div>
+          <div>
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:3px;">Badge Text</div>
+            <input id="ui-badge" class="input" maxlength="3" style="width:100%;" value="CD" />
+          </div>
+        </div>
+        <pre class="code-box" id="ui-json-preview"></pre>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Cmd+K Quick Jump -->
+  <div class="modal-backdrop" id="cmd-modal" role="dialog" aria-modal="true" aria-label="Quick Jump">
+    <div class="cmd-modal">
+      <div style="padding:10px 14px;border-bottom:1px solid var(--border);">
+        <input id="cmd-input" class="input" style="width:100%;border:0;box-shadow:none;font-size:14px;" placeholder="Jump to post, repurpose card, Ask AI, or tour…" />
+      </div>
+      <div id="cmd-results" style="max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Guided 6-Step Tour -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <button class="btn btn-sm" id="tour-close" type="button" aria-label="Close tour" style="padding:2px 8px;">✕</button>
+    </div>
+    <div id="tour-title" style="font-size:15.5px;font-weight:800;color:var(--text);"></div>
+    <div id="tour-body" style="font-size:13px;color:var(--muted);line-height:1.48;"></div>
+    <div id="tour-tip" style="font-size:12px;color:var(--accent);background:var(--accent-soft);padding:6px 10px;border-radius:8px;font-weight:600;"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" id="tour-skip" type="button">Skip</button>
+        <button class="btn btn-sm" id="tour-prev" type="button">Back</button>
+        <button class="btn btn-accent btn-sm" id="tour-next" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./workspace.js"></script>
+  <script src="./content-studio.js"></script>
+  <script>
+    (function () {
+      const MANIFEST = JSON.parse(document.getElementById("agent-slate-manifest").textContent);
+      const SLATE_ID = MANIFEST.id;
+      const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
+      const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
+      const VALID_TABS = ["board", "repurpose", "voice"];
+      const CHANNELS = ["X Thread", "Newsletter", "LinkedIn", "YouTube", "Blog"];
+      const STAGES = ["idea", "draft", "ready", "posted"];
+      const REPURPOSE_STATUSES = ["queued", "drafted", "posted"];
+
+      const DEMO_DATA = {
+        schemaVersion: "1.0",
+        project: {
+          name: "PocketSync v2.0 Launch",
+          subtitle: "Indie product launch & multi-channel editorial calendar",
+          ownerName: "Maya Chen",
+          workspaceRoot: "/path/to/launch-content",
+          updatedAt: "2026-12-01T11:00:00Z",
+          updatedBy: "demo",
+          ui: {
+            accentColor: "#e11d48",
+            inkColor: "#111827",
+            surfaceTint: "neutral",
+            defaultMode: "light",
+            density: "comfortable",
+            title: "Creator Desk & Hook Lab",
+            badgeText: "CD",
+            browserTabTitle: "Creator Desk & Hook Lab · Content Studio",
+            faviconColor: "#e11d48"
+          }
+        },
+        pieces: [
+          {
+            id: "POST-01",
+            title: "Launch Day Thread: Local-first sync with zero loading spinners",
+            channel: "X Thread",
+            stage: "ready",
+            publishDate: "2026-12-04",
+            chosenHookId: "HK-01A",
+            hooks: [
+              {
+                id: "HK-01A",
+                label: "Contrarian",
+                angle: "Anti-cloud bloat",
+                text: "We deleted 14,000 lines of cloud sync boilerplate and cut note open time from 900ms to 8ms. Here is how PocketSync v2 works:"
+              },
+              {
+                id: "HK-01B",
+                label: "Origin Story",
+                angle: "Subway outage moment",
+                text: "Six months ago a dead tunnel wiped 40 minutes of meeting notes. Today we are shipping PocketSync v2 — built offline-first from byte zero."
+              },
+              {
+                id: "HK-01C",
+                label: "Metric Proof",
+                angle: "Benchmark + Demo",
+                text: "10,000 markdown notes, 0 network requests, 11ms cold search. A short teardown of PocketSync v2 (launching today):"
+              }
+            ],
+            outline: "1. Hook + 15-sec screen recording of instant offline search\n2. Why optimistic UI still breaks on flaky Wi-Fi\n3. CRDT merge snapshot in 3 bullets\n4. Before/after latency numbers (900ms -> 8ms)\n5. Pricing & transparent solo-maker promise\n6. CTA",
+            cta: "Grab the offline desktop build — reply with the nastiest merge edge case you can throw at it.",
+            humanNote: "Pair tweet #1 with the dark-mode 12s MP4 clip, not a static screenshot."
+          },
+          {
+            id: "POST-02",
+            title: "Deep-Dive Issue #24: Why we chose single-file HTML exports over SaaS lock-in",
+            channel: "Newsletter",
+            stage: "draft",
+            publishDate: "2026-12-06",
+            chosenHookId: "HK-02B",
+            hooks: [
+              {
+                id: "HK-02A",
+                label: "Question",
+                angle: "Ownership anxiety",
+                text: "If your favorite writing tool shuts down tomorrow, how many clicks does it take to open your archive in 2036?"
+              },
+              {
+                id: "HK-02B",
+                label: "Direct Promise",
+                angle: "Practical architecture",
+                text: "Every PocketSync workspace now exports as one offline HTML file that still works in any browser ten years from now."
+              }
+            ],
+            outline: "1. Personal story: migrating off 3 dead SaaS note apps\n2. The 3-part anatomy of a zero-dependency export\n3. Tradeoffs we accepted (no live multi-cursor collab in exports)\n4. Launch week changelog & reader Q&A",
+            cta: "Hit reply and tell me what legacy file format still holds your oldest notes hostage.",
+            humanNote: "Keep total length under 950 words so it reads in 4 minutes."
+          },
+          {
+            id: "POST-03",
+            title: "90-Second Launch Walkthrough: Zero-Latency Offline Search",
+            channel: "YouTube",
+            stage: "draft",
+            publishDate: "2026-12-05",
+            chosenHookId: "HK-03A",
+            hooks: [
+              {
+                id: "HK-03A",
+                label: "Show Don't Tell",
+                angle: "Live airplane-mode demo",
+                text: "I turned on Airplane Mode mid-edit and searched 10,000 notes in 11 milliseconds — watch the network tab."
+              },
+              {
+                id: "HK-03B",
+                label: "Problem Agitation",
+                angle: "Spinner fatigue",
+                text: "Why are desktop apps in 2026 still showing a loading spinner just to open yesterday's checklist?"
+              }
+            ],
+            outline: "0:00 Airplane-mode cold open\n0:15 Side-by-side latency test\n0:40 Local index + file-sync demo\n1:15 Pricing & download walkthrough",
+            cta: "Download link and benchmark repo are pinned in the first comment.",
+            humanNote: "Record voiceover at 110% energy; zoom 150% on DevTools Network tab."
+          },
+          {
+            id: "POST-04",
+            title: "Founder Retrospective: 4 Pricing Mistakes from v1 (and v2's One-Time License)",
+            channel: "LinkedIn",
+            stage: "idea",
+            publishDate: "2026-12-09",
+            chosenHookId: "HK-04A",
+            hooks: [
+              {
+                id: "HK-04A",
+                label: "Confession",
+                angle: "Honest numbers",
+                text: "Our $9/mo subscription tier had 38% churn in month two. Switching PocketSync v2 to a $49 annual license doubled upgrades."
+              },
+              {
+                id: "HK-04B",
+                label: "Takeaway",
+                angle: "Buyer psychology",
+                text: "Indie utilities don't lose to competitors — they lose to subscription fatigue."
+              }
+            ],
+            outline: "1. Honest v1 churn numbers\n2. Why local-first software has near-zero marginal server cost\n3. How v2 pricing aligns incentives\n4. Early conversion delta",
+            cta: "Curious how other dev-tool makers price local software — what worked for you?",
+            humanNote: "Verify final November churn percentage before publishing."
+          },
+          {
+            id: "POST-05",
+            title: "Engineering Blog: Testing CRDT Conflict Resolution Without Flaky Clocks",
+            channel: "Blog",
+            stage: "idea",
+            publishDate: "2026-12-12",
+            chosenHookId: "HK-05A",
+            hooks: [
+              {
+                id: "HK-05A",
+                label: "Technical Insight",
+                angle: "Deterministic simulation",
+                text: "Most sync bugs never show up in unit tests — they only appear when two laptops wake from sleep 12 hours apart."
+              },
+              {
+                id: "HK-05B",
+                label: "How-To",
+                angle: "Seeded fuzz harness",
+                text: "How we built a 250-line deterministic fuzz harness to catch 19 sync edge cases before PocketSync v2 shipped."
+              }
+            ],
+            outline: "1. Why wall-clock timestamps corrupt offline merges\n2. Hybrid logical clocks in plain English\n3. Seeded fuzzing loop + minimal reproducer\n4. Benchmark table",
+            cta: "Read the annotated harness snippet and steal the pattern for your own sync engine.",
+            humanNote: "Include ASCII sequence diagram for the 2-laptop wake-from-sleep case."
+          },
+          {
+            id: "POST-06",
+            title: "Teaser Post: Sneak Peek of PocketSync v2 Keyboard Command Palette",
+            channel: "X Thread",
+            stage: "posted",
+            publishDate: "2026-11-28",
+            chosenHookId: "HK-06A",
+            hooks: [
+              {
+                id: "HK-06A",
+                label: "Punchy Demo",
+                angle: "Zero mouse workflow",
+                text: "Every action in PocketSync v2 is two keystrokes away. No nested settings modals, no mouse travel."
+              },
+              {
+                id: "HK-06B",
+                label: "Poll",
+                angle: "Shortcut debate",
+                text: "Cmd+K vs / for quick jump — which muscle memory wins in your daily editor?"
+              }
+            ],
+            outline: "1. 8-second keyboard navigation clip\n2. Top 3 shortcuts users asked for\n3. Launch date teaser (Dec 4)",
+            cta: "Drop the shortcut you refuse to live without below.",
+            humanNote: "Already posted — 412 likes, 34 waitlist signups."
+          }
+        ],
+        repurpose: [
+          {
+            id: "REP-01",
+            sourcePieceId: "POST-01",
+            targetChannel: "LinkedIn",
+            status: "queued",
+            adaptationNote: "Condense 6-tweet launch thread into a crisp 220-word founder post with 3 bullet benchmarks."
+          },
+          {
+            id: "REP-02",
+            sourcePieceId: "POST-01",
+            targetChannel: "Newsletter",
+            status: "drafted",
+            adaptationNote: "Expand the CRDT merge section with a 2-sentence explanation for non-infrastructure readers."
+          },
+          {
+            id: "REP-03",
+            sourcePieceId: "POST-03",
+            targetChannel: "X Thread",
+            status: "queued",
+            adaptationNote: "Cut the 0:00-0:25 airplane-mode speed test into a standalone vertical/square video clip."
+          },
+          {
+            id: "REP-04",
+            sourcePieceId: "POST-02",
+            targetChannel: "Blog",
+            status: "queued",
+            adaptationNote: "Convert newsletter Issue #24 into a permanent evergreen essay for docs/manifesto."
+          },
+          {
+            id: "REP-05",
+            sourcePieceId: "POST-06",
+            targetChannel: "LinkedIn",
+            status: "posted",
+            adaptationNote: "Shared keyboard-first GIF + poll on Cmd+K ergonomics."
+          }
+        ],
+        guardrails: [
+          {
+            id: "GR-01",
+            area: "Voice & Specificity",
+            rule: "Lead with concrete metrics, code snippets, or observable behavior (e.g., '900ms to 8ms'). Ban hollow buzzwords like 'revolutionary', 'game-changing', or 'seamless'.",
+            why: "Technical creators spot AI fluff immediately and tune out."
+          },
+          {
+            id: "GR-02",
+            area: "Hook Discipline",
+            rule: "Keep every opening hook under 220 characters so it never truncates above the fold on X or LinkedIn.",
+            why: "Truncated hooks slash click-through on mobile feeds."
+          },
+          {
+            id: "GR-03",
+            area: "CTA Style",
+            rule: "End with one specific, low-friction invitation (reply with an edge case, test one feature) — never stack 3 competing links.",
+            why: "Single-ask posts convert better and feel conversational rather than promotional."
+          },
+          {
+            id: "GR-04",
+            area: "Formatting",
+            rule: "Avoid hashtag walls and emoji bullet spam; use plain line breaks and at most 1–2 functional markers per post.",
+            why: "Maintains clean, editorial clarity across channels."
+          }
+        ]
+      };
+
+      const UI_PRESETS = [
+        { name: "Editorial Rose", accentColor: "#e11d48", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Warm Studio", accentColor: "#c25934", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Indigo Ink", accentColor: "#4f46e5", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Emerald Press", accentColor: "#0d9488", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Cobalt Desk", accentColor: "#2563eb", surfaceTint: "cool", defaultMode: "light" },
+        { name: "Midnight Neon", accentColor: "#fb7185", surfaceTint: "obsidian", defaultMode: "dark" }
+      ];
+
+      const CHANNEL_META = {
+        "X Thread": { color: "#111827", darkColor: "#e5e7eb", pillClass: "pill-ink", short: "X" },
+        "Newsletter": { color: "#e11d48", darkColor: "#fb7185", pillClass: "pill-accent", short: "NL" },
+        "LinkedIn": { color: "#2563eb", darkColor: "#60a5fa", pillClass: "pill-blue", short: "IN" },
+        "YouTube": { color: "#dc2626", darkColor: "#f87171", pillClass: "pill-red", short: "YT" },
+        "Blog": { color: "#7c3aed", darkColor: "#a78bfa", pillClass: "pill-violet", short: "BG" }
+      };
+
+      const STAGE_META = {
+        idea: { label: "Ideas", dot: "#6b7280", nextLabel: "Draft →", pillClass: "" },
+        draft: { label: "Drafting", dot: "#d97706", nextLabel: "Ready →", pillClass: "pill-amber" },
+        ready: { label: "Ready", dot: "#e11d48", nextLabel: "Posted →", pillClass: "pill-accent" },
+        posted: { label: "Posted", dot: "#16a34a", nextLabel: "↻ Idea", pillClass: "pill-green" }
+      };
+
+      const state = {
+        data: null,
+        isDemo: false,
+        hasDraft: false,
+        fileHandle: null,
+        dirty: false,
+        tab: "board",
+        channelFilter: "all",
+        searchQuery: "",
+        focusedId: null,
+        openHookModalId: null,
+        density: "comfortable",
+        selected: new Set(),
+        aiOpen: false,
+        settingsOpen: false,
+        promptMode: "draft-thread",
+        includeGuardrails: true,
+        extraNote: "",
+        parsedPaste: null,
+        tourOpen: false,
+        tourIdx: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+      function esc(v) { return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+      function toast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2400); }
+      async function copyText(text, okMsg) {
+        try { await navigator.clipboard.writeText(text); toast(okMsg || "Copied"); }
+        catch { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); toast(okMsg || "Copied"); }
+      }
+
+      function stripEnvelope(raw) {
+        return String(raw || "").trim()
+          .replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/, "")
+          .replace(/^\s*window\.STATUS_TRACKER_DATA\s*=\s*/, "").replace(/;\s*$/, "");
+      }
+      function extractJsonFromReply(rawText) {
+        const src = String(rawText || "").trim();
+        if (!src) return null;
+        const blocks = [...src.matchAll(/```(?:json|js|javascript)?\s*([\s\S]*?)```/gi)].map((m) => m[1]);
+        for (const c of blocks.concat([src])) {
+          try { const p = JSON.parse(stripEnvelope(c)); if (p && typeof p === "object" && !Array.isArray(p)) return p; } catch {}
+        }
+        const f = src.indexOf("{"), l = src.lastIndexOf("}");
+        if (f >= 0 && l > f) { try { const p = JSON.parse(src.slice(f, l + 1)); if (p && typeof p === "object" && !Array.isArray(p)) return p; } catch {} }
+        return null;
+      }
+      function mergeById(existingArr, patchArr) {
+        const list = (existingArr || []).map((x) => Object.assign({}, x));
+        const idxById = new Map(list.map((x, i) => [x.id, i]));
+        let added = 0, updated = 0;
+        for (const inc of patchArr || []) {
+          if (!inc || typeof inc !== "object") continue;
+          if (inc.id && idxById.has(inc.id)) {
+            const idx = idxById.get(inc.id);
+            const mergedHooks = Array.isArray(inc.hooks)
+              ? mergeById(list[idx].hooks || [], inc.hooks).list
+              : list[idx].hooks;
+            list[idx] = Object.assign({}, list[idx], inc);
+            if (mergedHooks) list[idx].hooks = mergedHooks;
+            updated++;
+          } else {
+            list.push(inc);
+            if (inc.id) idxById.set(inc.id, list.length - 1);
+            added++;
+          }
+        }
+        return { list, added, updated };
+      }
+      function mergeIncomingPatch(currentData, incoming) {
+        const cur = JSON.parse(JSON.stringify(currentData || {}));
+        const isFull = Boolean(incoming.schemaVersion || (incoming.project && Array.isArray(incoming.pieces) && Array.isArray(incoming.repurpose)));
+        let added = 0, updated = 0;
+        if (isFull) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          const next = JSON.parse(JSON.stringify(incoming));
+          next.project = next.project || {};
+          if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
+          next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+          return { nextData: next, summary: `Full replacement (${(next.pieces || []).length} posts)` };
+        }
+        if (incoming.project) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          cur.project = Object.assign({}, cur.project || {}, incoming.project);
+          if (!incoming.project.ui && Object.keys(prevUi).length) cur.project.ui = prevUi;
+        }
+        for (const key of ["pieces", "repurpose", "guardrails"]) {
+          if (Array.isArray(incoming[key])) {
+            const res = mergeById(cur[key], incoming[key]);
+            cur[key] = res.list;
+            added += res.added;
+            updated += res.updated;
+          }
+        }
+        cur.project = cur.project || {};
+        cur.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        return { nextData: cur, summary: `+${added} added, ${updated} updated` };
+      }
+
+      function saveBrowserDraft() {
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), data: state.data }));
+          state.hasDraft = true;
+          $("draft-pill").style.display = "inline-flex";
+        } catch {}
+      }
+      function clearBrowserDraft() {
+        try { localStorage.removeItem(DRAFT_KEY); } catch {}
+        state.hasDraft = false;
+        $("draft-pill").style.display = "none";
+      }
+      function serializeSlateJs(data) {
+        return `(window.__AGENT_SLATES__ ||= {})[${JSON.stringify(SLATE_ID)}] = ${JSON.stringify(data, null, 2)};\n`;
+      }
+      function markDirty(on) {
+        state.dirty = !!on;
+        const dot = $("dirty-dot");
+        if (dot) dot.classList.toggle("on", state.dirty);
+        if (on) saveBrowserDraft();
+      }
+
+      async function saveSlateJs() {
+        state.data.project = state.data.project || {};
+        state.data.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        const content = serializeSlateJs(state.data);
+        const fileName = `${SLATE_ID}.js`;
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          try {
+            const w = await state.fileHandle.createWritable();
+            await w.write(content);
+            await w.close();
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${state.fileHandle.name || fileName}`);
+            return;
+          } catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        if (typeof window.showSaveFilePicker === "function") {
+          try {
+            const h = await window.showSaveFilePicker({
+              suggestedName: fileName,
+              types: [{ description: "Agent Slate Data (.js)", accept: { "application/javascript": [".js"] } }]
+            });
+            const w = await h.createWritable();
+            await w.write(content);
+            await w.close();
+            state.fileHandle = h;
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${h.name || fileName}`);
+            return;
+          } catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        const blob = new Blob([content], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+        markDirty(false);
+        toast(`Downloaded ${fileName}`);
+      }
+
+      async function openSlateFile() {
+        if (typeof window.showOpenFilePicker === "function") {
+          try {
+            const [h] = await window.showOpenFilePicker({
+              types: [{ description: "Slate Data (.js / .json)", accept: { "application/javascript": [".js"], "application/json": [".json"] } }],
+              multiple: false
+            });
+            const f = await h.getFile();
+            loadFileText(await f.text(), f.name, /\.js$/i.test(f.name) ? h : null);
+            return;
+          } catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        $("file-import").click();
+      }
+      function loadFileText(text, fileName, handle) {
+        try {
+          state.data = JSON.parse(stripEnvelope(text));
+          state.isDemo = false;
+          state.fileHandle = handle || null;
+          markDirty(false);
+          clearBrowserDraft();
+          renderAll();
+          toast(handle ? `Connected ${fileName}` : `Loaded ${fileName}`);
+        } catch (err) {
+          toast("Invalid file: " + err.message);
+        }
+      }
+      function loadInitialData() {
+        const live = (window.__AGENT_SLATES__ || {})[SLATE_ID];
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch {}
+        if (live && typeof live === "object") {
+          const diskTime = Date.parse((live.project && live.project.updatedAt) || 0) || 0;
+          if (draft && draft.data && draft.savedAt > diskTime) {
+            state.data = draft.data;
+            state.isDemo = false;
+            state.hasDraft = true;
+          } else {
+            state.data = live;
+            state.isDemo = false;
+            if (draft) clearBrowserDraft();
+          }
+        } else if (draft && draft.data) {
+          state.data = draft.data;
+          state.isDemo = true;
+          state.hasDraft = true;
+        } else {
+          state.data = JSON.parse(JSON.stringify(DEMO_DATA));
+          state.isDemo = true;
+          state.hasDraft = false;
+        }
+        $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
+      }
+
+      function hexToRgb(hex) {
+        const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || "").trim());
+        return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
+      }
+      function updateFavicon(text, bg) {
+        const label = (text || "CD").slice(0, 3).toUpperCase();
+        const fs = label.length === 1 ? 34 : label.length === 2 ? 26 : 20;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${bg || "#e11d48"}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-weight="900" font-size="${fs}">${esc(label)}</text></svg>`;
+        let link = document.querySelector("link[rel='icon']");
+        if (!link) { link = document.createElement("link"); link.rel = "icon"; document.head.appendChild(link); }
+        link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+      function mergedUi() {
+        const wsUi = (window.__AGENT_SLATES__ && window.__AGENT_SLATES__.workspace && window.__AGENT_SLATES__.workspace.ui) || {};
+        const proj = (state.data && state.data.project) || {};
+        return Object.assign({}, wsUi, proj.ui || {});
+      }
+      function applyBranding(overrideMode) {
+        const proj = (state.data && state.data.project) || {};
+        const ui = mergedUi();
+        const root = document.documentElement;
+        let savedMode = null;
+        try { savedMode = localStorage.getItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        const mode = overrideMode || savedMode || ui.defaultMode || "light";
+        const isDark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.toggle("dark", isDark);
+        root.setAttribute("data-tint", ["neutral", "warm", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "neutral");
+        const density = (ui.density === "compact" || ui.density === "comfortable") ? ui.density : "comfortable";
+        if (!state._densityTouched) state.density = density;
+        root.setAttribute("data-density", state.density);
+
+        const accent = ui.accentColor || ui.headerAccent || "";
+        const rgb = hexToRgb(accent);
+        if (rgb) {
+          root.style.setProperty("--accent", accent);
+          root.style.setProperty("--accent-soft", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.16 : 0.1})`);
+          root.style.setProperty("--accent-border", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.36 : 0.28})`);
+        } else {
+          root.style.removeProperty("--accent");
+          root.style.removeProperty("--accent-soft");
+          root.style.removeProperty("--accent-border");
+        }
+
+        const badge = (ui.badgeText || "CD").slice(0, 3).toUpperCase();
+        $("hdr-title").textContent = ui.title || MANIFEST.name;
+        $("hdr-proj-name").textContent = proj.name || "Launch Pipeline";
+        $("hdr-mode-pill").innerHTML = state.isDemo
+          ? '<span class="dot dot-amber"></span> Sample Preview'
+          : '<span class="dot dot-green"></span> Live File';
+        document.title = ui.browserTabTitle || `${ui.title || "Creator Desk & Hook Lab"} · Content Studio`;
+        updateFavicon(badge, ui.faviconColor || accent || "#e11d48");
+      }
+
+      function channelColor(ch) {
+        const isDark = document.documentElement.classList.contains("dark");
+        const meta = CHANNEL_META[ch] || CHANNEL_META["X Thread"];
+        return isDark ? meta.darkColor : meta.color;
+      }
+      function channelPillClass(ch) {
+        return (CHANNEL_META[ch] && CHANNEL_META[ch].pillClass) || "";
+      }
+      function chosenHookFor(piece) {
+        const hooks = piece.hooks || [];
+        return hooks.find((h) => h.id === piece.chosenHookId) || hooks[0] || null;
+      }
+      function filteredPieces() {
+        const pieces = (state.data && state.data.pieces) || [];
+        const q = state.searchQuery.trim().toLowerCase();
+        return pieces.filter((p) => {
+          if (state.channelFilter !== "all" && p.channel !== state.channelFilter) return false;
+          if (!q) return true;
+          const hookText = (p.hooks || []).map((h) => h.text).join(" ").toLowerCase();
+          return (p.title || "").toLowerCase().includes(q)
+            || (p.channel || "").toLowerCase().includes(q)
+            || (p.id || "").toLowerCase().includes(q)
+            || (p.outline || "").toLowerCase().includes(q)
+            || hookText.includes(q);
+        });
+      }
+
+      function renderCounts() {
+        const d = state.data;
+        $("cnt-pieces").textContent = String((d.pieces || []).length);
+        $("cnt-repurpose").textContent = String((d.repurpose || []).length);
+        $("cnt-voice").textContent = String((d.guardrails || []).length);
+        document.querySelectorAll(".nav-pill[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+      }
+
+      function setTab(tab) {
+        if (!VALID_TABS.includes(tab)) tab = "board";
+        state.tab = tab;
+        renderCounts();
+        renderMain();
+      }
+
+      function createNewPost() {
+        const pieces = state.data.pieces || (state.data.pieces = []);
+        const maxNum = pieces.reduce((mx, p) => {
+          const m = /(\d+)$/.exec(p.id || "");
+          return Math.max(mx, m ? Number(m[1]) : 0);
+        }, pieces.length);
+        const nextNum = String(maxNum + 1).padStart(2, "0");
+        const id = `POST-${nextNum}`;
+        const defaultCh = state.channelFilter !== "all" ? state.channelFilter : "X Thread";
+        const newPiece = {
+          id,
+          title: "Untitled Creator Post",
+          channel: defaultCh,
+          stage: "idea",
+          publishDate: new Date().toISOString().slice(0, 10),
+          chosenHookId: `HK-${nextNum}A`,
+          hooks: [
+            {
+              id: `HK-${nextNum}A`,
+              label: "Direct Hook",
+              angle: "Core insight",
+              text: "Draft your sharpest opening hook here, or click Ask AI for 3 fresh angles."
+            }
+          ],
+          outline: "1. Hook\n2. Concrete story or benchmark\n3. Single clear CTA",
+          cta: "",
+          humanNote: ""
+        };
+        pieces.unshift(newPiece);
+        state.focusedId = id;
+        markDirty(true);
+        renderCounts();
+        renderMain();
+        openHookModal(id);
+        toast(`Created ${id}`);
+      }
+
+      function renderBoardKanban() {
+        const host = $("kanban-host");
+        if (!host) return;
+        const list = filteredPieces();
+        host.innerHTML = `
+          <div class="kanban-board" id="content-board">
+            ${STAGES.map((st) => {
+              const meta = STAGE_META[st];
+              const colPieces = list.filter((p) => (p.stage || "idea") === st);
+              return `
+                <section class="kanban-col" data-stage-col="${st}">
+                  <div class="kanban-col-head">
+                    <div class="kanban-col-title">
+                      <span class="stage-dot" style="background:${meta.dot};"></span>
+                      <span>${esc(meta.label)}</span>
+                    </div>
+                    <span class="pill">${colPieces.length}</span>
+                  </div>
+                  ${colPieces.map((p) => {
+                    const chosen = chosenHookFor(p);
+                    const chCol = channelColor(p.channel);
+                    const hooksCount = (p.hooks || []).length;
+                    return `
+                      <article class="post-card" data-open-hook="${esc(p.id)}" style="--ch-color:${chCol};">
+                        <div class="post-card-accent"></div>
+                        <div class="post-card-top">
+                          <span class="pill ${channelPillClass(p.channel)}">${esc(p.channel || "X Thread")}</span>
+                          <span style="font-size:11.5px;color:var(--faint);font-weight:600;">${esc(p.publishDate || "Unscheduled")}</span>
+                        </div>
+                        <h3 class="post-card-title">${esc(p.title)}</h3>
+                        <div class="hook-snippet">
+                          ${chosen
+                            ? `<strong>${esc(chosen.label)}:</strong> ${esc(chosen.text.slice(0, 108))}${chosen.text.length > 108 ? "…" : ""}`
+                            : `<span style="color:var(--faint);">Click to add A/B/C hooks…</span>`}
+                        </div>
+                        <div class="post-card-foot">
+                          <span>${hooksCount} ${hooksCount === 1 ? "hook" : "hooks"} · ${esc(p.id)}</span>
+                          <button type="button" class="stage-advance-btn" data-advance-stage="${esc(p.id)}" title="Move to next stage">${esc(meta.nextLabel)}</button>
+                        </div>
+                      </article>
+                    `;
+                  }).join("") || `<div style="padding:18px 8px;text-align:center;font-size:12.5px;color:var(--faint);border:1px dashed var(--border-strong);border-radius:10px;">No posts in ${esc(meta.label)}</div>`}
+                </section>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      function openHookModal(pieceId) {
+        const piece = (state.data.pieces || []).find((p) => p.id === pieceId);
+        if (!piece) return;
+        state.openHookModalId = pieceId;
+        state.focusedId = pieceId;
+        renderHookModal();
+        $("hook-modal").classList.add("open");
+      }
+      function closeHookModal() {
+        state.openHookModalId = null;
+        $("hook-modal").classList.remove("open");
+      }
+
+      function renderHookModal() {
+        if (!state.openHookModalId) return;
+        const piece = (state.data.pieces || []).find((p) => p.id === state.openHookModalId);
+        if (!piece) { closeHookModal(); return; }
+        const hooks = piece.hooks || (piece.hooks = []);
+        const chosen = chosenHookFor(piece);
+        const proj = state.data.project || {};
+        const owner = proj.ownerName || "Creator";
+        const initials = owner.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "CR";
+
+        $("hook-modal-body").innerHTML = `
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+                <span class="pill ${channelPillClass(piece.channel)}">${esc(piece.channel)}</span>
+                <span class="pill">${esc(piece.id)}</span>
+                <span class="pill ${STAGE_META[piece.stage]?.pillClass || ""}">${esc(STAGE_META[piece.stage]?.label || "Ideas")}</span>
+              </div>
+              <input id="hm-title" class="input" style="width:100%;font-size:16px;font-weight:750;" value="${esc(piece.title)}" />
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-close-hook-modal" aria-label="Close Hook Lab">✕</button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:10px;">
+            <div>
+              <div class="sect-lbl">Channel</div>
+              <select id="hm-channel" class="select" style="width:100%;">
+                ${CHANNELS.map((ch) => `<option value="${esc(ch)}" ${piece.channel === ch ? "selected" : ""}>${esc(ch)}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <div class="sect-lbl">Stage</div>
+              <select id="hm-stage" class="select" style="width:100%;">
+                ${STAGES.map((st) => `<option value="${st}" ${piece.stage === st ? "selected" : ""}>${esc(STAGE_META[st].label)}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <div class="sect-lbl">Publish Date</div>
+              <input id="hm-date" type="date" class="input" style="width:100%;" value="${esc(piece.publishDate || "")}" />
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <div>
+                <div class="sect-lbl" style="margin:0;">Hook Lab — Click a Social Preview to Pick Winner (${hooks.length})</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-xs" id="btn-hm-add-hook">+ Add Hook</button>
+                <button type="button" class="btn btn-xs btn-accent" id="btn-hm-ai-hooks">🪝 Ask AI for 3 Hooks</button>
+              </div>
+            </div>
+            <div style="display:grid;gap:9px;">
+              ${hooks.map((h, idx) => {
+                const isChosen = chosen && chosen.id === h.id;
+                const charCount = (h.text || "").length;
+                const overLimit = charCount > 220;
+                return `
+                  <div class="social-hook-card ${isChosen ? "chosen" : ""}" data-pick-hook="${esc(piece.id)}:${esc(h.id)}">
+                    <div class="social-mock-head">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <span class="social-avatar">${esc(initials)}</span>
+                        <strong style="font-size:12.5px;">${esc(owner)}</strong>
+                        <span class="pill pill-accent">${esc(String.fromCharCode(65 + idx))}: ${esc(h.label || "Hook")}</span>
+                        ${h.angle ? `<span style="font-size:11.5px;color:var(--faint);">${esc(h.angle)}</span>` : ""}
+                      </div>
+                      <div style="display:flex;align-items:center;gap:6px;">
+                        <span class="pill ${overLimit ? "pill-amber" : "pill-green"}">${charCount} / 220 chars</span>
+                        <span class="pill ${isChosen ? "pill-accent" : ""}">${isChosen ? "✓ Active Hook" : "Select"}</span>
+                      </div>
+                    </div>
+                    <textarea class="textarea hm-hook-text" data-hook-edit="${esc(h.id)}" style="width:100%;min-height:58px;font-size:13px;line-height:1.45;background:var(--surface);">${esc(h.text || "")}</textarea>
+                  </div>
+                `;
+              }).join("") || `<div style="font-size:12.5px;color:var(--faint);">No hooks yet. Click + Add Hook or Ask AI for 3 Hooks.</div>`}
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+              <div class="sect-lbl">Outline / Beats</div>
+              <textarea id="hm-outline" class="textarea" style="width:100%;min-height:105px;line-height:1.45;" placeholder="Key beats, examples, or flow…">${esc(piece.outline || "")}</textarea>
+            </div>
+            <div style="display:grid;gap:10px;align-content:start;">
+              <div>
+                <div class="sect-lbl">Call to Action (CTA)</div>
+                <input id="hm-cta" class="input" style="width:100%;" placeholder="Single clear invitation…" value="${esc(piece.cta || "")}" />
+              </div>
+              <div>
+                <div class="sect-lbl">Creator Note</div>
+                <textarea id="hm-note" class="textarea" style="width:100%;min-height:56px;" placeholder="Media clip reminder, timing, or metric to verify…">${esc(piece.humanNote || "")}</textarea>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid var(--border);">
+            <button type="button" class="btn btn-sm btn-danger" id="btn-hm-delete">Delete Post</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="btn-hm-draft">✦ Draft Full Post with Selected Hook</button>
+              <button type="button" class="btn btn-accent btn-sm" id="btn-hm-done">Done</button>
+            </div>
+          </div>
+        `;
+
+        $("btn-close-hook-modal").onclick = closeHookModal;
+        $("btn-hm-done").onclick = closeHookModal;
+        $("hm-title").oninput = (e) => { piece.title = e.target.value; markDirty(true); renderBoardKanban(); };
+        $("hm-channel").onchange = (e) => { piece.channel = e.target.value; markDirty(true); renderBoardKanban(); renderHookModal(); };
+        $("hm-stage").onchange = (e) => { piece.stage = e.target.value; markDirty(true); renderMain(); renderHookModal(); };
+        $("hm-date").onchange = (e) => { piece.publishDate = e.target.value; markDirty(true); renderBoardKanban(); };
+        $("hm-outline").oninput = (e) => { piece.outline = e.target.value; markDirty(true); };
+        $("hm-cta").oninput = (e) => { piece.cta = e.target.value; markDirty(true); };
+        $("hm-note").oninput = (e) => { piece.humanNote = e.target.value; markDirty(true); };
+
+        $("hook-modal-body").querySelectorAll("[data-hook-edit]").forEach((ta) => {
+          ta.onclick = (e) => e.stopPropagation();
+          ta.oninput = (e) => {
+            const h = hooks.find((x) => x.id === ta.dataset.hookEdit);
+            if (!h) return;
+            h.text = e.target.value;
+            markDirty(true);
+            renderBoardKanban();
+            const card = ta.closest(".social-hook-card");
+            if (card) {
+              const badge = card.querySelector(".pill-green, .pill-amber");
+              if (badge) {
+                const len = h.text.length;
+                badge.textContent = `${len} / 220 chars`;
+                badge.className = `pill ${len > 220 ? "pill-amber" : "pill-green"}`;
+              }
+            }
+          };
+        });
+
+        $("btn-hm-add-hook").onclick = () => {
+          const suffix = String.fromCharCode(65 + hooks.length);
+          const hid = `HK-${piece.id.replace(/\D+/g, "") || "00"}${suffix}`;
+          hooks.push({ id: hid, label: "New Angle", angle: "Fresh hook", text: "Write an alternative opening line…" });
+          piece.chosenHookId = hid;
+          markDirty(true);
+          renderBoardKanban();
+          renderHookModal();
+        };
+
+        $("btn-hm-ai-hooks").onclick = () => {
+          state.selected.clear();
+          state.selected.add(piece.id);
+          state.promptMode = "ab-hooks";
+          closeHookModal();
+          openAiModal(true);
+        };
+
+        $("btn-hm-draft").onclick = () => {
+          state.selected.clear();
+          state.selected.add(piece.id);
+          state.promptMode = "draft-thread";
+          closeHookModal();
+          openAiModal(true);
+        };
+
+        $("btn-hm-delete").onclick = () => {
+          state.data.pieces = (state.data.pieces || []).filter((p) => p.id !== piece.id);
+          state.selected.delete(piece.id);
+          if (state.focusedId === piece.id) state.focusedId = null;
+          markDirty(true);
+          closeHookModal();
+          renderCounts();
+          renderMain();
+          toast(`Removed ${piece.id}`);
+        };
+      }
+
+      function renderMain() {
+        const d = state.data;
+        const host = $("main-host");
+        const pieces = d.pieces || [];
+        const rep = d.repurpose || [];
+        const guardrails = d.guardrails || [];
+
+        if (state.tab === "board") {
+          const counts = {
+            idea: pieces.filter((p) => p.stage === "idea").length,
+            draft: pieces.filter((p) => p.stage === "draft").length,
+            ready: pieces.filter((p) => p.stage === "ready").length,
+            posted: pieces.filter((p) => p.stage === "posted").length
+          };
+          host.innerHTML = `
+            <section class="studio-hero" id="studio-hero">
+              <div class="hero-top">
+                <div>
+                  <div style="font-size:16px;font-weight:800;letter-spacing:-0.01em;">${esc((d.project && d.project.name) || "Creator Pipeline")}</div>
+                  <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">${esc((d.project && d.project.subtitle) || "Plan posts, test A/B/C hooks, and ship consistently")}</div>
+                </div>
+                <div class="hero-stats">
+                  <div class="hero-stat"><span class="hero-stat-val">${counts.idea}</span><span class="hero-stat-lbl">Ideas</span></div>
+                  <div class="hero-stat"><span class="hero-stat-val" style="color:var(--amber);">${counts.draft}</span><span class="hero-stat-lbl">Drafting</span></div>
+                  <div class="hero-stat"><span class="hero-stat-val" style="color:var(--accent);">${counts.ready}</span><span class="hero-stat-lbl">Ready to Post</span></div>
+                  <div class="hero-stat"><span class="hero-stat-val" style="color:var(--green);">${counts.posted}</span><span class="hero-stat-lbl">Posted</span></div>
+                </div>
+              </div>
+              <div class="hero-controls">
+                <div class="filter-chips" id="channel-filter-chips">
+                  <button type="button" class="chip-btn ${state.channelFilter === "all" ? "active" : ""}" data-channel-filter="all">All Channels</button>
+                  ${CHANNELS.map((ch) => `
+                    <button type="button" class="chip-btn ${state.channelFilter === ch ? "active" : ""}" data-channel-filter="${esc(ch)}">${esc(ch)}</button>
+                  `).join("")}
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <input id="board-search" class="input" style="width:205px;" placeholder="Search posts or hooks…" value="${esc(state.searchQuery)}" />
+                  <button type="button" class="btn btn-accent btn-sm" id="btn-new-post">+ New Post</button>
+                </div>
+              </div>
+            </section>
+            <div id="kanban-host"></div>
+          `;
+          renderBoardKanban();
+
+          $("channel-filter-chips").onclick = (e) => {
+            const b = e.target.closest("[data-channel-filter]");
+            if (!b) return;
+            state.channelFilter = b.dataset.channelFilter;
+            $("channel-filter-chips").querySelectorAll("[data-channel-filter]").forEach((x) => x.classList.toggle("active", x === b));
+            renderBoardKanban();
+          };
+          $("board-search").oninput = (e) => {
+            state.searchQuery = e.target.value;
+            renderBoardKanban();
+          };
+          $("btn-new-post").onclick = createNewPost;
+        } else if (state.tab === "repurpose") {
+          const byId = new Map(pieces.map((p) => [p.id, p]));
+          const queuedCount = rep.filter((r) => r.status === "queued").length;
+          host.innerHTML = `
+            <div class="panel panel-pad" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+              <div>
+                <h2 style="margin:0;font-size:17px;font-weight:800;">Cross-Channel Repurpose Deck</h2>
+                <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Turn one strong post into native LinkedIn, Newsletter, YouTube, or X formats. ${queuedCount} queued to adapt.</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-sm" id="btn-add-repurpose" type="button">+ Add Repurpose Card</button>
+                <button class="btn btn-accent btn-sm" id="btn-rep-ai" type="button">♻️ Ask AI to Repurpose</button>
+              </div>
+            </div>
+            <div class="repurpose-grid" id="repurpose-grid">
+              ${rep.map((r) => {
+                const src = byId.get(r.sourcePieceId);
+                const chCol = channelColor(r.targetChannel);
+                const stPill = r.status === "posted" ? "pill-green" : r.status === "drafted" ? "pill-accent" : "pill-amber";
+                const stLabel = r.status === "posted" ? "Posted" : r.status === "drafted" ? "Drafted" : "Queued";
+                const checked = r.sourcePieceId && state.selected.has(r.sourcePieceId);
+                return `
+                  <article class="rep-card" style="--ch-color:${chCol};">
+                    <div class="rep-card-bar"></div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                      <div class="rep-channel-flow">
+                        <span class="pill ${src ? channelPillClass(src.channel) : ""}">${esc(src ? src.channel : "Source")}</span>
+                        <span style="color:var(--faint);font-weight:700;">→</span>
+                        <select class="select" data-rep-channel="${esc(r.id)}" style="padding:3px 8px;font-size:12px;font-weight:650;">
+                          ${CHANNELS.map((ch) => `<option value="${esc(ch)}" ${r.targetChannel === ch ? "selected" : ""}>${esc(ch)}</option>`).join("")}
+                        </select>
+                      </div>
+                      <button type="button" class="pill pill-btn ${stPill}" data-cycle-rep-status="${esc(r.id)}" title="Click to cycle status">${esc(stLabel)} ↻</button>
+                    </div>
+
+                    <div>
+                      <div style="font-size:11.5px;color:var(--faint);font-weight:600;margin-bottom:3px;">Source Post (${esc(r.sourcePieceId || "Unlinked")})</div>
+                      <select class="select" data-rep-source="${esc(r.id)}" style="width:100%;font-size:12.5px;font-weight:600;">
+                        ${pieces.map((p) => `<option value="${esc(p.id)}" ${p.id === r.sourcePieceId ? "selected" : ""}>${esc(p.id)} — ${esc(p.title)}</option>`).join("")}
+                      </select>
+                    </div>
+
+                    <div>
+                      <div style="font-size:11.5px;color:var(--faint);font-weight:600;margin-bottom:3px;">Adaptation Plan</div>
+                      <textarea class="textarea" data-rep-note="${esc(r.id)}" style="width:100%;min-height:66px;font-size:12.5px;line-height:1.45;">${esc(r.adaptationNote || "")}</textarea>
+                    </div>
+
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid var(--border);">
+                      <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;">
+                        <input type="checkbox" class="chk rep-chk" data-source-id="${esc(r.sourcePieceId || "")}" ${checked ? "checked" : ""} ${r.sourcePieceId ? "" : "disabled"} />
+                        Include in Ask AI
+                      </label>
+                      <button type="button" class="btn btn-xs" data-del-rep="${esc(r.id)}">Remove</button>
+                    </div>
+                  </article>
+                `;
+              }).join("") || `<div class="panel panel-pad" style="color:var(--faint);">No repurpose cards yet. Click + Add Repurpose Card to plan your next cross-post.</div>`}
+            </div>
+          `;
+          $("btn-rep-ai").onclick = () => { state.promptMode = "repurpose"; openAiModal(true); };
+          $("btn-add-repurpose").onclick = () => {
+            const nextNum = String(rep.length + 1).padStart(2, "0");
+            const firstPiece = pieces[0];
+            rep.unshift({
+              id: `REP-${nextNum}`,
+              sourcePieceId: firstPiece ? firstPiece.id : "",
+              targetChannel: "LinkedIn",
+              status: "queued",
+              adaptationNote: "Adapt core hook + 3 takeaways for this channel."
+            });
+            markDirty(true);
+            renderCounts();
+            renderMain();
+            toast(`Added REP-${nextNum}`);
+          };
+          host.querySelectorAll("[data-rep-channel]").forEach((sel) => {
+            sel.onchange = (e) => {
+              const item = rep.find((x) => x.id === sel.dataset.repChannel);
+              if (!item) return;
+              item.targetChannel = e.target.value;
+              markDirty(true);
+              renderMain();
+            };
+          });
+          host.querySelectorAll("[data-rep-source]").forEach((sel) => {
+            sel.onchange = (e) => {
+              const item = rep.find((x) => x.id === sel.dataset.repSource);
+              if (!item) return;
+              item.sourcePieceId = e.target.value;
+              markDirty(true);
+              renderMain();
+            };
+          });
+          host.querySelectorAll("[data-rep-note]").forEach((inp) => {
+            inp.oninput = (e) => {
+              const item = rep.find((x) => x.id === inp.dataset.repNote);
+              if (!item) return;
+              item.adaptationNote = e.target.value;
+              markDirty(true);
+            };
+          });
+          host.querySelectorAll("[data-del-rep]").forEach((btn) => {
+            btn.onclick = () => {
+              d.repurpose = rep.filter((x) => x.id !== btn.dataset.delRep);
+              markDirty(true);
+              renderCounts();
+              renderMain();
+            };
+          });
+        } else if (state.tab === "voice") {
+          host.innerHTML = `
+            <div class="panel panel-pad" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+              <div>
+                <h2 style="margin:0;font-size:17px;font-weight:800;">Brand Voice &amp; Formatting Rules (${guardrails.length})</h2>
+                <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Automatically attached whenever you click Ask AI so every thread, newsletter, and post sounds unmistakably like you.</div>
+              </div>
+              <button class="btn btn-accent btn-sm" id="btn-add-guardrail" type="button">+ Add Voice Rule</button>
+            </div>
+            <div class="voice-grid" id="voice-grid">
+              ${guardrails.map((g) => `
+                <article class="voice-card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <input class="input" data-gr-field="${esc(g.id)}:area" value="${esc(g.area || "")}" placeholder="Category (e.g., Tone)" style="font-weight:700;flex:1;" />
+                    <button class="btn btn-xs" data-del-guardrail="${esc(g.id)}" type="button">Remove</button>
+                  </div>
+                  <div>
+                    <div class="sect-lbl">Rule</div>
+                    <textarea class="textarea" data-gr-field="${esc(g.id)}:rule" style="width:100%;min-height:68px;line-height:1.45;">${esc(g.rule || "")}</textarea>
+                  </div>
+                  <div>
+                    <div class="sect-lbl">Why it matters</div>
+                    <input class="input" data-gr-field="${esc(g.id)}:why" style="width:100%;" value="${esc(g.why || "")}" placeholder="Short note on why this rule helps…" />
+                  </div>
+                </article>
+              `).join("") || `<div class="panel panel-pad" style="color:var(--faint);">No voice rules added yet. Click + Add Voice Rule to capture your tone and style.</div>`}
+            </div>
+          `;
+          $("btn-add-guardrail").onclick = () => {
+            const nextNum = String(guardrails.length + 1).padStart(2, "0");
+            guardrails.push({
+              id: `GR-${nextNum}`,
+              area: "Editorial Style",
+              rule: "State one concrete example or metric before making any broad claim.",
+              why: "Keeps every post grounded and easy to trust."
+            });
+            markDirty(true);
+            renderCounts();
+            renderMain();
+          };
+          host.querySelectorAll("[data-gr-field]").forEach((el) => {
+            el.oninput = (e) => {
+              const [gid, field] = el.dataset.grField.split(":");
+              const g = guardrails.find((x) => x.id === gid);
+              if (!g) return;
+              g[field] = e.target.value;
+              markDirty(true);
+            };
+          });
+          host.querySelectorAll("[data-del-guardrail]").forEach((btn) => {
+            btn.onclick = () => {
+              const gid = btn.dataset.delGuardrail;
+              d.guardrails = guardrails.filter((x) => x.id !== gid);
+              markDirty(true);
+              renderCounts();
+              renderMain();
+            };
+          });
+        }
+      }
+
+      function buildInstallPrompt() {
+        return `Read \`content-studio.html\` (\`<script id="llm-install-instructions">\`) and follow \`## INSTALL\`: populate \`content-studio.js\` with our launch pieces, A/B hooks, repurpose queue, and brand voice rules, validate JSON, and return a clickable \`file://\` link.`;
+      }
+
+      function compilePrompt() {
+        const d = state.data;
+        const pieces = d.pieces || [];
+        const chosenPieces = state.selected.size
+          ? pieces.filter((p) => state.selected.has(p.id))
+          : (state.focusedId ? pieces.filter((p) => p.id === state.focusedId) : pieces.filter((p) => p.stage !== "posted").slice(0, 3));
+        const activeList = chosenPieces.length ? chosenPieces : pieces;
+        const lines = [];
+
+        if (state.promptMode === "chat-app") {
+          lines.push(`# ${d.project.name || "Creator Desk & Hook Lab"} — AI Collaborator`, "");
+          lines.push("Help me draft, sharpen hooks, and advance the creator posts below.");
+          lines.push("1. Write ready-to-publish copy cleanly in markdown first.");
+          lines.push("2. End your reply with ONE fenced `json` code block containing updated `pieces` and/or `repurpose` (preserving matching `id`s) so I can click **Paste AI Reply** in my browser app.");
+          if (state.extraNote.trim()) lines.push("", "## Direction / Notes", state.extraNote.trim());
+          lines.push("", "## Posts in Scope (JSON)", "```json", JSON.stringify({ pieces: activeList }, null, 2), "```");
+        } else if (state.promptMode === "draft-thread") {
+          lines.push(`# Draft Full Post Using Selected Hook — ${d.project.name}`, "");
+          lines.push("Write the full draft for each post below, opening verbatim (or tightly polished) with its selected `chosenHookId` hook, expanding the `outline` beats, and closing with the `cta`.");
+          lines.push("End with ONE fenced `json` code block containing updated `pieces` (with `stage: \"ready\"`, refined `outline`, `cta`, or `humanNote`) preserving matching `id`s.");
+          if (state.extraNote.trim()) lines.push("", "## Extra Angle / Notes", state.extraNote.trim());
+          lines.push("", "## Selected Posts & Winning Hooks");
+          activeList.forEach((p) => {
+            const h = chosenHookFor(p);
+            lines.push(`- **${p.id} [${p.channel}] — ${p.title}**`);
+            lines.push(`  - Selected Hook (${h ? h.id + " · " + h.label : "none"}): ${h ? h.text : "Write best opening hook"}`);
+            if (p.outline) lines.push(`  - Outline: ${p.outline.replace(/\n/g, " | ")}`);
+            if (p.cta) lines.push(`  - CTA: ${p.cta}`);
+          });
+        } else if (state.promptMode === "ab-hooks") {
+          lines.push(`# Generate 3 Fresh A/B Hook Angles — ${d.project.name}`, "");
+          lines.push("Generate 3 distinct, high-contrast A/B/C hook variants (e.g., Contrarian, Story, Metric Proof) for each post below, each under 220 characters.");
+          lines.push("End with ONE fenced `json` code block containing updated `pieces` with new `hooks` entries (`id`, `label`, `angle`, `text`) so I can click **Paste AI Reply** and pick the winner in Hook Lab.");
+          if (state.extraNote.trim()) lines.push("", "## Hook Constraints", state.extraNote.trim());
+          lines.push("", "## Posts (JSON)", "```json", JSON.stringify({ pieces: activeList }, null, 2), "```");
+        } else if (state.promptMode === "repurpose") {
+          const readyOrSelected = state.selected.size
+            ? activeList
+            : pieces.filter((p) => p.stage === "ready" || p.stage === "posted");
+          const repSourceList = readyOrSelected.length ? readyOrSelected : activeList;
+          const activeIds = new Set(repSourceList.map((p) => p.id));
+          const repTasks = (d.repurpose || []).filter((r) => !state.selected.size || activeIds.has(r.sourcePieceId));
+          lines.push(`# Repurpose Ready Pieces Across Channels — ${d.project.name}`, "");
+          lines.push("Adapt the posts below into native formats for each `targetChannel` in the repurpose deck, matching platform norms while keeping core proof points intact.");
+          lines.push("End with ONE fenced `json` code block updating `repurpose` (`status: \"drafted\"`, concise summary in `adaptationNote`) so I can merge into my Creator Desk.");
+          if (state.extraNote.trim()) lines.push("", "## Channel Notes", state.extraNote.trim());
+          lines.push("", "## Repurpose Deck & Source Posts (JSON)", "```json", JSON.stringify({ pieces: repSourceList, repurpose: repTasks }, null, 2), "```");
+        }
+
+        if (state.includeGuardrails && (d.guardrails || []).length) {
+          lines.push("", "## Brand Voice Rules");
+          d.guardrails.forEach((g) => lines.push(`- **${g.area}:** ${g.rule}`));
+        }
+        return lines.join("\n");
+      }
+
+      function syncPromptOutput() {
+        const text = compilePrompt();
+        $("prompt-output").value = text;
+        const scopeText = state.selected.size
+          ? `${state.selected.size} selected post${state.selected.size > 1 ? "s" : ""}`
+          : (state.focusedId ? `Focused: ${state.focusedId}` : "Top active posts");
+        $("ai-scope-pill").textContent = scopeText;
+        $("btn-clear-sel").style.display = state.selected.size ? "inline-flex" : "none";
+        $("prompt-stats").textContent = `${text.length.toLocaleString()} chars`;
+      }
+
+      function openAiModal(open) {
+        state.aiOpen = !!open;
+        $("ai-modal").classList.toggle("open", state.aiOpen);
+        if (state.aiOpen) {
+          $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x.dataset.mode === state.promptMode));
+          syncPromptOutput();
+        }
+      }
+
+      function openPasteModal() {
+        $("paste-input").value = "";
+        state.parsedPaste = null;
+        $("paste-preview").textContent = "Waiting for reply…";
+        $("paste-preview").className = "pill";
+        $("btn-apply-paste").disabled = true;
+        $("paste-modal").classList.add("open");
+        setTimeout(() => $("paste-input").focus(), 20);
+      }
+
+      function renderSettingsDrawer() {
+        const d = state.data;
+        const proj = d.project || {};
+        const ui = mergedUi();
+        $("proj-name").value = proj.name || "";
+        $("proj-sub").value = proj.subtitle || "";
+        $("proj-owner").value = proj.ownerName || "";
+        $("ui-title").value = ui.title || MANIFEST.name;
+        $("ui-tint").value = ["neutral", "warm", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "neutral";
+        $("ui-mode").value = ["light", "dark", "system"].includes(ui.defaultMode) ? ui.defaultMode : "light";
+        $("ui-density").value = ["comfortable", "compact"].includes(ui.density) ? ui.density : "comfortable";
+        $("ui-accent").value = /^#[0-9a-f]{6}$/i.test(ui.accentColor || "") ? ui.accentColor : "#e11d48";
+        $("ui-badge").value = ui.badgeText || "CD";
+
+        $("ui-presets").innerHTML = UI_PRESETS.map((p, idx) => `
+          <button type="button" class="btn btn-xs" data-ui-preset="${idx}">
+            <span class="dot" style="background:${p.accentColor};"></span>
+            ${esc(p.name)}
+          </button>
+        `).join("");
+        $("ui-json-preview").textContent = JSON.stringify({ ui: proj.ui || ui }, null, 2);
+      }
+
+      function openSettings(open) {
+        state.settingsOpen = !!open;
+        $("settings-backdrop").classList.toggle("open", state.settingsOpen);
+        if (state.settingsOpen) renderSettingsDrawer();
+      }
+
+      function setUiKey(key, val, overrideMode) {
+        state.data.project = state.data.project || {};
+        state.data.project.ui = state.data.project.ui || {};
+        state.data.project.ui[key] = val;
+        if (key === "accentColor") state.data.project.ui.faviconColor = val;
+        markDirty(true);
+        applyBranding(overrideMode);
+        if (state.settingsOpen) $("ui-json-preview").textContent = JSON.stringify({ ui: state.data.project.ui }, null, 2);
+      }
+
+      function renderCmdResults(q) {
+        const d = state.data;
+        const term = String(q || "").trim().toLowerCase();
+        const entries = [
+          { label: "View: Board (4-Column Kanban)", kind: "tab", act: "board" },
+          { label: "View: Repurpose Deck", kind: "tab", act: "repurpose" },
+          { label: "View: Voice Rules", kind: "tab", act: "voice" },
+          { label: "Action: Ask AI for Hooks or Drafts", kind: "action", act: "ai" },
+          { label: "Action: Paste AI Reply", kind: "action", act: "paste" },
+          { label: "Action: New Post", kind: "action", act: "new" },
+          { label: "Action: Preferences & Save", kind: "action", act: "settings" },
+          { label: "Action: Save content-studio.js", kind: "action", act: "save" },
+          { label: "Action: Start 30s Tour (?)", kind: "action", act: "tour" }
+        ];
+        (d.pieces || []).forEach((p) => entries.push({ label: `${p.id} — ${p.title} (${p.channel})`, kind: "piece", id: p.id }));
+        (d.repurpose || []).forEach((r) => entries.push({ label: `${r.id} — ${r.sourcePieceId} → ${r.targetChannel}`, kind: "repurpose", id: r.id }));
+        const list = term ? entries.filter((x) => x.label.toLowerCase().includes(term)) : entries.slice(0, 10);
+        $("cmd-results").innerHTML = list.slice(0, 12).map((x) => `
+          <div class="cmd-item" data-cmd-kind="${esc(x.kind)}" data-cmd-id="${esc(x.id || "")}" data-cmd-act="${esc(x.act || "")}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.label)}</span>
+            <span class="pill">${esc(x.kind)}</span>
+          </div>
+        `).join("") || `<div style="padding:14px;color:var(--faint);">No matches</div>`;
+      }
+      function openCmd() {
+        renderCmdResults("");
+        $("cmd-modal").classList.add("open");
+        $("cmd-input").value = "";
+        setTimeout(() => $("cmd-input").focus(), 20);
+      }
+
+      function renderAll() {
+        $("demo-banner").classList.toggle("visible", state.isDemo);
+        applyBranding();
+        renderCounts();
+        renderMain();
+        if (state.openHookModalId) renderHookModal();
+        if (state.aiOpen) syncPromptOutput();
+        if (state.settingsOpen) renderSettingsDrawer();
+      }
+
+      /* Delegated Canvas Interactions */
+      document.addEventListener("click", (e) => {
+        const nav = e.target.closest(".nav-pill[data-tab]");
+        if (nav) { setTab(nav.dataset.tab); return; }
+
+        const adv = e.target.closest("[data-advance-stage]");
+        if (adv) {
+          e.stopPropagation();
+          const pid = adv.getAttribute("data-advance-stage");
+          const piece = (state.data.pieces || []).find((p) => p.id === pid);
+          if (piece) {
+            const idx = STAGES.indexOf(piece.stage || "idea");
+            piece.stage = STAGES[(idx + 1) % STAGES.length];
+            markDirty(true);
+            renderBoardKanban();
+            renderCounts();
+            renderMain();
+            toast(`${piece.id} → ${STAGE_META[piece.stage].label}`);
+          }
+          return;
+        }
+
+        const openHook = e.target.closest("[data-open-hook]");
+        if (openHook) {
+          openHookModal(openHook.getAttribute("data-open-hook"));
+          return;
+        }
+
+        const pickHook = e.target.closest("[data-pick-hook]");
+        if (pickHook) {
+          const [pid, hid] = pickHook.getAttribute("data-pick-hook").split(":");
+          const piece = (state.data.pieces || []).find((p) => p.id === pid);
+          if (piece) {
+            piece.chosenHookId = hid;
+            markDirty(true);
+            renderBoardKanban();
+            renderHookModal();
+            toast(`Selected hook ${hid}`);
+          }
+          return;
+        }
+
+        const cycleRep = e.target.closest("[data-cycle-rep-status]");
+        if (cycleRep) {
+          const rid = cycleRep.getAttribute("data-cycle-rep-status");
+          const item = (state.data.repurpose || []).find((r) => r.id === rid);
+          if (item) {
+            const idx = REPURPOSE_STATUSES.indexOf(item.status || "queued");
+            item.status = REPURPOSE_STATUSES[(idx + 1) % REPURPOSE_STATUSES.length];
+            markDirty(true);
+            renderCounts();
+            renderMain();
+            toast(`${item.targetChannel} → ${item.status}`);
+          }
+          return;
+        }
+
+        if (e.target.matches(".rep-chk")) {
+          const id = e.target.dataset.sourceId;
+          if (id) {
+            if (e.target.checked) state.selected.add(id); else state.selected.delete(id);
+            if (state.aiOpen) syncPromptOutput();
+          }
+          return;
+        }
+
+        const cmd = e.target.closest(".cmd-item");
+        if (cmd) {
+          $("cmd-modal").classList.remove("open");
+          const kind = cmd.dataset.cmdKind;
+          const act = cmd.dataset.cmdAct;
+          if (kind === "tab") setTab(act);
+          else if (kind === "action") {
+            if (act === "ai") openAiModal(true);
+            else if (act === "paste") openPasteModal();
+            else if (act === "new") createNewPost();
+            else if (act === "settings") openSettings(true);
+            else if (act === "save") saveSlateJs();
+            else if (act === "tour") startTour();
+          } else if (kind === "piece") {
+            setTab("board");
+            openHookModal(cmd.dataset.cmdId);
+          } else if (kind === "repurpose") {
+            setTab("repurpose");
+          }
+        }
+      });
+
+      /* Header, Modals & Settings Wiring */
+      $("hook-modal").onclick = (e) => { if (e.target === $("hook-modal")) closeHookModal(); };
+      $("btn-ask-ai").onclick = () => openAiModal(true);
+      $("btn-close-ai").onclick = () => openAiModal(false);
+      $("ai-modal").onclick = (e) => { if (e.target === $("ai-modal")) openAiModal(false); };
+      $("prompt-modes").onclick = (e) => {
+        const b = e.target.closest("[data-mode]");
+        if (!b) return;
+        state.promptMode = b.dataset.mode;
+        $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x === b));
+        syncPromptOutput();
+      };
+      $("chk-include-guardrails").onchange = (e) => { state.includeGuardrails = e.target.checked; syncPromptOutput(); };
+      $("prompt-extra").oninput = (e) => { state.extraNote = e.target.value; syncPromptOutput(); };
+      $("btn-clear-sel").onclick = () => { state.selected.clear(); syncPromptOutput(); };
+      $("btn-select-prompt").onclick = () => $("prompt-output").select();
+      $("btn-copy-prompt").onclick = () => copyText($("prompt-output").value, "Prompt copied");
+
+      $("btn-paste-reply").onclick = openPasteModal;
+      $("btn-close-paste").onclick = $("btn-cancel-paste").onclick = () => $("paste-modal").classList.remove("open");
+      $("paste-modal").onclick = (e) => { if (e.target === $("paste-modal")) $("paste-modal").classList.remove("open"); };
+      $("paste-input").oninput = (e) => {
+        const obj = extractJsonFromReply(e.target.value);
+        if (!obj) {
+          state.parsedPaste = null;
+          $("paste-preview").textContent = "No valid JSON object found yet…";
+          $("paste-preview").className = "pill pill-amber";
+          $("btn-apply-paste").disabled = true;
+          return;
+        }
+        const merged = mergeIncomingPatch(state.data, obj);
+        state.parsedPaste = merged;
+        $("paste-preview").textContent = `Ready · ${merged.summary}`;
+        $("paste-preview").className = "pill pill-green";
+        $("btn-apply-paste").disabled = false;
+      };
+      $("btn-apply-paste").onclick = () => {
+        if (!state.parsedPaste) return;
+        state.data = state.parsedPaste.nextData;
+        markDirty(true);
+        $("paste-modal").classList.remove("open");
+        renderAll();
+        toast(`Creator Desk updated (${state.parsedPaste.summary})`);
+      };
+
+      $("btn-open-settings").onclick = () => openSettings(true);
+      $("btn-close-settings").onclick = () => openSettings(false);
+      $("settings-backdrop").onclick = (e) => { if (e.target === $("settings-backdrop")) openSettings(false); };
+
+      $("btn-save-js").onclick = saveSlateJs;
+      $("btn-open-file").onclick = openSlateFile;
+      $("file-import").onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => loadFileText(r.result, f.name, null);
+        r.readAsText(f);
+        e.target.value = "";
+      };
+      $("btn-export").onclick = () => {
+        const blob = new Blob([JSON.stringify(state.data, null, 2) + "\n"], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "content-studio.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      };
+      $("btn-theme").onclick = () => {
+        const dark = document.documentElement.classList.toggle("dark");
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, dark ? "dark" : "light"); } catch {}
+        applyBranding(dark ? "dark" : "light");
+        if (state.settingsOpen) renderSettingsDrawer();
+      };
+      $("btn-reload").onclick = () => {
+        const s = document.createElement("script");
+        s.src = `./content-studio.js?t=${Date.now()}`;
+        s.onload = () => { loadInitialData(); renderAll(); toast("Reloaded content-studio.js"); };
+        s.onerror = () => toast("No ./content-studio.js found (Sample Preview)");
+        document.body.appendChild(s);
+      };
+      $("btn-reset-draft").onclick = $("btn-drawer-reset").onclick = () => {
+        clearBrowserDraft();
+        loadInitialData();
+        renderAll();
+        toast("Local draft cleared");
+      };
+      $("btn-copy-install").onclick = $("btn-drawer-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+
+      $("proj-name").oninput = (e) => {
+        state.data.project = state.data.project || {};
+        state.data.project.name = e.target.value;
+        markDirty(true);
+        applyBranding();
+        renderMain();
+      };
+      $("proj-sub").oninput = (e) => {
+        state.data.project = state.data.project || {};
+        state.data.project.subtitle = e.target.value;
+        markDirty(true);
+        renderMain();
+      };
+      $("proj-owner").oninput = (e) => {
+        state.data.project = state.data.project || {};
+        state.data.project.ownerName = e.target.value;
+        markDirty(true);
+      };
+
+      $("ui-title").oninput = (e) => setUiKey("title", e.target.value);
+      $("ui-tint").onchange = (e) => setUiKey("surfaceTint", e.target.value);
+      $("ui-mode").onchange = (e) => {
+        try { localStorage.removeItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        setUiKey("defaultMode", e.target.value, e.target.value);
+      };
+      $("ui-density").onchange = (e) => { state._densityTouched = false; setUiKey("density", e.target.value); };
+      $("ui-accent").oninput = (e) => setUiKey("accentColor", e.target.value);
+      $("ui-badge").oninput = (e) => setUiKey("badgeText", e.target.value);
+      $("btn-copy-ui-json").onclick = () => copyText($("ui-json-preview").textContent, "Theme JSON copied");
+      $("ui-presets").onclick = (e) => {
+        const b = e.target.closest("[data-ui-preset]");
+        if (!b) return;
+        const p = UI_PRESETS[Number(b.dataset.uiPreset)];
+        if (!p) return;
+        const cur = (state.data.project = state.data.project || {}).ui = state.data.project.ui || {};
+        Object.assign(cur, {
+          accentColor: p.accentColor,
+          faviconColor: p.accentColor,
+          surfaceTint: p.surfaceTint,
+          defaultMode: p.defaultMode
+        });
+        try { localStorage.removeItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        markDirty(true);
+        applyBranding(p.defaultMode);
+        renderSettingsDrawer();
+        toast(`Applied ${p.name}`);
+      };
+
+      $("cmd-modal").onclick = (e) => { if (e.target === $("cmd-modal")) $("cmd-modal").classList.remove("open"); };
+      $("cmd-input").oninput = (e) => renderCmdResults(e.target.value);
+
+      /* Guided 6-Step Tour */
+      const TOUR_STEPS = [
+        {
+          title: "Welcome to Creator Desk & Hook Lab",
+          body: "Your studio-grade editorial pipeline and hook testing desk — plan posts, compare A/B/C hooks in social previews, and pair with ChatGPT or Claude Desktop completely offline.",
+          tip: "Press ? anytime to replay this 30-second tour.",
+          target: null,
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Creator Pipeline Summary",
+          body: "Track Ideas, Drafting, Ready to Post, and Posted counts at a glance, filter by channel (X Thread, Newsletter, LinkedIn, YouTube, Blog), or add a new post in one click.",
+          tip: "Every edit saves locally in your browser automatically.",
+          tab: "board",
+          target: "#studio-hero",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "4-Column Editorial Kanban & Hook Lab",
+          body: "Move cards forward across Ideas → Drafting → Ready → Posted right from the board, or click any card to open the Hook Lab and pick your sharpest A/B/C opening hook.",
+          tip: "Use the → button on any card for instant stage advancement.",
+          tab: "board",
+          target: "#content-board",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Cross-Channel Repurposing Deck",
+          body: "Turn winning posts into native LinkedIn, Newsletter, YouTube, or X Thread adaptations — click any status pill to cycle Queued → Drafted → Posted.",
+          tip: "Check 'Include in Ask AI' on any card to batch-adapt multiple formats.",
+          tab: "repurpose",
+          target: "#repurpose-grid",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Ask AI for Hooks & Full Drafts",
+          body: "Open Ask AI to generate ready-to-paste ChatGPT or Claude prompts for full drafts, 3 fresh hook angles, or cross-channel repurposing — with your Voice Rules attached.",
+          tip: "Paste the AI reply back in to update your cards automatically.",
+          target: "#btn-ask-ai",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Themes, Voice Rules & Direct Save",
+          body: "Switch studio color themes, edit launch details, or save directly to content-studio.js on disk.",
+          tip: "Press Done or Esc to finish this tour.",
+          settings: true,
+          target: "#ui-presets",
+          ai: false
+        }
+      ];
+
+      function initTourBadge() {
+        let seen = false;
+        try { seen = localStorage.getItem(TOUR_KEY) === "1"; } catch {}
+        const dot = $("tour-dot");
+        if (dot) dot.classList.toggle("seen", seen);
+      }
+
+      function positionTourCard(rect, hasSpot) {
+        const card = $("tour-card");
+        const cw = card.offsetWidth || 360;
+        const ch = card.offsetHeight || 195;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let top, left;
+        if (hasSpot) {
+          const pad = 12;
+          const below = vh - (rect.bottom + pad);
+          const above = rect.top - pad;
+          top = below >= ch || below >= above ? rect.bottom + pad : rect.top - ch - pad;
+          left = rect.left;
+        } else {
+          top = Math.round((vh - ch) / 2);
+          left = Math.round((vw - cw) / 2);
+        }
+        top = Math.max(12, Math.min(vh - ch - 12, top));
+        left = Math.max(12, Math.min(vw - cw - 12, left));
+        card.style.top = `${top}px`;
+        card.style.left = `${left}px`;
+      }
+
+      function renderTourStep() {
+        if (!state.tourOpen) return;
+        const step = TOUR_STEPS[state.tourIdx] || TOUR_STEPS[0];
+        closeHookModal();
+        $("paste-modal").classList.remove("open");
+        $("cmd-modal").classList.remove("open");
+        if (step.tab && state.tab !== step.tab) setTab(step.tab);
+        openSettings(!!step.settings);
+        openAiModal(!!step.ai);
+
+        const targetEl = step.target ? document.querySelector(step.target) : null;
+        if (targetEl && typeof targetEl.scrollIntoView === "function") {
+          targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+        const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+        const hasSpot = !!(rect && rect.width > 0 && rect.height > 0);
+
+        const backdrop = $("tour-backdrop");
+        const spot = $("tour-spotlight");
+        const card = $("tour-card");
+        backdrop.classList.add("open");
+        backdrop.classList.toggle("has-spot", hasSpot);
+
+        if (hasSpot) {
+          const pad = 5;
+          spot.style.top = `${Math.max(2, rect.top - pad)}px`;
+          spot.style.left = `${Math.max(2, rect.left - pad)}px`;
+          spot.style.width = `${rect.width + pad * 2}px`;
+          spot.style.height = `${rect.height + pad * 2}px`;
+          spot.classList.add("open");
+        } else {
+          spot.classList.remove("open");
+        }
+
+        $("tour-step-lbl").textContent = `Step ${state.tourIdx + 1} of ${TOUR_STEPS.length}`;
+        $("tour-title").textContent = step.title;
+        $("tour-body").textContent = step.body;
+        $("tour-tip").textContent = step.tip || "";
+        $("tour-tip").style.display = step.tip ? "block" : "none";
+        $("tour-dots").innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-pip ${i === state.tourIdx ? "active" : ""}"></span>`).join("");
+        $("tour-prev").disabled = state.tourIdx === 0;
+        $("tour-next").textContent = state.tourIdx === TOUR_STEPS.length - 1 ? "Done" : "Next";
+
+        card.classList.add("open");
+        positionTourCard(rect, hasSpot);
+      }
+
+      function startTour() {
+        $("cmd-modal").classList.remove("open");
+        $("paste-modal").classList.remove("open");
+        closeHookModal();
+        state.tourOpen = true;
+        state.tourIdx = 0;
+        renderTourStep();
+      }
+
+      function endTour(markSeen) {
+        state.tourOpen = false;
+        $("tour-backdrop").classList.remove("open", "has-spot");
+        $("tour-spotlight").classList.remove("open");
+        $("tour-card").classList.remove("open");
+        openSettings(false);
+        openAiModal(false);
+        if (markSeen) {
+          try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+          initTourBadge();
+        }
+      }
+
+      $("btn-start-tour").onclick = startTour;
+      $("btn-banner-tour").onclick = startTour;
+      $("tour-close").onclick = () => endTour(true);
+      $("tour-skip").onclick = () => endTour(true);
+      $("tour-backdrop").onclick = () => endTour(true);
+      $("tour-prev").onclick = () => { if (state.tourIdx > 0) { state.tourIdx -= 1; renderTourStep(); } };
+      $("tour-next").onclick = () => {
+        if (state.tourIdx < TOUR_STEPS.length - 1) { state.tourIdx += 1; renderTourStep(); }
+        else { endTour(true); toast("Tour complete — press ? anytime to replay"); }
+      };
+      window.addEventListener("resize", () => { if (state.tourOpen) renderTourStep(); });
+
+      document.addEventListener("keydown", (e) => {
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        const inField = /INPUT|TEXTAREA|SELECT/.test(activeTag);
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          endTour(false);
+          openCmd();
+          return;
+        }
+        if (state.tourOpen) {
+          if (e.key === "Escape") { e.preventDefault(); endTour(true); return; }
+          if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("tour-next").click(); return; }
+          if (e.key === "ArrowLeft") { e.preventDefault(); $("tour-prev").click(); return; }
+        }
+        if (e.key === "/" && !inField) { e.preventDefault(); openCmd(); }
+        else if (e.key === "?" && !inField) { e.preventDefault(); startTour(); }
+        else if (e.key === "Escape") {
+          $("cmd-modal").classList.remove("open");
+          $("paste-modal").classList.remove("open");
+          closeHookModal();
+          openAiModal(false);
+          openSettings(false);
+        }
+      });
+
+      loadInitialData();
+      initTourBadge();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

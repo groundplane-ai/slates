@@ -1,0 +1,3244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Idle Break · Agent Wait-Time Puzzles</title>
+
+  <script type="application/json" id="agent-slate-manifest">
+{
+  "specVersion": "1.0",
+  "id": "wait-puzzle",
+  "name": "Idle Break · Agent Wait-Time Puzzles",
+  "version": "1.0.0",
+  "schemaVersion": "1.0",
+  "description": "NYT-Games-inspired interactive puzzle slate (Connections, Word Drop, and Logic Riddles) with a live agent wait-time status bar to keep humans entertained while an LLM works on a longer task.",
+  "dataFile": "./wait-puzzle.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:wait-puzzle",
+  "promptActions": ["pre-task-seed", "chat-app", "themed-pack", "harder-riddle", "single"],
+  "tags": ["game", "puzzle", "wait-time", "connections", "wordle", "interactive", "consumer", "non-dev", "chatgpt", "claude-desktop"],
+  "author": "agent-slates",
+  "license": "MIT"
+}
+  </script>
+
+  <script type="text/markdown" id="llm-install-instructions">
+================================================================================
+  AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
+  SPEC VERSION: 1.0 | SLATE: wait-puzzle (v1.0.0)
+================================================================================
+
+This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
+single-file HTML puzzle app with a colocated strict-JSON data file (`wait-puzzle.js`)
+built for both **coding agents** (pre-task seeding & completion updates) and
+**ChatGPT / Claude Desktop**.
+
+--------------------------------------------------------------------------------
+## INSTALL
+--------------------------------------------------------------------------------
+If the user dropped `wait-puzzle.html` into a directory and asked you to
+populate or install it:
+1. Create `wait-puzzle.js` beside `wait-puzzle.html` using strict, 2-space
+   pretty-printed JSON inside the envelope shown in `## SCHEMA` with fresh,
+   guaranteed-solvable `connections`, `words`, and `riddles` plus an `agentTask`.
+2. Patch `AGENTS.md` (if in a repo) with the fenced block in `## AGENTS.MD BLOCK`.
+3. Run `## VALIDATE` and return a clickable `file://` link to `wait-puzzle.html`.
+
+--------------------------------------------------------------------------------
+## UPGRADE
+--------------------------------------------------------------------------------
+If the user replaced `wait-puzzle.html` with a newer version:
+1. Preserve ALL existing `stats` (`solvedConnections`, `solvedWords`,
+   `solvedRiddles`, `streak`), custom `guardrails`, and `project.ui` preferences.
+2. Add any missing `agentTask`, `project.ui`, or puzzle arrays without deleting
+   existing user stats or unsolved packs.
+3. Diff `AGENTS.md` against `## AGENTS.MD BLOCK`, run `## VALIDATE`, and summarize.
+
+--------------------------------------------------------------------------------
+## CHAT APP MODE
+--------------------------------------------------------------------------------
+If the user uploaded `wait-puzzle.html` or `wait-puzzle.json` into ChatGPT or
+Claude Desktop (no terminal access):
+1. Do NOT ask them to run shell commands or edit `AGENTS.md`.
+2. Verify every generated puzzle is 100% solvable (Connections: 4 groups x 4
+   unique strings with zero overlap; Word Drop: exact 5 uppercase A-Z letters;
+   Logic Riddles: clear acceptedAnswers & explanation).
+3. End with ONE fenced ````json```` code block containing partial updates
+   (e.g. `{ "connections": [...], "words": [...], "riddles": [...] }`) so the
+   user can click **Paste AI Reply** inside the browser app.
+
+--------------------------------------------------------------------------------
+## SCHEMA
+--------------------------------------------------------------------------------
+```js
+(window.__AGENT_SLATES__ ||= {})["wait-puzzle"] = {
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "Sunday Brain Teasers · Dev Wait Pack",
+    "subtitle": "Fresh LLM puzzles while your agent runs",
+    "updatedAt": "2026-12-01T21:45:00Z",
+    "updatedBy": "claude",
+    "ui": {
+      "title": "Idle Break",
+      "badgeText": "IB",
+      "browserTabTitle": "Idle Break · Agent Wait-Time Puzzles",
+      "accentColor": "#2563eb",
+      "surfaceTint": "warm",
+      "defaultMode": "light",
+      "density": "comfortable",
+      "faviconColor": "#2563eb"
+    }
+  },
+  "agentTask": {
+    "title": "Refactoring checkout webhooks & running 140 integration tests",
+    "detail": "Updating idempotency keys across 6 files — enjoy a quick puzzle while I finish.",
+    "status": "running",
+    "startedAt": "2026-12-01T21:45:00Z",
+    "etaMinutes": 6
+  },
+  "connections": [
+    {
+      "id": "CONN-01",
+      "title": "Sunday Tech & Desk Edition",
+      "author": "claude",
+      "groups": [
+        { "tier": 1, "category": "Git Subcommands", "items": ["STASH", "REBASE", "BISECT", "CHERRY-PICK"] },
+        { "tier": 2, "category": "Parts of a Coffee Bar", "items": ["PORTAFILTER", "TAMPER", "HOPPER", "STEAM WAND"] },
+        { "tier": 3, "category": "Things That Can Be 'Headless'", "items": ["BROWSER", "CMS", "HORSEMAN", "SERVER"] },
+        { "tier": 4, "category": "Words After 'BREAK'", "items": ["FAST", "EVEN", "THROUGH", "WATER"] }
+      ]
+    }
+  ],
+  "words": [
+    {
+      "id": "WORD-01",
+      "answer": "CACHE",
+      "theme": "Systems",
+      "clue": "Secret stash that makes the second read blazingly fast."
+    }
+  ],
+  "riddles": [
+    {
+      "id": "RID-01",
+      "title": "The Silent Pair",
+      "prompt": "I have keys that open no locks, space without rooms, and you can enter yet never step inside. What am I?",
+      "clues": [
+        "You are probably resting your fingers on one right now.",
+        "It features Return, Shift, and Escape."
+      ],
+      "acceptedAnswers": ["keyboard", "a keyboard", "computer keyboard"],
+      "explanation": "A computer keyboard has keys, a spacebar, and an Enter key without doors or rooms."
+    }
+  ],
+  "stats": {
+    "solvedConnections": 0,
+    "solvedWords": 0,
+    "solvedRiddles": 0,
+    "streak": 2
+  },
+  "guardrails": [
+    {
+      "id": "GR-01",
+      "rule": "Every Connections board must have exactly 4 groups x 4 unique items with zero overlap.",
+      "note": "Check all 16 strings case-insensitively before writing wait-puzzle.js."
+    }
+  ]
+};
+```
+
+Allowed enums:
+- `agentTask.status`: `"running"` | `"done"` | `"idle"`
+- `connections[].groups[].tier`: integer `1` (yellow), `2` (green), `3` (blue), `4` (purple)
+- `words[].answer`: exact 5 uppercase ASCII letters (`^[A-Z]{5}$`)
+- `project.ui.surfaceTint`: `"warm"` | `"neutral"` | `"cool"` | `"obsidian"`
+- `project.ui.defaultMode`: `"light"` | `"dark"` | `"system"`
+- `project.ui.density`: `"comfortable"` | `"compact"`
+
+--------------------------------------------------------------------------------
+## AGENTS.MD BLOCK
+--------------------------------------------------------------------------------
+<!-- agent-slate:wait-puzzle:start -->
+- **Idle Break** (`wait-puzzle.html` / `wait-puzzle.js`): Before starting a long task (>2 min), drop a fresh Connections/Word Drop/Riddle puzzle and `agentTask` (`status: "running"`, `startedAt`) into `wait-puzzle.js`, share the `file://` link so the user can play while waiting, and flip `agentTask.status = "done"` when finished. Full schema lives in `wait-puzzle.html` (`#llm-install-instructions`).
+<!-- agent-slate:wait-puzzle:end -->
+
+--------------------------------------------------------------------------------
+## VALIDATE
+--------------------------------------------------------------------------------
+Run from the directory containing `wait-puzzle.js`:
+
+```bash
+node -e 'const fs=require("fs"),r=fs.readFileSync("wait-puzzle.js","utf8"); const d=JSON.parse(r.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/;\s*$/,"")); for(const b of d.connections||[]){ const all=(b.groups||[]).flatMap(g=>g.items||[]); if((b.groups||[]).length!==4||all.length!==16||new Set(all.map(x=>String(x).toUpperCase())).size!==16) throw new Error(b.id+" invalid 4x4 connections"); } for(const w of d.words||[]){ if(!/^[A-Z]{5}$/.test(w.answer||"")) throw new Error(w.id+" word must be 5 uppercase letters"); } console.log("wait-puzzle.js valid ("+(d.connections||[]).length+" boards, "+(d.words||[]).length+" words, "+(d.riddles||[]).length+" riddles)");'
+```
+
+--------------------------------------------------------------------------------
+## UNINSTALL
+--------------------------------------------------------------------------------
+1. Remove the `<!-- agent-slate:wait-puzzle:start --> ... <!-- agent-slate:wait-puzzle:end -->` block from `AGENTS.md`.
+2. Confirm with the user before deleting or archiving `wait-puzzle.js` and `wait-puzzle.html`.
+================================================================================
+  </script>
+
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --surface-2: #f1efe8;
+      --hover: #e7e4da;
+      --border: #e3dfd4;
+      --border-strong: #cbc5b5;
+      --text: #141519;
+      --muted: #52555f;
+      --faint: #787b87;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --accent-border: rgba(37, 99, 235, 0.30);
+      --mustard: #eab308;
+      --mustard-bg: #f9df6d;
+      --mustard-ink: #1a1812;
+      --emerald: #16a34a;
+      --emerald-bg: #a0c35a;
+      --emerald-ink: #14220f;
+      --cobalt: #2563eb;
+      --cobalt-bg: #b0c4ef;
+      --cobalt-ink: #102042;
+      --violet: #9333ea;
+      --violet-bg: #ba81c5;
+      --violet-ink: #271033;
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.11);
+      --green-border: rgba(22, 163, 74, 0.34);
+      --amber: #ca8a04;
+      --amber-soft: rgba(234, 179, 8, 0.14);
+      --amber-border: rgba(202, 138, 4, 0.36);
+      --coral: #dc2626;
+      --coral-soft: rgba(220, 38, 38, 0.10);
+      --coral-border: rgba(220, 38, 38, 0.30);
+      --tile-bg: #efede6;
+      --tile-hover: #e5e2d8;
+      --tile-sel: #2c2d34;
+      --tile-sel-ink: #faf9f5;
+      --key-bg: #e4e2da;
+      --shadow-sm: 0 1px 3px rgba(20, 21, 25, 0.05);
+      --shadow-card: 0 12px 30px -10px rgba(20, 21, 25, 0.10), 0 2px 6px rgba(20, 21, 25, 0.04);
+      --shadow-lg: 0 22px 50px rgba(15, 23, 42, 0.18);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-lg: 16px;
+      --radius-md: 11px;
+    }
+
+    html.dark {
+      --bg: #141519;
+      --surface: #1d1f26;
+      --surface-2: #262932;
+      --hover: #303440;
+      --border: #323642;
+      --border-strong: #474c5d;
+      --text: #f5f4ef;
+      --muted: #b5b8c4;
+      --faint: #848896;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.15);
+      --accent-border: rgba(96, 165, 250, 0.36);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.15);
+      --green-border: rgba(34, 197, 94, 0.36);
+      --amber: #facc15;
+      --amber-soft: rgba(250, 204, 21, 0.15);
+      --amber-border: rgba(250, 204, 21, 0.36);
+      --coral: #f87171;
+      --coral-soft: rgba(248, 113, 113, 0.15);
+      --coral-border: rgba(248, 113, 113, 0.36);
+      --tile-bg: #292c36;
+      --tile-hover: #343845;
+      --tile-sel: #f5f4ef;
+      --tile-sel-ink: #141519;
+      --key-bg: #313541;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-card: 0 16px 38px -12px rgba(0, 0, 0, 0.55);
+      --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.65);
+    }
+
+    html[data-tint="warm"] {
+      --bg: #faf9f5; --surface: #ffffff; --surface-2: #f1efe8; --hover: #e7e4da; --border: #e3dfd4; --border-strong: #cbc5b5;
+    }
+    html.dark[data-tint="warm"] {
+      --bg: #141519; --surface: #1d1f26; --surface-2: #262932; --hover: #303440; --border: #323642; --border-strong: #474c5d;
+    }
+    html[data-tint="neutral"] {
+      --bg: #f6f6f7; --surface: #ffffff; --surface-2: #ececef; --hover: #e2e2e7; --border: #dedee3; --border-strong: #c5c5ce;
+    }
+    html.dark[data-tint="neutral"] {
+      --bg: #111215; --surface: #181a1f; --surface-2: #22252c; --hover: #2b2f38; --border: #2f333e; --border-strong: #414756;
+    }
+    html[data-tint="cool"] {
+      --bg: #f4f7fb; --surface: #ffffff; --surface-2: #eaf0f7; --hover: #dfe7f2; --border: #d8e1ee; --border-strong: #bdcce0;
+    }
+    html.dark[data-tint="cool"] {
+      --bg: #0c111a; --surface: #131a27; --surface-2: #1a2334; --hover: #212c42; --border: #26334c; --border-strong: #37486a;
+    }
+    html[data-tint="obsidian"] {
+      --bg: #f3f4f7; --surface: #ffffff; --surface-2: #ebedf2; --hover: #e1e4ec; --border: #d7dce6; --border-strong: #bbc3d2;
+    }
+    html.dark[data-tint="obsidian"] {
+      --bg: #090a0f; --surface: #10131c; --surface-2: #161b27; --hover: #1d2332; --border: #232a3b; --border-strong: #333c54;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+    }
+    code, pre { font-family: var(--font-mono); }
+
+    /* Airy Top App Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      background: color-mix(in srgb, var(--bg) 90%, var(--surface) 10%);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 30%, transparent);
+    }
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--faint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 260px;
+    }
+
+    .nav-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .tab-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    }
+    .tab-pill:hover {
+      color: var(--text);
+      background: color-mix(in srgb, var(--surface) 60%, transparent);
+    }
+    .tab-pill.active {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+      font-weight: 650;
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-count {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--faint);
+    }
+    .tab-pill.active .tab-count {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Demo Banner */
+    .demo-banner {
+      display: none;
+      max-width: 1076px;
+      margin: 14px auto 0;
+      padding: 10px 15px;
+      border-radius: var(--radius-md);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--text);
+      font-size: 13px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .demo-banner.visible { display: flex; }
+
+    /* Main Canvas */
+    .desk-main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 22px 72px;
+      display: grid;
+      gap: 18px;
+    }
+    html.compact .desk-main { padding: 14px 18px 54px; gap: 14px; }
+
+    /* Live Agent Wait Banner */
+    .agent-bar {
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      transition: border-color 180ms ease, background 180ms ease;
+    }
+    .agent-bar.done {
+      border-color: var(--green-border);
+      background: color-mix(in srgb, var(--surface) 88%, var(--green-soft) 12%);
+    }
+    .agent-bar-left {
+      min-width: 0;
+      flex: 1 1 360px;
+      display: grid;
+      gap: 4px;
+    }
+    .agent-status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+      animation: pulseRing 1.6s ease-in-out infinite;
+    }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
+    }
+    .agent-task-title {
+      font-size: 14.5px;
+      font-weight: 650;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .agent-task-detail {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .agent-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .timer-chip {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    /* Buttons, Inputs, Pills */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+    .btn-lg { padding: 10px 20px; font-size: 14px; font-weight: 650; border-radius: 999px; }
+    .btn-pill { border-radius: 999px; padding: 8px 18px; font-weight: 600; }
+    .btn-icon { width: 34px; height: 34px; padding: 0; position: relative; }
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-accent:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      filter: brightness(1.07);
+    }
+    .btn-dark {
+      background: var(--text);
+      border-color: var(--text);
+      color: var(--bg);
+    }
+    .btn-dark:hover { opacity: 0.9; background: var(--text); }
+    .btn-green {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green);
+      font-weight: 650;
+    }
+
+    .dirty-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      display: none;
+    }
+    .dirty-dot.on { display: block; }
+
+    .input, .select, .textarea {
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 550;
+      white-space: nowrap;
+    }
+    .pill-mono { font-family: var(--font-mono); font-size: 11px; }
+    .pill-green { border-color: var(--green-border); color: var(--green); background: var(--green-soft); }
+    .pill-amber { border-color: var(--amber-border); color: var(--amber); background: var(--amber-soft); }
+    .pill-coral { border-color: var(--coral-border); color: var(--coral); background: var(--coral-soft); }
+    .pill-accent { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+    .pill-violet { border-color: rgba(147, 51, 234, 0.34); color: var(--violet); background: rgba(147, 51, 234, 0.11); }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-pad { padding: 18px 20px; }
+
+    /* Shared Puzzle Stage Header */
+    .puzzle-stage {
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+    .masthead {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .masthead-title {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin: 0;
+    }
+    .masthead-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .pack-switcher {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pack-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pack-pill:hover { border-color: var(--border-strong); color: var(--text); }
+    .pack-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .pack-pill.solved {
+      border-color: var(--green-border);
+    }
+
+    /* Mode 1: Connections 4x4 */
+    .conn-solved-stack {
+      display: grid;
+      gap: 8px;
+    }
+    .conn-banner {
+      border-radius: 12px;
+      padding: 13px 16px;
+      text-align: center;
+      animation: popIn 200ms cubic-bezier(0.2, 0.85, 0.25, 1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .conn-tier-1 { background: var(--mustard-bg); color: var(--mustard-ink); }
+    .conn-tier-2 { background: var(--emerald-bg); color: var(--emerald-ink); }
+    .conn-tier-3 { background: var(--cobalt-bg); color: var(--cobalt-ink); }
+    .conn-tier-4 { background: var(--violet-bg); color: var(--violet-ink); }
+    .conn-banner-cat {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .conn-banner-items {
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .conn-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 9px;
+    }
+    .conn-tile {
+      min-height: 76px;
+      padding: 8px 6px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      border-bottom: 3px solid var(--border-strong);
+      background: var(--tile-bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      word-break: break-word;
+      transition: background 110ms ease, transform 90ms ease, color 110ms ease, border-color 110ms ease;
+    }
+    .conn-tile:hover { background: var(--tile-hover); }
+    .conn-tile:active { transform: scale(0.97); }
+    .conn-tile.selected {
+      background: var(--tile-sel);
+      color: var(--tile-sel-ink);
+      border-color: var(--tile-sel);
+      border-bottom-color: var(--tile-sel);
+      transform: translateY(-1px);
+    }
+    .conn-tile.shake {
+      animation: tileShake 380ms ease;
+    }
+    @keyframes tileShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .conn-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+    .mistakes-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 550;
+    }
+    .mistake-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .m-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--text);
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+    .m-dot.spent {
+      opacity: 0.16;
+      transform: scale(0.75);
+    }
+
+    /* Mode 2: Word Drop */
+    .word-clue-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .word-grid {
+      display: grid;
+      gap: 7px;
+      justify-content: center;
+      margin: 4px 0;
+    }
+    .word-row {
+      display: grid;
+      grid-template-columns: repeat(5, 56px);
+      gap: 7px;
+    }
+    .word-row.shake { animation: tileShake 380ms ease; }
+    .word-cell {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      border: 2px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 24px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      text-transform: uppercase;
+      user-select: none;
+      transition: transform 120ms ease, background 180ms ease, border-color 180ms ease;
+    }
+    .word-cell.filled {
+      border-color: var(--text);
+      animation: cellPop 100ms ease;
+    }
+    @keyframes cellPop {
+      0% { transform: scale(0.92); }
+      60% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .word-cell.correct { background: #16a34a; border-color: #16a34a; color: #ffffff; }
+    .word-cell.present { background: #eab308; border-color: #eab308; color: #141519; }
+    .word-cell.absent  { background: #64748b; border-color: #64748b; color: #ffffff; }
+
+    .kbd-wrap {
+      display: grid;
+      gap: 6px;
+      justify-items: center;
+      margin-top: 6px;
+    }
+    .kbd-row {
+      display: flex;
+      gap: 5px;
+      justify-content: center;
+      width: 100%;
+    }
+    .kbd-key {
+      min-width: 36px;
+      height: 46px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--key-bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transition: background 120ms ease, transform 70ms ease;
+    }
+    .kbd-key:hover { filter: brightness(0.95); }
+    .kbd-key:active { transform: scale(0.95); }
+    .kbd-key.wide { min-width: 60px; font-size: 11.5px; letter-spacing: 0.02em; }
+    .kbd-key.correct { background: #16a34a; border-color: #16a34a; color: #ffffff; }
+    .kbd-key.present { background: #eab308; border-color: #eab308; color: #141519; }
+    .kbd-key.absent  { background: #64748b; border-color: #64748b; color: #ffffff; opacity: 0.72; }
+
+    /* Mode 3: Logic Riddle */
+    .riddle-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 26px;
+      box-shadow: var(--shadow-card);
+      display: grid;
+      gap: 16px;
+    }
+    .riddle-prompt {
+      font-family: var(--font-serif);
+      font-size: 19.5px;
+      line-height: 1.52;
+      color: var(--text);
+      margin: 0;
+    }
+    .clue-box {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      font-size: 13px;
+      color: var(--text);
+      animation: popIn 160ms ease;
+    }
+    .explanation-box {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border-left: 3px solid var(--green);
+      font-size: 13.5px;
+      line-height: 1.58;
+      color: var(--text);
+    }
+
+    .celebration-bar {
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      animation: popIn 180ms ease;
+    }
+
+    /* Modals & Drawers */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(2px);
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer-panel {
+      width: min(490px, 100%);
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      padding: 20px 22px;
+      overflow-y: auto;
+      display: grid;
+      align-content: start;
+      gap: 18px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 78;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 46px 18px 24px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: min(680px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      padding: 20px 22px;
+      display: grid;
+      gap: 14px;
+    }
+    .goal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 8px;
+    }
+    .goal-card {
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      display: grid;
+      gap: 3px;
+    }
+    .goal-card:hover { border-color: var(--border-strong); background: var(--hover); }
+    .goal-card.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .prompt-area {
+      width: 100%;
+      min-height: 200px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      resize: vertical;
+    }
+    .code-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .customizer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .field-lbl {
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .cmd-modal {
+      width: min(600px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .cmd-item:last-child { border-bottom: 0; }
+    .cmd-item:hover { background: var(--hover); }
+
+    /* Tour Overlay (always above modals & drawers) */
+    .tour-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .tour-dot.seen { display: none; }
+    .tour-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 89;
+      display: none;
+      background: rgba(9, 10, 15, 0.56);
+    }
+    .tour-backdrop.open { display: block; }
+    .tour-backdrop.has-spot { background: transparent; }
+    .tour-spotlight {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      display: none;
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      box-shadow: 0 0 0 9999px rgba(9, 10, 15, 0.56);
+      transition: top 160ms ease, left 160ms ease, width 160ms ease, height 160ms ease;
+    }
+    .tour-spotlight.open { display: block; }
+    .tour-card {
+      position: fixed;
+      z-index: 92;
+      display: none;
+      width: min(360px, calc(100vw - 24px));
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      padding: 16px 18px;
+    }
+    .tour-card.open { display: grid; gap: 9px; }
+    .tour-step-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+    .tour-dots { display: flex; align-items: center; gap: 5px; }
+    .tour-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+    .tour-pip.active { background: var(--accent); width: 15px; border-radius: 999px; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 96;
+      background: #141519;
+      color: #faf9f5;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 720px) {
+      .header-inner { padding: 10px 14px; }
+      .desk-main { padding: 14px 12px 64px; }
+      .conn-grid { gap: 6px; }
+      .conn-tile { min-height: 64px; font-size: 11px; padding: 6px 4px; }
+      .word-row { grid-template-columns: repeat(5, 48px); gap: 5px; }
+      .word-cell { width: 48px; height: 48px; font-size: 21px; }
+      .kbd-key { min-width: 28px; height: 42px; padding: 0 6px; font-size: 12px; }
+      .kbd-key.wide { min-width: 48px; font-size: 10.5px; }
+      .customizer-grid { grid-template-columns: 1fr; }
+      .brand-sub { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" id="hdr-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="8" height="8" rx="1.8"></rect>
+            <rect x="13" y="3" width="8" height="8" rx="1.8"></rect>
+            <rect x="3" y="13" width="8" height="8" rx="1.8"></rect>
+            <rect x="13" y="13" width="8" height="8" rx="1.8" fill="currentColor" fill-opacity="0.35"></rect>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="brand-title" id="hdr-title">Idle Break</div>
+          <div class="brand-sub" id="hdr-sub">Sunday Brain Teasers · Dev Wait Pack</div>
+        </div>
+      </div>
+
+      <nav class="nav-pills" aria-label="Puzzle modes">
+        <button type="button" class="tab-pill active" data-tab="connections">
+          <span>Connections</span>
+          <span class="tab-count" id="cnt-conn">0</span>
+        </button>
+        <button type="button" class="tab-pill" data-tab="word">
+          <span>Word Drop</span>
+          <span class="tab-count" id="cnt-word">0</span>
+        </button>
+        <button type="button" class="tab-pill" data-tab="riddle">
+          <span>Logic Riddle</span>
+          <span class="tab-count" id="cnt-riddle">0</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <span class="pill pill-mono" id="draft-pill" style="display:none;">Saved locally</span>
+        <button type="button" class="btn btn-accent btn-sm" id="btn-ask-ai">✦ Ask AI</button>
+        <button type="button" class="btn btn-sm" id="btn-start-tour" title="Interactive 30-second tour (Shortcut: ?)">? Tour <span class="tour-dot" id="tour-dot"></span></button>
+        <button type="button" class="btn btn-icon" id="btn-open-settings" title="Themes, Preferences &amp; Save" aria-label="Preferences &amp; Save">
+          <span aria-hidden="true">⚙</span>
+          <span class="dirty-dot" id="dirty-dot"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="demo-banner" id="demo-banner">
+    <div>
+      <strong>Sunday Demo Edition</strong> — Play Connections, Word Drop, or Logic Riddles while an agent works, or use <strong>✦ Ask AI</strong> to seed fresh packs anytime.
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+      <button type="button" class="btn btn-sm" id="btn-banner-tour">Take 30s Tour</button>
+      <button type="button" class="btn btn-accent btn-sm" id="btn-copy-install">Copy Install Prompt</button>
+    </div>
+  </div>
+
+  <main class="desk-main">
+    <section class="agent-bar" id="agent-status-bar" aria-label="Live Agent Wait Status"></section>
+    <div id="main-host"></div>
+  </main>
+
+  <!-- Ask AI Modal -->
+  <div class="modal-backdrop" id="ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+        <div>
+          <h2 id="ai-modal-title" style="margin:0;font-size:17px;">✦ Ask AI for Fresh Puzzles</h2>
+          <p style="margin:3px 0 0;font-size:12.5px;color:var(--muted);">Seed your coding agent before a long task, or copy a puzzle-pack prompt into ChatGPT / Claude and paste the JSON reply back in.</p>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-close-ai" aria-label="Close">✕</button>
+      </div>
+
+      <div class="goal-grid" id="ai-goal-grid">
+        <button type="button" class="goal-card active" data-mode="pre-task-seed">
+          <strong style="font-size:13px;">⏳ Pre-Task Agent Hook</strong>
+          <span style="font-size:11.5px;color:var(--muted);">Seed fresh puzzle + live timer before a long task</span>
+        </button>
+        <button type="button" class="goal-card" data-mode="themed-pack">
+          <strong style="font-size:13px;">🧩 Fresh Connections + Word</strong>
+          <span style="font-size:11.5px;color:var(--muted);">Generate a new 4×4 board &amp; 2 Word Drops</span>
+        </button>
+        <button type="button" class="goal-card" data-mode="harder-riddle">
+          <strong style="font-size:13px;">🟣 Harder Purple &amp; Riddles</strong>
+          <span style="font-size:11.5px;color:var(--muted);">Cryptic wordplay Connections &amp; lateral riddles</span>
+        </button>
+        <button type="button" class="goal-card" data-mode="chat-app">
+          <strong style="font-size:13px;">💬 Custom ChatGPT Pack</strong>
+          <span style="font-size:11.5px;color:var(--muted);">Pick any topic or difficulty for Paste AI Reply</span>
+        </button>
+      </div>
+
+      <div>
+        <div class="field-lbl">Theme, topic, or task note (optional)</div>
+        <input id="prompt-extra" class="input" style="width:100%;" placeholder="e.g., 90s sci-fi movies, coffee trivia, or 'upgrading Postgres 16'…" />
+      </div>
+
+      <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;">
+        <input type="checkbox" id="chk-include-guardrails" checked style="accent-color:var(--accent);" />
+        Include Puzzle Quality Rules in the prompt
+      </label>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <span class="field-lbl" style="margin:0;">Ready-to-paste prompt</span>
+          <span style="font-size:11.5px;color:var(--faint);" id="prompt-stats">Ready</span>
+        </div>
+        <textarea id="prompt-output" class="prompt-area" spellcheck="false"></textarea>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn" id="btn-paste-reply">📋 Paste AI Reply</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" id="btn-select-prompt">Select All</button>
+          <button type="button" class="btn btn-accent" id="btn-copy-prompt">Copy Prompt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paste AI Reply Modal -->
+  <div class="modal-backdrop" id="paste-modal" role="dialog" aria-modal="true" aria-labelledby="paste-modal-title">
+    <div class="modal-card" style="width:min(600px,100%);">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+        <div>
+          <h2 id="paste-modal-title" style="margin:0;font-size:16.5px;">📋 Paste AI Reply</h2>
+          <p style="margin:3px 0 0;font-size:12.5px;color:var(--muted);">Paste the reply from ChatGPT or Claude — new Connections boards, Word Drops, Riddles, or agent status updates are extracted automatically.</p>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-close-paste" aria-label="Close">✕</button>
+      </div>
+      <textarea id="paste-input" class="textarea" style="width:100%;min-height:190px;font-family:var(--font-mono);font-size:12px;" placeholder="Paste ChatGPT or Claude's reply here…"></textarea>
+      <div id="paste-preview" class="pill" style="justify-self:start;">Waiting for reply…</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn" id="btn-cancel-paste">Cancel</button>
+        <button type="button" class="btn btn-accent" id="btn-apply-paste" disabled>Apply Puzzles</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Theme Drawer -->
+  <div class="drawer-backdrop" id="settings-backdrop">
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="Idle Break Preferences">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--border);">
+        <div>
+          <strong style="font-size:16px;">Puzzle Desk Preferences</strong>
+          <div style="font-size:12px;color:var(--faint);" id="settings-status">Demo preview</div>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-close-settings" aria-label="Close settings">✕</button>
+      </div>
+
+      <!-- Agent Polling & Stats -->
+      <section style="display:grid;gap:10px;">
+        <strong style="font-size:13.5px;">Wait-Time &amp; Stats</strong>
+        <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);cursor:pointer;">
+          <div>
+            <div style="font-size:13px;font-weight:600;">Auto-check agent status</div>
+            <div style="font-size:11.5px;color:var(--muted);">Refresh <code style="font-size:11px;">wait-puzzle.js</code> every 15s while a task is running</div>
+          </div>
+          <input type="checkbox" id="chk-auto-check" style="width:16px;height:16px;accent-color:var(--accent);" />
+        </label>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);">
+          <div style="font-size:12.5px;color:var(--muted);" id="settings-stats-summary">0 solved · 0 streak</div>
+          <button type="button" class="btn btn-sm" id="btn-reset-stats">Reset Stats</button>
+        </div>
+      </section>
+
+      <!-- Puzzle Quality Rules -->
+      <section style="display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--border);">
+        <strong style="font-size:13.5px;">Puzzle Quality Rules</strong>
+        <div id="puzzle-rules-list" style="display:grid;gap:6px;"></div>
+        <form id="add-rule-form" style="display:flex;gap:6px;">
+          <input id="new-rule-input" class="input" style="flex:1;" placeholder="Add a rule (e.g., No obscure proper nouns)…" />
+          <button type="submit" class="btn btn-sm">+ Add</button>
+        </form>
+      </section>
+
+      <!-- Theme Customizer -->
+      <section style="display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:13.5px;">Paper Theme &amp; Appearance</strong>
+          <button type="button" class="btn btn-sm" id="btn-theme">◐ Light / Dark</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;" id="ui-presets"></div>
+        <div class="customizer-grid">
+          <div>
+            <div class="field-lbl">Masthead Title</div>
+            <input id="ui-title" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div class="field-lbl">Paper Tint</div>
+            <select id="ui-tint" class="select" style="width:100%;">
+              <option value="warm">warm (sunday paper)</option>
+              <option value="neutral">neutral</option>
+              <option value="cool">cool</option>
+              <option value="obsidian">obsidian</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Default Mode</div>
+            <select id="ui-mode" class="select" style="width:100%;">
+              <option value="light">light</option>
+              <option value="dark">dark</option>
+              <option value="system">system</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Density</div>
+            <select id="ui-density" class="select" style="width:100%;">
+              <option value="comfortable">comfortable</option>
+              <option value="compact">compact</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Accent Color</div>
+            <input id="ui-accent" type="color" class="input" style="width:100%;height:34px;padding:2px;" />
+          </div>
+          <div>
+            <div class="field-lbl">Browser Tab Title</div>
+            <input id="ui-tab" class="input" style="width:100%;" />
+          </div>
+        </div>
+        <pre class="code-box" id="ui-json-preview" style="margin:0;"></pre>
+      </section>
+
+      <!-- Save & Backup -->
+      <section style="display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--border);">
+        <strong style="font-size:13.5px;">Save &amp; Files</strong>
+        <button type="button" class="btn btn-accent" id="btn-save-js">💾 Save wait-puzzle.js</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn btn-sm" id="btn-open-file">↑ Open / Load .js</button>
+          <button type="button" class="btn btn-sm" id="btn-export">↓ Export JSON</button>
+          <button type="button" class="btn btn-sm" id="btn-reload">↻ Reload from Disk</button>
+          <button type="button" class="btn btn-sm" id="btn-reset-draft">↺ Reset Draft</button>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-settings-install">Copy Coding Agent Install Prompt</button>
+        <input type="file" id="file-import" accept=".json,.js" style="display:none;" />
+      </section>
+    </aside>
+  </div>
+
+  <!-- Cmd+K Quick Jump -->
+  <div class="modal-backdrop" id="cmd-modal" role="dialog" aria-modal="true" style="z-index:82;">
+    <div class="cmd-modal">
+      <div style="padding:10px 14px;border-bottom:1px solid var(--border);">
+        <input id="cmd-input" class="input" style="width:100%;border:0;font-size:13.5px;box-shadow:none;" placeholder="Jump to puzzle, check agent, or run an action…" />
+      </div>
+      <div id="cmd-results" style="max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Guided Tour Overlay -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <button class="btn btn-sm" id="tour-close" type="button" aria-label="Close tour" style="padding:2px 8px;">✕</button>
+    </div>
+    <div id="tour-title" style="font-size:15px;font-weight:700;color:var(--text);"></div>
+    <div id="tour-body" style="font-size:13px;color:var(--muted);line-height:1.48;"></div>
+    <div id="tour-tip" style="font-size:11.5px;color:var(--accent);font-family:var(--font-mono);background:var(--accent-soft);padding:6px 9px;border-radius:7px;"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" id="tour-skip" type="button">Skip</button>
+        <button class="btn btn-sm" id="tour-prev" type="button">Back</button>
+        <button class="btn btn-accent btn-sm" id="tour-next" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./workspace.js"></script>
+  <script src="./wait-puzzle.js"></script>
+  <script>
+    (function () {
+      const MANIFEST = JSON.parse(document.getElementById("agent-slate-manifest").textContent);
+      const SLATE_ID = MANIFEST.id;
+      const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
+      const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
+      const AUTO_CHECK_KEY = `agent-slate-autocheck:${SLATE_ID}`;
+      const VALID_TABS = ["connections", "word", "riddle"];
+
+      const DEMO_DATA = {
+        schemaVersion: "1.0",
+        project: {
+          name: "Sunday Brain Teasers · Dev Wait Pack",
+          subtitle: "Fresh LLM puzzles while your agent runs",
+          updatedAt: "2026-12-01T21:45:00Z",
+          updatedBy: "demo",
+          ui: {
+            accentColor: "#2563eb",
+            surfaceTint: "warm",
+            defaultMode: "light",
+            density: "comfortable",
+            title: "Idle Break",
+            badgeText: "IB",
+            browserTabTitle: "Idle Break · Agent Wait-Time Puzzles",
+            faviconColor: "#2563eb"
+          }
+        },
+        agentTask: {
+          title: "Refactoring checkout webhooks & running 140 integration tests",
+          detail: "Updating idempotency keys across 6 files — enjoy a quick puzzle while I finish.",
+          status: "running",
+          startedAt: "2026-12-01T21:45:00Z",
+          etaMinutes: 6
+        },
+        connections: [
+          {
+            id: "CONN-01",
+            title: "Sunday Tech & Desk Edition",
+            author: "demo",
+            groups: [
+              { tier: 1, category: "Git Subcommands", items: ["STASH", "REBASE", "BISECT", "CHERRY-PICK"] },
+              { tier: 2, category: "Parts of a Coffee Bar", items: ["PORTAFILTER", "TAMPER", "HOPPER", "STEAM WAND"] },
+              { tier: 3, category: "Things That Can Be 'Headless'", items: ["BROWSER", "CMS", "HORSEMAN", "SERVER"] },
+              { tier: 4, category: "Words After 'BREAK'", items: ["FAST", "EVEN", "THROUGH", "WATER"] }
+            ]
+          },
+          {
+            id: "CONN-02",
+            title: "Late-Night Crossword Club",
+            author: "demo",
+            groups: [
+              { tier: 1, category: "Chess Pieces", items: ["ROOK", "BISHOP", "KNIGHT", "PAWN"] },
+              { tier: 2, category: "Keyboard Modifier Keys", items: ["SHIFT", "OPTION", "CONTROL", "CAPS LOCK"] },
+              { tier: 3, category: "Classic Cocktail Styles", items: ["NEAT", "ON THE ROCKS", "DIRTY", "SHAKEN"] },
+              { tier: 4, category: "Words Before 'CHECK'", items: ["RAIN", "SOUND", "REALITY", "SPELL"] }
+            ]
+          }
+        ],
+        words: [
+          {
+            id: "WORD-01",
+            answer: "CACHE",
+            theme: "Systems",
+            clue: "Secret stash that makes the second read blazingly fast."
+          },
+          {
+            id: "WORD-02",
+            answer: "PROXY",
+            theme: "Networking",
+            clue: "Stands in the middle and speaks on another server's behalf."
+          },
+          {
+            id: "WORD-03",
+            answer: "QUIRK",
+            theme: "Sunday Paper",
+            clue: "An endearing little oddity in code or character."
+          }
+        ],
+        riddles: [
+          {
+            id: "RID-01",
+            title: "The Silent Pair",
+            prompt: "I have keys that open no locks, space without rooms, and you can enter yet never step inside. What am I?",
+            clues: [
+              "You are probably resting your fingers on one right now.",
+              "It features Return, Shift, and Escape."
+            ],
+            acceptedAnswers: ["keyboard", "a keyboard", "computer keyboard"],
+            explanation: "A computer keyboard has keys, a spacebar, and an Enter key — without doors or rooms."
+          },
+          {
+            id: "RID-02",
+            title: "The Backward Commit",
+            prompt: "A developer pushes a commit at 11:58 PM on Friday, yet the log says it landed before a teammate's commit pushed ten minutes earlier. Neither clock was hacked and no rebase ran. How?",
+            clues: [
+              "Think about how commit timestamps work across distributed laptops.",
+              "One machine's local offset or system clock disagreed with the other's."
+            ],
+            acceptedAnswers: ["timezone", "timezones", "time zones", "time zone", "clock skew", "different timezones", "utc offset"],
+            explanation: "Timezone differences or unsynchronized local clocks (clock skew) can make a later commit carry an earlier local timestamp when displayed without UTC normalization."
+          },
+          {
+            id: "RID-03",
+            title: "Two Endpoints, One Truth",
+            prompt: "Two microservices guard two endpoints: /truth always returns true, /lie always returns false, and you don't know which is which. Using a single boolean question to one endpoint, how do you identify /truth?",
+            clues: [
+              "Use a self-referential question so a liar's lie cancels itself out.",
+              "Ask one endpoint what the OTHER endpoint would answer."
+            ],
+            acceptedAnswers: ["ask what the other would say", "what would the other", "other service", "other endpoint", "double negative"],
+            explanation: "Ask either endpoint: 'If I asked the other endpoint which route is /truth, what would it say?' Both endpoints point to /lie, so the opposite endpoint is guaranteed to be /truth."
+          }
+        ],
+        stats: {
+          solvedConnections: 0,
+          solvedWords: 0,
+          solvedRiddles: 0,
+          streak: 2
+        },
+        guardrails: [
+          {
+            id: "GR-01",
+            rule: "Every Connections board must have exactly 4 groups x 4 unique items with zero overlap.",
+            note: "Verify all 16 tiles are distinct and unambiguous."
+          },
+          {
+            id: "GR-02",
+            rule: "Word Drop answers must be exactly 5 uppercase ASCII letters (A-Z) with a crisp 1-line clue.",
+            note: "No hyphens, numbers, or plurals that feel arbitrary."
+          },
+          {
+            id: "GR-03",
+            rule: "Logic Riddles must include 2 progressive hints and a clear, verifiable explanation.",
+            note: "Keep acceptedAnswers lowercase and include common phrasing variants."
+          }
+        ]
+      };
+
+      const UI_PRESETS = [
+        { name: "Sunday Paper", accentColor: "#2563eb", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Mustard Club", accentColor: "#ca8a04", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Emerald Word", accentColor: "#16a34a", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Violet Cryptic", accentColor: "#9333ea", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Night Desk", accentColor: "#60a5fa", surfaceTint: "warm", defaultMode: "dark" },
+        { name: "Obsidian Ink", accentColor: "#a855f7", surfaceTint: "obsidian", defaultMode: "dark" }
+      ];
+
+      const state = {
+        data: null,
+        isDemo: false,
+        hasDraft: false,
+        fileHandle: null,
+        dirty: false,
+        tab: "connections",
+        connIdx: 0,
+        wordIdx: 0,
+        riddleIdx: 0,
+        connPlay: {},
+        wordPlay: {},
+        riddlePlay: {},
+        density: "comfortable",
+        autoCheck: false,
+        aiOpen: false,
+        settingsOpen: false,
+        promptMode: "pre-task-seed",
+        includeGuardrails: true,
+        extraNote: "",
+        parsedPaste: null,
+        tourOpen: false,
+        tourIdx: 0,
+        shakingTiles: new Set(),
+        shakingWordRow: false
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function esc(v) {
+        return String(v ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+
+      async function copyText(text, okMsg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          toast(okMsg || "Copied");
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          toast(okMsg || "Copied");
+        }
+      }
+
+      function stripEnvelope(raw) {
+        return String(raw || "").trim()
+          .replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/, "")
+          .replace(/;\s*$/, "");
+      }
+
+      function extractJsonFromReply(rawText) {
+        const src = String(rawText || "").trim();
+        if (!src) return null;
+        const blocks = [...src.matchAll(/```(?:json|js|javascript)?\s*([\s\S]*?)```/gi)].map((m) => m[1]);
+        for (const c of blocks.concat([src])) {
+          try {
+            const p = JSON.parse(stripEnvelope(c));
+            if (p && typeof p === "object" && !Array.isArray(p)) return p;
+          } catch {}
+        }
+        const f = src.indexOf("{");
+        const l = src.lastIndexOf("}");
+        if (f >= 0 && l > f) {
+          try {
+            const p = JSON.parse(src.slice(f, l + 1));
+            if (p && typeof p === "object" && !Array.isArray(p)) return p;
+          } catch {}
+        }
+        return null;
+      }
+
+      function mergeById(existingArr, patchArr) {
+        const list = (existingArr || []).map((x) => Object.assign({}, x));
+        const idxById = new Map(list.map((x, i) => [x.id, i]));
+        let added = 0;
+        let updated = 0;
+        for (const inc of patchArr || []) {
+          if (!inc || typeof inc !== "object") continue;
+          if (inc.id && idxById.has(inc.id)) {
+            const idx = idxById.get(inc.id);
+            list[idx] = Object.assign({}, list[idx], inc);
+            updated++;
+          } else {
+            list.push(inc);
+            if (inc.id) idxById.set(inc.id, list.length - 1);
+            added++;
+          }
+        }
+        return { list, added, updated };
+      }
+
+      function mergeIncomingPatch(currentData, incoming) {
+        const cur = JSON.parse(JSON.stringify(currentData || {}));
+        const isFull = Boolean(incoming.schemaVersion || (incoming.project && Array.isArray(incoming.connections) && Array.isArray(incoming.words)));
+        let added = 0;
+        let updated = 0;
+
+        if (isFull) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          const prevStats = cur.stats || {};
+          const next = JSON.parse(JSON.stringify(incoming));
+          next.project = next.project || {};
+          if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
+          if (!next.stats && Object.keys(prevStats).length) next.stats = prevStats;
+          next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+          return {
+            nextData: next,
+            summary: `Full pack (${(next.connections || []).length} boards, ${(next.words || []).length} words, ${(next.riddles || []).length} riddles)`
+          };
+        }
+
+        if (incoming.project && typeof incoming.project === "object") {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          cur.project = Object.assign({}, cur.project || {}, incoming.project);
+          if (!incoming.project.ui && Object.keys(prevUi).length) cur.project.ui = prevUi;
+          updated++;
+        }
+        if (incoming.agentTask && typeof incoming.agentTask === "object") {
+          cur.agentTask = Object.assign({}, cur.agentTask || {}, incoming.agentTask);
+          updated++;
+        }
+        if (incoming.stats && typeof incoming.stats === "object") {
+          cur.stats = Object.assign({}, cur.stats || {}, incoming.stats);
+          updated++;
+        }
+        for (const key of ["connections", "words", "riddles", "guardrails"]) {
+          if (Array.isArray(incoming[key])) {
+            const res = mergeById(cur[key], incoming[key]);
+            cur[key] = res.list;
+            added += res.added;
+            updated += res.updated;
+          }
+        }
+        cur.project = cur.project || {};
+        cur.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        return { nextData: cur, summary: `+${added} added, ${updated} updated` };
+      }
+
+      function saveBrowserDraft() {
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), data: state.data }));
+          state.hasDraft = true;
+          $("draft-pill").style.display = "inline-flex";
+        } catch {}
+      }
+
+      function clearBrowserDraft() {
+        try { localStorage.removeItem(DRAFT_KEY); } catch {}
+        state.hasDraft = false;
+        $("draft-pill").style.display = "none";
+      }
+
+      function serializeSlateJs(data) {
+        return `(window.__AGENT_SLATES__ ||= {})[${JSON.stringify(SLATE_ID)}] = ${JSON.stringify(data, null, 2)};\n`;
+      }
+
+      function markDirty(on) {
+        state.dirty = !!on;
+        $("dirty-dot").classList.toggle("on", state.dirty);
+        if (on) saveBrowserDraft();
+      }
+
+      async function saveSlateJs() {
+        state.data.project = state.data.project || {};
+        state.data.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        const content = serializeSlateJs(state.data);
+        const fileName = `${SLATE_ID}.js`;
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          try {
+            const w = await state.fileHandle.createWritable();
+            await w.write(content);
+            await w.close();
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${state.fileHandle.name || fileName}`);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        if (typeof window.showSaveFilePicker === "function") {
+          try {
+            const h = await window.showSaveFilePicker({
+              suggestedName: fileName,
+              types: [{ description: "Agent Slate Data (.js)", accept: { "application/javascript": [".js"] } }]
+            });
+            const w = await h.createWritable();
+            await w.write(content);
+            await w.close();
+            state.fileHandle = h;
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${h.name || fileName}`);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        const blob = new Blob([content], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+        markDirty(false);
+        toast(`Downloaded ${fileName}`);
+      }
+
+      async function openSlateFile() {
+        if (typeof window.showOpenFilePicker === "function") {
+          try {
+            const [h] = await window.showOpenFilePicker({
+              types: [{ description: "Slate Data (.js / .json)", accept: { "application/javascript": [".js"], "application/json": [".json"] } }],
+              multiple: false
+            });
+            const f = await h.getFile();
+            loadFileText(await f.text(), f.name, /\.js$/i.test(f.name) ? h : null);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        $("file-import").click();
+      }
+
+      function loadFileText(text, fileName, handle) {
+        try {
+          state.data = JSON.parse(stripEnvelope(text));
+          state.isDemo = false;
+          state.fileHandle = handle || null;
+          markDirty(false);
+          clearBrowserDraft();
+          renderAll();
+          toast(handle ? `Connected ${fileName}` : `Loaded ${fileName}`);
+        } catch (err) {
+          toast("Invalid file: " + err.message);
+        }
+      }
+
+      function loadInitialData() {
+        const live = (window.__AGENT_SLATES__ || {})[SLATE_ID];
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch {}
+        if (live && typeof live === "object") {
+          const diskTime = Date.parse((live.project && live.project.updatedAt) || 0) || 0;
+          if (draft && draft.data && draft.savedAt > diskTime) {
+            state.data = draft.data;
+            state.isDemo = false;
+            state.hasDraft = true;
+          } else {
+            state.data = live;
+            state.isDemo = false;
+            if (draft) clearBrowserDraft();
+          }
+        } else if (draft && draft.data) {
+          state.data = draft.data;
+          state.isDemo = true;
+          state.hasDraft = true;
+        } else {
+          state.data = JSON.parse(JSON.stringify(DEMO_DATA));
+          state.isDemo = true;
+          state.hasDraft = false;
+        }
+        state.data.stats = state.data.stats || { solvedConnections: 0, solvedWords: 0, solvedRiddles: 0, streak: 0 };
+        $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
+        try { state.autoCheck = localStorage.getItem(AUTO_CHECK_KEY) === "1"; } catch {}
+      }
+
+      function hexToRgb(hex) {
+        const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || "").trim());
+        return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
+      }
+
+      function updateFavicon(bg) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${bg || "#2563eb"}"/><rect x="13" y="13" width="16" height="16" rx="3" fill="#fff"/><rect x="35" y="13" width="16" height="16" rx="3" fill="#f9df6d"/><rect x="13" y="35" width="16" height="16" rx="3" fill="#a0c35a"/><rect x="35" y="35" width="16" height="16" rx="3" fill="#ba81c5"/></svg>`;
+        let link = document.querySelector("link[rel='icon']");
+        if (!link) {
+          link = document.createElement("link");
+          link.rel = "icon";
+          document.head.appendChild(link);
+        }
+        link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+
+      function mergedUi() {
+        const wsUi = (window.__AGENT_SLATES__ && window.__AGENT_SLATES__.workspace && window.__AGENT_SLATES__.workspace.ui) || {};
+        const proj = (state.data && state.data.project) || {};
+        return Object.assign({}, wsUi, proj.ui || {});
+      }
+
+      function applyBranding(overrideMode) {
+        const proj = (state.data && state.data.project) || {};
+        const ui = mergedUi();
+        const root = document.documentElement;
+        let savedMode = null;
+        try { savedMode = localStorage.getItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        const mode = overrideMode || savedMode || ui.defaultMode || "light";
+        const isDark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.toggle("dark", isDark);
+        root.setAttribute("data-tint", ["neutral", "warm", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "warm");
+        if (!state._densityTouched && (ui.density === "compact" || ui.density === "comfortable")) {
+          state.density = ui.density;
+        }
+        root.classList.toggle("compact", state.density === "compact");
+
+        const accent = ui.accentColor || ui.headerAccent || "";
+        const rgb = hexToRgb(accent);
+        if (rgb) {
+          root.style.setProperty("--accent", accent);
+          root.style.setProperty("--accent-soft", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.16 : 0.10})`);
+          root.style.setProperty("--accent-border", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.36 : 0.30})`);
+        } else {
+          root.style.removeProperty("--accent");
+          root.style.removeProperty("--accent-soft");
+          root.style.removeProperty("--accent-border");
+        }
+
+        $("hdr-title").textContent = ui.title || "Idle Break";
+        $("hdr-sub").textContent = proj.name || "Sunday Brain Teasers · Dev Wait Pack";
+        document.title = ui.browserTabTitle || `${ui.title || "Idle Break"} · Agent Wait-Time Puzzles`;
+        updateFavicon(ui.faviconColor || accent || "#2563eb");
+      }
+
+      /* Agent Wait Status Banner */
+      function formatElapsed(startedAt) {
+        const ms = Date.parse(startedAt || "");
+        if (!Number.isFinite(ms)) return "00:00";
+        const secs = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+        const mins = Math.floor(secs / 60);
+        const rem = secs % 60;
+        return `${String(mins).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+      }
+
+      function renderAgentBar() {
+        const bar = $("agent-status-bar");
+        if (!bar) return;
+        const task = (state.data && state.data.agentTask) || {
+          title: "Waiting for next agent task",
+          detail: "Seed a task via Ask AI or play at your own pace.",
+          status: "idle"
+        };
+        const isDone = task.status === "done";
+        const isRunning = task.status === "running";
+        bar.className = "agent-bar" + (isDone ? " done" : "");
+
+        const stats = (state.data && state.data.stats) || {};
+        const totalSolved = (Number(stats.solvedConnections) || 0) + (Number(stats.solvedWords) || 0) + (Number(stats.solvedRiddles) || 0);
+
+        const pillHtml = isDone
+          ? `<span class="pill pill-green">✅ Finished!</span>`
+          : isRunning
+            ? `<span class="pill pill-accent"><span class="pulse-dot"></span> Running</span>`
+            : `<span class="pill">Idle</span>`;
+
+        const etaHtml = isRunning && task.etaMinutes
+          ? `<span class="pill pill-mono">~${esc(task.etaMinutes)}m ETA</span>`
+          : "";
+
+        bar.innerHTML = `
+          <div class="agent-bar-left">
+            <div class="agent-status-row">
+              ${pillHtml}
+              ${etaHtml}
+              <span class="pill pill-mono">🔥 ${Number(stats.streak) || 0} streak · ${totalSolved} solved</span>
+            </div>
+            <div class="agent-task-title">${esc(task.title || "Agent task")}</div>
+            ${task.detail ? `<div class="agent-task-detail">${esc(task.detail)}</div>` : ""}
+          </div>
+          <div class="agent-bar-right">
+            ${isRunning && task.startedAt ? `<span class="timer-chip" id="agent-elapsed" title="Elapsed wait time">${formatElapsed(task.startedAt)}</span>` : ""}
+            <button type="button" class="btn ${isDone ? "btn-green" : "btn-sm"}" id="btn-check-agent" title="Reload wait-puzzle.js from disk to check if your agent finished">↻ Check Agent</button>
+          </div>
+        `;
+
+        $("btn-check-agent").onclick = () => checkAgentDisk(false);
+      }
+
+      function tickAgentTimer() {
+        const task = state.data && state.data.agentTask;
+        const el = $("agent-elapsed");
+        if (el && task && task.status === "running" && task.startedAt) {
+          el.textContent = formatElapsed(task.startedAt);
+        }
+      }
+
+      function checkAgentDisk(silent) {
+        const prevStatus = state.data && state.data.agentTask && state.data.agentTask.status;
+        const s = document.createElement("script");
+        s.src = `./wait-puzzle.js?t=${Date.now()}`;
+        s.onload = () => {
+          s.remove();
+          const fresh = (window.__AGENT_SLATES__ || {})[SLATE_ID];
+          if (!fresh || typeof fresh !== "object") {
+            if (!silent) toast("Reloaded wait-puzzle.js");
+            return;
+          }
+          const merged = mergeIncomingPatch(state.data, fresh);
+          state.data = merged.nextData;
+          state.isDemo = false;
+          renderAll();
+          const nextStatus = state.data.agentTask && state.data.agentTask.status;
+          if (nextStatus === "done" && prevStatus !== "done") {
+            toast(`🎉 Your agent finished: ${state.data.agentTask.title || "Task complete!"}`);
+          } else if (nextStatus === "done") {
+            if (!silent) toast("✅ Agent finished!");
+          } else {
+            if (!silent) toast("Agent still running — enjoy another puzzle!");
+          }
+        };
+        s.onerror = () => {
+          s.remove();
+          if (!silent) toast("No ./wait-puzzle.js on disk yet (Demo mode)");
+        };
+        document.body.appendChild(s);
+      }
+
+      /* Counts & Tabs */
+      function renderCounts() {
+        const d = state.data || {};
+        $("cnt-conn").textContent = String((d.connections || []).length);
+        $("cnt-word").textContent = String((d.words || []).length);
+        $("cnt-riddle").textContent = String((d.riddles || []).length);
+        document.querySelectorAll(".tab-pill[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+      }
+
+      function syncUrlHash() {
+        try {
+          const target = `#tab=${encodeURIComponent(state.tab)}`;
+          if (location.hash !== target) history.replaceState(null, "", target);
+        } catch {}
+      }
+
+      function readHashTab() {
+        const m = String(location.hash || "").match(/tab=([a-z0-9-]+)/i);
+        return m && VALID_TABS.includes(m[1]) ? m[1] : null;
+      }
+
+      function setTab(tab) {
+        if (!VALID_TABS.includes(tab)) tab = "connections";
+        state.tab = tab;
+        syncUrlHash();
+        renderCounts();
+        renderMain();
+      }
+
+      /* Puzzle Helpers */
+      function shuffleArray(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = a[i];
+          a[i] = a[j];
+          a[j] = tmp;
+        }
+        return a;
+      }
+
+      function incrementStat(key) {
+        state.data.stats = state.data.stats || { solvedConnections: 0, solvedWords: 0, solvedRiddles: 0, streak: 0 };
+        state.data.stats[key] = (Number(state.data.stats[key]) || 0) + 1;
+        state.data.stats.streak = (Number(state.data.stats.streak) || 0) + 1;
+        markDirty(true);
+        renderAgentBar();
+      }
+
+      /* Mode 1: Connections 4x4 */
+      function ensureConnState(board) {
+        if (!board) return null;
+        const key = board.id || "conn";
+        const allItems = (board.groups || []).flatMap((g) => g.items || []);
+        const cur = state.connPlay[key];
+        if (cur && cur.totalItems === allItems.length) return cur;
+        const fresh = {
+          totalItems: allItems.length,
+          remaining: shuffleArray(allItems),
+          selected: [],
+          solvedGroups: [],
+          mistakesLeft: 4,
+          guessedCombos: [],
+          finished: false,
+          won: false,
+          statAwarded: false
+        };
+        state.connPlay[key] = fresh;
+        return fresh;
+      }
+
+      function resetConnBoard(board) {
+        const key = board.id || "conn";
+        delete state.connPlay[key];
+        ensureConnState(board);
+      }
+
+      function renderConnectionsTab(host) {
+        const boards = (state.data && state.data.connections) || [];
+        if (!boards.length) {
+          host.innerHTML = `<div class="puzzle-stage"><div class="panel panel-pad" id="connections-board" style="text-align:center;">No Connections boards loaded. Click <strong>✦ Ask AI</strong> to generate one!</div></div>`;
+          return;
+        }
+        if (state.connIdx >= boards.length) state.connIdx = 0;
+        const board = boards[state.connIdx];
+        const play = ensureConnState(board);
+
+        const switcherHtml = boards.length > 1
+          ? `<div class="pack-switcher">
+              ${boards.map((b, idx) => {
+                const p = state.connPlay[b.id];
+                const solved = p && p.won;
+                return `<button type="button" class="pack-pill ${idx === state.connIdx ? "active" : ""} ${solved ? "solved" : ""}" data-conn-pack="${idx}">Pack ${idx + 1}${solved ? " ✓" : ""}</button>`;
+              }).join("")}
+            </div>`
+          : "";
+
+        const solvedHtml = play.solvedGroups.map((g) => `
+          <div class="conn-banner conn-tier-${Number(g.tier) || 1}">
+            <div class="conn-banner-cat">${esc(g.category)}</div>
+            <div class="conn-banner-items">${(g.items || []).map(esc).join(", ")}</div>
+          </div>
+        `).join("");
+
+        const gridHtml = play.remaining.length
+          ? `<div class="conn-grid">
+              ${play.remaining.map((item) => {
+                const sel = play.selected.includes(item);
+                const shaking = state.shakingTiles.has(item);
+                return `<button type="button" class="conn-tile ${sel ? "selected" : ""} ${shaking ? "shake" : ""}" data-conn-tile="${esc(item)}">${esc(item)}</button>`;
+              }).join("")}
+            </div>`
+          : "";
+
+        let statusBanner = "";
+        if (play.finished && play.won) {
+          statusBanner = `
+            <div class="celebration-bar">
+              <div>
+                <strong style="color:var(--green);">Splendid!</strong>
+                <span style="font-size:13px;color:var(--text);"> Board cleared with ${play.mistakesLeft} mistake${play.mistakesLeft === 1 ? "" : "s"} remaining.</span>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-sm" id="btn-conn-replay">Play Again</button>
+                ${boards.length > 1 ? `<button type="button" class="btn btn-accent btn-sm" id="btn-conn-next">Next Pack →</button>` : `<button type="button" class="btn btn-accent btn-sm" id="btn-conn-ask-more">✦ Fresh Board</button>`}
+              </div>
+            </div>
+          `;
+        } else if (play.finished && !play.won) {
+          statusBanner = `
+            <div class="celebration-bar" style="background:var(--amber-soft);border-color:var(--amber-border);">
+              <div>
+                <strong style="color:var(--amber);">Next time!</strong>
+                <span style="font-size:13px;color:var(--text);"> All 4 categories revealed above.</span>
+              </div>
+              <button type="button" class="btn btn-sm" id="btn-conn-replay">Try Again</button>
+            </div>
+          `;
+        }
+
+        host.innerHTML = `
+          <section class="puzzle-stage" id="connections-board">
+            <div class="masthead">
+              <div>
+                <h1 class="masthead-title">Connections</h1>
+                <div class="masthead-sub">${esc(board.title || "Create four groups of four!")}</div>
+              </div>
+              ${switcherHtml}
+            </div>
+
+            ${statusBanner}
+            ${solvedHtml ? `<div class="conn-solved-stack">${solvedHtml}</div>` : ""}
+            ${gridHtml}
+
+            <div class="conn-footer">
+              <div class="mistakes-row">
+                <span>Mistakes remaining:</span>
+                <span class="mistake-dots" aria-label="${play.mistakesLeft} mistakes remaining">
+                  ${[0, 1, 2, 3].map((i) => `<span class="m-dot ${i >= play.mistakesLeft ? "spent" : ""}"></span>`).join("")}
+                </span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-pill" id="btn-conn-shuffle" ${play.finished ? "disabled" : ""}>Shuffle</button>
+                <button type="button" class="btn btn-pill" id="btn-conn-deselect" ${!play.selected.length || play.finished ? "disabled" : ""}>Deselect All</button>
+                <button type="button" class="btn btn-dark btn-pill" id="btn-conn-submit" ${play.selected.length !== 4 || play.finished ? "disabled" : ""}>Submit</button>
+              </div>
+            </div>
+          </section>
+        `;
+
+        host.querySelectorAll("[data-conn-pack]").forEach((b) => {
+          b.onclick = () => {
+            state.connIdx = Number(b.dataset.connPack);
+            renderConnectionsTab(host);
+          };
+        });
+
+        host.querySelectorAll("[data-conn-tile]").forEach((b) => {
+          b.onclick = () => {
+            if (play.finished) return;
+            const val = b.getAttribute("data-conn-tile");
+            const idx = play.selected.indexOf(val);
+            if (idx >= 0) {
+              play.selected.splice(idx, 1);
+            } else if (play.selected.length < 4) {
+              play.selected.push(val);
+            } else {
+              toast("Deselect a tile first (max 4)");
+              return;
+            }
+            renderConnectionsTab(host);
+          };
+        });
+
+        $("btn-conn-shuffle").onclick = () => {
+          play.remaining = shuffleArray(play.remaining);
+          renderConnectionsTab(host);
+        };
+
+        $("btn-conn-deselect").onclick = () => {
+          play.selected = [];
+          renderConnectionsTab(host);
+        };
+
+        $("btn-conn-submit").onclick = () => {
+          if (play.selected.length !== 4 || play.finished) return;
+          const comboKey = play.selected.slice().sort().join("|");
+          if (play.guessedCombos.includes(comboKey)) {
+            toast("Already guessed!");
+            return;
+          }
+
+          const solvedCats = new Set(play.solvedGroups.map((g) => g.category));
+          const unsolved = (board.groups || []).filter((g) => !solvedCats.has(g.category));
+          const selSet = new Set(play.selected);
+
+          const exactMatch = unsolved.find((g) => (g.items || []).every((it) => selSet.has(it)));
+          if (exactMatch) {
+            play.solvedGroups.push(exactMatch);
+            play.remaining = play.remaining.filter((it) => !selSet.has(it));
+            play.selected = [];
+            if (play.remaining.length === 0) {
+              play.finished = true;
+              play.won = true;
+              if (!play.statAwarded) {
+                play.statAwarded = true;
+                incrementStat("solvedConnections");
+              }
+              toast("🎉 Connections cleared!");
+            } else {
+              toast(`Found: ${exactMatch.category}`);
+            }
+            renderConnectionsTab(host);
+            return;
+          }
+
+          play.guessedCombos.push(comboKey);
+          const oneAway = unsolved.some((g) => {
+            const matches = (g.items || []).filter((it) => selSet.has(it)).length;
+            return matches === 3;
+          });
+
+          play.mistakesLeft = Math.max(0, play.mistakesLeft - 1);
+          state.shakingTiles = new Set(play.selected);
+          setTimeout(() => { state.shakingTiles.clear(); }, 420);
+
+          if (play.mistakesLeft === 0) {
+            play.finished = true;
+            play.won = false;
+            play.selected = [];
+            const remainingGroups = unsolved.slice().sort((a, b) => (a.tier || 0) - (b.tier || 0));
+            play.solvedGroups.push(...remainingGroups);
+            play.remaining = [];
+            toast("Out of mistakes — revealing remaining groups");
+          } else {
+            toast(oneAway ? "One away..." : `Not quite (${play.mistakesLeft} left)`);
+          }
+          renderConnectionsTab(host);
+        };
+
+        if ($("btn-conn-replay")) {
+          $("btn-conn-replay").onclick = () => {
+            resetConnBoard(board);
+            renderConnectionsTab(host);
+          };
+        }
+        if ($("btn-conn-next")) {
+          $("btn-conn-next").onclick = () => {
+            state.connIdx = (state.connIdx + 1) % boards.length;
+            renderConnectionsTab(host);
+          };
+        }
+        if ($("btn-conn-ask-more")) {
+          $("btn-conn-ask-more").onclick = () => {
+            state.promptMode = "themed-pack";
+            openAiModal(true);
+          };
+        }
+      }
+
+      /* Mode 2: Word Drop */
+      function ensureWordState(puzzle) {
+        if (!puzzle) return null;
+        const key = puzzle.id || "word";
+        if (!state.wordPlay[key]) {
+          state.wordPlay[key] = {
+            guesses: [],
+            current: "",
+            finished: false,
+            won: false,
+            statAwarded: false
+          };
+        }
+        return state.wordPlay[key];
+      }
+
+      function scoreWordGuess(guess, answer) {
+        const res = ["absent", "absent", "absent", "absent", "absent"];
+        const counts = {};
+        for (let i = 0; i < 5; i++) {
+          const ch = answer[i];
+          if (guess[i] === ch) {
+            res[i] = "correct";
+          } else {
+            counts[ch] = (counts[ch] || 0) + 1;
+          }
+        }
+        for (let i = 0; i < 5; i++) {
+          if (res[i] === "correct") continue;
+          const ch = guess[i];
+          if (counts[ch] > 0) {
+            res[i] = "present";
+            counts[ch]--;
+          }
+        }
+        return res;
+      }
+
+      function computeKeyboardStatus(guesses, answer) {
+        const rank = { absent: 1, present: 2, correct: 3 };
+        const map = {};
+        for (const g of guesses) {
+          const scores = scoreWordGuess(g, answer);
+          for (let i = 0; i < 5; i++) {
+            const ch = g[i];
+            const sc = scores[i];
+            if (!map[ch] || rank[sc] > rank[map[ch]]) map[ch] = sc;
+          }
+        }
+        return map;
+      }
+
+      function handleWordKey(rawKey) {
+        const words = (state.data && state.data.words) || [];
+        const puzzle = words[state.wordIdx];
+        if (!puzzle) return;
+        const play = ensureWordState(puzzle);
+        if (play.finished) return;
+
+        const key = String(rawKey || "").toUpperCase();
+        if (/^[A-Z]$/.test(key)) {
+          if (play.current.length < 5) {
+            play.current += key;
+            renderWordTab($("main-host"));
+          }
+          return;
+        }
+        if (key === "BACKSPACE" || key === "DEL" || key === "⌫") {
+          if (play.current.length > 0) {
+            play.current = play.current.slice(0, -1);
+            renderWordTab($("main-host"));
+          }
+          return;
+        }
+        if (key === "ENTER") {
+          if (play.current.length !== 5) {
+            state.shakingWordRow = true;
+            toast("Type a 5-letter word");
+            renderWordTab($("main-host"));
+            setTimeout(() => { state.shakingWordRow = false; }, 400);
+            return;
+          }
+          const guess = play.current.toUpperCase();
+          const answer = String(puzzle.answer || "").toUpperCase();
+          play.guesses.push(guess);
+          play.current = "";
+          if (guess === answer) {
+            play.finished = true;
+            play.won = true;
+            if (!play.statAwarded) {
+              play.statAwarded = true;
+              incrementStat("solvedWords");
+            }
+            toast(`🎉 Solved "${answer}" in ${play.guesses.length}/6!`);
+          } else if (play.guesses.length >= 6) {
+            play.finished = true;
+            play.won = false;
+            toast(`The word was ${answer}`);
+          }
+          renderWordTab($("main-host"));
+        }
+      }
+
+      function renderWordTab(host) {
+        const words = (state.data && state.data.words) || [];
+        if (!words.length) {
+          host.innerHTML = `<div class="puzzle-stage"><div class="panel panel-pad" id="word-board" style="text-align:center;">No Word Drop puzzles loaded. Click <strong>✦ Ask AI</strong> to generate a batch!</div></div>`;
+          return;
+        }
+        if (state.wordIdx >= words.length) state.wordIdx = 0;
+        const puzzle = words[state.wordIdx];
+        const answer = String(puzzle.answer || "CACHE").toUpperCase().slice(0, 5);
+        const play = ensureWordState(puzzle);
+        const keyColors = computeKeyboardStatus(play.guesses, answer);
+
+        const switcherHtml = words.length > 1
+          ? `<div class="pack-switcher">
+              ${words.map((w, idx) => {
+                const p = state.wordPlay[w.id];
+                const solved = p && p.won;
+                return `<button type="button" class="pack-pill ${idx === state.wordIdx ? "active" : ""} ${solved ? "solved" : ""}" data-word-pack="${idx}">Word ${idx + 1}${solved ? " ✓" : ""}</button>`;
+              }).join("")}
+            </div>`
+          : "";
+
+        let statusBanner = "";
+        if (play.finished && play.won) {
+          statusBanner = `
+            <div class="celebration-bar">
+              <div>
+                <strong style="color:var(--green);">Nicely solved in ${play.guesses.length}/6!</strong>
+                <span style="font-size:13px;color:var(--text);"> Answer: <strong>${esc(answer)}</strong></span>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-sm" id="btn-word-replay">Reset</button>
+                ${words.length > 1 ? `<button type="button" class="btn btn-accent btn-sm" id="btn-word-next">Next Word →</button>` : ""}
+              </div>
+            </div>
+          `;
+        } else if (play.finished && !play.won) {
+          statusBanner = `
+            <div class="celebration-bar" style="background:var(--amber-soft);border-color:var(--amber-border);">
+              <div>
+                <strong style="color:var(--amber);">Answer: ${esc(answer)}</strong>
+                <span style="font-size:13px;color:var(--text);"> — try the next clue or reset!</span>
+              </div>
+              <button type="button" class="btn btn-sm" id="btn-word-replay">Play Again</button>
+            </div>
+          `;
+        }
+
+        const rowsHtml = [0, 1, 2, 3, 4, 5].map((r) => {
+          const isSubmitted = r < play.guesses.length;
+          const isActive = r === play.guesses.length && !play.finished;
+          const text = isSubmitted ? play.guesses[r] : isActive ? play.current : "";
+          const scores = isSubmitted ? scoreWordGuess(text, answer) : null;
+          const shakeCls = isActive && state.shakingWordRow ? "shake" : "";
+          return `
+            <div class="word-row ${shakeCls}">
+              ${[0, 1, 2, 3, 4].map((c) => {
+                const ch = text[c] || "";
+                const cls = scores ? scores[c] : ch ? "filled" : "";
+                return `<div class="word-cell ${cls}">${esc(ch)}</div>`;
+              }).join("")}
+            </div>
+          `;
+        }).join("");
+
+        const kbdRows = [
+          ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+          ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
+          ["ENTER", "Z", "X", "C", "V", "B", "N", "M", "⌫"]
+        ];
+
+        host.innerHTML = `
+          <section class="puzzle-stage" id="word-board">
+            <div class="masthead">
+              <div>
+                <h1 class="masthead-title">Word Drop</h1>
+                <div class="masthead-sub">Guess the 5-letter word in 6 tries</div>
+              </div>
+              ${switcherHtml}
+            </div>
+
+            <div class="word-clue-bar">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="pill pill-accent">${esc(puzzle.theme || "Daily")}</span>
+                <span style="font-size:13.5px;font-weight:550;color:var(--text);">Clue: ${esc(puzzle.clue || "Use letter feedback to deduce the word.")}</span>
+              </div>
+              <span class="pill pill-mono">${play.guesses.length}/6</span>
+            </div>
+
+            ${statusBanner}
+
+            <div class="word-grid" aria-label="Word Drop Grid">${rowsHtml}</div>
+
+            <div class="kbd-wrap" aria-label="On-screen keyboard">
+              ${kbdRows.map((row) => `
+                <div class="kbd-row">
+                  ${row.map((k) => {
+                    const wide = k === "ENTER" || k === "⌫";
+                    const colorCls = !wide && keyColors[k] ? keyColors[k] : "";
+                    return `<button type="button" class="kbd-key ${wide ? "wide" : ""} ${colorCls}" data-wkey="${esc(k)}">${esc(k)}</button>`;
+                  }).join("")}
+                </div>
+              `).join("")}
+            </div>
+          </section>
+        `;
+
+        host.querySelectorAll("[data-word-pack]").forEach((b) => {
+          b.onclick = () => {
+            state.wordIdx = Number(b.dataset.wordPack);
+            renderWordTab(host);
+          };
+        });
+
+        host.querySelectorAll("[data-wkey]").forEach((b) => {
+          b.onclick = () => handleWordKey(b.getAttribute("data-wkey"));
+        });
+
+        if ($("btn-word-replay")) {
+          $("btn-word-replay").onclick = () => {
+            delete state.wordPlay[puzzle.id];
+            renderWordTab(host);
+          };
+        }
+        if ($("btn-word-next")) {
+          $("btn-word-next").onclick = () => {
+            state.wordIdx = (state.wordIdx + 1) % words.length;
+            renderWordTab(host);
+          };
+        }
+      }
+
+      /* Mode 3: Logic Riddle */
+      function ensureRiddleState(riddle) {
+        if (!riddle) return null;
+        const key = riddle.id || "rid";
+        if (!state.riddlePlay[key]) {
+          state.riddlePlay[key] = {
+            cluesShown: 0,
+            guess: "",
+            attempts: 0,
+            solved: false,
+            showExplanation: false,
+            feedback: "",
+            statAwarded: false
+          };
+        }
+        return state.riddlePlay[key];
+      }
+
+      function normalizeAnswer(str) {
+        return String(str || "")
+          .toLowerCase()
+          .replace(/[^a-z0-9\s]/g, " ")
+          .replace(/^(a|an|the)\s+/i, "")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function isRiddleMatch(guess, acceptedAnswers) {
+        const norm = normalizeAnswer(guess);
+        if (!norm) return false;
+        return (acceptedAnswers || []).some((ans) => {
+          const a = normalizeAnswer(ans);
+          if (!a) return false;
+          return norm === a || (norm.length >= 4 && (norm.includes(a) || a.includes(norm)));
+        });
+      }
+
+      function renderRiddleTab(host) {
+        const riddles = (state.data && state.data.riddles) || [];
+        if (!riddles.length) {
+          host.innerHTML = `<div class="puzzle-stage"><div class="panel panel-pad" id="riddle-board" style="text-align:center;">No Logic Riddles loaded. Click <strong>✦ Ask AI</strong> to generate one!</div></div>`;
+          return;
+        }
+        if (state.riddleIdx >= riddles.length) state.riddleIdx = 0;
+        const riddle = riddles[state.riddleIdx];
+        const play = ensureRiddleState(riddle);
+        const clues = riddle.clues || [];
+
+        const switcherHtml = riddles.length > 1
+          ? `<div class="pack-switcher">
+              ${riddles.map((r, idx) => {
+                const p = state.riddlePlay[r.id];
+                const solved = p && p.solved;
+                return `<button type="button" class="pack-pill ${idx === state.riddleIdx ? "active" : ""} ${solved ? "solved" : ""}" data-riddle-pack="${idx}">Riddle ${idx + 1}${solved ? " ✓" : ""}</button>`;
+              }).join("")}
+            </div>`
+          : "";
+
+        host.innerHTML = `
+          <section class="puzzle-stage" id="riddle-board">
+            <div class="masthead">
+              <div>
+                <h1 class="masthead-title">Logic Riddle</h1>
+                <div class="masthead-sub">Lateral thinking &amp; deductive puzzles</div>
+              </div>
+              ${switcherHtml}
+            </div>
+
+            <article class="riddle-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                <span class="pill pill-violet">${esc(riddle.title || "Brain Teaser")}</span>
+                ${play.solved
+                  ? `<span class="pill pill-green">✓ Solved</span>`
+                  : `<span class="pill pill-mono">${play.attempts} guess${play.attempts === 1 ? "" : "es"}</span>`}
+              </div>
+
+              <p class="riddle-prompt">${esc(riddle.prompt)}</p>
+
+              ${clues.slice(0, play.cluesShown).map((c, idx) => `
+                <div class="clue-box"><strong>Clue ${idx + 1}:</strong> ${esc(c)}</div>
+              `).join("")}
+
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                ${play.cluesShown < clues.length ? `
+                  <button type="button" class="btn btn-sm" id="btn-reveal-clue">Reveal Clue ${play.cluesShown + 1}</button>
+                ` : ""}
+                <button type="button" class="btn btn-sm" id="btn-toggle-explain">${play.showExplanation ? "Hide Explanation" : "Reveal Explanation"}</button>
+              </div>
+
+              <form id="riddle-answer-form" style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input id="riddle-answer-input" class="input" style="flex:1;min-width:210px;" placeholder="Type your answer…" value="${esc(play.guess)}" ${play.solved ? "disabled" : ""} />
+                <button type="submit" class="btn btn-accent" ${play.solved ? "disabled" : ""}>Check Answer</button>
+              </form>
+
+              ${play.feedback ? `
+                <div style="font-size:13px;font-weight:600;color:${play.solved ? "var(--green)" : "var(--amber)"};">${esc(play.feedback)}</div>
+              ` : ""}
+
+              ${play.showExplanation ? `
+                <div class="explanation-box">
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--green);margin-bottom:4px;">Solution &amp; Explanation</div>
+                  <div>${esc(riddle.explanation || "Solved!")}</div>
+                </div>
+              ` : ""}
+
+              ${play.solved && riddles.length > 1 ? `
+                <div style="display:flex;justify-content:flex-end;">
+                  <button type="button" class="btn btn-accent btn-sm" id="btn-riddle-next">Next Riddle →</button>
+                </div>
+              ` : ""}
+            </article>
+          </section>
+        `;
+
+        host.querySelectorAll("[data-riddle-pack]").forEach((b) => {
+          b.onclick = () => {
+            state.riddleIdx = Number(b.dataset.riddlePack);
+            renderRiddleTab(host);
+          };
+        });
+
+        if ($("btn-reveal-clue")) {
+          $("btn-reveal-clue").onclick = () => {
+            play.cluesShown = Math.min(clues.length, play.cluesShown + 1);
+            renderRiddleTab(host);
+          };
+        }
+
+        $("btn-toggle-explain").onclick = () => {
+          play.showExplanation = !play.showExplanation;
+          renderRiddleTab(host);
+        };
+
+        $("riddle-answer-input").oninput = (e) => {
+          play.guess = e.target.value;
+        };
+
+        $("riddle-answer-form").onsubmit = (e) => {
+          e.preventDefault();
+          if (play.solved) return;
+          const val = $("riddle-answer-input").value.trim();
+          if (!val) return;
+          play.guess = val;
+          play.attempts++;
+          if (isRiddleMatch(val, riddle.acceptedAnswers)) {
+            play.solved = true;
+            play.showExplanation = true;
+            play.feedback = "Spot on! You cracked it.";
+            if (!play.statAwarded) {
+              play.statAwarded = true;
+              incrementStat("solvedRiddles");
+            }
+            toast("🎉 Riddle solved!");
+          } else {
+            play.feedback = "Not quite — try revealing a clue or phrasing it another way.";
+          }
+          renderRiddleTab(host);
+        };
+
+        if ($("btn-riddle-next")) {
+          $("btn-riddle-next").onclick = () => {
+            state.riddleIdx = (state.riddleIdx + 1) % riddles.length;
+            renderRiddleTab(host);
+          };
+        }
+      }
+
+      function renderMain() {
+        renderAgentBar();
+        const host = $("main-host");
+        if (state.tab === "connections") renderConnectionsTab(host);
+        else if (state.tab === "word") renderWordTab(host);
+        else renderRiddleTab(host);
+      }
+
+      /* Prompts & AI Modal */
+      function buildInstallPrompt() {
+        return `Read \`wait-puzzle.html\` (\`<script id="llm-install-instructions">\`) and follow \`## INSTALL\`: create \`wait-puzzle.js\` with a fresh Connections board, 3 Word Drop puzzles, 3 Logic Riddles, and an \`agentTask\`, validate JSON, and return a clickable \`file://\` link.`;
+      }
+
+      function compilePrompt() {
+        const d = state.data || {};
+        const extra = state.extraNote.trim();
+        const existingConnIds = (d.connections || []).map((c) => c.id);
+        const existingWordIds = (d.words || []).map((w) => w.id);
+        const existingRiddleIds = (d.riddles || []).map((r) => r.id);
+        const lines = [];
+
+        if (state.promptMode === "pre-task-seed") {
+          lines.push("# Pre-Task Hook — Seed Idle Break Before Long Work", "");
+          lines.push("Before you start my longer coding/analysis task, update `wait-puzzle.js` alongside `wait-puzzle.html` (following `#llm-install-instructions`):");
+          lines.push(`1. Set \`agentTask\` to \`{ "title": "${extra || "<concise task summary>"}", "detail": "<what files/tests you are touching>", "status": "running", "startedAt": "<current ISO UTC>", "etaMinutes": 5 }\`.`);
+          lines.push("2. Add 1 brand-new 4x4 `connections` board, 2 fresh 5-letter `words`, and 1 `riddle` (preserving existing `stats`, `ui`, and prior IDs).");
+          lines.push("3. Validate `wait-puzzle.js` and give me the clickable `file://` link to `wait-puzzle.html` so I can play while you work.");
+          lines.push("4. When your task finishes, flip `agentTask.status = \"done\"` in `wait-puzzle.js`.");
+        } else if (state.promptMode === "themed-pack") {
+          lines.push("# Generate Fresh Connections + Word Drop Pack", "");
+          lines.push(`Create 1 brand-new 4x4 Connections board and 2 Word Drop puzzles${extra ? ` themed around: **${extra}**` : ""}.`);
+          lines.push("Guarantee zero overlapping words across the 4 Connections groups (tiers 1-4) and exact 5-letter uppercase A-Z answers for Word Drop.");
+          lines.push(`Use new unique IDs after ${JSON.stringify({ existingConnIds, existingWordIds })}.`);
+          lines.push("End with ONE fenced `json` code block shaped as `{ \"connections\": [...], \"words\": [...] }` so I can click **Paste AI Reply**.");
+        } else if (state.promptMode === "harder-riddle") {
+          lines.push("# Generate Harder Purple-Tier Connections & Lateral Riddles", "");
+          lines.push(`Create 1 clever wordplay-heavy Connections board (with a sneaky Purple tier-4 category) and 2 lateral Logic Riddles${extra ? ` inspired by: **${extra}**` : ""}.`);
+          lines.push(`Use new unique IDs after ${JSON.stringify({ existingConnIds, existingRiddleIds })}.`);
+          lines.push("End with ONE fenced `json` code block shaped as `{ \"connections\": [...], \"riddles\": [...] }` so I can click **Paste AI Reply**.");
+        } else {
+          lines.push(`# Custom Idle Break Puzzle Pack`, "");
+          lines.push(`Generate a fresh puzzle pack${extra ? ` focused on: **${extra}**` : " with a mix of Connections, Word Drop, and Logic Riddles"}.`);
+          lines.push(`Existing IDs to avoid colliding with: ${JSON.stringify({ existingConnIds, existingWordIds, existingRiddleIds })}.`);
+          lines.push("End with ONE fenced `json` code block containing `{ \"connections\": [...], \"words\": [...], \"riddles\": [...] }` so I can click **Paste AI Reply**.");
+        }
+
+        if (state.includeGuardrails && (d.guardrails || []).length) {
+          lines.push("", "## Puzzle Quality Rules");
+          d.guardrails.forEach((g) => lines.push(`- **${g.id}:** ${g.rule}${g.note ? ` (${g.note})` : ""}`));
+        }
+        return lines.join("\n");
+      }
+
+      function syncAiModal() {
+        $("ai-goal-grid").querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.promptMode));
+        const text = compilePrompt();
+        $("prompt-output").value = text;
+        $("prompt-stats").textContent = `${text.length.toLocaleString()} chars`;
+      }
+
+      function openAiModal(open) {
+        state.aiOpen = !!open;
+        $("ai-modal").classList.toggle("open", state.aiOpen);
+        if (state.aiOpen) {
+          openSettings(false);
+          syncAiModal();
+        }
+      }
+
+      function renderSettingsDrawer() {
+        const d = state.data || {};
+        const proj = d.project || {};
+        const ui = mergedUi();
+        const stats = d.stats || {};
+        $("settings-status").textContent = state.isDemo ? "Demo preview · edits saved in browser" : `Connected · ${SLATE_ID}.js`;
+        $("chk-auto-check").checked = !!state.autoCheck;
+        const total = (Number(stats.solvedConnections) || 0) + (Number(stats.solvedWords) || 0) + (Number(stats.solvedRiddles) || 0);
+        $("settings-stats-summary").textContent = `${total} solved (${stats.solvedConnections || 0}C / ${stats.solvedWords || 0}W / ${stats.solvedRiddles || 0}R) · ${stats.streak || 0} streak`;
+
+        const rules = d.guardrails || [];
+        $("puzzle-rules-list").innerHTML = rules.length
+          ? rules.map((g, idx) => `
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);font-size:12.5px;">
+              <div>
+                <div>${esc(g.rule)}</div>
+                ${g.note ? `<div style="font-size:11.5px;color:var(--faint);margin-top:2px;">${esc(g.note)}</div>` : ""}
+              </div>
+              <button type="button" class="btn btn-sm" data-del-rule="${idx}" style="padding:2px 7px;" aria-label="Remove rule">✕</button>
+            </div>
+          `).join("")
+          : `<div style="font-size:12.5px;color:var(--faint);">No puzzle rules yet.</div>`;
+
+        $("ui-presets").innerHTML = UI_PRESETS.map((p, idx) => `
+          <button type="button" class="btn btn-sm" data-ui-preset="${idx}">${esc(p.name)}</button>
+        `).join("");
+
+        $("ui-title").value = ui.title || "Idle Break";
+        $("ui-tint").value = ["neutral", "warm", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "warm";
+        $("ui-mode").value = ["light", "dark", "system"].includes(ui.defaultMode) ? ui.defaultMode : "light";
+        $("ui-density").value = ui.density === "compact" ? "compact" : "comfortable";
+        $("ui-accent").value = /^#[0-9a-f]{6}$/i.test(ui.accentColor || "") ? ui.accentColor : "#2563eb";
+        $("ui-tab").value = ui.browserTabTitle || "";
+        $("ui-json-preview").textContent = JSON.stringify({ ui: proj.ui || {} }, null, 2);
+      }
+
+      function openSettings(open) {
+        state.settingsOpen = !!open;
+        $("settings-backdrop").classList.toggle("open", state.settingsOpen);
+        if (state.settingsOpen) {
+          openAiModal(false);
+          renderSettingsDrawer();
+        }
+      }
+
+      function openPasteModal() {
+        openAiModal(false);
+        $("paste-input").value = "";
+        state.parsedPaste = null;
+        $("paste-preview").textContent = "Waiting for reply…";
+        $("paste-preview").className = "pill";
+        $("btn-apply-paste").disabled = true;
+        $("paste-modal").classList.add("open");
+        setTimeout(() => $("paste-input").focus(), 20);
+      }
+
+      function renderCmdResults(q) {
+        const d = state.data || {};
+        const term = String(q || "").trim().toLowerCase();
+        const entries = [
+          { label: "Action: Check Agent Status on Disk", kind: "action", act: "check" },
+          { label: "Action: Ask AI for Fresh Puzzles", kind: "action", act: "ai" },
+          { label: "Action: Paste AI Reply", kind: "action", act: "paste" },
+          { label: "Action: Save wait-puzzle.js", kind: "action", act: "save" },
+          { label: "Action: Open Preferences & Themes", kind: "action", act: "settings" },
+          { label: "Action: Start 30s Guided Tour (?)", kind: "action", act: "tour" }
+        ];
+        (d.connections || []).forEach((b, idx) => entries.push({ label: `Connections #${idx + 1}: ${b.title || b.id}`, kind: "connections", idx }));
+        (d.words || []).forEach((w, idx) => entries.push({ label: `Word Drop #${idx + 1}: ${w.theme || "Puzzle"}`, kind: "word", idx }));
+        (d.riddles || []).forEach((r, idx) => entries.push({ label: `Logic Riddle #${idx + 1}: ${r.title || r.id}`, kind: "riddle", idx }));
+        const list = term ? entries.filter((x) => x.label.toLowerCase().includes(term)) : entries.slice(0, 10);
+        $("cmd-results").innerHTML = list.slice(0, 12).map((x) => `
+          <div class="cmd-item" data-cmd-kind="${esc(x.kind)}" data-cmd-idx="${x.idx ?? ""}" data-cmd-act="${esc(x.act || "")}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.label)}</span>
+            <span class="pill">${esc(x.kind)}</span>
+          </div>
+        `).join("") || `<div style="padding:14px;color:var(--faint);">No matches</div>`;
+      }
+
+      function openCmd() {
+        renderCmdResults("");
+        $("cmd-modal").classList.add("open");
+        $("cmd-input").value = "";
+        setTimeout(() => $("cmd-input").focus(), 20);
+      }
+
+      function renderAll() {
+        $("demo-banner").classList.toggle("visible", state.isDemo);
+        applyBranding();
+        renderCounts();
+        renderMain();
+        if (state.aiOpen) syncAiModal();
+        if (state.settingsOpen) renderSettingsDrawer();
+      }
+
+      /* Event Delegation */
+      document.addEventListener("click", (e) => {
+        const nav = e.target.closest(".tab-pill[data-tab]");
+        if (nav) {
+          setTab(nav.dataset.tab);
+          return;
+        }
+
+        const delRule = e.target.closest("[data-del-rule]");
+        if (delRule) {
+          const idx = Number(delRule.getAttribute("data-del-rule"));
+          if (Array.isArray(state.data.guardrails)) {
+            state.data.guardrails.splice(idx, 1);
+            markDirty(true);
+            renderSettingsDrawer();
+          }
+          return;
+        }
+
+        const cmd = e.target.closest(".cmd-item");
+        if (cmd) {
+          $("cmd-modal").classList.remove("open");
+          const kind = cmd.dataset.cmdKind;
+          if (kind === "action") {
+            if (cmd.dataset.cmdAct === "check") checkAgentDisk(false);
+            else if (cmd.dataset.cmdAct === "ai") openAiModal(true);
+            else if (cmd.dataset.cmdAct === "paste") openPasteModal();
+            else if (cmd.dataset.cmdAct === "save") saveSlateJs();
+            else if (cmd.dataset.cmdAct === "settings") openSettings(true);
+            else if (cmd.dataset.cmdAct === "tour") startTour();
+          } else if (kind === "connections") {
+            state.connIdx = Number(cmd.dataset.cmdIdx) || 0;
+            setTab("connections");
+          } else if (kind === "word") {
+            state.wordIdx = Number(cmd.dataset.cmdIdx) || 0;
+            setTab("word");
+          } else if (kind === "riddle") {
+            state.riddleIdx = Number(cmd.dataset.cmdIdx) || 0;
+            setTab("riddle");
+          }
+        }
+      });
+
+      /* Modals & Settings Wire-up */
+      $("btn-ask-ai").onclick = () => openAiModal(true);
+      $("btn-close-ai").onclick = () => openAiModal(false);
+      $("ai-modal").onclick = (e) => { if (e.target === $("ai-modal")) openAiModal(false); };
+      $("ai-goal-grid").onclick = (e) => {
+        const b = e.target.closest("[data-mode]");
+        if (!b) return;
+        state.promptMode = b.dataset.mode;
+        syncAiModal();
+      };
+      $("prompt-extra").oninput = (e) => { state.extraNote = e.target.value; syncAiModal(); };
+      $("chk-include-guardrails").onchange = (e) => { state.includeGuardrails = e.target.checked; syncAiModal(); };
+      $("btn-select-prompt").onclick = () => $("prompt-output").select();
+      $("btn-copy-prompt").onclick = () => copyText($("prompt-output").value, "Prompt copied");
+
+      $("btn-paste-reply").onclick = openPasteModal;
+      $("btn-close-paste").onclick = $("btn-cancel-paste").onclick = () => $("paste-modal").classList.remove("open");
+      $("paste-modal").onclick = (e) => { if (e.target === $("paste-modal")) $("paste-modal").classList.remove("open"); };
+      $("paste-input").oninput = (e) => {
+        const obj = extractJsonFromReply(e.target.value);
+        if (!obj) {
+          state.parsedPaste = null;
+          $("paste-preview").textContent = "No structured JSON pack found yet…";
+          $("paste-preview").className = "pill pill-amber";
+          $("btn-apply-paste").disabled = true;
+          return;
+        }
+        const merged = mergeIncomingPatch(state.data, obj);
+        state.parsedPaste = merged;
+        $("paste-preview").textContent = `Ready to apply · ${merged.summary}`;
+        $("paste-preview").className = "pill pill-green";
+        $("btn-apply-paste").disabled = false;
+      };
+      $("btn-apply-paste").onclick = () => {
+        if (!state.parsedPaste) return;
+        state.data = state.parsedPaste.nextData;
+        markDirty(true);
+        $("paste-modal").classList.remove("open");
+        renderAll();
+        toast(`Applied (${state.parsedPaste.summary})`);
+      };
+
+      $("btn-open-settings").onclick = () => openSettings(true);
+      $("btn-close-settings").onclick = () => openSettings(false);
+      $("settings-backdrop").onclick = (e) => { if (e.target === $("settings-backdrop")) openSettings(false); };
+
+      $("chk-auto-check").onchange = (e) => {
+        state.autoCheck = e.target.checked;
+        try { localStorage.setItem(AUTO_CHECK_KEY, state.autoCheck ? "1" : "0"); } catch {}
+        toast(state.autoCheck ? "Auto-check enabled (every 15s)" : "Auto-check paused");
+      };
+
+      $("btn-reset-stats").onclick = () => {
+        state.data.stats = { solvedConnections: 0, solvedWords: 0, solvedRiddles: 0, streak: 0 };
+        markDirty(true);
+        renderAgentBar();
+        renderSettingsDrawer();
+        toast("Puzzle stats reset");
+      };
+
+      $("add-rule-form").onsubmit = (e) => {
+        e.preventDefault();
+        const rule = $("new-rule-input").value.trim();
+        if (!rule) return;
+        state.data.guardrails = state.data.guardrails || [];
+        let num = state.data.guardrails.length + 1;
+        const used = new Set(state.data.guardrails.map((g) => g.id));
+        let id = `GR-${String(num).padStart(2, "0")}`;
+        while (used.has(id)) { num++; id = `GR-${String(num).padStart(2, "0")}`; }
+        state.data.guardrails.push({ id, rule, note: "" });
+        $("new-rule-input").value = "";
+        markDirty(true);
+        renderSettingsDrawer();
+      };
+
+      function setUiKey(key, val, overrideMode) {
+        state.data.project = state.data.project || {};
+        state.data.project.ui = state.data.project.ui || {};
+        state.data.project.ui[key] = val;
+        if (key === "accentColor") {
+          state.data.project.ui.headerAccent = val;
+          state.data.project.ui.faviconColor = val;
+        }
+        markDirty(true);
+        applyBranding(overrideMode);
+        $("ui-json-preview").textContent = JSON.stringify({ ui: state.data.project.ui }, null, 2);
+      }
+
+      $("ui-title").oninput = (e) => setUiKey("title", e.target.value);
+      $("ui-tab").oninput = (e) => setUiKey("browserTabTitle", e.target.value);
+      $("ui-tint").onchange = (e) => setUiKey("surfaceTint", e.target.value);
+      $("ui-mode").onchange = (e) => setUiKey("defaultMode", e.target.value, e.target.value);
+      $("ui-density").onchange = (e) => { state._densityTouched = false; setUiKey("density", e.target.value); };
+      $("ui-accent").oninput = (e) => setUiKey("accentColor", e.target.value);
+      $("ui-presets").onclick = (e) => {
+        const b = e.target.closest("[data-ui-preset]");
+        if (!b) return;
+        const p = UI_PRESETS[Number(b.dataset.uiPreset)];
+        if (!p) return;
+        state.data.project = state.data.project || {};
+        state.data.project.ui = state.data.project.ui || {};
+        Object.assign(state.data.project.ui, {
+          accentColor: p.accentColor,
+          headerAccent: p.accentColor,
+          faviconColor: p.accentColor,
+          surfaceTint: p.surfaceTint,
+          defaultMode: p.defaultMode
+        });
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, p.defaultMode); } catch {}
+        markDirty(true);
+        applyBranding(p.defaultMode);
+        renderSettingsDrawer();
+        toast(`Applied ${p.name}`);
+      };
+
+      $("btn-theme").onclick = () => {
+        const dark = document.documentElement.classList.toggle("dark");
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, dark ? "dark" : "light"); } catch {}
+        applyBranding(dark ? "dark" : "light");
+      };
+      $("btn-save-js").onclick = saveSlateJs;
+      $("btn-open-file").onclick = openSlateFile;
+      $("btn-reload").onclick = () => checkAgentDisk(false);
+      $("btn-reset-draft").onclick = () => { clearBrowserDraft(); loadInitialData(); renderAll(); toast("Local draft cleared"); };
+      $("btn-copy-install").onclick = $("btn-settings-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      $("btn-export").onclick = () => {
+        const blob = new Blob([JSON.stringify(state.data, null, 2) + "\n"], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "wait-puzzle.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      };
+      $("file-import").onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => loadFileText(r.result, f.name, null);
+        r.readAsText(f);
+        e.target.value = "";
+      };
+
+      $("cmd-modal").onclick = (e) => { if (e.target === $("cmd-modal")) $("cmd-modal").classList.remove("open"); };
+      $("cmd-input").oninput = (e) => renderCmdResults(e.target.value);
+
+      /* Guided Tour (6 steps) */
+      const TOUR_STEPS = [
+        {
+          title: "Welcome to Idle Break",
+          body: "An NYT-Games-inspired puzzle desk built to keep your mind sharp while a coding agent or chat model finishes longer work.",
+          tip: "Replay anytime via ? Tour or pressing ?.",
+          target: null,
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Live Agent Task & Wait Timer",
+          body: "Track what your agent is working on, watch the live elapsed timer, and click Check Agent anytime to see if it finished.",
+          tip: "Turn on Auto-check in Settings to poll automatically.",
+          tab: "connections",
+          target: "#agent-status-bar",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Play 4×4 Connections",
+          body: "Select 4 related tiles and hit Submit. Watch for 'One away...' hints and reveal all four color tiers before running out of mistakes.",
+          tip: "Switch packs at the top right of the puzzle masthead.",
+          tab: "connections",
+          target: "#connections-board",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Play Word Drop & Logic Riddles",
+          body: "Jump to Word Drop for clue-assisted 5-letter deduction with your physical or on-screen keyboard, or Logic Riddle for progressive hints.",
+          tip: "Type directly on your keyboard in Word Drop!",
+          tab: "word",
+          target: "#word-board",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Ask AI to Seed Fresh Wait-Time Packs",
+          body: "Grab the 1-click Pre-Task Agent Hook before starting a big refactor, or generate themed puzzle packs in ChatGPT/Claude and Paste AI Reply.",
+          tip: "100% offline with zero API keys required.",
+          target: "#btn-ask-ai",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Themes, Preferences & Save",
+          body: "Switch paper themes (Sunday Paper, Night Desk, Obsidian Ink), toggle auto-checking, reset stats, or save directly to wait-puzzle.js.",
+          tip: "Press Done or Esc to start playing!",
+          settings: true,
+          target: "#ui-presets",
+          ai: false
+        }
+      ];
+
+      function initTourBadge() {
+        let seen = false;
+        try { seen = localStorage.getItem(TOUR_KEY) === "1"; } catch {}
+        const dot = $("tour-dot");
+        if (dot) dot.classList.toggle("seen", seen);
+      }
+
+      function positionTourCard(rect, hasSpot) {
+        const card = $("tour-card");
+        const cw = card.offsetWidth || 350;
+        const ch = card.offsetHeight || 195;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let top;
+        let left;
+        if (hasSpot) {
+          const pad = 12;
+          const below = vh - (rect.bottom + pad);
+          const above = rect.top - pad;
+          top = below >= ch || below >= above ? rect.bottom + pad : rect.top - ch - pad;
+          left = rect.left;
+        } else {
+          top = Math.round((vh - ch) / 2);
+          left = Math.round((vw - cw) / 2);
+        }
+        top = Math.max(12, Math.min(vh - ch - 12, top));
+        left = Math.max(12, Math.min(vw - cw - 12, left));
+        card.style.top = `${top}px`;
+        card.style.left = `${left}px`;
+      }
+
+      function renderTourStep() {
+        if (!state.tourOpen) return;
+        const step = TOUR_STEPS[state.tourIdx] || TOUR_STEPS[0];
+        if (step.tab && state.tab !== step.tab) setTab(step.tab);
+        openSettings(!!step.settings);
+        openAiModal(!!step.ai);
+
+        const targetEl = step.target ? document.querySelector(step.target) : null;
+        if (targetEl && typeof targetEl.scrollIntoView === "function") {
+          targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+        const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+        const hasSpot = !!(rect && rect.width > 0 && rect.height > 0);
+
+        const backdrop = $("tour-backdrop");
+        const spot = $("tour-spotlight");
+        const card = $("tour-card");
+        backdrop.classList.add("open");
+        backdrop.classList.toggle("has-spot", hasSpot);
+
+        if (hasSpot) {
+          const pad = 5;
+          spot.style.top = `${Math.max(2, rect.top - pad)}px`;
+          spot.style.left = `${Math.max(2, rect.left - pad)}px`;
+          spot.style.width = `${rect.width + pad * 2}px`;
+          spot.style.height = `${rect.height + pad * 2}px`;
+          spot.classList.add("open");
+        } else {
+          spot.classList.remove("open");
+        }
+
+        $("tour-step-lbl").textContent = `Step ${state.tourIdx + 1} of ${TOUR_STEPS.length}`;
+        $("tour-title").textContent = step.title;
+        $("tour-body").textContent = step.body;
+        $("tour-tip").textContent = step.tip || "";
+        $("tour-tip").style.display = step.tip ? "block" : "none";
+        $("tour-dots").innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-pip ${i === state.tourIdx ? "active" : ""}"></span>`).join("");
+        $("tour-prev").disabled = state.tourIdx === 0;
+        $("tour-next").textContent = state.tourIdx === TOUR_STEPS.length - 1 ? "Done" : "Next";
+
+        card.classList.add("open");
+        positionTourCard(rect, hasSpot);
+      }
+
+      function startTour() {
+        $("cmd-modal").classList.remove("open");
+        $("paste-modal").classList.remove("open");
+        state.tourOpen = true;
+        state.tourIdx = 0;
+        renderTourStep();
+      }
+
+      function endTour(markSeen) {
+        state.tourOpen = false;
+        openSettings(false);
+        openAiModal(false);
+        $("tour-backdrop").classList.remove("open", "has-spot");
+        $("tour-spotlight").classList.remove("open");
+        $("tour-card").classList.remove("open");
+        if (markSeen) {
+          try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+          initTourBadge();
+        }
+      }
+
+      $("btn-start-tour").onclick = startTour;
+      $("btn-banner-tour").onclick = startTour;
+      $("tour-close").onclick = () => endTour(true);
+      $("tour-skip").onclick = () => endTour(true);
+      $("tour-backdrop").onclick = () => endTour(true);
+      $("tour-prev").onclick = () => { if (state.tourIdx > 0) { state.tourIdx -= 1; renderTourStep(); } };
+      $("tour-next").onclick = () => {
+        if (state.tourIdx < TOUR_STEPS.length - 1) { state.tourIdx += 1; renderTourStep(); }
+        else { endTour(true); toast("Tour complete — have fun playing!"); }
+      };
+
+      window.addEventListener("resize", () => { if (state.tourOpen) renderTourStep(); });
+      window.addEventListener("hashchange", () => {
+        const ht = readHashTab();
+        if (ht && ht !== state.tab) setTab(ht);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = document.activeElement ? document.activeElement.tagName : "";
+        const inField = /INPUT|TEXTAREA|SELECT/.test(tag);
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          endTour(false);
+          openCmd();
+          return;
+        }
+        if (state.tourOpen) {
+          if (e.key === "Escape") { e.preventDefault(); endTour(true); return; }
+          if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("tour-next").click(); return; }
+          if (e.key === "ArrowLeft") { e.preventDefault(); $("tour-prev").click(); return; }
+        }
+        if (e.key === "/" && !inField) { e.preventDefault(); openCmd(); return; }
+        if (e.key === "?" && !inField) { e.preventDefault(); startTour(); return; }
+        if (e.key === "Escape") {
+          $("cmd-modal").classList.remove("open");
+          $("paste-modal").classList.remove("open");
+          openAiModal(false);
+          openSettings(false);
+          return;
+        }
+        const modalOpen = state.aiOpen || state.settingsOpen || $("paste-modal").classList.contains("open") || $("cmd-modal").classList.contains("open");
+        if (state.tab === "word" && !inField && !modalOpen && !state.tourOpen && !e.metaKey && !e.ctrlKey && !e.altKey) {
+          if (/^[a-zA-Z]$/.test(e.key)) {
+            e.preventDefault();
+            handleWordKey(e.key);
+          } else if (e.key === "Backspace") {
+            e.preventDefault();
+            handleWordKey("BACKSPACE");
+          } else if (e.key === "Enter") {
+            e.preventDefault();
+            handleWordKey("ENTER");
+          }
+        }
+      });
+
+      loadInitialData();
+      const initialHashTab = readHashTab();
+      if (initialHashTab) state.tab = initialHashTab;
+      initTourBadge();
+      renderAll();
+
+      setInterval(tickAgentTimer, 1000);
+      setInterval(() => {
+        if (state.autoCheck && state.data && state.data.agentTask && state.data.agentTask.status === "running") {
+          checkAgentDisk(true);
+        }
+      }, 15000);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "title": "API & Contract Diff Explorer · Agent Slates v1",
+  "dataScriptSrcs": [
+    "./workspace.js",
+    "./api-contracts.js"
+  ]
+}

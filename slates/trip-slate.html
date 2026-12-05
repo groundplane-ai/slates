@@ -1,0 +1,3860 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Kyoto &amp; Osaka · Trip &amp; Itinerary</title>
+
+  <script type="application/json" id="agent-slate-manifest">
+{
+  "specVersion": "1.0",
+  "id": "trip-slate",
+  "name": "Trip & Itinerary Planner",
+  "version": "3.0.0",
+  "schemaVersion": "1.0",
+  "description": "Day-by-day trip itinerary with offline 2D neighborhood route map, live budget tracker, hotel/flight shortlist, packing checklist, and ChatGPT/Claude Desktop round-trip planner.",
+  "dataFile": "./trip-slate.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:trip-slate",
+  "promptActions": ["chat-app", "rebalance-day", "budget-swap", "packing-check", "single"],
+  "tags": ["consumer", "travel", "itinerary", "map", "chatgpt", "claude-desktop"],
+  "author": "agent-slates",
+  "license": "MIT"
+}
+  </script>
+
+  <script type="text/markdown" id="llm-install-instructions">
+================================================================================
+  AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
+  SPEC VERSION: 1.0 | SLATE: trip-slate (v3.0.0)
+================================================================================
+
+This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
+single-file HTML app with a colocated strict-JSON data file (`trip-slate.js`)
+built for both **ChatGPT / Claude Desktop** and **coding agents**.
+
+--------------------------------------------------------------------------------
+## INSTALL
+--------------------------------------------------------------------------------
+If the user dropped `trip-slate.html` into a folder and asked you to populate or
+install it:
+1. Inspect any existing travel notes, bookings, dates, or budget constraints in
+   the workspace (or ask the user for destination, dates, travelers, and budget).
+2. Create `trip-slate.js` beside `trip-slate.html` using strict, 2-space
+   pretty-printed JSON inside the envelope shown in `## SCHEMA`.
+3. Patch `AGENTS.md` (if in a repository) with the fenced block in
+   `## AGENTS.MD BLOCK`.
+4. Run `## VALIDATE` and return a clickable `file://` link to `trip-slate.html`.
+
+--------------------------------------------------------------------------------
+## UPGRADE
+--------------------------------------------------------------------------------
+If the user replaced `trip-slate.html` with a newer version:
+1. Preserve ALL existing `days`, `stops`, `shortlist`, `packing`, `guardrails`,
+   and `humanNote` entries.
+2. Add any missing `project.ui` or schema fields without deleting user data.
+3. Diff `AGENTS.md` against `## AGENTS.MD BLOCK`, run `## VALIDATE`, and report.
+
+--------------------------------------------------------------------------------
+## CHAT APP MODE
+--------------------------------------------------------------------------------
+If the user uploaded `trip-slate.html` or `trip-slate.json` into ChatGPT or
+Claude Desktop (no terminal access):
+1. Do NOT ask them to run shell commands or edit `AGENTS.md`.
+2. Answer concisely in plain English (transit realism, pacing, budget swaps,
+   or packing tips).
+3. End with ONE fenced `json` code block containing updated `days`,
+   `shortlist`, `packing`, or `guardrails` arrays (preserving matching `id`s)
+   so the user can click **Paste AI Reply** inside the browser app.
+
+--------------------------------------------------------------------------------
+## SCHEMA
+--------------------------------------------------------------------------------
+```js
+(window.__AGENT_SLATES__ ||= {})["trip-slate"] = {
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "Autumn Kyoto & Osaka Food Trail",
+    "subtitle": "4-day rail, temples, and street-food itinerary",
+    "destination": "Kyoto & Osaka, Japan",
+    "dates": "2026-11-12 to 2026-11-15",
+    "travelers": "2 Adults",
+    "currency": "USD",
+    "totalBudget": 2400,
+    "workspaceRoot": "/path/to/trip",
+    "updatedAt": "2026-12-01T00:00:00Z",
+    "updatedBy": "claude",
+    "ui": {
+      "title": "Trip & Itinerary",
+      "badgeText": "TR",
+      "browserTabTitle": "Kyoto & Osaka · Trip & Itinerary",
+      "accentColor": "#0369a1",
+      "secondaryAccent": "#e76f51",
+      "surfaceColor": "#f9f8f4",
+      "surfaceTint": "warm",
+      "defaultMode": "light",
+      "density": "comfortable",
+      "faviconColor": "#0369a1"
+    }
+  },
+  "days": [
+    {
+      "id": "DAY-01",
+      "dayNum": 1,
+      "date": "2026-11-12",
+      "title": "Kyoto Arrival & Gion Evening",
+      "pace": "balanced",
+      "flagged": false,
+      "area": "Kyoto · Higashiyama",
+      "stops": [
+        {
+          "id": "STP-101",
+          "time": "14:00",
+          "title": "Haruka Express from KIX to Kyoto Station",
+          "category": "transit",
+          "transit": "train",
+          "mapX": 44,
+          "mapY": 54,
+          "cost": 22,
+          "booked": true,
+          "note": "Use ICOCA + Haruka QR voucher."
+        }
+      ],
+      "humanNote": ""
+    }
+  ],
+  "shortlist": [
+    {
+      "id": "SH-01",
+      "kind": "hotel",
+      "name": "Piece Hostel Sanjo (Private Room)",
+      "area": "Nakagyo, Kyoto",
+      "price": 540,
+      "status": "booked",
+      "pros": ["Walkable to Nishiki Market"],
+      "cons": ["Compact room footprint"]
+    }
+  ],
+  "packing": [
+    {
+      "id": "PK-01",
+      "item": "Passports + Visit Japan Web QR printout",
+      "category": "Documents",
+      "qty": 2,
+      "packed": true
+    }
+  ],
+  "guardrails": [
+    {
+      "id": "GR-01",
+      "rule": "Keep total trip spend under $2,400 USD.",
+      "note": "Includes booked stays, transit passes, and daily meals."
+    }
+  ]
+};
+```
+
+Allowed enums:
+- `days[].pace`: `"relaxed"` | `"balanced"` | `"rushed"`
+- `days[].stops[].category`: `"transit"` | `"stay"` | `"food"` | `"activity"`
+- `days[].stops[].transit`: `"walk"` | `"train"` | `"taxi"` (with optional `mapX` / `mapY` coordinates `0..100`)
+- `shortlist[].kind`: `"hotel"` | `"flight"` | `"restaurant"` | `"pass"`
+- `shortlist[].status`: `"shortlist"` | `"booked"` | `"rejected"`
+- `packing[].category`: `"Documents"` | `"Clothing"` | `"Tech"` | `"Health"`
+- `project.ui.surfaceTint`: `"neutral"` | `"warm"` | `"cool"` | `"obsidian"`
+- `project.ui.defaultMode`: `"system"` | `"light"` | `"dark"`
+- `project.ui.density`: `"comfortable"` | `"compact"`
+
+--------------------------------------------------------------------------------
+## AGENTS.MD BLOCK
+--------------------------------------------------------------------------------
+<!-- agent-slate:trip-slate:start -->
+- **Trip & Itinerary Planner** (`trip-slate.html` / `trip-slate.js`): On-demand travel planner. Read `trip-slate.js` when rebalancing days, checking budgets/shortlists, or updating packing; validate JSON before finishing. Full schema lives in `trip-slate.html` (`#llm-install-instructions`).
+<!-- agent-slate:trip-slate:end -->
+
+--------------------------------------------------------------------------------
+## VALIDATE
+--------------------------------------------------------------------------------
+Run from the directory containing `trip-slate.js`:
+
+```bash
+node -e 'const fs=require("fs"),r=fs.readFileSync("trip-slate.js","utf8"); const d=JSON.parse(r.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/;\s*$/,"")); const paces=new Set(["relaxed","balanced","rushed"]); const cats=new Set(["transit","stay","food","activity"]); for(const day of d.days||[]){ if(!paces.has(day.pace)) throw new Error(day.id+" invalid pace"); for(const s of day.stops||[]) if(!cats.has(s.category)) throw new Error(s.id+" invalid category"); } console.log("trip-slate.js valid ("+(d.days||[]).length+" days, "+(d.shortlist||[]).length+" shortlist, "+(d.packing||[]).length+" packing)");'
+```
+
+--------------------------------------------------------------------------------
+## UNINSTALL
+--------------------------------------------------------------------------------
+1. Remove the `<!-- agent-slate:trip-slate:start --> ... <!-- agent-slate:trip-slate:end -->` block from `AGENTS.md`.
+2. Confirm with the user before deleting or archiving `trip-slate.js` and `trip-slate.html`.
+================================================================================
+  </script>
+
+  <style>
+    :root {
+      --bg: #f9f8f4;
+      --surface: #ffffff;
+      --surface-2: #f3f1ea;
+      --hover: #ece8dd;
+      --border: #e5e1d6;
+      --border-strong: #cfc8b7;
+      --text: #18212b;
+      --muted: #515e6b;
+      --faint: #788491;
+      --accent: #0369a1;
+      --accent-soft: rgba(3, 105, 161, 0.1);
+      --accent-border: rgba(3, 105, 161, 0.28);
+      --coral: #e76f51;
+      --coral-soft: rgba(231, 111, 81, 0.13);
+      --coral-border: rgba(231, 111, 81, 0.36);
+      --green: #15803d;
+      --green-soft: rgba(21, 128, 61, 0.11);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.1);
+      --shadow-sm: 0 2px 8px rgba(24, 33, 43, 0.05);
+      --shadow-md: 0 8px 24px rgba(24, 33, 43, 0.08);
+      --shadow-lg: 0 22px 54px rgba(16, 23, 31, 0.22);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", Cambria, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius: 14px;
+    }
+
+    html.dark {
+      --bg: #10171f;
+      --surface: #16202b;
+      --surface-2: #1c2836;
+      --hover: #223041;
+      --border: #253445;
+      --border-strong: #35495f;
+      --text: #f3f5f7;
+      --muted: #a6b4c3;
+      --faint: #768698;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --accent-border: rgba(56, 189, 248, 0.35);
+      --coral: #f08a70;
+      --coral-soft: rgba(240, 138, 112, 0.16);
+      --coral-border: rgba(240, 138, 112, 0.38);
+      --green: #4ade80;
+      --green-soft: rgba(74, 222, 128, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.38);
+      --shadow-lg: 0 24px 58px rgba(0, 0, 0, 0.62);
+    }
+
+    html[data-tint="warm"] { --bg: #f9f8f4; --surface: #ffffff; --surface-2: #f3f1ea; --hover: #ece8dd; --border: #e5e1d6; --border-strong: #cfc8b7; }
+    html.dark[data-tint="warm"] { --bg: #10171f; --surface: #16202b; --surface-2: #1c2836; --hover: #223041; --border: #253445; --border-strong: #35495f; }
+    html[data-tint="cool"] { --bg: #f2f6fa; --surface: #ffffff; --surface-2: #eaf0f6; --hover: #e1eaf3; --border: #d7e2ee; --border-strong: #b9cadc; }
+    html.dark[data-tint="cool"] { --bg: #0c141d; --surface: #131e2b; --surface-2: #192738; --hover: #203147; --border: #24364d; --border-strong: #354d6c; }
+    html[data-tint="neutral"] { --bg: #f7f7f8; --surface: #ffffff; --surface-2: #eff0f3; --hover: #e7e9ee; --border: #dfe2e8; --border-strong: #c6ccd6; }
+    html.dark[data-tint="neutral"] { --bg: #101216; --surface: #171a20; --surface-2: #1f232b; --hover: #262b35; --border: #2b303c; --border-strong: #3c4353; }
+    html[data-tint="obsidian"] { --bg: #f4f5f7; --surface: #ffffff; --surface-2: #eceef2; --hover: #e2e5eb; --border: #d8dde6; --border-strong: #bcc4d2; }
+    html.dark[data-tint="obsidian"] { --bg: #090d12; --surface: #10161e; --surface-2: #161e29; --hover: #1d2736; --border: #222d3d; --border-strong: #314158; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: var(--font-mono); }
+
+    /* Airy Top App Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 72%, var(--coral)));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex: none;
+      box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 28%, transparent);
+    }
+    .brand-title {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--faint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 240px;
+    }
+
+    .nav-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 550;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    }
+    .nav-tab:hover { color: var(--text); }
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 650;
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-badge {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .nav-tab.active .tab-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .tab-badge.alert {
+      background: var(--coral-soft);
+      color: var(--coral);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons & Controls */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn:active { transform: translateY(1px); }
+    .btn-square { border-radius: 9px; }
+    .btn-icon { width: 34px; height: 34px; padding: 0; font-size: 15px; }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-accent:hover { background: color-mix(in srgb, var(--accent) 88%, #000); border-color: var(--accent); color: #fff; }
+    .btn-coral { background: var(--coral-soft); border-color: var(--coral-border); color: var(--coral); font-weight: 650; }
+    .btn-coral.active { background: var(--coral); border-color: var(--coral); color: #fff; }
+    .btn-coral:hover { filter: brightness(0.97); }
+    .btn-green { background: var(--green-soft); border-color: rgba(21, 128, 61, 0.34); color: var(--green); font-weight: 650; }
+    .btn-sm { padding: 5px 11px; font-size: 12px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .input, .select, .textarea {
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .chk { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 550;
+      white-space: nowrap;
+    }
+    .pill-mono { font-family: var(--font-mono); font-size: 11px; }
+    .pill-accent { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+    .pill-coral { background: var(--coral-soft); border-color: var(--coral-border); color: var(--coral); }
+    .pill-green { background: var(--green-soft); border-color: rgba(21, 128, 61, 0.32); color: var(--green); }
+    .pill-amber { background: var(--amber-soft); border-color: rgba(217, 119, 6, 0.34); color: var(--amber); }
+
+    .dirty-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--coral); display: none; }
+    .dirty-dot.on { display: inline-block; }
+
+    /* Main Container */
+    .page-wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 18px 20px 68px;
+    }
+
+    .demo-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--coral-soft) 72%, var(--surface));
+      border: 1px solid var(--coral-border);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .demo-banner.visible { display: flex; }
+
+    /* Boarding-Pass Hero Card */
+    .boarding-pass {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+    .boarding-pass::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent) 68%, var(--coral) 68%, var(--coral) 100%);
+    }
+    .bp-main {
+      padding: 22px 24px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .bp-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .bp-dest {
+      margin: 4px 0 4px;
+      font-family: var(--font-serif);
+      font-size: clamp(24px, 3.2vw, 33px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.12;
+      color: var(--text);
+    }
+    .bp-sub {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .bp-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .bp-k {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--faint);
+    }
+    .bp-v {
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .bp-stub {
+      position: relative;
+      padding: 22px 24px 20px;
+      background: color-mix(in srgb, var(--surface-2) 60%, var(--surface));
+      border-left: 2px dashed var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .bp-notch-top, .bp-notch-bot {
+      position: absolute;
+      left: -10px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      z-index: 2;
+    }
+    .bp-notch-top { top: -10px; }
+    .bp-notch-bot { bottom: -10px; }
+
+    .budget-val {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-top: 4px;
+    }
+    .prog-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 180ms ease, background 180ms ease;
+    }
+    .prog-fill.green { background: var(--green); }
+    .prog-fill.coral { background: var(--coral); }
+    .prog-fill.red { background: var(--red); }
+
+    /* Horizontal Day Pill Switcher */
+    .day-pills-wrap {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 2px 2px 10px;
+      margin-bottom: 14px;
+      scrollbar-width: thin;
+    }
+    .day-pill {
+      flex: 1 0 185px;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 140ms ease, transform 120ms ease, box-shadow 140ms ease, background 140ms ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .day-pill:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+    .day-pill.active {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--accent-soft) 65%, var(--surface)), var(--surface));
+      box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow-sm);
+    }
+    .day-pill.rushed:not(.active) {
+      border-color: var(--coral-border);
+    }
+    .dp-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .day-pill.rushed .dp-top { color: var(--coral); }
+    .dp-area {
+      font-size: 13.5px;
+      font-weight: 650;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dp-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--faint);
+      margin-top: 2px;
+    }
+
+    /* Itinerary Split: Offline 2D Map + Timeline */
+    .itinerary-split {
+      display: grid;
+      grid-template-columns: minmax(340px, 0.96fr) minmax(0, 1.32fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .map-panel {
+      position: sticky;
+      top: 74px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: grid;
+    }
+    .map-head {
+      padding: 14px 16px 12px;
+      background: linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 55%, var(--surface)), var(--surface));
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .map-title {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 10 / 9;
+      min-height: 320px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    #route-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: default;
+    }
+    .map-legend {
+      padding: 9px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .legend-items {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      flex-wrap: wrap;
+    }
+    .legend-key {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 550;
+    }
+    .legend-line {
+      width: 18px;
+      height: 0;
+      border-top-width: 2.5px;
+      display: inline-block;
+    }
+    .legend-line.walk { border-top-style: dashed; border-top-color: #10b981; }
+    .legend-line.train { border-top-style: solid; border-top-color: #0284c7; }
+    .legend-line.taxi { border-top-style: dotted; border-top-color: #e76f51; }
+
+    .scrubber-bar {
+      padding: 12px 16px 14px;
+      border-top: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface-2) 48%, var(--surface));
+      display: grid;
+      gap: 7px;
+    }
+    .scrubber-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .scrubber-range {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 6px;
+      margin: 2px 0;
+    }
+    .zigzag-btn {
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 100ms ease, filter 120ms ease;
+    }
+    .zigzag-btn:hover { filter: brightness(0.96); }
+
+    /* Day Timeline Panel */
+    .day-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .day-banner {
+      padding: 20px 24px 18px;
+      background: linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 55%, var(--surface)), var(--surface));
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      gap: 14px;
+    }
+    .day-banner-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .day-title {
+      margin: 6px 0 2px;
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.22;
+    }
+    .pace-group {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .pace-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-transform: capitalize;
+    }
+    .pace-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+    .pace-btn.active[data-pace="relaxed"] { color: var(--green); }
+    .pace-btn.active[data-pace="balanced"] { color: var(--accent); }
+    .pace-btn.active[data-pace="rushed"] { color: var(--coral); }
+
+    .note-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 12px;
+    }
+    .note-strip input, .note-strip textarea {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      resize: none;
+      padding: 0;
+    }
+    .note-strip input:focus, .note-strip textarea:focus { outline: none; }
+
+    /* Vertical Visual Stop Timeline */
+    .timeline-body {
+      padding: 20px 24px 22px;
+    }
+    .timeline-rail {
+      position: relative;
+      display: grid;
+      gap: 12px;
+      padding-left: 26px;
+    }
+    .timeline-rail::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 14px;
+      bottom: 14px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .tl-stop {
+      position: relative;
+      display: grid;
+      grid-template-columns: 78px auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .tl-stop:hover { border-color: var(--border-strong); }
+    .tl-stop.booked {
+      border-color: color-mix(in srgb, var(--green) 28%, var(--border));
+      background: color-mix(in srgb, var(--green-soft) 24%, var(--surface));
+    }
+    .tl-stop.highlighted {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow-sm);
+      background: color-mix(in srgb, var(--accent-soft) 40%, var(--surface));
+    }
+    .tl-stop.highlighted .tl-node {
+      border-color: var(--coral);
+      background: var(--coral);
+      transform: translateY(-50%) scale(1.18);
+    }
+    .tl-num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-right: 6px;
+      flex: none;
+    }
+    .tl-transit-btn {
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tl-transit-btn:hover { border-color: var(--accent); color: var(--text); }
+    .tl-node {
+      position: absolute;
+      left: -24px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 3px solid var(--accent);
+      box-shadow: 0 0 0 3px var(--surface);
+    }
+    .tl-stop.booked .tl-node {
+      border-color: var(--green);
+      background: var(--green);
+    }
+    .tl-time {
+      width: 74px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .tl-time:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+    .tl-cat-select {
+      padding: 5px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tl-cat-select:focus { outline: none; border-color: var(--accent); }
+    .tl-info { min-width: 0; }
+    .tl-title { font-weight: 650; font-size: 14px; color: var(--text); }
+    .tl-note { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .tl-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cost-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .cost-box input {
+      width: 58px;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 650;
+      text-align: right;
+    }
+    .cost-box input:focus { outline: none; }
+
+    .add-stop-bar {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border-strong);
+      display: grid;
+      grid-template-columns: 82px minmax(0, 1fr) 130px 92px auto;
+      gap: 8px;
+      align-items: center;
+    }
+    .rows-compact .tl-stop { padding: 9px 12px; }
+
+    /* Tab 2: Stays & Flights Shortlist */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-pad { padding: 16px 20px; }
+    .shortlist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 14px;
+    }
+    .sl-card {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 120ms ease, border-color 140ms ease;
+    }
+    .sl-card:hover { border-color: var(--border-strong); }
+    .sl-card.status-booked { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+    .sl-card.status-rejected { opacity: 0.62; }
+
+    /* Tab 3: Packing Suitcase */
+    .suitcase-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .suitcase-card {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .suitcase-head {
+      padding: 14px 18px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .pack-row {
+      display: grid;
+      grid-template-columns: 20px minmax(0, 1fr) auto 28px;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .pack-row:last-child { border-bottom: 0; }
+    .rows-compact .pack-row { padding: 7px 14px; font-size: 13px; }
+    .suitcase-add {
+      margin-top: auto;
+      padding: 10px 14px;
+      border-top: 1px dashed var(--border);
+      background: color-mix(in srgb, var(--surface-2) 45%, var(--surface));
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    /* Modals & Drawers */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: rgba(12, 18, 26, 0.56);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 52px 18px 24px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: min(640px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .goal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .goal-card {
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      display: grid;
+      gap: 2px;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+    .goal-card:hover { border-color: var(--border-strong); }
+    .goal-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .prompt-area {
+      width: 100%;
+      min-height: 180px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      resize: vertical;
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: rgba(12, 18, 26, 0.44);
+      backdrop-filter: blur(2px);
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .settings-drawer {
+      width: min(460px, 100%);
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      padding: 20px 22px 28px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .drawer-sec {
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 10px;
+    }
+    .sec-lbl {
+      font-size: 11px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--faint);
+    }
+    .preset-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .preset-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 550;
+      cursor: pointer;
+    }
+    .preset-chip:hover { border-color: var(--accent); }
+    .swatch { width: 11px; height: 11px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,0.15); }
+    .customizer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+
+    /* Cmd+K Modal */
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 15px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .cmd-item:last-child { border-bottom: 0; }
+    .cmd-item:hover { background: var(--hover); }
+
+    /* Guided Tour Overlay (strictly above drawers & modals) */
+    .tour-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--coral); display: inline-block; flex-shrink: 0; }
+    .tour-dot.seen { display: none; }
+    .tour-backdrop { position: fixed; inset: 0; z-index: 89; display: none; background: rgba(10, 16, 24, 0.56); }
+    .tour-backdrop.open { display: block; }
+    .tour-backdrop.has-spot { background: transparent; }
+    .tour-spotlight {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      display: none;
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      box-shadow: 0 0 0 9999px rgba(10, 16, 24, 0.58);
+      transition: top 160ms ease, left 160ms ease, width 160ms ease, height 160ms ease;
+    }
+    .tour-spotlight.open { display: block; }
+    .tour-card {
+      position: fixed;
+      z-index: 92;
+      display: none;
+      width: min(360px, calc(100vw - 24px));
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      padding: 16px 18px;
+    }
+    .tour-card.open { display: grid; gap: 9px; }
+    .tour-step-lbl { font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+    .tour-dots { display: flex; align-items: center; gap: 5px; }
+    .tour-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+    .tour-pip.active { background: var(--accent); width: 16px; border-radius: 999px; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 98;
+      background: #141c24;
+      color: #f8fafc;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 550;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 980px) {
+      .itinerary-split { grid-template-columns: 1fr; }
+      .map-panel { position: static; }
+      .canvas-stage { aspect-ratio: 16 / 11; min-height: 280px; }
+    }
+
+    @media (max-width: 860px) {
+      .boarding-pass { grid-template-columns: 1fr; }
+      .bp-stub { border-left: 0; border-top: 2px dashed var(--border-strong); }
+      .bp-notch-top { top: -10px; left: -10px; }
+      .bp-notch-bot { top: -10px; left: auto; right: -10px; bottom: auto; }
+      .bp-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .suitcase-grid, .goal-grid { grid-template-columns: 1fr; }
+      .tl-stop { grid-template-columns: 74px minmax(0, 1fr); }
+      .tl-actions { grid-column: 1 / -1; justify-content: flex-end; }
+      .add-stop-bar { grid-template-columns: 82px minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" id="hdr-mark" title="Trip &amp; Itinerary">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polygon points="15.5 8.5 13.4 13.4 8.5 15.5 10.6 10.6 15.5 8.5" fill="currentColor" stroke="none"></polygon>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="brand-title" id="hdr-title">Trip &amp; Itinerary</div>
+          <div class="brand-sub" id="hdr-sub">Kyoto &amp; Osaka, Japan</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Trip sections">
+        <button class="nav-tab active" data-tab="itinerary" type="button">
+          <span>Itinerary</span>
+          <span class="tab-badge" id="cnt-days">4</span>
+        </button>
+        <button class="nav-tab" data-tab="shortlist" type="button">
+          <span>Stays &amp; Flights</span>
+          <span class="tab-badge" id="cnt-shortlist">7</span>
+        </button>
+        <button class="nav-tab" data-tab="packing" type="button">
+          <span>Packing Suitcase</span>
+          <span class="tab-badge" id="cnt-packing">50%</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <span class="pill" id="draft-pill" style="display:none;" title="Changes are auto-saved in your browser">Saved locally</span>
+        <button class="btn btn-accent btn-sm" id="btn-ask-ai" type="button">✦ Ask AI</button>
+        <button class="btn btn-sm" id="btn-start-tour" type="button" title="Take a 30-second tour (Shortcut: ?)">? Tour <span class="tour-dot" id="tour-dot"></span></button>
+        <button class="btn btn-icon" id="btn-open-settings" type="button" title="Trip Preferences, Themes &amp; Save" aria-label="Open settings">⚙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <div class="demo-banner" id="demo-banner">
+      <div>
+        <strong>Sample Trip Preview</strong> — Explore Kyoto &amp; Osaka, edit stop prices or mark bookings inline, or click <strong>✦ Ask AI</strong> to rebalance rushed days.
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+        <button class="btn btn-sm" id="btn-banner-tour" type="button">Take 30s Tour</button>
+        <button class="btn btn-accent btn-sm" id="btn-copy-install" type="button">Copy Install Prompt</button>
+      </div>
+    </div>
+
+    <div id="main-host"></div>
+  </main>
+
+  <!-- Ask AI Modal -->
+  <div class="modal-backdrop" id="ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
+    <div class="modal-card" style="padding:20px 22px;display:grid;gap:14px;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+        <div>
+          <h2 id="ai-modal-title" style="margin:0;font-family:var(--font-serif);font-size:20px;">✦ Ask AI Travel Assistant</h2>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Pick a goal below, copy the prompt into ChatGPT or Claude, then paste the reply back in.</div>
+        </div>
+        <button class="btn btn-sm btn-icon" id="btn-close-ai" type="button" aria-label="Close Ask AI">✕</button>
+      </div>
+
+      <div class="goal-grid" id="ai-goals">
+        <button class="goal-card active" data-mode="rebalance-day" type="button">
+          <strong style="font-size:13px;">⚡ Rebalance flagged / rushed days</strong>
+          <span style="font-size:11.5px;color:var(--muted);">Smooth cross-town hops &amp; tight timings</span>
+        </button>
+        <button class="goal-card" data-mode="budget-swap" type="button">
+          <strong style="font-size:13px;">💸 Suggest budget-friendly hotel/transit swaps</strong>
+          <span style="font-size:11.5px;color:var(--muted);">Stay under budget without losing quality</span>
+        </button>
+        <button class="goal-card" data-mode="packing-check" type="button">
+          <strong style="font-size:13px;">🧳 Check packing list for weather &amp; season</strong>
+          <span style="font-size:11.5px;color:var(--muted);">Spot missing layers, rain gear &amp; adapters</span>
+        </button>
+        <button class="goal-card" data-mode="chat-app" type="button">
+          <strong style="font-size:13px;">✨ Full trip review &amp; local tips</strong>
+          <span style="font-size:11.5px;color:var(--muted);">Polish stops, food picks &amp; transit flow</span>
+        </button>
+      </div>
+
+      <div style="display:grid;gap:8px;">
+        <input id="prompt-extra" class="input" placeholder="Optional note for AI (e.g., avoid waking up before 8am, add a quiet café afternoon)…" />
+        <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;">
+          <input type="checkbox" class="chk" id="chk-include-guardrails" checked />
+          Include my House Rules &amp; budget target
+        </label>
+      </div>
+
+      <div style="display:grid;gap:6px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--faint);">
+          <span>Ready-to-paste prompt for ChatGPT or Claude</span>
+          <span id="prompt-stats">Ready</span>
+        </div>
+        <textarea id="prompt-output" class="prompt-area" spellcheck="false"></textarea>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <button class="btn" id="btn-paste-reply" type="button">📋 Paste AI Reply</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" id="btn-select-prompt" type="button">Select Text</button>
+          <button class="btn btn-accent" id="btn-copy-prompt" type="button">Copy Prompt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paste AI Reply Modal -->
+  <div class="modal-backdrop" id="paste-modal" role="dialog" aria-modal="true" aria-labelledby="paste-modal-title">
+    <div class="modal-card" style="padding:20px 22px;display:grid;gap:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+        <div>
+          <h2 id="paste-modal-title" style="margin:0;font-family:var(--font-serif);font-size:19px;">📋 Paste AI Reply</h2>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Paste ChatGPT or Claude's reply here. Updated days, stays, or packing items merge cleanly by ID.</div>
+        </div>
+        <button class="btn btn-sm btn-icon" id="btn-close-paste" type="button" aria-label="Close paste modal">✕</button>
+      </div>
+      <textarea id="paste-input" class="textarea" style="width:100%;min-height:190px;font-family:var(--font-mono);font-size:12px;" placeholder="Paste the full reply from ChatGPT or Claude here…"></textarea>
+      <div id="paste-preview" class="pill" style="justify-self:start;">Waiting for reply…</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" id="btn-cancel-paste" type="button">Cancel</button>
+        <button class="btn btn-accent" id="btn-apply-paste" type="button" disabled>Apply Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Preferences Drawer -->
+  <div class="drawer-backdrop" id="settings-backdrop">
+    <aside class="settings-drawer" id="settings-drawer" role="dialog" aria-modal="true" aria-label="Trip Preferences and Settings">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <h2 style="margin:0;font-family:var(--font-serif);font-size:19px;">Preferences &amp; Save</h2>
+          <div style="font-size:12px;color:var(--faint);" id="settings-status">Trip details, theme &amp; local file</div>
+        </div>
+        <button class="btn btn-sm btn-icon" id="btn-close-settings" type="button" aria-label="Close settings">✕</button>
+      </div>
+
+      <!-- Trip Details -->
+      <div class="drawer-sec">
+        <div class="sec-lbl">Trip Details</div>
+        <div class="customizer-grid">
+          <div style="grid-column:span 2;"><label class="sec-lbl" for="set-dest" style="display:block;margin-bottom:3px;">Destination</label><input id="set-dest" class="input" style="width:100%;" /></div>
+          <div><label class="sec-lbl" for="set-dates" style="display:block;margin-bottom:3px;">Dates</label><input id="set-dates" class="input" style="width:100%;" /></div>
+          <div><label class="sec-lbl" for="set-travelers" style="display:block;margin-bottom:3px;">Travelers</label><input id="set-travelers" class="input" style="width:100%;" /></div>
+          <div><label class="sec-lbl" for="set-budget" style="display:block;margin-bottom:3px;">Budget Cap</label><input id="set-budget" type="number" min="0" step="50" class="input" style="width:100%;" /></div>
+          <div><label class="sec-lbl" for="set-currency" style="display:block;margin-bottom:3px;">Currency</label><input id="set-currency" class="input" style="width:100%;" maxlength="6" /></div>
+        </div>
+      </div>
+
+      <!-- House Rules (Guardrails) -->
+      <div class="drawer-sec">
+        <div class="sec-lbl">House Rules &amp; Preferences</div>
+        <div id="house-rules-list" style="display:grid;gap:6px;"></div>
+        <form id="add-rule-form" style="display:flex;gap:6px;">
+          <input id="new-rule-input" class="input" style="flex:1;" placeholder="Add a travel preference (e.g., No early flights)…" />
+          <button class="btn btn-sm" type="submit">+ Add</button>
+        </form>
+      </div>
+
+      <!-- Appearance & Theme Presets -->
+      <div class="drawer-sec">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="sec-lbl">Theme &amp; Magazine Look</span>
+          <button class="btn btn-sm" id="btn-theme" type="button">◐ Toggle Light / Dark</button>
+        </div>
+        <div class="preset-grid" id="ui-presets"></div>
+        <div class="customizer-grid">
+          <div><label class="sec-lbl" for="ui-accent" style="display:block;margin-bottom:3px;">Accent Color</label><input id="ui-accent" type="color" class="input" style="width:100%;height:34px;padding:2px;" /></div>
+          <div><label class="sec-lbl" for="ui-surface" style="display:block;margin-bottom:3px;">Paper Surface</label><input id="ui-surface" type="color" class="input" style="width:100%;height:34px;padding:2px;" /></div>
+          <div><label class="sec-lbl" for="ui-tint" style="display:block;margin-bottom:3px;">Surface Tint</label>
+            <select id="ui-tint" class="select" style="width:100%;">
+              <option value="warm">Sunlit Paper (Warm)</option>
+              <option value="cool">Coastal Air (Cool)</option>
+              <option value="neutral">Crisp Neutral</option>
+              <option value="obsidian">Midnight Ink</option>
+            </select>
+          </div>
+          <div><label class="sec-lbl" for="ui-mode" style="display:block;margin-bottom:3px;">Color Mode</label>
+            <select id="ui-mode" class="select" style="width:100%;">
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="system">Match System</option>
+            </select>
+          </div>
+          <div><label class="sec-lbl" for="ui-density" style="display:block;margin-bottom:3px;">Spacing</label>
+            <select id="ui-density" class="select" style="width:100%;">
+              <option value="comfortable">Comfortable</option>
+              <option value="compact">Compact</option>
+            </select>
+          </div>
+          <div><label class="sec-lbl" for="ui-title" style="display:block;margin-bottom:3px;">App Title</label><input id="ui-title" class="input" style="width:100%;" /></div>
+        </div>
+      </div>
+
+      <!-- Save & Backup -->
+      <div class="drawer-sec">
+        <div class="sec-lbl">Save &amp; File Backup</div>
+        <button class="btn btn-accent" id="btn-save-js" type="button" style="justify-content:space-between;">
+          <span>💾 Save trip-slate.js</span>
+          <span class="dirty-dot" id="dirty-dot"></span>
+        </button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn btn-square btn-sm" id="btn-open-file" type="button">↑ Open / Load .js</button>
+          <button class="btn btn-square btn-sm" id="btn-export" type="button">↓ Export JSON</button>
+          <button class="btn btn-square btn-sm" id="btn-reload" type="button">↻ Reload File</button>
+          <button class="btn btn-square btn-sm" id="btn-reset-draft" type="button">↺ Reset Draft</button>
+        </div>
+        <input type="file" id="file-import" accept=".json,.js" style="display:none;" />
+        <button class="btn btn-square btn-sm" id="btn-settings-install" type="button">Copy Coding Agent Install Prompt</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Cmd+K Quick Jump -->
+  <div class="modal-backdrop" id="cmd-modal" role="dialog" aria-modal="true" aria-label="Quick Jump">
+    <div class="modal-card">
+      <div style="padding:11px 15px;border-bottom:1px solid var(--border);">
+        <input id="cmd-input" class="input" style="width:100%;border:0;box-shadow:none;font-size:14px;" placeholder="Jump to a day, stay, packing item, or action (Ask AI, Tour, Save)…" />
+      </div>
+      <div id="cmd-results" style="max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Guided Tour -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <button class="btn btn-sm btn-icon" id="tour-close" type="button" aria-label="Close tour" style="width:26px;height:26px;font-size:12px;">✕</button>
+    </div>
+    <div id="tour-title" style="font-family:var(--font-serif);font-size:16px;font-weight:700;color:var(--text);"></div>
+    <div id="tour-body" style="font-size:13px;color:var(--muted);line-height:1.48;"></div>
+    <div id="tour-tip" style="font-size:11.5px;color:var(--accent);background:var(--accent-soft);padding:6px 10px;border-radius:8px;"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" id="tour-skip" type="button">Skip</button>
+        <button class="btn btn-sm" id="tour-prev" type="button">Back</button>
+        <button class="btn btn-accent btn-sm" id="tour-next" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./workspace.js"></script>
+  <script src="./trip-slate.js"></script>
+  <script>
+    (function () {
+      const MANIFEST = JSON.parse(document.getElementById("agent-slate-manifest").textContent);
+      const SLATE_ID = MANIFEST.id;
+      const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
+      const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
+      const VALID_TABS = ["itinerary", "shortlist", "packing"];
+
+      const DEMO_DATA = {
+        schemaVersion: "1.0",
+        project: {
+          name: "Autumn Kyoto & Osaka Food Trail",
+          subtitle: "4-day autumn foliage, temples, Uji matcha, and Osaka street food",
+          destination: "Kyoto & Osaka, Japan",
+          dates: "2026-11-12 to 2026-11-15",
+          travelers: "2 Adults",
+          currency: "USD",
+          totalBudget: 2400,
+          ownerName: "Traveler",
+          workspaceRoot: "/path/to/trip",
+          updatedAt: "2026-12-01T10:30:00Z",
+          updatedBy: "demo",
+          ui: {
+            accentColor: "#0369a1",
+            secondaryAccent: "#e76f51",
+            surfaceColor: "#f9f8f4",
+            surfaceTint: "warm",
+            defaultMode: "light",
+            density: "comfortable",
+            title: "Trip & Itinerary",
+            badgeText: "TR",
+            browserTabTitle: "Kyoto & Osaka · Trip & Itinerary",
+            faviconColor: "#0369a1"
+          }
+        },
+        days: [
+          {
+            id: "DAY-01",
+            dayNum: 1,
+            date: "2026-11-12",
+            title: "Kyoto Arrival, Nishiki Market & Gion Lanterns",
+            pace: "balanced",
+            flagged: false,
+            area: "Kyoto · Nakagyo & Gion",
+            stops: [
+              { id: "STP-101", time: "14:00", title: "Haruka Express (KIX -> Kyoto Station)", category: "transit", transit: "train", mapX: 44, mapY: 54, cost: 22, booked: true, note: "Redeem ICOCA + Haruka QR voucher at Gate B." },
+              { id: "STP-102", time: "15:30", title: "Check-in & drop bags at Piece Hostel Sanjo", category: "stay", transit: "train", mapX: 48, mapY: 36, cost: 0, booked: true, note: "10 min walk north to Nakagyo." },
+              { id: "STP-103", time: "16:30", title: "Nishiki Market grazing (yuba, matcha warabimochi)", category: "food", transit: "walk", mapX: 46, mapY: 42, cost: 28, booked: false, note: "Arrive before 17:00 before stalls close." },
+              { id: "STP-104", time: "19:30", title: "Pontocho Alley izakaya & Kamogawa walk", category: "food", transit: "walk", mapX: 60, mapY: 38, cost: 65, booked: false, note: "Ask for counter seating overlooking the river." }
+            ],
+            humanNote: "Keep arrival evening light in case flight lands 30m late."
+          },
+          {
+            id: "DAY-02",
+            dayNum: 2,
+            date: "2026-11-13",
+            title: "Arashiyama Dawn, Kinkaku-ji & Fushimi Inari",
+            pace: "rushed",
+            flagged: true,
+            area: "Kyoto · West, North & South",
+            stops: [
+              { id: "STP-201", time: "07:00", title: "Arashiyama Bamboo Grove & Tenryu-ji garden", category: "activity", transit: "train", mapX: 15, mapY: 28, cost: 15, booked: false, note: "Early JR Sagano train beats tour buses." },
+              { id: "STP-202", time: "10:15", title: "Randen tram + taxi transfer to Kinkaku-ji", category: "transit", transit: "taxi", mapX: 32, mapY: 16, cost: 24, booked: false, note: "Cross-town hop takes ~45 mins." },
+              { id: "STP-203", time: "11:30", title: "Kinkaku-ji (Golden Pavilion) entry", category: "activity", transit: "walk", mapX: 38, mapY: 14, cost: 10, booked: false, note: "Timed entry / cash ticket at gate." },
+              { id: "STP-204", time: "14:00", title: "JR transfer across town to Fushimi Inari Taisha", category: "transit", transit: "train", mapX: 68, mapY: 54, cost: 12, booked: false, note: "Backtracks from northwest Kyoto to southeast." },
+              { id: "STP-205", time: "15:00", title: "Fushimi Inari torii hike & street snacks", category: "activity", transit: "walk", mapX: 76, mapY: 56, cost: 24, booked: false, note: "Allow 2 hrs to reach Yotsutsuji viewpoint." },
+              { id: "STP-206", time: "19:00", title: "Gion modern kaiseki dinner reservation", category: "food", transit: "train", mapX: 72, mapY: 34, cost: 95, booked: true, note: "Smart-casual dress; 10-min grace window." }
+            ],
+            humanNote: "Flagged: hitting West, North, and South Kyoto in one day feels too rushed before our 19:00 dinner."
+          },
+          {
+            id: "DAY-03",
+            dayNum: 3,
+            date: "2026-11-14",
+            title: "Uji Tea Houses & Evening Hop to Osaka Dotonbori",
+            pace: "balanced",
+            flagged: false,
+            area: "Uji -> Osaka · Namba",
+            stops: [
+              { id: "STP-301", time: "09:30", title: "JR Nara Line to Uji + Byodo-in Phoenix Hall", category: "activity", transit: "train", mapX: 74, mapY: 68, cost: 18, booked: false, note: "Coin lockers available at Uji Station." },
+              { id: "STP-302", time: "12:00", title: "Nakamura Tokichi Honten matcha soba & parfait", category: "food", transit: "walk", mapX: 68, mapY: 70, cost: 34, booked: false, note: "Put name on digital waitlist upon arrival." },
+              { id: "STP-303", time: "16:15", title: "JR Special Rapid to Osaka + Namba check-in", category: "transit", transit: "train", mapX: 40, mapY: 82, cost: 12, booked: false, note: "Covered by ICOCA card." },
+              { id: "STP-304", time: "19:00", title: "Dotonbori takoyaki crawl & Hozenji Yokocho", category: "food", transit: "walk", mapX: 36, mapY: 85, cost: 54, booked: false, note: "Try Kukuru takoyaki + Mizuno okonomiyaki." }
+            ],
+            humanNote: "Forward large luggage or leave daypack in Uji locker."
+          },
+          {
+            id: "DAY-04",
+            dayNum: 4,
+            date: "2026-11-15",
+            title: "Kuromon Market, Osaka Castle & Airport Express",
+            pace: "relaxed",
+            flagged: false,
+            area: "Osaka · Chuo & Shinsekai",
+            stops: [
+              { id: "STP-401", time: "09:30", title: "Kuromon Ichiba Market seafood & wagyu skewers", category: "food", transit: "walk", mapX: 42, mapY: 84, cost: 38, booked: false, note: "Go hungry; most stalls open by 09:00." },
+              { id: "STP-402", time: "11:30", title: "Osaka Castle Park & Nishinomaru Garden", category: "activity", transit: "train", mapX: 50, mapY: 73, cost: 12, booked: false, note: "Peak ginkgo foliage along outer moat." },
+              { id: "STP-403", time: "14:30", title: "Shinsekai kushikatsu lunch & retro arcade stroll", category: "food", transit: "taxi", mapX: 38, mapY: 89, cost: 44, booked: false, note: "No double-dipping in communal sauce!" },
+              { id: "STP-404", time: "17:15", title: "Nankai Rapi:t Limited Express (Namba -> KIX)", category: "transit", transit: "train", mapX: 16, mapY: 86, cost: 18, booked: true, note: "Reserved seat car 4; 38 mins to Terminal 1." }
+            ],
+            humanNote: "Flight departs 20:45 — aim for Namba station by 17:00."
+          }
+        ],
+        shortlist: [
+          {
+            id: "SH-01",
+            kind: "flight",
+            name: "ANA / Zipair Economy Roundtrip (2 Travelers)",
+            area: "KIX Kansai International",
+            price: 780,
+            status: "booked",
+            pros: ["Direct afternoon arrival", "Includes 23kg checked bag"],
+            cons: ["Non-refundable fare class"]
+          },
+          {
+            id: "SH-02",
+            kind: "hotel",
+            name: "Piece Hostel Sanjo (3 Nights, Private Twin)",
+            area: "Nakagyo, Kyoto",
+            price: 540,
+            status: "booked",
+            pros: ["Steps from Nishiki Market & subway", "Great free morning bread/coffee"],
+            cons: ["Compact bathroom", "No elevator to basement lounge"]
+          },
+          {
+            id: "SH-03",
+            kind: "hotel",
+            name: "The Thousand Kyoto (3 Nights)",
+            area: "Kyoto Station",
+            price: 920,
+            status: "shortlist",
+            pros: ["2-min walk to JR trains", "Spacious minimalist rooms"],
+            cons: ["$380 over Piece Hostel; stretches $2,400 budget"]
+          },
+          {
+            id: "SH-04",
+            kind: "hotel",
+            name: "Namba Oriental Hotel (1 Night)",
+            area: "Namba, Osaka",
+            price: 195,
+            status: "booked",
+            pros: ["Right above Sennichimae arcade", "5 mins to Nankai airport train"],
+            cons: ["Lively street noise until midnight"]
+          },
+          {
+            id: "SH-05",
+            kind: "pass",
+            name: "ICOCA Transit Cards + Haruka/Rapi:t Pack (x2)",
+            area: "Kyoto & Osaka",
+            price: 68,
+            status: "booked",
+            pros: ["Tap-and-go on all local JR, subway, and buses", "Pre-loaded transit balance"],
+            cons: ["Does not cover Shinkansen reserved seats"]
+          },
+          {
+            id: "SH-06",
+            kind: "restaurant",
+            name: "Kikunoi Roan (Michelin Kaiseki Lunch)",
+            area: "Downtown Kyoto",
+            price: 185,
+            status: "shortlist",
+            pros: ["Signature seasonal autumn menu", "Easier midday booking than Honten"],
+            cons: ["Adds ~$92/person if Day 2 dinner is kept"]
+          },
+          {
+            id: "SH-07",
+            kind: "pass",
+            name: "JR West Kansai Wide 5-Day Pass",
+            area: "Regional Rail",
+            price: 165,
+            status: "rejected",
+            pros: ["Unlimited regional express rides"],
+            cons: ["Poor value for a Kyoto + Osaka only loop"]
+          }
+        ],
+        packing: [
+          { id: "PK-01", item: "Passports + Visit Japan Web QR screenshots", category: "Documents", qty: 2, packed: true },
+          { id: "PK-02", item: "ICOCA cards & offline transit map", category: "Documents", qty: 2, packed: true },
+          { id: "PK-03", item: "Broken-in walking sneakers (15k+ steps/day)", category: "Clothing", qty: 2, packed: false },
+          { id: "PK-04", item: "Packable rain shell & merino mid-layer", category: "Clothing", qty: 2, packed: true },
+          { id: "PK-05", item: "Slip-on socks for temple & tatami rooms", category: "Clothing", qty: 4, packed: false },
+          { id: "PK-06", item: "20,000mAh USB-C power bank + short cable", category: "Tech", qty: 1, packed: true },
+          { id: "PK-07", item: "Unlocked eSIM QR + Type-A 2-prong adapter", category: "Tech", qty: 2, packed: false },
+          { id: "PK-08", item: "Blister plasters, ibuprofen & motion tabs", category: "Health", qty: 1, packed: false }
+        ],
+        guardrails: [
+          { id: "GR-01", rule: "Keep total trip spend (stays + passes + stops) at or below $2,400 USD.", note: "Leaves buffer for souvenirs and tax-free snacks." },
+          { id: "GR-02", rule: "Max 2 transit hops >30 mins per day; cluster temples by neighborhood.", note: "Avoid spending peak daylight in cross-town buses." },
+          { id: "GR-03", rule: "No booked activities before 08:30 on arrival or departure days.", note: "Buffer for airport immigration and train transfers." }
+        ]
+      };
+
+      const UI_PRESETS = [
+        { name: "Mediterranean Paper", accentColor: "#0369a1", secondaryAccent: "#e76f51", surfaceColor: "#f9f8f4", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Kyoto Matcha", accentColor: "#0f766e", secondaryAccent: "#d97706", surfaceColor: "#f7f8f4", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Amalfi Coast", accentColor: "#0284c7", secondaryAccent: "#e76f51", surfaceColor: "#f2f6fa", surfaceTint: "cool", defaultMode: "light" },
+        { name: "Terracotta Sun", accentColor: "#c25934", secondaryAccent: "#0369a1", surfaceColor: "#faf7f2", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Night Flight", accentColor: "#38bdf8", secondaryAccent: "#f08a70", surfaceColor: "#f9f8f4", surfaceTint: "warm", defaultMode: "dark" }
+      ];
+
+      const STOP_CATS = {
+        transit: { icon: "🚄", label: "Transit" },
+        stay: { icon: "🏨", label: "Stay" },
+        food: { icon: "🍜", label: "Food" },
+        activity: { icon: "⛩️", label: "Activity" }
+      };
+
+      const TRANSIT_MODES = {
+        walk: { label: "Walk", icon: "🚶", light: "#059669", dark: "#34d399", dash: [6, 5] },
+        train: { label: "Train", icon: "🚆", light: "#0284c7", dark: "#38bdf8", dash: [] },
+        taxi: { label: "Taxi", icon: "🚕", light: "#e76f51", dark: "#f08a70", dash: [2, 5] }
+      };
+
+      const SHORTLIST_KINDS = {
+        hotel: { icon: "🏨", label: "Hotel" },
+        flight: { icon: "✈️", label: "Flight" },
+        pass: { icon: "🎫", label: "Pass" },
+        restaurant: { icon: "🍽️", label: "Restaurant" }
+      };
+
+      const PACK_CATS = [
+        { key: "Documents", icon: "🛂", title: "Documents" },
+        { key: "Clothing", icon: "🧥", title: "Clothing" },
+        { key: "Tech", icon: "🔌", title: "Tech" },
+        { key: "Health", icon: "🩹", title: "Health" }
+      ];
+
+      const state = {
+        data: null,
+        isDemo: false,
+        hasDraft: false,
+        fileHandle: null,
+        dirty: false,
+        tab: "itinerary",
+        focusedDayId: null,
+        shortlistFilter: "all",
+        density: "comfortable",
+        aiOpen: false,
+        settingsOpen: false,
+        promptMode: "rebalance-day",
+        includeGuardrails: true,
+        extraNote: "",
+        parsedPaste: null,
+        tourOpen: false,
+        tourIdx: 0,
+        scrubberVal: 0,
+        highlightedStopIdx: null,
+        hoveredPinIdx: -1,
+        draggingPinIdx: -1
+      };
+
+      const $ = (id) => document.getElementById(id);
+      function esc(v) { return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+      async function copyText(text, okMsg) {
+        try { await navigator.clipboard.writeText(text); toast(okMsg || "Copied"); }
+        catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          toast(okMsg || "Copied");
+        }
+      }
+
+      function stripEnvelope(raw) {
+        return String(raw || "").trim()
+          .replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/, "")
+          .replace(/^\s*window\.STATUS_TRACKER_DATA\s*=\s*/, "")
+          .replace(/;\s*$/, "");
+      }
+
+      function extractJsonFromReply(rawText) {
+        const src = String(rawText || "").trim();
+        if (!src) return null;
+        const blocks = [...src.matchAll(/```(?:json|js|javascript)?\s*([\s\S]*?)```/gi)].map((m) => m[1]);
+        for (const c of blocks.concat([src])) {
+          try { const p = JSON.parse(stripEnvelope(c)); if (p && typeof p === "object" && !Array.isArray(p)) return p; } catch {}
+        }
+        const f = src.indexOf("{"), l = src.lastIndexOf("}");
+        if (f >= 0 && l > f) {
+          try { const p = JSON.parse(src.slice(f, l + 1)); if (p && typeof p === "object" && !Array.isArray(p)) return p; } catch {}
+        }
+        return null;
+      }
+
+      function mergeById(existingArr, patchArr) {
+        const list = (existingArr || []).map((x) => Object.assign({}, x));
+        const idxById = new Map(list.map((x, i) => [x.id, i]));
+        let added = 0, updated = 0;
+        for (const inc of patchArr || []) {
+          if (!inc || typeof inc !== "object") continue;
+          if (inc.id && idxById.has(inc.id)) {
+            const idx = idxById.get(inc.id);
+            const prev = list[idx];
+            list[idx] = Object.assign({}, prev, inc);
+            if (!Array.isArray(inc.stops) && Array.isArray(prev.stops)) list[idx].stops = prev.stops;
+            updated++;
+          } else {
+            list.push(inc);
+            if (inc.id) idxById.set(inc.id, list.length - 1);
+            added++;
+          }
+        }
+        return { list, added, updated };
+      }
+
+      function mergeIncomingPatch(currentData, incoming) {
+        const cur = JSON.parse(JSON.stringify(currentData || {}));
+        const isFull = Boolean(incoming.schemaVersion || (incoming.project && Array.isArray(incoming.days) && Array.isArray(incoming.shortlist) && Array.isArray(incoming.packing)));
+        let added = 0, updated = 0;
+        if (isFull) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          const next = JSON.parse(JSON.stringify(incoming));
+          next.project = next.project || {};
+          if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
+          next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+          return { nextData: next, summary: `Full trip updated (${(next.days || []).length} days)` };
+        }
+        if (incoming.project) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          cur.project = Object.assign({}, cur.project || {}, incoming.project);
+          if (!incoming.project.ui && Object.keys(prevUi).length) cur.project.ui = prevUi;
+        }
+        for (const key of ["days", "shortlist", "packing", "guardrails"]) {
+          if (Array.isArray(incoming[key])) {
+            const res = mergeById(cur[key], incoming[key]);
+            cur[key] = res.list;
+            added += res.added;
+            updated += res.updated;
+          }
+        }
+        cur.project = cur.project || {};
+        cur.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        return { nextData: cur, summary: `+${added} added, ${updated} updated` };
+      }
+
+      function saveBrowserDraft() {
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), data: state.data }));
+          state.hasDraft = true;
+          $("draft-pill").style.display = "inline-flex";
+        } catch {}
+      }
+
+      function clearBrowserDraft() {
+        try { localStorage.removeItem(DRAFT_KEY); } catch {}
+        state.hasDraft = false;
+        $("draft-pill").style.display = "none";
+      }
+
+      function serializeSlateJs(data) {
+        return `(window.__AGENT_SLATES__ ||= {})[${JSON.stringify(SLATE_ID)}] = ${JSON.stringify(data, null, 2)};\n`;
+      }
+
+      function markDirty(on) {
+        state.dirty = !!on;
+        if ($("dirty-dot")) $("dirty-dot").classList.toggle("on", state.dirty);
+        if (on) saveBrowserDraft();
+      }
+
+      async function saveSlateJs() {
+        state.data.project = state.data.project || {};
+        state.data.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        const content = serializeSlateJs(state.data);
+        const fileName = `${SLATE_ID}.js`;
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          try {
+            const w = await state.fileHandle.createWritable();
+            await w.write(content);
+            await w.close();
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${state.fileHandle.name || fileName}`);
+            return;
+          } catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        if (typeof window.showSaveFilePicker === "function") {
+          try {
+            const h = await window.showSaveFilePicker({ suggestedName: fileName, types: [{ description: "Agent Slate Data (.js)", accept: { "application/javascript": [".js"] } }] });
+            const w = await h.createWritable();
+            await w.write(content);
+            await w.close();
+            state.fileHandle = h;
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${h.name || fileName}`);
+            return;
+          } catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        const blob = new Blob([content], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+        markDirty(false);
+        toast(`Downloaded ${fileName}`);
+      }
+
+      async function openSlateFile() {
+        if (typeof window.showOpenFilePicker === "function") {
+          try {
+            const [h] = await window.showOpenFilePicker({ types: [{ description: "Slate Data (.js / .json)", accept: { "application/javascript": [".js"], "application/json": [".json"] } }], multiple: false });
+            const f = await h.getFile();
+            loadFileText(await f.text(), f.name, /\.js$/i.test(f.name) ? h : null);
+            return;
+          } catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        $("file-import").click();
+      }
+
+      function loadFileText(text, fileName, handle) {
+        try {
+          state.data = JSON.parse(stripEnvelope(text));
+          state.isDemo = false;
+          state.fileHandle = handle || null;
+          markDirty(false);
+          clearBrowserDraft();
+          renderAll();
+          toast(handle ? `Connected ${fileName}` : `Loaded ${fileName}`);
+        } catch (err) { toast("Invalid file: " + err.message); }
+      }
+
+      function loadInitialData() {
+        const live = (window.__AGENT_SLATES__ || {})[SLATE_ID];
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch {}
+        if (live && typeof live === "object") {
+          const diskTime = Date.parse((live.project && live.project.updatedAt) || 0) || 0;
+          if (draft && draft.data && draft.savedAt > diskTime) { state.data = draft.data; state.isDemo = false; state.hasDraft = true; }
+          else { state.data = live; state.isDemo = false; if (draft) clearBrowserDraft(); }
+        } else if (draft && draft.data) {
+          state.data = draft.data;
+          state.isDemo = true;
+          state.hasDraft = true;
+        } else {
+          state.data = JSON.parse(JSON.stringify(DEMO_DATA));
+          state.isDemo = true;
+          state.hasDraft = false;
+        }
+        $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
+      }
+
+      function hexToRgb(hex) {
+        const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || "").trim());
+        return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
+      }
+
+      function updateFavicon(text, bg) {
+        const label = (text || "TR").slice(0, 3).toUpperCase();
+        const fs = label.length === 1 ? 34 : label.length === 2 ? 26 : 20;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${bg || "#0369a1"}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="Georgia,serif" font-weight="900" font-size="${fs}">${esc(label)}</text></svg>`;
+        let link = document.querySelector("link[rel='icon']");
+        if (!link) { link = document.createElement("link"); link.rel = "icon"; document.head.appendChild(link); }
+        link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+
+      function mergedUi() {
+        const wsUi = (window.__AGENT_SLATES__ && window.__AGENT_SLATES__.workspace && window.__AGENT_SLATES__.workspace.ui) || {};
+        const proj = (state.data && state.data.project) || {};
+        return Object.assign({}, wsUi, proj.ui || {});
+      }
+
+      function applyBranding(overrideMode) {
+        const proj = (state.data && state.data.project) || {};
+        const ui = mergedUi();
+        const root = document.documentElement;
+        let savedMode = null;
+        try { savedMode = localStorage.getItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        const mode = overrideMode || savedMode || ui.defaultMode || "light";
+        const isDark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.toggle("dark", isDark);
+        root.setAttribute("data-tint", ["neutral", "warm", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "warm");
+        state.density = (ui.density === "compact" || ui.density === "comfortable") ? ui.density : "comfortable";
+
+        const accent = ui.accentColor || ui.headerAccent || "#0369a1";
+        const rgb = hexToRgb(accent);
+        if (rgb) {
+          root.style.setProperty("--accent", accent);
+          root.style.setProperty("--accent-soft", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.16 : 0.1})`);
+          root.style.setProperty("--accent-border", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.36 : 0.28})`);
+        } else {
+          root.style.removeProperty("--accent");
+          root.style.removeProperty("--accent-soft");
+          root.style.removeProperty("--accent-border");
+        }
+
+        const coral = ui.secondaryAccent || "#e76f51";
+        const crgb = hexToRgb(coral);
+        if (crgb) {
+          root.style.setProperty("--coral", coral);
+          root.style.setProperty("--coral-soft", `rgba(${crgb[0]},${crgb[1]},${crgb[2]},${isDark ? 0.16 : 0.13})`);
+          root.style.setProperty("--coral-border", `rgba(${crgb[0]},${crgb[1]},${crgb[2]},${isDark ? 0.38 : 0.36})`);
+        }
+
+        if (!isDark && ui.surfaceColor && hexToRgb(ui.surfaceColor)) {
+          root.style.setProperty("--bg", ui.surfaceColor);
+        } else {
+          root.style.removeProperty("--bg");
+        }
+
+        $("hdr-title").textContent = ui.title || "Trip & Itinerary";
+        $("hdr-sub").textContent = proj.destination || proj.name || "Travel Plan";
+        document.title = ui.browserTabTitle || `${proj.destination || ui.title || "Trip"} · Trip & Itinerary`;
+        updateFavicon(ui.badgeText || "TR", ui.faviconColor || accent);
+      }
+
+      // Budget & Analytics
+      function dayCost(day) {
+        return (day && day.stops || []).reduce((sum, s) => sum + (Number(s.cost) || 0), 0);
+      }
+
+      function computeTripStats() {
+        const d = state.data || {};
+        const proj = d.project || {};
+        const days = d.days || [];
+        const shortlist = d.shortlist || [];
+        const packing = d.packing || [];
+        const currency = proj.currency || "USD";
+        const budget = Number(proj.totalBudget) || 0;
+
+        let stopsTotal = 0, totalStops = 0, bookedStops = 0, flaggedDays = 0;
+        for (const day of days) {
+          if (day.flagged || day.pace === "rushed") flaggedDays++;
+          for (const s of day.stops || []) {
+            totalStops++;
+            if (s.booked) bookedStops++;
+            stopsTotal += Number(s.cost) || 0;
+          }
+        }
+        const bookedShortlistTotal = shortlist.filter((x) => x.status === "booked").reduce((sum, x) => sum + (Number(x.price) || 0), 0);
+        const totalSpend = Math.round((stopsTotal + bookedShortlistTotal) * 100) / 100;
+        const remaining = Math.round((budget - totalSpend) * 100) / 100;
+        const budgetPct = budget > 0 ? Math.round((totalSpend / budget) * 100) : 0;
+
+        const packedCount = packing.filter((p) => p.packed).length;
+        const packPct = packing.length ? Math.round((packedCount / packing.length) * 100) : 0;
+
+        return {
+          currency, budget, stopsTotal, bookedShortlistTotal, totalSpend, remaining, budgetPct,
+          daysCount: days.length, totalStops, bookedStops, flaggedDays,
+          packedCount, packTotal: packing.length, packPct
+        };
+      }
+
+      function fmtMoney(num, currency) {
+        const val = Number(num) || 0;
+        const sym = (!currency || currency === "USD") ? "$" : currency + " ";
+        return `${val < 0 ? "-" : ""}${sym}${Math.abs(val).toLocaleString()}`;
+      }
+
+      function renderCounts() {
+        const d = state.data || {};
+        const stats = computeTripStats();
+        const dEl = $("cnt-days");
+        dEl.textContent = stats.flaggedDays ? `${stats.daysCount} · ⚡${stats.flaggedDays}` : String(stats.daysCount);
+        dEl.className = "tab-badge" + (stats.flaggedDays ? " alert" : "");
+        $("cnt-shortlist").textContent = String((d.shortlist || []).length);
+        $("cnt-packing").textContent = `${stats.packPct}%`;
+        document.querySelectorAll(".nav-tab[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+      }
+
+      function syncUrlHash() {
+        try {
+          const next = `#tab=${state.tab}`;
+          if (location.hash !== next) history.replaceState(null, "", next);
+        } catch {}
+      }
+
+      function readInitialHashTab() {
+        const h = (location.hash || "").replace(/^#/, "");
+        const m = h.match(/tab=([a-z]+)/i);
+        if (m && VALID_TABS.includes(m[1])) state.tab = m[1];
+      }
+
+      function setTab(tab) {
+        if (!VALID_TABS.includes(tab)) tab = "itinerary";
+        state.tab = tab;
+        syncUrlHash();
+        renderCounts();
+        renderMain();
+      }
+
+      function updateInlineBudgetDisplay(dayId) {
+        const stats = computeTripStats();
+        const day = (state.data.days || []).find((x) => x.id === dayId);
+        const dayCostEl = $("day-banner-cost");
+        if (dayCostEl && day) dayCostEl.textContent = `${fmtMoney(dayCost(day), stats.currency)} day total`;
+        const pillCostEl = document.querySelector(`[data-day-cost="${CSS.escape(dayId)}"]`);
+        if (pillCostEl && day) pillCostEl.textContent = fmtMoney(dayCost(day), stats.currency);
+
+        const spendEl = $("hero-spend-val");
+        if (spendEl) spendEl.textContent = fmtMoney(stats.totalSpend, stats.currency);
+        const remEl = $("hero-budget-pill");
+        const over = stats.remaining < 0;
+        if (remEl) {
+          remEl.textContent = over ? `${fmtMoney(Math.abs(stats.remaining), stats.currency)} over cap` : `${fmtMoney(stats.remaining, stats.currency)} left`;
+          remEl.className = "pill " + (over ? "pill-coral" : stats.budgetPct >= 88 ? "pill-amber" : "pill-green");
+        }
+        const barEl = $("hero-budget-fill");
+        if (barEl) {
+          barEl.style.width = `${Math.min(100, stats.budgetPct)}%`;
+          barEl.className = "prog-fill " + (over ? "red" : stats.budgetPct >= 88 ? "coral" : "green");
+        }
+        const bookedEl = $("hero-booked-count");
+        if (bookedEl) bookedEl.textContent = `${stats.bookedStops} / ${stats.totalStops} stops booked`;
+        renderCounts();
+      }
+
+      function shortArea(area) {
+        const raw = String(area || "").trim();
+        if (!raw) return "Itinerary";
+        return raw.length > 24 ? raw.slice(0, 22) + "…" : raw;
+      }
+
+      function renderTripHero() {
+        const d = state.data || {};
+        const proj = d.project || {};
+        const stats = computeTripStats();
+        const over = stats.remaining < 0;
+        return `
+          <section class="boarding-pass" id="trip-hero">
+            <div class="bp-main">
+              <div>
+                <div class="bp-eyebrow">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                  <span>Boarding Pass · Travel Itinerary</span>
+                </div>
+                <h1 class="bp-dest">${esc(proj.destination || proj.name || "Your Next Trip")}</h1>
+                <p class="bp-sub">${esc(proj.name || "")}${proj.subtitle ? " — " + esc(proj.subtitle) : ""}</p>
+              </div>
+              <div class="bp-meta-grid">
+                <div>
+                  <div class="bp-k">Dates</div>
+                  <div class="bp-v">${esc(proj.dates || "Flexible")}</div>
+                </div>
+                <div>
+                  <div class="bp-k">Travelers</div>
+                  <div class="bp-v">${esc(proj.travelers || "1 Traveler")}</div>
+                </div>
+                <div>
+                  <div class="bp-k">Stops Confirmed</div>
+                  <div class="bp-v" id="hero-booked-count">${stats.bookedStops} / ${stats.totalStops} stops booked</div>
+                </div>
+                <div>
+                  <div class="bp-k">Suitcase Ready</div>
+                  <div class="bp-v">${stats.packPct}% (${stats.packedCount}/${stats.packTotal})</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bp-stub">
+              <div class="bp-notch-top" aria-hidden="true"></div>
+              <div class="bp-notch-bot" aria-hidden="true"></div>
+              <div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <span class="bp-k">Trip Budget</span>
+                  <span class="pill ${over ? "pill-coral" : stats.budgetPct >= 88 ? "pill-amber" : "pill-green"}" id="hero-budget-pill">
+                    ${over ? fmtMoney(Math.abs(stats.remaining), stats.currency) + " over cap" : fmtMoney(stats.remaining, stats.currency) + " left"}
+                  </span>
+                </div>
+                <div class="budget-val">
+                  <span id="hero-spend-val">${fmtMoney(stats.totalSpend, stats.currency)}</span>
+                  <span style="font-size:14px;font-weight:500;color:var(--faint);"> / ${fmtMoney(stats.budget, stats.currency)}</span>
+                </div>
+                <div class="prog-track" style="margin-top:10px;">
+                  <div class="prog-fill ${over ? "red" : stats.budgetPct >= 88 ? "coral" : "green"}" id="hero-budget-fill" style="width:${Math.min(100, stats.budgetPct)}%;"></div>
+                </div>
+                <div style="font-size:11.5px;color:var(--muted);margin-top:6px;">
+                  ${fmtMoney(stats.stopsTotal, stats.currency)} daily stops + ${fmtMoney(stats.bookedShortlistTotal, stats.currency)} booked stays/flights
+                </div>
+              </div>
+
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border);">
+                ${stats.flaggedDays > 0
+                  ? `<span class="pill pill-coral">⚡ ${stats.flaggedDays} rushed day${stats.flaggedDays > 1 ? "s" : ""}</span>
+                     <button class="btn btn-coral btn-sm" id="btn-hero-rebalance" type="button">✦ Rebalance</button>`
+                  : `<span class="pill pill-green">✓ Pace looks balanced</span>
+                     <button class="btn btn-sm" id="btn-hero-edit-budget" type="button">Edit Cap</button>`}
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function hashStr(s) {
+        let h = 2166136261;
+        const str = String(s || "");
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      function resolveStopTransit(stop) {
+        if (stop && TRANSIT_MODES[stop.transit]) return stop.transit;
+        const txt = String((stop && stop.title) || "").toLowerCase();
+        if (/taxi|cab|uber/.test(txt)) return "taxi";
+        if ((stop && stop.category === "transit") || /\b(jr|train|tram|express|rail|subway|line|haruka|rapi:t)\b/.test(txt)) return "train";
+        return "walk";
+      }
+
+      function resolveStopCoords(day, stop, idx) {
+        if (stop && stop.mapX != null && stop.mapY != null && Number.isFinite(Number(stop.mapX)) && Number.isFinite(Number(stop.mapY))) {
+          return {
+            x: Math.max(5, Math.min(95, Number(stop.mapX))),
+            y: Math.max(6, Math.min(94, Number(stop.mapY)))
+          };
+        }
+        const text = `${(stop && stop.title) || ""} ${(day && day.area) || ""}`.toLowerCase();
+        let base = { x: 48, y: 44 };
+        if (/arashiyama|bamboo|tenryu/.test(text)) base = { x: 16, y: 28 };
+        else if (/kinkaku|golden|ryoan/.test(text)) base = { x: 35, y: 15 };
+        else if (/fushimi|inari|torii/.test(text)) base = { x: 74, y: 55 };
+        else if (/gion|higashiyama|kiyomizu|kaiseki|yasaka/.test(text)) base = { x: 73, y: 34 };
+        else if (/pontocho|kamogawa/.test(text)) base = { x: 60, y: 38 };
+        else if (/nishiki|sanjo|nakagyo|karasuma|kyoto station|haruka/.test(text)) base = { x: 47, y: 42 };
+        else if (/uji|byodo|tokichi|matcha/.test(text)) base = { x: 71, y: 69 };
+        else if (/castle|nishinomaru/.test(text)) base = { x: 51, y: 74 };
+        else if (/kix|kansai|airport|rapi:t/.test(text)) base = { x: 16, y: 86 };
+        else if (/osaka|namba|dotonbori|kuromon|shinsekai/.test(text)) base = { x: 39, y: 84 };
+
+        const h = hashStr(`${(stop && stop.id) || (stop && stop.title) || "stop"}-${idx}`);
+        const ox = ((h % 9) - 4) * 1.4;
+        const oy = (((h >>> 4) % 9) - 4) * 1.4;
+        return {
+          x: Math.max(6, Math.min(94, Math.round((base.x + ox) * 10) / 10)),
+          y: Math.max(7, Math.min(93, Math.round((base.y + oy) * 10) / 10))
+        };
+      }
+
+      function computeZigzagStats(points) {
+        if (!points || points.length < 2) {
+          return { totalDist: 0, maxLeg: 0, backtracks: 0, isHighZigzag: false };
+        }
+        let totalDist = 0;
+        let maxLeg = 0;
+        let backtracks = 0;
+        const legs = [];
+        for (let i = 0; i < points.length - 1; i++) {
+          const dx = points[i + 1].x - points[i].x;
+          const dy = points[i + 1].y - points[i].y;
+          const len = Math.hypot(dx, dy);
+          totalDist += len;
+          if (len > maxLeg) maxLeg = len;
+          legs.push({ dx, dy, len });
+        }
+        for (let i = 0; i < legs.length - 1; i++) {
+          const a = legs[i], b = legs[i + 1];
+          if (a.len > 4 && b.len > 4) {
+            const dot = (a.dx * b.dx + a.dy * b.dy) / (a.len * b.len);
+            if (dot < -0.15) backtracks++;
+          }
+        }
+        const isHighZigzag = points.length >= 3 && (totalDist >= 75 || (backtracks >= 2 && totalDist >= 55) || maxLeg >= 42);
+        return {
+          totalDist: Math.round(totalDist),
+          maxLeg: Math.round(maxLeg),
+          backtracks,
+          isHighZigzag
+        };
+      }
+
+      function parseClockMins(str) {
+        const m = String(str || "").match(/^(\d{1,2}):(\d{2})$/);
+        if (!m) return null;
+        return Number(m[1]) * 60 + Number(m[2]);
+      }
+
+      function formatClockMins(mins) {
+        const clamped = Math.max(0, Math.min(23 * 60 + 59, Math.round(mins)));
+        const h = Math.floor(clamped / 60);
+        const m = clamped % 60;
+        return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+      }
+
+      function getFocusedDay() {
+        const days = (state.data && state.data.days) || [];
+        return days.find((d) => d.id === state.focusedDayId) || days[0] || null;
+      }
+
+      function buildCurveGeometry(day, w, h) {
+        const stops = (day && day.stops) || [];
+        const padX = 28;
+        const padY = 26;
+        const innerW = Math.max(40, w - padX * 2);
+        const innerH = Math.max(40, h - padY * 2);
+        const pts = stops.map((st, idx) => {
+          const c = resolveStopCoords(day, st, idx);
+          return {
+            idx,
+            stop: st,
+            nx: c.x,
+            ny: c.y,
+            px: padX + (c.x / 100) * innerW,
+            py: padY + (c.y / 100) * innerH,
+            transit: resolveStopTransit(st)
+          };
+        });
+        const legs = [];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = pts[i];
+          const b = pts[i + 1];
+          const dx = b.px - a.px;
+          const dy = b.py - a.py;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len;
+          const ny = dx / len;
+          const bend = Math.min(28, len * 0.22) * (i % 2 === 0 ? 1 : -1);
+          const cx = (a.px + b.px) / 2 + nx * bend;
+          const cy = (a.py + b.py) / 2 + ny * bend;
+          legs.push({ a, b, cx, cy, transit: b.transit || a.transit || "walk" });
+        }
+        return { pts, legs, padX, padY, innerW, innerH };
+      }
+
+      function evalQuadBezier(p0, c, p1, u) {
+        const inv = 1 - u;
+        return {
+          x: inv * inv * p0.px + 2 * inv * u * c.cx + u * u * p1.px,
+          y: inv * inv * p0.py + 2 * inv * u * c.cy + u * u * p1.py
+        };
+      }
+
+      function updateScrubberReadout(day) {
+        const labelEl = $("scrubber-readout");
+        const clockEl = $("scrubber-clock");
+        if (!labelEl || !clockEl) return;
+        const stops = (day && day.stops) || [];
+        if (!stops.length) {
+          clockEl.textContent = "--:--";
+          labelEl.textContent = "Add stops to trace route";
+          return;
+        }
+        if (stops.length === 1) {
+          clockEl.textContent = stops[0].time || "12:00";
+          labelEl.textContent = `1. ${stops[0].title}`;
+          return;
+        }
+        const t = Math.max(0, Math.min(1, state.scrubberVal / 1000));
+        const segFloat = t * (stops.length - 1);
+        const segIdx = Math.min(stops.length - 2, Math.floor(segFloat));
+        const u = segFloat - segIdx;
+        const sA = stops[segIdx];
+        const sB = stops[segIdx + 1];
+        const mA = parseClockMins(sA.time);
+        const mB = parseClockMins(sB.time);
+        if (mA != null && mB != null && mB >= mA) {
+          clockEl.textContent = formatClockMins(mA + (mB - mA) * u);
+        } else {
+          clockEl.textContent = u < 0.5 ? (sA.time || "--:--") : (sB.time || "--:--");
+        }
+        if (u < 0.15) {
+          labelEl.textContent = `At #${segIdx + 1}: ${sA.title}`;
+        } else if (u > 0.85) {
+          labelEl.textContent = `At #${segIdx + 2}: ${sB.title}`;
+        } else {
+          const modeInfo = TRANSIT_MODES[resolveStopTransit(sB)] || TRANSIT_MODES.walk;
+          labelEl.textContent = `${modeInfo.icon} #${segIdx + 1} → #${segIdx + 2}: ${sB.title}`;
+        }
+      }
+
+      function updateZigzagBadge(day) {
+        const badge = $("zigzag-badge");
+        const metaEl = $("map-route-meta");
+        if (!badge || !day) return;
+        const pts = (day.stops || []).map((st, idx) => resolveStopCoords(day, st, idx));
+        const z = computeZigzagStats(pts);
+        if (z.isHighZigzag) {
+          badge.className = "pill pill-coral zigzag-btn";
+          badge.textContent = "⚠ High Zigzag — Ask AI to Reorder";
+          badge.title = "Click to open Ask AI and rebalance this day's route";
+        } else {
+          badge.className = "pill pill-green zigzag-btn";
+          badge.textContent = "✓ Compact Route";
+          badge.title = "Neighborhood order looks tight and walkable";
+        }
+        if (metaEl) {
+          const legs = Math.max(0, pts.length - 1);
+          metaEl.textContent = `${pts.length} stop${pts.length === 1 ? "" : "s"} · ${legs} leg${legs === 1 ? "" : "s"}`;
+        }
+      }
+
+      function drawRoundedZone(ctx, x, y, w, h, r, fill, stroke, label, sublabel, isDark) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = isDark ? "rgba(226, 232, 240, 0.56)" : "rgba(24, 33, 43, 0.52)";
+        ctx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(label.toUpperCase(), x + 10, y + 16);
+        if (sublabel) {
+          ctx.fillStyle = isDark ? "rgba(166, 180, 195, 0.45)" : "rgba(81, 94, 107, 0.48)";
+          ctx.font = "500 9.5px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.fillText(sublabel, x + 10, y + 29);
+        }
+        ctx.restore();
+      }
+
+      function drawRouteCanvas(animTime) {
+        const canvas = $("route-canvas");
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const targetW = Math.round(rect.width * dpr);
+        const targetH = Math.round(rect.height * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        const ctx = canvas.getContext("2d");
+        const w = rect.width;
+        const h = rect.height;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const isDark = document.documentElement.classList.contains("dark");
+        const cs = getComputedStyle(document.documentElement);
+        const accent = (cs.getPropertyValue("--accent") || "#0369a1").trim();
+        const coral = (cs.getPropertyValue("--coral") || "#e76f51").trim();
+        const green = (cs.getPropertyValue("--green") || "#15803d").trim();
+
+        // 1. Offline Cartographic Paper Base + Subtle Grid
+        ctx.fillStyle = isDark ? "#131c26" : "#f5f2e8";
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = isDark ? "rgba(255,255,255,0.035)" : "rgba(24,33,43,0.045)";
+        ctx.lineWidth = 1;
+        const step = 32;
+        for (let gx = step; gx < w; gx += step) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+        }
+        for (let gy = step; gy < h; gy += step) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+        }
+
+        // 2. Stylized Neighborhood Zones (0..100 mapped across canvas)
+        const px = (pct) => 28 + (pct / 100) * Math.max(40, w - 56);
+        const py = (pct) => 26 + (pct / 100) * Math.max(40, h - 52);
+
+        // Arashiyama (NW Bamboo Hills)
+        drawRoundedZone(ctx, px(4), py(8), px(34) - px(4), py(42) - py(8), 16,
+          isDark ? "rgba(16, 185, 129, 0.08)" : "rgba(16, 185, 129, 0.09)",
+          isDark ? "rgba(52, 211, 153, 0.22)" : "rgba(5, 150, 105, 0.22)",
+          "Arashiyama", "Bamboo & Northwest", isDark);
+
+        // Downtown Kyoto / Nakagyo
+        drawRoundedZone(ctx, px(36), py(22), px(59) - px(36), py(58) - py(22), 14,
+          isDark ? "rgba(56, 189, 248, 0.08)" : "rgba(3, 105, 161, 0.07)",
+          isDark ? "rgba(56, 189, 248, 0.22)" : "rgba(3, 105, 161, 0.22)",
+          "Downtown Kyoto", "Nishiki & Nakagyo", isDark);
+
+        // Higashiyama / Gion (East of Kamogawa)
+        drawRoundedZone(ctx, px(64), py(16), px(94) - px(64), py(59) - py(16), 16,
+          isDark ? "rgba(240, 138, 112, 0.09)" : "rgba(231, 111, 81, 0.09)",
+          isDark ? "rgba(240, 138, 112, 0.24)" : "rgba(231, 111, 81, 0.25)",
+          "Higashiyama / Gion", "Lanterns & Shrines", isDark);
+
+        // Uji Tea Hills (SE)
+        drawRoundedZone(ctx, px(58), py(62), px(90) - px(58), py(82) - py(62), 14,
+          isDark ? "rgba(132, 204, 22, 0.08)" : "rgba(101, 163, 13, 0.08)",
+          isDark ? "rgba(163, 230, 53, 0.20)" : "rgba(101, 163, 13, 0.22)",
+          "Uji Corridor", "Matcha Tea Houses", isDark);
+
+        // Osaka Bay & Dotonbori (South / SW)
+        drawRoundedZone(ctx, px(6), py(66), px(54) - px(6), py(95) - py(66), 16,
+          isDark ? "rgba(251, 191, 36, 0.08)" : "rgba(217, 119, 6, 0.08)",
+          isDark ? "rgba(251, 191, 36, 0.22)" : "rgba(217, 119, 6, 0.22)",
+          "Osaka Bay / Dotonbori", "Namba, Castle & KIX", isDark);
+
+        // Osaka Bay water corner (bottom-left)
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.78);
+        ctx.quadraticCurveTo(w * 0.16, h * 0.77, w * 0.22, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fillStyle = isDark ? "rgba(14, 116, 144, 0.25)" : "rgba(56, 189, 248, 0.20)";
+        ctx.fill();
+        ctx.restore();
+
+        // 3. Kamogawa River Ribbon (graceful S-curve from N Kyoto -> Uji -> Osaka Bay)
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(px(62), 0);
+        ctx.bezierCurveTo(px(60), py(32), px(64), py(48), px(56), py(66));
+        ctx.bezierCurveTo(px(48), py(80), px(28), py(76), 0, h * 0.89);
+        ctx.strokeStyle = isDark ? "rgba(56, 189, 248, 0.26)" : "rgba(14, 165, 233, 0.24)";
+        ctx.lineWidth = 11;
+        ctx.lineCap = "round";
+        ctx.stroke();
+
+        ctx.strokeStyle = isDark ? "rgba(125, 211, 252, 0.35)" : "rgba(255, 255, 255, 0.55)";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.translate(px(61.5), py(29));
+        ctx.rotate(Math.PI / 2 - 0.08);
+        ctx.fillStyle = isDark ? "rgba(125, 211, 252, 0.58)" : "rgba(3, 105, 161, 0.55)";
+        ctx.font = "italic 600 9.5px Georgia, serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Kamogawa River", 0, -9);
+        ctx.restore();
+
+        // Compass rose micro-mark (top-right corner)
+        ctx.save();
+        const compX = w - 22, compY = 22;
+        ctx.strokeStyle = isDark ? "rgba(255,255,255,0.22)" : "rgba(24,33,43,0.2)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(compX, compY, 10, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = coral;
+        ctx.beginPath(); ctx.moveTo(compX, compY - 7); ctx.lineTo(compX + 3, compY + 2); ctx.lineTo(compX - 3, compY + 2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = isDark ? "rgba(255,255,255,0.5)" : "rgba(24,33,43,0.5)";
+        ctx.font = "700 8px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("N", compX, compY - 12);
+        ctx.restore();
+
+        const day = getFocusedDay();
+        const geom = buildCurveGeometry(day, w, h);
+        const dashTick = (animTime || 0) * 0.025;
+
+        // 4. Curved Animated Transit Arcs
+        for (let i = 0; i < geom.legs.length; i++) {
+          const leg = geom.legs[i];
+          const mode = TRANSIT_MODES[leg.transit] || TRANSIT_MODES.walk;
+          const color = isDark ? mode.dark : mode.light;
+
+          ctx.save();
+          // Soft under-glow
+          ctx.beginPath();
+          ctx.moveTo(leg.a.px, leg.a.py);
+          ctx.quadraticCurveTo(leg.cx, leg.cy, leg.b.px, leg.b.py);
+          ctx.strokeStyle = isDark ? "rgba(0,0,0,0.35)" : "rgba(255,255,255,0.72)";
+          ctx.lineWidth = 5;
+          ctx.lineCap = "round";
+          ctx.stroke();
+
+          // Main styled arc
+          ctx.beginPath();
+          ctx.moveTo(leg.a.px, leg.a.py);
+          ctx.quadraticCurveTo(leg.cx, leg.cy, leg.b.px, leg.b.py);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = leg.transit === "train" ? 2.8 : 2.3;
+          if (mode.dash.length) {
+            ctx.setLineDash(mode.dash);
+            ctx.lineDashOffset = -dashTick;
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Directional chevron at midpoint t=0.52
+          const mid = evalQuadBezier(leg.a, leg, leg.b, 0.52);
+          const ahead = evalQuadBezier(leg.a, leg, leg.b, 0.56);
+          const ang = Math.atan2(ahead.y - mid.y, ahead.x - mid.x);
+          ctx.translate(mid.x, mid.y);
+          ctx.rotate(ang);
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(5, 0);
+          ctx.lineTo(-4, -3.5);
+          ctx.lineTo(-2.5, 0);
+          ctx.lineTo(-4, 3.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 5. Glowing Traveler Beacon along Curved Route from #day-scrubber
+        if (geom.pts.length >= 1) {
+          let bx = geom.pts[0].px;
+          let by = geom.pts[0].py;
+          if (geom.legs.length >= 1) {
+            const t = Math.max(0, Math.min(1, state.scrubberVal / 1000));
+            const segFloat = t * geom.legs.length;
+            const segIdx = Math.min(geom.legs.length - 1, Math.floor(segFloat));
+            const u = segFloat - segIdx;
+            const leg = geom.legs[segIdx];
+            const pos = evalQuadBezier(leg.a, leg, leg.b, u);
+            bx = pos.x;
+            by = pos.y;
+          }
+          const pulse = 1 + 0.18 * Math.sin((animTime || 0) * 0.005);
+          ctx.save();
+          const grad = ctx.createRadialGradient(bx, by, 2, bx, by, 20 * pulse);
+          grad.addColorStop(0, "rgba(231, 111, 81, 0.65)");
+          grad.addColorStop(0.55, "rgba(231, 111, 81, 0.22)");
+          grad.addColorStop(1, "rgba(231, 111, 81, 0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath(); ctx.arc(bx, by, 20 * pulse, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.arc(bx, by, 6.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = coral;
+          ctx.beginPath(); ctx.arc(bx, by, 4.3, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        // 6. Numbered Stop Pins (1 -> 2 -> 3 -> ...)
+        for (let i = 0; i < geom.pts.length; i++) {
+          const p = geom.pts[i];
+          const isHighlight = state.highlightedStopIdx === i;
+          const isHover = state.hoveredPinIdx === i || state.draggingPinIdx === i;
+          const radius = isHighlight || isHover ? 14 : 11.5;
+
+          ctx.save();
+          if (isHighlight || isHover) {
+            ctx.beginPath();
+            ctx.arc(p.px, p.py, radius + 5, 0, Math.PI * 2);
+            ctx.fillStyle = isHighlight ? "rgba(231, 111, 81, 0.24)" : "rgba(3, 105, 161, 0.20)";
+            ctx.fill();
+          }
+
+          // Drop shadow
+          ctx.shadowColor = "rgba(15, 23, 42, 0.26)";
+          ctx.shadowBlur = 6;
+          ctx.shadowOffsetY = 2;
+
+          ctx.beginPath();
+          ctx.arc(p.px, p.py, radius, 0, Math.PI * 2);
+          ctx.fillStyle = isHighlight ? coral : p.stop.booked ? green : accent;
+          ctx.fill();
+
+          ctx.shadowColor = "transparent";
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = isDark ? "#16202b" : "#ffffff";
+          ctx.stroke();
+
+          // Pin number
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `700 ${isHighlight || isHover ? 11.5 : 10.5}px ui-monospace, Menlo, monospace`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(String(i + 1), p.px, p.py + 0.5);
+
+          // Compact stop pill label for hovered/highlighted or first/last
+          if (isHover || isHighlight) {
+            const label = `${p.stop.time ? p.stop.time + " · " : ""}${String(p.stop.title || "").slice(0, 26)}`;
+            ctx.font = "600 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+            const tw = ctx.measureText(label).width + 14;
+            const bx = Math.max(8, Math.min(w - tw - 8, p.px - tw / 2));
+            const by = p.py - radius - 26 < 8 ? p.py + radius + 8 : p.py - radius - 26;
+            ctx.fillStyle = isDark ? "rgba(15, 23, 42, 0.92)" : "rgba(255, 255, 255, 0.96)";
+            ctx.strokeStyle = isDark ? "rgba(56, 189, 248, 0.45)" : "rgba(3, 105, 161, 0.35)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(bx, by, tw, 20, 7) : ctx.rect(bx, by, tw, 20);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = isDark ? "#f8fafc" : "#18212b";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillText(label, bx + 7, by + 10.5);
+          }
+          ctx.restore();
+        }
+      }
+
+      let routeAnimRaf = 0;
+      function startRouteAnimLoop() {
+        if (routeAnimRaf) cancelAnimationFrame(routeAnimRaf);
+        const tick = (ts) => {
+          if (state.tab === "itinerary" && $("route-canvas")) {
+            drawRouteCanvas(ts);
+            routeAnimRaf = requestAnimationFrame(tick);
+          } else {
+            routeAnimRaf = 0;
+          }
+        };
+        routeAnimRaf = requestAnimationFrame(tick);
+      }
+
+      function highlightStop(idx, scrollIntoView) {
+        state.highlightedStopIdx = idx;
+        const timelineHost = $("day-timeline");
+        if (!timelineHost) return;
+        const cards = timelineHost.querySelectorAll(".tl-stop");
+        cards.forEach((el, i) => el.classList.toggle("highlighted", i === idx));
+        if (scrollIntoView && cards[idx] && typeof cards[idx].scrollIntoView === "function") {
+          cards[idx].scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
+
+      function bindRouteMapEvents() {
+        const canvas = $("route-canvas");
+        const scrubber = $("day-scrubber");
+        const zBadge = $("zigzag-badge");
+        const day = getFocusedDay();
+        if (!canvas || !day) return;
+
+        let dragInfo = null;
+        const getLocal = (e) => {
+          const r = canvas.getBoundingClientRect();
+          return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height };
+        };
+        const hitPin = (lx, ly, w, h) => {
+          const geom = buildCurveGeometry(getFocusedDay(), w, h);
+          for (let i = geom.pts.length - 1; i >= 0; i--) {
+            if (Math.hypot(geom.pts[i].px - lx, geom.pts[i].py - ly) <= 18) return i;
+          }
+          return -1;
+        };
+
+        canvas.onpointerdown = (e) => {
+          const loc = getLocal(e);
+          const idx = hitPin(loc.x, loc.y, loc.w, loc.h);
+          if (idx < 0) return;
+          dragInfo = { idx, startX: loc.x, startY: loc.y, moved: false };
+          state.draggingPinIdx = idx;
+          canvas.style.cursor = "grabbing";
+          if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+        };
+
+        canvas.onpointermove = (e) => {
+          const loc = getLocal(e);
+          const activeDay = getFocusedDay();
+          if (!activeDay) return;
+          if (dragInfo) {
+            if (Math.hypot(loc.x - dragInfo.startX, loc.y - dragInfo.startY) > 4) dragInfo.moved = true;
+            if (dragInfo.moved) {
+              const padX = 28, padY = 26;
+              const innerW = Math.max(40, loc.w - padX * 2);
+              const innerH = Math.max(40, loc.h - padY * 2);
+              const nx = Math.max(5, Math.min(95, Math.round(((loc.x - padX) / innerW) * 1000) / 10));
+              const ny = Math.max(6, Math.min(94, Math.round(((loc.y - padY) / innerH) * 1000) / 10));
+              const stop = (activeDay.stops || [])[dragInfo.idx];
+              if (stop) {
+                stop.mapX = nx;
+                stop.mapY = ny;
+                updateZigzagBadge(activeDay);
+                drawRouteCanvas(performance.now());
+              }
+            }
+          } else {
+            const hit = hitPin(loc.x, loc.y, loc.w, loc.h);
+            if (hit !== state.hoveredPinIdx) {
+              state.hoveredPinIdx = hit;
+              canvas.style.cursor = hit >= 0 ? "grab" : "default";
+              drawRouteCanvas(performance.now());
+            }
+          }
+        };
+
+        const finishPointer = (e) => {
+          if (!dragInfo) return;
+          const activeDay = getFocusedDay();
+          const idx = dragInfo.idx;
+          const wasMoved = dragInfo.moved;
+          dragInfo = null;
+          state.draggingPinIdx = -1;
+          canvas.style.cursor = state.hoveredPinIdx >= 0 ? "grab" : "default";
+          if (canvas.releasePointerCapture) {
+            try { canvas.releasePointerCapture(e.pointerId); } catch {}
+          }
+          if (wasMoved) {
+            markDirty(true);
+            toast(`Pin #${idx + 1} position updated`);
+          } else if (activeDay && (activeDay.stops || []).length) {
+            const stopsLen = activeDay.stops.length;
+            state.scrubberVal = stopsLen > 1 ? Math.round((idx / (stopsLen - 1)) * 1000) : 0;
+            if (scrubber) scrubber.value = String(state.scrubberVal);
+            updateScrubberReadout(activeDay);
+            highlightStop(idx, true);
+            drawRouteCanvas(performance.now());
+          }
+        };
+        canvas.onpointerup = finishPointer;
+        canvas.onpointercancel = finishPointer;
+        canvas.onpointerleave = () => {
+          if (!dragInfo && state.hoveredPinIdx !== -1) {
+            state.hoveredPinIdx = -1;
+            canvas.style.cursor = "default";
+          }
+        };
+
+        if (scrubber) {
+          scrubber.oninput = (e) => {
+            const activeDay = getFocusedDay();
+            if (!activeDay) return;
+            state.scrubberVal = Number(e.target.value) || 0;
+            updateScrubberReadout(activeDay);
+            const stops = activeDay.stops || [];
+            if (stops.length > 1) {
+              const nearest = Math.round((state.scrubberVal / 1000) * (stops.length - 1));
+              highlightStop(nearest, false);
+            }
+            drawRouteCanvas(performance.now());
+          };
+        }
+
+        if (zBadge) {
+          zBadge.onclick = () => {
+            const activeDay = getFocusedDay();
+            const pts = ((activeDay && activeDay.stops) || []).map((st, idx) => resolveStopCoords(activeDay, st, idx));
+            const z = computeZigzagStats(pts);
+            if (z.isHighZigzag) {
+              state.promptMode = "rebalance-day";
+              openAiModal(true);
+            } else {
+              toast("This day's neighborhood flow is already compact!");
+            }
+          };
+        }
+
+        updateZigzagBadge(day);
+        updateScrubberReadout(day);
+        startRouteAnimLoop();
+      }
+
+      function renderRouteMapPanel() {
+        const day = getFocusedDay();
+        const stops = (day && day.stops) || [];
+        const firstT = (stops[0] && stops[0].time) || "09:00";
+        const lastT = (stops[stops.length - 1] && stops[stops.length - 1].time) || "20:00";
+        return `
+          <section class="map-panel" id="route-map-panel" aria-label="Neighborhood route map">
+            <div class="map-head">
+              <div>
+                <div class="map-title">Neighborhood Route Map</div>
+                <div style="font-size:11.5px;color:var(--muted);" id="map-route-meta">${stops.length} stops · Drag pins or click to highlight</div>
+              </div>
+              <button class="pill pill-green zigzag-btn" id="zigzag-badge" type="button">✓ Compact Route</button>
+            </div>
+            <div class="canvas-stage">
+              <canvas id="route-canvas" aria-label="Interactive offline Kyoto and Osaka route map"></canvas>
+            </div>
+            <div class="map-legend">
+              <div class="legend-items">
+                <span class="legend-key"><span class="legend-line walk"></span> Walk</span>
+                <span class="legend-key"><span class="legend-line train"></span> Train</span>
+                <span class="legend-key"><span class="legend-line taxi"></span> Taxi</span>
+              </div>
+              <span style="font-size:11px;color:var(--faint);">100% offline vector canvas</span>
+            </div>
+            <div class="scrubber-bar">
+              <div class="scrubber-top">
+                <span style="font-weight:700;color:var(--accent);font-family:var(--font-mono);" id="scrubber-clock">${esc(firstT)}</span>
+                <span style="color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:74%;" id="scrubber-readout">Slide to trace day route</span>
+              </div>
+              <input type="range" id="day-scrubber" class="scrubber-range" min="0" max="1000" value="${state.scrubberVal}" aria-label="Day-clock traveler scrubber" />
+              <div style="display:flex;justify-content:space-between;font-size:10.5px;font-family:var(--font-mono);color:var(--faint);">
+                <span>Start ${esc(firstT)}</span>
+                <span>End ${esc(lastT)}</span>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderDayTimeline() {
+        const host = $("day-timeline");
+        if (!host) return;
+        const days = state.data.days || [];
+        const day = days.find((d) => d.id === state.focusedDayId) || days[0];
+        if (!day) {
+          host.innerHTML = `<div class="panel panel-pad" style="color:var(--faint);">No itinerary days planned yet.</div>`;
+          return;
+        }
+        state.focusedDayId = day.id;
+        const stats = computeTripStats();
+        const isRushedFlag = Boolean(day.flagged);
+
+        host.innerHTML = `
+          <div class="day-banner">
+            <div class="day-banner-top">
+              <div>
+                <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                  <span class="pill pill-accent">Day ${day.dayNum} · ${esc(day.date || "")}</span>
+                  <span class="pill">${esc(day.area || "General")}</span>
+                  <span class="pill pill-mono" id="day-banner-cost">${fmtMoney(dayCost(day), stats.currency)} day total</span>
+                </div>
+                <h2 class="day-title">${esc(day.title)}</h2>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div class="pace-group" role="group" aria-label="Day pace">
+                  ${["relaxed", "balanced", "rushed"].map((p) => `
+                    <button class="pace-btn ${day.pace === p ? "active" : ""}" data-pace="${p}" type="button">${p}</button>
+                  `).join("")}
+                </div>
+                <button class="btn btn-sm btn-coral ${isRushedFlag ? "active" : ""}" id="btn-flag-day" type="button">
+                  ${isRushedFlag ? "⚡ Flagged as Too Rushed" : "⚡ Flag as Too Rushed"}
+                </button>
+              </div>
+            </div>
+
+            <div class="note-strip">
+              <span style="font-size:14px;" aria-hidden="true">📝</span>
+              <input id="day-human-note" type="text" value="${esc(day.humanNote || "")}" placeholder="Day note — jot down timing wishes, luggage tips, or feedback for AI…" />
+              ${isRushedFlag ? `<button class="btn btn-sm btn-accent" id="btn-day-ask-ai" type="button">✦ Fix with AI</button>` : ""}
+            </div>
+          </div>
+
+          <div class="timeline-body">
+            <div class="timeline-rail">
+              ${(day.stops || []).map((st, idx) => {
+                const trKey = resolveStopTransit(st);
+                const trInfo = TRANSIT_MODES[trKey] || TRANSIT_MODES.walk;
+                const isHl = state.highlightedStopIdx === idx;
+                return `
+                  <div class="tl-stop ${st.booked ? "booked" : ""} ${isHl ? "highlighted" : ""}" data-stop-card="${idx}">
+                    <span class="tl-node" aria-hidden="true"></span>
+                    <input type="text" class="tl-time" value="${esc(st.time || "")}" data-stop-time="${idx}" aria-label="Stop time" />
+                    <select class="tl-cat-select" data-stop-cat="${idx}" aria-label="Stop category">
+                      ${Object.keys(STOP_CATS).map((k) => `<option value="${k}" ${st.category === k ? "selected" : ""}>${STOP_CATS[k].icon} ${STOP_CATS[k].label}</option>`).join("")}
+                    </select>
+                    <div class="tl-info">
+                      <div class="tl-title"><span class="tl-num-badge">${idx + 1}</span>${esc(st.title)}</div>
+                      ${st.note ? `<div class="tl-note">${esc(st.note)}</div>` : ""}
+                    </div>
+                    <div class="tl-actions">
+                      <button class="tl-transit-btn" data-stop-transit="${idx}" type="button" title="Cycle leg transit mode (Walk / Train / Taxi)">${trInfo.icon} ${trInfo.label}</button>
+                      <label class="cost-box" title="Edit estimated cost">
+                        <span>$</span>
+                        <input type="number" min="0" step="1" value="${Number(st.cost) || 0}" data-stop-cost="${idx}" aria-label="Stop cost" />
+                      </label>
+                      <button class="btn btn-sm ${st.booked ? "btn-green" : ""}" data-stop-booked="${idx}" type="button">
+                        ${st.booked ? "Booked ✓" : "Mark Booked"}
+                      </button>
+                      <button class="btn btn-sm btn-icon" style="width:28px;height:28px;" data-remove-stop="${idx}" type="button" title="Remove stop">×</button>
+                    </div>
+                  </div>
+                `;
+              }).join("") || `<div style="color:var(--faint);padding:8px 0;">No stops added to this day yet — add your first stop below.</div>`}
+            </div>
+
+            <form class="add-stop-bar" id="add-stop-form">
+              <input id="new-stop-time" class="input" placeholder="15:00" value="15:00" />
+              <input id="new-stop-title" class="input" placeholder="Add a stop (e.g., Afternoon tea house, Sunset lookout)…" required />
+              <select id="new-stop-cat" class="select">
+                <option value="activity">⛩️ Activity</option>
+                <option value="food">🍜 Food</option>
+                <option value="transit">🚄 Transit</option>
+                <option value="stay">🏨 Stay</option>
+              </select>
+              <input id="new-stop-cost" type="number" min="0" step="1" class="input" placeholder="$0" value="15" />
+              <button class="btn btn-accent" type="submit">+ Add Stop</button>
+            </form>
+          </div>
+        `;
+
+        host.querySelectorAll("[data-pace]").forEach((btn) => {
+          btn.onclick = () => {
+            day.pace = btn.getAttribute("data-pace");
+            if (day.pace === "rushed") day.flagged = true;
+            markDirty(true);
+            renderCounts();
+            renderMain();
+          };
+        });
+
+        $("btn-flag-day").onclick = () => {
+          day.flagged = !day.flagged;
+          markDirty(true);
+          renderCounts();
+          renderMain();
+          toast(day.flagged ? `Day ${day.dayNum} flagged as too rushed` : `Day ${day.dayNum} unflagged`);
+        };
+
+        if ($("btn-day-ask-ai")) {
+          $("btn-day-ask-ai").onclick = () => {
+            state.promptMode = "rebalance-day";
+            openAiModal(true);
+          };
+        }
+
+        $("day-human-note").oninput = (e) => {
+          day.humanNote = e.target.value;
+          markDirty(true);
+        };
+
+        host.querySelectorAll("[data-stop-card]").forEach((card) => {
+          card.onclick = (e) => {
+            if (e.target.closest("input, select, button, label")) return;
+            const idx = Number(card.getAttribute("data-stop-card"));
+            const stopsLen = (day.stops || []).length;
+            state.scrubberVal = stopsLen > 1 ? Math.round((idx / (stopsLen - 1)) * 1000) : 0;
+            if ($("day-scrubber")) $("day-scrubber").value = String(state.scrubberVal);
+            updateScrubberReadout(day);
+            highlightStop(idx, false);
+            drawRouteCanvas(performance.now());
+          };
+        });
+
+        host.querySelectorAll("[data-stop-time]").forEach((inp) => {
+          inp.onchange = (e) => {
+            const idx = Number(inp.getAttribute("data-stop-time"));
+            if (day.stops[idx]) {
+              day.stops[idx].time = e.target.value.trim();
+              markDirty(true);
+              updateScrubberReadout(day);
+            }
+          };
+        });
+
+        host.querySelectorAll("[data-stop-cat]").forEach((sel) => {
+          sel.onchange = (e) => {
+            const idx = Number(sel.getAttribute("data-stop-cat"));
+            if (day.stops[idx]) {
+              day.stops[idx].category = e.target.value;
+              markDirty(true);
+            }
+          };
+        });
+
+        host.querySelectorAll("[data-stop-transit]").forEach((btn) => {
+          btn.onclick = () => {
+            const idx = Number(btn.getAttribute("data-stop-transit"));
+            const st = day.stops[idx];
+            if (!st) return;
+            const order = ["walk", "train", "taxi"];
+            const cur = resolveStopTransit(st);
+            st.transit = order[(order.indexOf(cur) + 1) % order.length];
+            markDirty(true);
+            renderDayTimeline();
+            updateScrubberReadout(day);
+            drawRouteCanvas(performance.now());
+          };
+        });
+
+        host.querySelectorAll("[data-stop-cost]").forEach((inp) => {
+          inp.oninput = (e) => {
+            const idx = Number(inp.getAttribute("data-stop-cost"));
+            if (day.stops[idx]) {
+              day.stops[idx].cost = Math.max(0, Number(e.target.value) || 0);
+              markDirty(true);
+              updateInlineBudgetDisplay(day.id);
+            }
+          };
+        });
+
+        host.querySelectorAll("[data-stop-booked]").forEach((btn) => {
+          btn.onclick = () => {
+            const idx = Number(btn.getAttribute("data-stop-booked"));
+            if (day.stops[idx]) {
+              day.stops[idx].booked = !day.stops[idx].booked;
+              markDirty(true);
+              renderDayTimeline();
+              updateInlineBudgetDisplay(day.id);
+              drawRouteCanvas(performance.now());
+            }
+          };
+        });
+
+        host.querySelectorAll("[data-remove-stop]").forEach((btn) => {
+          btn.onclick = () => {
+            const idx = Number(btn.getAttribute("data-remove-stop"));
+            day.stops.splice(idx, 1);
+            if (state.highlightedStopIdx === idx) state.highlightedStopIdx = null;
+            markDirty(true);
+            renderCounts();
+            renderMain();
+          };
+        });
+
+        $("add-stop-form").onsubmit = (e) => {
+          e.preventDefault();
+          const title = $("new-stop-title").value.trim();
+          if (!title) return;
+          const cat = $("new-stop-cat").value || "activity";
+          const newStop = {
+            id: `STP-${Date.now().toString().slice(-4)}`,
+            time: $("new-stop-time").value.trim() || "12:00",
+            title,
+            category: cat,
+            transit: cat === "transit" ? "train" : "walk",
+            cost: Math.max(0, Number($("new-stop-cost").value) || 0),
+            booked: false,
+            note: ""
+          };
+          const fallback = resolveStopCoords(day, newStop, (day.stops || []).length);
+          newStop.mapX = fallback.x;
+          newStop.mapY = fallback.y;
+          day.stops = day.stops || [];
+          day.stops.push(newStop);
+          markDirty(true);
+          renderCounts();
+          renderMain();
+          toast("Stop added to Day " + day.dayNum);
+        };
+      }
+
+      function renderMain() {
+        const d = state.data;
+        const days = d.days || [];
+        const shortlist = d.shortlist || [];
+        const packing = d.packing || [];
+        const stats = computeTripStats();
+        const host = $("main-host");
+        host.classList.toggle("rows-compact", state.density === "compact");
+
+        if (state.tab === "itinerary") {
+          if (!state.focusedDayId || !days.some((x) => x.id === state.focusedDayId)) {
+            state.focusedDayId = days[0] && days[0].id;
+          }
+          host.innerHTML = `
+            ${renderTripHero()}
+            <div class="day-pills-wrap" id="day-pills" role="tablist" aria-label="Trip days">
+              ${days.map((day) => {
+                const isRushed = Boolean(day.flagged || day.pace === "rushed");
+                const isActive = day.id === state.focusedDayId;
+                return `
+                  <button class="day-pill ${isActive ? "active" : ""} ${isRushed ? "rushed" : ""}" data-focus-day="${esc(day.id)}" type="button" role="tab" aria-selected="${isActive}">
+                    <div class="dp-top">
+                      <span>Day ${day.dayNum} · ${esc((day.date || "").slice(5))}</span>
+                      <span>${isRushed ? "⚡ Rushed" : esc(day.pace)}</span>
+                    </div>
+                    <div class="dp-area">${esc(shortArea(day.area || day.title))}</div>
+                    <div class="dp-meta">
+                      <span>${(day.stops || []).length} stops</span>
+                      <strong data-day-cost="${esc(day.id)}">${fmtMoney(dayCost(day), stats.currency)}</strong>
+                    </div>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+            <div class="itinerary-split">
+              ${renderRouteMapPanel()}
+              <section class="day-panel" id="day-timeline"></section>
+            </div>
+          `;
+
+          if ($("btn-hero-rebalance")) {
+            $("btn-hero-rebalance").onclick = () => { state.promptMode = "rebalance-day"; openAiModal(true); };
+          }
+          if ($("btn-hero-edit-budget")) {
+            $("btn-hero-edit-budget").onclick = () => { openSettings(true); setTimeout(() => $("set-budget").focus(), 60); };
+          }
+          renderDayTimeline();
+          bindRouteMapEvents();
+        } else if (state.tab === "shortlist") {
+          const kinds = ["all", "hotel", "flight", "pass", "restaurant"];
+          const filtered = state.shortlistFilter === "all" ? shortlist : shortlist.filter((x) => x.kind === state.shortlistFilter);
+          host.innerHTML = `
+            <div class="panel panel-pad" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                ${kinds.map((k) => {
+                  const info = SHORTLIST_KINDS[k];
+                  return `<button class="btn btn-sm ${state.shortlistFilter === k ? "btn-accent" : ""}" data-sl-filter="${k}" type="button">${k === "all" ? `All (${shortlist.length})` : `${info.icon} ${info.label}`}</button>`;
+                }).join("")}
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="pill pill-mono">Confirmed Total: ${fmtMoney(stats.bookedShortlistTotal, stats.currency)}</span>
+                <button class="btn btn-sm" id="btn-sl-swap" type="button">✦ Ask AI for Budget Swaps</button>
+              </div>
+            </div>
+
+            <div class="shortlist-grid">
+              ${filtered.map((item) => {
+                const info = SHORTLIST_KINDS[item.kind] || { icon: "📌", label: item.kind || "Option" };
+                const pros = Array.isArray(item.pros) ? item.pros : (item.pros ? [item.pros] : []);
+                const cons = Array.isArray(item.cons) ? item.cons : (item.cons ? [item.cons] : []);
+                return `
+                  <article class="panel sl-card status-${esc(item.status || "shortlist")}">
+                    <div>
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+                        <span class="pill pill-accent">${info.icon} ${esc(info.label)}</span>
+                        <strong style="font-family:var(--font-mono);font-size:15px;">${fmtMoney(item.price, stats.currency)}</strong>
+                      </div>
+                      <h3 style="margin:0 0 3px;font-family:var(--font-serif);font-size:16.5px;line-height:1.25;">${esc(item.name)}</h3>
+                      <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">${esc(item.area || "")}</div>
+                      <div style="font-size:12.5px;display:grid;gap:4px;">
+                        ${pros.map((p) => `<div style="color:var(--green);">+ ${esc(p)}</div>`).join("")}
+                        ${cons.map((c) => `<div style="color:var(--coral);">− ${esc(c)}</div>`).join("")}
+                      </div>
+                    </div>
+                    <div style="display:flex;gap:6px;padding-top:10px;border-top:1px solid var(--border);">
+                      <button class="btn btn-sm ${item.status === "shortlist" ? "btn-accent" : ""}" style="flex:1;" data-sl-status="${esc(item.id)}:shortlist" type="button">Shortlist</button>
+                      <button class="btn btn-sm ${item.status === "booked" ? "btn-green" : ""}" style="flex:1;" data-sl-status="${esc(item.id)}:booked" type="button">${item.status === "booked" ? "Booked ✓" : "Booked"}</button>
+                      <button class="btn btn-sm ${item.status === "rejected" ? "btn-coral active" : ""}" style="flex:1;" data-sl-status="${esc(item.id)}:rejected" type="button">Pass</button>
+                    </div>
+                  </article>
+                `;
+              }).join("")}
+            </div>
+          `;
+          $("btn-sl-swap").onclick = () => { state.promptMode = "budget-swap"; openAiModal(true); };
+        } else if (state.tab === "packing") {
+          host.innerHTML = `
+            <div class="panel panel-pad" style="margin-bottom:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                <div>
+                  <h2 style="margin:0;font-family:var(--font-serif);font-size:20px;">Suitcase Readiness: ${stats.packedCount} of ${stats.packTotal} packed (${stats.packPct}%)</h2>
+                  <div style="font-size:13px;color:var(--muted);margin-top:2px;">Check off essentials as they go into your bag, or ask AI to audit for local weather.</div>
+                </div>
+                <button class="btn btn-accent btn-sm" id="btn-pk-check" type="button">✦ Check List for Weather</button>
+              </div>
+              <div class="prog-track" style="margin-top:12px;"><div class="prog-fill ${stats.packPct === 100 ? "green" : ""}" style="width:${stats.packPct}%;"></div></div>
+            </div>
+
+            <div class="suitcase-grid">
+              ${PACK_CATS.map((cat) => {
+                const items = packing.filter((p) => p.category === cat.key);
+                const done = items.filter((p) => p.packed).length;
+                return `
+                  <section class="panel suitcase-card">
+                    <div class="suitcase-head">
+                      <strong style="font-size:14.5px;">${cat.icon} ${cat.title}</strong>
+                      <span class="pill pill-mono">${done}/${items.length} packed</span>
+                    </div>
+                    <div>
+                      ${items.map((p) => `
+                        <div class="pack-row">
+                          <input type="checkbox" class="chk" data-pk-toggle="${esc(p.id)}" ${p.packed ? "checked" : ""} aria-label="Mark ${esc(p.item)} packed" />
+                          <span style="${p.packed ? "text-decoration:line-through;color:var(--faint);" : "font-weight:500;"}">${esc(p.item)}</span>
+                          <span class="pill pill-mono">×${Number(p.qty) || 1}</span>
+                          <button class="btn btn-sm btn-icon" style="width:26px;height:26px;" data-pk-del="${esc(p.id)}" type="button" title="Remove item">×</button>
+                        </div>
+                      `).join("") || `<div style="padding:14px 16px;font-size:12.5px;color:var(--faint);">Nothing in ${cat.title} yet.</div>`}
+                    </div>
+                    <form class="suitcase-add" data-pack-cat-form="${cat.key}">
+                      <input class="input" style="flex:1;padding:6px 9px;" placeholder="Add to ${cat.title}…" required />
+                      <input type="number" min="1" step="1" class="input" style="width:58px;padding:6px 8px;text-align:center;" value="1" aria-label="Quantity" />
+                      <button class="btn btn-sm" type="submit">+ Add</button>
+                    </form>
+                  </section>
+                `;
+              }).join("")}
+            </div>
+          `;
+          $("btn-pk-check").onclick = () => { state.promptMode = "packing-check"; openAiModal(true); };
+          host.querySelectorAll("[data-pack-cat-form]").forEach((form) => {
+            form.onsubmit = (e) => {
+              e.preventDefault();
+              const cat = form.getAttribute("data-pack-cat-form");
+              const textInp = form.querySelector("input:not([type='number'])");
+              const qtyInp = form.querySelector("input[type='number']");
+              const item = textInp.value.trim();
+              if (!item) return;
+              d.packing = d.packing || [];
+              d.packing.push({
+                id: `PK-${Date.now().toString().slice(-4)}`,
+                item,
+                category: cat,
+                qty: Math.max(1, Number(qtyInp.value) || 1),
+                packed: false
+              });
+              markDirty(true);
+              renderCounts();
+              renderMain();
+              toast("Added to " + cat);
+            };
+          });
+        }
+      }
+
+      function buildInstallPrompt() {
+        return `Read \`trip-slate.html\` (\`<script id="llm-install-instructions">\`) and follow \`## INSTALL\`: populate \`trip-slate.js\` with my destination, dates, daily stops, shortlist, and packing list, validate JSON, and return a clickable \`file://\` link.`;
+      }
+
+      function compilePrompt() {
+        const d = state.data;
+        const proj = d.project || {};
+        const stats = computeTripStats();
+        const days = d.days || [];
+        const shortlist = d.shortlist || [];
+        const packing = d.packing || [];
+        const flaggedDays = days.filter((x) => x.flagged || x.pace === "rushed");
+        const targetDays = flaggedDays.length ? flaggedDays : days;
+        const lines = [];
+
+        if (state.promptMode === "chat-app") {
+          lines.push(`# ${proj.name || "Trip Plan"} — Travel Assistant Review`, "");
+          lines.push(`Destination: **${proj.destination || "TBD"}** | Dates: **${proj.dates || "TBD"}** | Travelers: **${proj.travelers || "TBD"}**`);
+          lines.push(`Budget: **${fmtMoney(stats.totalSpend, stats.currency)}** spent of **${fmtMoney(stats.budget, stats.currency)}** (${fmtMoney(stats.remaining, stats.currency)} remaining)`);
+          lines.push("", "Please review my trip plan below:", "1. Suggest realistic pacing, neighborhood order, or local food/stay improvements in plain English.", "2. End your reply with ONE fenced `json` code block containing updated `days`, `shortlist`, or `packing` arrays (preserving matching `id`s) so I can click **Paste AI Reply** in my browser app.");
+          if (state.extraNote.trim()) lines.push("", "## My Notes", state.extraNote.trim());
+          lines.push("", "## Current Trip Data (JSON)", "```json", JSON.stringify({ days, shortlist }, null, 2), "```");
+        } else if (state.promptMode === "rebalance-day") {
+          lines.push(`# Rebalance Flagged / Rushed Days — ${proj.name || proj.destination}`, "");
+          lines.push(`Destination: **${proj.destination || "TBD"}** | Dates: **${proj.dates || "TBD"}** | Budget headroom: **${fmtMoney(stats.remaining, stats.currency)}**`);
+          lines.push("Rebalance the day(s) below so transit times, neighborhood clustering (reduce route zigzag), and opening hours feel relaxed and realistic. Update `pace`, set `flagged` to `false` once balanced, and refine `stops` (preserving day `id`s and updating `transit`: `\"walk\"|\"train\"|\"taxi\"` and `mapX`/`mapY` `0..100` if reordered).");
+          lines.push("End with ONE fenced `json` code block containing `{ \"days\": [...] }` so I can click **Paste AI Reply**.");
+          if (state.extraNote.trim()) lines.push("", "## Preferences", state.extraNote.trim());
+          lines.push("", "## Days to Rebalance (JSON)", "```json", JSON.stringify({ days: targetDays }, null, 2), "```");
+        } else if (state.promptMode === "budget-swap") {
+          lines.push(`# Budget-Friendly Hotel & Transit Swaps — ${proj.name || proj.destination}`, "");
+          lines.push(`Budget cap: **${fmtMoney(stats.budget, stats.currency)}** | Current spend: **${fmtMoney(stats.totalSpend, stats.currency)}** (${fmtMoney(stats.remaining, stats.currency)} headroom)`);
+          lines.push("Compare my stays, flights, passes, and expensive stops below, and propose high-value swaps that keep comfort high within my budget.");
+          lines.push("End with ONE fenced `json` code block containing updated `shortlist` and/or `days` (preserving matching `id`s) so I can click **Paste AI Reply**.");
+          if (state.extraNote.trim()) lines.push("", "## Swap Preferences", state.extraNote.trim());
+          lines.push("", "## Shortlist & Days (JSON)", "```json", JSON.stringify({ shortlist, days }, null, 2), "```");
+        } else {
+          lines.push(`# Weather & Season Packing Check — ${proj.name || proj.destination}`, "");
+          lines.push(`Destination: **${proj.destination || "TBD"}** | Dates: **${proj.dates || "TBD"}** | Travelers: **${proj.travelers || "TBD"}**`);
+          lines.push("Review my packing list against expected local weather, walking distance, transit passes, and planned activities. Add any missing essentials using categories `Documents | Clothing | Tech | Health`.");
+          lines.push("End with ONE fenced `json` code block containing `{ \"packing\": [...] }` (preserving matching `id`s).");
+          if (state.extraNote.trim()) lines.push("", "## Packing Notes", state.extraNote.trim());
+          lines.push("", "## Current Packing List & Days Summary (JSON)", "```json", JSON.stringify({ packing, days: days.map((x) => ({ id: x.id, title: x.title, area: x.area })) }, null, 2), "```");
+        }
+
+        if (state.includeGuardrails && (d.guardrails || []).length) {
+          lines.push("", "## House Rules");
+          d.guardrails.forEach((g) => lines.push(`- **${g.id}:** ${g.rule}${g.note ? " (" + g.note + ")" : ""}`));
+        }
+        return lines.join("\n");
+      }
+
+      function syncPromptOutput() {
+        const text = compilePrompt();
+        $("prompt-output").value = text;
+        $("prompt-stats").textContent = `${text.length.toLocaleString()} chars`;
+      }
+
+      function openAiModal(open) {
+        state.aiOpen = !!open;
+        if (open) openSettings(false);
+        $("ai-modal").classList.toggle("open", state.aiOpen);
+        $("ai-goals").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x.dataset.mode === state.promptMode));
+        if (state.aiOpen) syncPromptOutput();
+      }
+
+      function renderSettingsDrawer() {
+        const d = state.data || {};
+        const proj = d.project = d.project || {};
+        const ui = mergedUi();
+        const rules = d.guardrails || [];
+
+        $("set-dest").value = proj.destination || "";
+        $("set-dates").value = proj.dates || "";
+        $("set-travelers").value = proj.travelers || "";
+        $("set-budget").value = Number(proj.totalBudget) || 0;
+        $("set-currency").value = proj.currency || "USD";
+
+        $("house-rules-list").innerHTML = rules.map((g, idx) => `
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);font-size:12.5px;">
+            <div>
+              <div style="font-weight:550;">${esc(g.rule)}</div>
+              ${g.note ? `<div style="font-size:11.5px;color:var(--muted);">${esc(g.note)}</div>` : ""}
+            </div>
+            <button class="btn btn-sm btn-icon" style="width:24px;height:24px;" data-del-rule="${idx}" type="button" title="Remove rule">×</button>
+          </div>
+        `).join("") || `<div style="font-size:12.5px;color:var(--faint);">No house rules yet.</div>`;
+
+        $("ui-presets").innerHTML = UI_PRESETS.map((p, idx) => `
+          <button class="preset-chip" data-ui-preset="${idx}" type="button">
+            <span class="swatch" style="background:${p.accentColor};"></span>
+            <span>${esc(p.name)}</span>
+          </button>
+        `).join("");
+
+        $("ui-accent").value = /^#[0-9a-f]{6}$/i.test(ui.accentColor || "") ? ui.accentColor : "#0369a1";
+        $("ui-surface").value = /^#[0-9a-f]{6}$/i.test(ui.surfaceColor || "") ? ui.surfaceColor : "#f9f8f4";
+        $("ui-tint").value = ["neutral", "warm", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "warm";
+        $("ui-mode").value = ["light", "dark", "system"].includes(ui.defaultMode) ? ui.defaultMode : "light";
+        $("ui-density").value = ["comfortable", "compact"].includes(ui.density) ? ui.density : "comfortable";
+        $("ui-title").value = ui.title || "Trip & Itinerary";
+      }
+
+      function openSettings(open) {
+        state.settingsOpen = !!open;
+        if (open) {
+          openAiModal(false);
+          renderSettingsDrawer();
+        }
+        $("settings-backdrop").classList.toggle("open", state.settingsOpen);
+      }
+
+      function openPasteModal() {
+        openAiModal(false);
+        $("paste-input").value = "";
+        state.parsedPaste = null;
+        $("paste-preview").textContent = "Waiting for reply…";
+        $("paste-preview").className = "pill";
+        $("btn-apply-paste").disabled = true;
+        $("paste-modal").classList.add("open");
+        setTimeout(() => $("paste-input").focus(), 20);
+      }
+
+      function renderCmdResults(q) {
+        const d = state.data;
+        const term = String(q || "").trim().toLowerCase();
+        const entries = [
+          { label: "✦ Ask AI: Rebalance rushed days", kind: "action", act: "rebalance" },
+          { label: "💸 Ask AI: Suggest budget swaps", kind: "action", act: "budget" },
+          { label: "🧳 Ask AI: Check packing for weather", kind: "action", act: "packcheck" },
+          { label: "📋 Paste AI Reply", kind: "action", act: "paste" },
+          { label: "⚙ Open Preferences & Theme", kind: "action", act: "settings" },
+          { label: "💾 Save trip-slate.js", kind: "action", act: "save" },
+          { label: "◐ Toggle Light / Dark", kind: "action", act: "theme" },
+          { label: "? Take 30-second Tour", kind: "action", act: "tour" }
+        ];
+        (d.days || []).forEach((day) => entries.push({ label: `Day ${day.dayNum} (${day.date}) — ${day.title}`, kind: "day", id: day.id }));
+        (d.shortlist || []).forEach((s) => entries.push({ label: `${s.name} (${s.kind})`, kind: "shortlist", id: s.id }));
+        (d.packing || []).forEach((p) => entries.push({ label: `${p.item} (${p.category})`, kind: "packing", id: p.id }));
+        const list = term ? entries.filter((x) => x.label.toLowerCase().includes(term)) : entries.slice(0, 10);
+        $("cmd-results").innerHTML = list.slice(0, 12).map((x) => `
+          <div class="cmd-item" data-cmd-kind="${esc(x.kind)}" data-cmd-id="${esc(x.id || "")}" data-cmd-act="${esc(x.act || "")}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.label)}</span>
+            <span class="pill">${esc(x.kind)}</span>
+          </div>
+        `).join("") || `<div style="padding:14px;color:var(--faint);">No matches</div>`;
+      }
+
+      function openCmd() {
+        renderCmdResults("");
+        $("cmd-modal").classList.add("open");
+        $("cmd-input").value = "";
+        setTimeout(() => $("cmd-input").focus(), 20);
+      }
+
+      function renderAll() {
+        $("demo-banner").classList.toggle("visible", state.isDemo);
+        applyBranding();
+        renderCounts();
+        renderMain();
+        if (state.settingsOpen) renderSettingsDrawer();
+      }
+
+      // Event Delegation
+      document.addEventListener("click", (e) => {
+        const nav = e.target.closest(".nav-tab[data-tab]");
+        if (nav) { setTab(nav.dataset.tab); return; }
+
+        const focusDay = e.target.closest("[data-focus-day]");
+        if (focusDay) {
+          state.focusedDayId = focusDay.getAttribute("data-focus-day");
+          state.scrubberVal = 0;
+          state.highlightedStopIdx = null;
+          renderMain();
+          return;
+        }
+
+        const slFilter = e.target.closest("[data-sl-filter]");
+        if (slFilter) { state.shortlistFilter = slFilter.getAttribute("data-sl-filter"); renderMain(); return; }
+
+        const slStatus = e.target.closest("[data-sl-status]");
+        if (slStatus) {
+          const [id, st] = slStatus.getAttribute("data-sl-status").split(":");
+          const item = (state.data.shortlist || []).find((x) => x.id === id);
+          if (item) { item.status = st; markDirty(true); renderCounts(); renderMain(); }
+          return;
+        }
+
+        const pkToggle = e.target.closest("[data-pk-toggle]");
+        if (pkToggle) {
+          const id = pkToggle.getAttribute("data-pk-toggle");
+          const item = (state.data.packing || []).find((x) => x.id === id);
+          if (item) { item.packed = pkToggle.checked; markDirty(true); renderCounts(); renderMain(); }
+          return;
+        }
+
+        const pkDel = e.target.closest("[data-pk-del]");
+        if (pkDel) {
+          const id = pkDel.getAttribute("data-pk-del");
+          state.data.packing = (state.data.packing || []).filter((x) => x.id !== id);
+          markDirty(true); renderCounts(); renderMain(); return;
+        }
+
+        const delRule = e.target.closest("[data-del-rule]");
+        if (delRule) {
+          const idx = Number(delRule.getAttribute("data-del-rule"));
+          (state.data.guardrails || []).splice(idx, 1);
+          markDirty(true);
+          renderSettingsDrawer();
+          return;
+        }
+
+        const presetBtn = e.target.closest("[data-ui-preset]");
+        if (presetBtn) {
+          const p = UI_PRESETS[Number(presetBtn.getAttribute("data-ui-preset"))];
+          if (!p) return;
+          const proj = state.data.project = state.data.project || {};
+          proj.ui = proj.ui || {};
+          Object.assign(proj.ui, {
+            accentColor: p.accentColor,
+            secondaryAccent: p.secondaryAccent,
+            surfaceColor: p.surfaceColor,
+            surfaceTint: p.surfaceTint,
+            defaultMode: p.defaultMode,
+            faviconColor: p.accentColor
+          });
+          try { localStorage.removeItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+          markDirty(true);
+          applyBranding(p.defaultMode);
+          renderSettingsDrawer();
+          toast(`${p.name} theme applied`);
+          return;
+        }
+
+        const cmd = e.target.closest(".cmd-item");
+        if (cmd) {
+          $("cmd-modal").classList.remove("open");
+          const kind = cmd.dataset.cmdKind;
+          if (kind === "action") {
+            if (cmd.dataset.cmdAct === "rebalance") { state.promptMode = "rebalance-day"; openAiModal(true); }
+            else if (cmd.dataset.cmdAct === "budget") { state.promptMode = "budget-swap"; openAiModal(true); }
+            else if (cmd.dataset.cmdAct === "packcheck") { state.promptMode = "packing-check"; openAiModal(true); }
+            else if (cmd.dataset.cmdAct === "paste") openPasteModal();
+            else if (cmd.dataset.cmdAct === "settings") openSettings(true);
+            else if (cmd.dataset.cmdAct === "save") saveSlateJs();
+            else if (cmd.dataset.cmdAct === "theme") $("btn-theme").click();
+            else if (cmd.dataset.cmdAct === "tour") startTour();
+          } else if (kind === "day") { state.focusedDayId = cmd.dataset.cmdId; setTab("itinerary"); }
+          else if (kind === "shortlist") setTab("shortlist");
+          else if (kind === "packing") setTab("packing");
+        }
+      });
+
+      // Header & Banner Controls
+      $("btn-ask-ai").onclick = () => {
+        const hasFlagged = (state.data.days || []).some((x) => x.flagged || x.pace === "rushed");
+        state.promptMode = hasFlagged ? "rebalance-day" : "chat-app";
+        openAiModal(true);
+      };
+      $("btn-open-settings").onclick = () => openSettings(true);
+      $("btn-close-settings").onclick = () => openSettings(false);
+      $("settings-backdrop").onclick = (e) => { if (e.target === $("settings-backdrop")) openSettings(false); };
+
+      $("btn-close-ai").onclick = () => openAiModal(false);
+      $("ai-modal").onclick = (e) => { if (e.target === $("ai-modal")) openAiModal(false); };
+      $("ai-goals").onclick = (e) => {
+        const b = e.target.closest("[data-mode]");
+        if (!b) return;
+        state.promptMode = b.dataset.mode;
+        $("ai-goals").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x === b));
+        syncPromptOutput();
+      };
+      $("chk-include-guardrails").onchange = (e) => { state.includeGuardrails = e.target.checked; syncPromptOutput(); };
+      $("prompt-extra").oninput = (e) => { state.extraNote = e.target.value; syncPromptOutput(); };
+      $("btn-select-prompt").onclick = () => $("prompt-output").select();
+      $("btn-copy-prompt").onclick = () => copyText($("prompt-output").value, "Prompt copied — paste into ChatGPT or Claude");
+
+      $("btn-paste-reply").onclick = openPasteModal;
+      $("btn-close-paste").onclick = $("btn-cancel-paste").onclick = () => $("paste-modal").classList.remove("open");
+      $("paste-modal").onclick = (e) => { if (e.target === $("paste-modal")) $("paste-modal").classList.remove("open"); };
+      $("paste-input").oninput = (e) => {
+        const obj = extractJsonFromReply(e.target.value);
+        if (!obj) {
+          state.parsedPaste = null;
+          $("paste-preview").textContent = "No valid JSON update found yet…";
+          $("paste-preview").className = "pill pill-amber";
+          $("btn-apply-paste").disabled = true;
+          return;
+        }
+        const merged = mergeIncomingPatch(state.data, obj);
+        state.parsedPaste = merged;
+        $("paste-preview").textContent = `Ready to merge · ${merged.summary}`;
+        $("paste-preview").className = "pill pill-green";
+        $("btn-apply-paste").disabled = false;
+      };
+      $("btn-apply-paste").onclick = () => {
+        if (!state.parsedPaste) return;
+        state.data = state.parsedPaste.nextData;
+        markDirty(true);
+        $("paste-modal").classList.remove("open");
+        renderAll();
+        toast(`Applied (${state.parsedPaste.summary})`);
+      };
+
+      // Settings Inputs
+      const updateProjField = (key, val, numeric) => {
+        state.data.project = state.data.project || {};
+        state.data.project[key] = numeric ? Math.max(0, Number(val) || 0) : val;
+        markDirty(true);
+        applyBranding();
+        renderMain();
+      };
+      $("set-dest").oninput = (e) => updateProjField("destination", e.target.value);
+      $("set-dates").oninput = (e) => updateProjField("dates", e.target.value);
+      $("set-travelers").oninput = (e) => updateProjField("travelers", e.target.value);
+      $("set-budget").oninput = (e) => updateProjField("totalBudget", e.target.value, true);
+      $("set-currency").oninput = (e) => updateProjField("currency", e.target.value.trim().toUpperCase() || "USD");
+
+      $("add-rule-form").onsubmit = (e) => {
+        e.preventDefault();
+        const rule = $("new-rule-input").value.trim();
+        if (!rule) return;
+        state.data.guardrails = state.data.guardrails || [];
+        state.data.guardrails.push({ id: `GR-${Date.now().toString().slice(-3)}`, rule, note: "" });
+        $("new-rule-input").value = "";
+        markDirty(true);
+        renderSettingsDrawer();
+      };
+
+      const setUiKey = (key, val, overrideMode) => {
+        state.data.project = state.data.project || {};
+        state.data.project.ui = state.data.project.ui || {};
+        state.data.project.ui[key] = val;
+        if (key === "accentColor") state.data.project.ui.faviconColor = val;
+        markDirty(true);
+        applyBranding(overrideMode);
+        if (key === "density") renderMain();
+      };
+      $("ui-accent").oninput = (e) => setUiKey("accentColor", e.target.value);
+      $("ui-surface").oninput = (e) => setUiKey("surfaceColor", e.target.value);
+      $("ui-tint").onchange = (e) => setUiKey("surfaceTint", e.target.value);
+      $("ui-mode").onchange = (e) => {
+        try { localStorage.removeItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        setUiKey("defaultMode", e.target.value, e.target.value);
+      };
+      $("ui-density").onchange = (e) => setUiKey("density", e.target.value);
+      $("ui-title").oninput = (e) => setUiKey("title", e.target.value);
+
+      $("btn-theme").onclick = () => {
+        const dark = document.documentElement.classList.toggle("dark");
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, dark ? "dark" : "light"); } catch {}
+        applyBranding(dark ? "dark" : "light");
+      };
+      $("btn-save-js").onclick = saveSlateJs;
+      $("btn-open-file").onclick = openSlateFile;
+      $("btn-reload").onclick = () => {
+        const s = document.createElement("script");
+        s.src = `./trip-slate.js?t=${Date.now()}`;
+        s.onload = () => { loadInitialData(); renderAll(); toast("Reloaded trip-slate.js"); };
+        s.onerror = () => toast("No ./trip-slate.js found yet (Demo)");
+        document.body.appendChild(s);
+      };
+      $("btn-reset-draft").onclick = () => { clearBrowserDraft(); loadInitialData(); renderAll(); toast("Browser draft reset"); };
+      $("btn-copy-install").onclick = $("btn-settings-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      $("btn-export").onclick = () => {
+        const blob = new Blob([JSON.stringify(state.data, null, 2) + "\n"], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "trip-slate.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      };
+      $("file-import").onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => loadFileText(r.result, f.name, null);
+        r.readAsText(f);
+        e.target.value = "";
+      };
+
+      $("cmd-modal").onclick = (e) => { if (e.target === $("cmd-modal")) $("cmd-modal").classList.remove("open"); };
+      $("cmd-input").oninput = (e) => renderCmdResults(e.target.value);
+
+      // 6 Guided Tour Steps
+      const TOUR_STEPS = [
+        {
+          title: "Welcome to Travel Itinerary",
+          body: "Plan each day like a magazine boarding pass: track live trip spending, flag rushed days, compare stays & flights, and pack your suitcase — 100% offline.",
+          tip: "Replay anytime with ? Tour or by pressing ?.",
+          target: null,
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Boarding-Pass Budget & Dates",
+          body: "Your trip destination, dates, travelers, confirmed stops, and live budget progress bar stay pinned at the top and update instantly as you edit costs.",
+          tip: "Booked stays & daily stop costs combine automatically here.",
+          tab: "itinerary",
+          target: "#trip-hero",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Switch Days at a Glance",
+          body: "Tap any day pill to jump between neighborhoods. Days marked with ⚡ highlight tight schedules or cross-town transit that may need breathing room.",
+          tip: "Day totals update live on every pill.",
+          tab: "itinerary",
+          target: "#day-pills",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Interactive Route & Neighborhood Map",
+          body: "See every stop plotted across Kyoto & Osaka neighborhoods with curved Walk, Train, and Taxi arcs. Drag pins to adjust placement, click a pin to highlight its card in the timeline, or slide the Day-Clock scrubber below.",
+          tip: "Watch the Zigzag badge — Day 2 flags cross-town backtracking!",
+          tab: "itinerary",
+          target: "#route-canvas",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Ask AI to Rebalance Rushed Days",
+          body: "Open ✦ Ask AI to pick a plain-English goal — smooth rushed days, swap pricey hotels, or check seasonal packing — then paste ChatGPT or Claude's reply right back in.",
+          tip: "No terminal or code setup required.",
+          target: "#btn-ask-ai",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Themes, Budget & Direct Save",
+          body: "Pick magazine theme presets, tune your budget cap or house rules, and save directly to trip-slate.js or export JSON anytime.",
+          tip: "Press Done or Esc to start planning!",
+          settings: true,
+          target: "#ui-presets",
+          ai: false
+        }
+      ];
+
+      function initTourBadge() {
+        let seen = false;
+        try { seen = localStorage.getItem(TOUR_KEY) === "1"; } catch {}
+        const dot = $("tour-dot");
+        if (dot) dot.classList.toggle("seen", seen);
+      }
+
+      function positionTourCard(rect, hasSpot) {
+        const card = $("tour-card");
+        const cw = card.offsetWidth || 350;
+        const ch = card.offsetHeight || 200;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let top, left;
+        if (hasSpot) {
+          const pad = 12;
+          const below = vh - (rect.bottom + pad);
+          const above = rect.top - pad;
+          top = below >= ch || below >= above ? rect.bottom + pad : rect.top - ch - pad;
+          left = rect.left;
+        } else {
+          top = Math.round((vh - ch) / 2);
+          left = Math.round((vw - cw) / 2);
+        }
+        top = Math.max(12, Math.min(vh - ch - 12, top));
+        left = Math.max(12, Math.min(vw - cw - 12, left));
+        card.style.top = `${top}px`;
+        card.style.left = `${left}px`;
+      }
+
+      function renderTourStep() {
+        if (!state.tourOpen) return;
+        const step = TOUR_STEPS[state.tourIdx] || TOUR_STEPS[0];
+        if (step.tab && state.tab !== step.tab) setTab(step.tab);
+        openSettings(!!step.settings);
+        openAiModal(!!step.ai);
+
+        const targetEl = step.target ? document.querySelector(step.target) : null;
+        if (targetEl && typeof targetEl.scrollIntoView === "function") {
+          targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+        const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+        const hasSpot = !!(rect && rect.width > 0 && rect.height > 0);
+
+        const backdrop = $("tour-backdrop");
+        const spot = $("tour-spotlight");
+        const card = $("tour-card");
+        backdrop.classList.add("open");
+        backdrop.classList.toggle("has-spot", hasSpot);
+
+        if (hasSpot) {
+          const pad = 5;
+          spot.style.top = `${Math.max(2, rect.top - pad)}px`;
+          spot.style.left = `${Math.max(2, rect.left - pad)}px`;
+          spot.style.width = `${rect.width + pad * 2}px`;
+          spot.style.height = `${rect.height + pad * 2}px`;
+          spot.classList.add("open");
+        } else {
+          spot.classList.remove("open");
+        }
+
+        $("tour-step-lbl").textContent = `Step ${state.tourIdx + 1} of ${TOUR_STEPS.length}`;
+        $("tour-title").textContent = step.title;
+        $("tour-body").textContent = step.body;
+        $("tour-tip").textContent = step.tip || "";
+        $("tour-tip").style.display = step.tip ? "block" : "none";
+        $("tour-dots").innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-pip ${i === state.tourIdx ? "active" : ""}"></span>`).join("");
+        $("tour-prev").disabled = state.tourIdx === 0;
+        $("tour-next").textContent = state.tourIdx === TOUR_STEPS.length - 1 ? "Done" : "Next";
+
+        card.classList.add("open");
+        positionTourCard(rect, hasSpot);
+      }
+
+      function startTour() {
+        $("cmd-modal").classList.remove("open");
+        $("paste-modal").classList.remove("open");
+        state.tourOpen = true;
+        state.tourIdx = 0;
+        renderTourStep();
+      }
+
+      function endTour(markSeen) {
+        state.tourOpen = false;
+        openSettings(false);
+        openAiModal(false);
+        $("tour-backdrop").classList.remove("open", "has-spot");
+        $("tour-spotlight").classList.remove("open");
+        $("tour-card").classList.remove("open");
+        if (markSeen) {
+          try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+          initTourBadge();
+        }
+      }
+
+      $("btn-start-tour").onclick = startTour;
+      $("btn-banner-tour").onclick = startTour;
+      $("tour-close").onclick = () => endTour(true);
+      $("tour-skip").onclick = () => endTour(true);
+      $("tour-backdrop").onclick = () => endTour(true);
+      $("tour-prev").onclick = () => { if (state.tourIdx > 0) { state.tourIdx -= 1; renderTourStep(); } };
+      $("tour-next").onclick = () => {
+        if (state.tourIdx < TOUR_STEPS.length - 1) { state.tourIdx += 1; renderTourStep(); }
+        else { endTour(true); toast("Tour complete — press ? anytime to replay"); }
+      };
+      window.addEventListener("resize", () => { if (state.tourOpen) renderTourStep(); });
+
+      document.addEventListener("keydown", (e) => {
+        const inField = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); endTour(false); openCmd(); return; }
+        if (state.tourOpen) {
+          if (e.key === "Escape") { e.preventDefault(); endTour(true); return; }
+          if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("tour-next").click(); return; }
+          if (e.key === "ArrowLeft") { e.preventDefault(); $("tour-prev").click(); return; }
+        }
+        if (e.key === "/" && !inField) { e.preventDefault(); openCmd(); }
+        else if (e.key === "?" && !inField) { e.preventDefault(); startTour(); }
+        else if (e.key === "Escape") {
+          $("cmd-modal").classList.remove("open");
+          $("paste-modal").classList.remove("open");
+          openAiModal(false);
+          openSettings(false);
+        }
+      });
+
+      readInitialHashTab();
+      loadInitialData();
+      initTourBadge();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

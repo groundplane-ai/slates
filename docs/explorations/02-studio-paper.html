@@ -1,0 +1,1099 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Shipyard · Studio Paper</title>
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --surface-2: #f3f1ea;
+      --hover: #efece3;
+      --border: #e5e0d5;
+      --border-strong: #cfc7b6;
+      --ink: #1c1b18;
+      --muted: #57534a;
+      --faint: #7d776b;
+      --terra: #c25934;
+      --terra-bg: rgba(194, 89, 52, 0.1);
+      --terra-border: rgba(194, 89, 52, 0.28);
+      --sage: #2d7a55;
+      --sage-bg: rgba(45, 122, 85, 0.1);
+      --sage-border: rgba(45, 122, 85, 0.28);
+      --ochre: #a16207;
+      --ochre-bg: rgba(202, 138, 4, 0.11);
+      --ochre-border: rgba(202, 138, 4, 0.3);
+      --plum: #6d4c91;
+      --shadow-sm: 0 1px 3px rgba(28, 27, 24, 0.04);
+      --shadow-lg: 0 18px 42px rgba(28, 27, 24, 0.14);
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html.dark {
+      --bg: #161513;
+      --surface: #1e1c19;
+      --surface-2: #26231f;
+      --hover: #2d2924;
+      --border: #322e28;
+      --border-strong: #464038;
+      --ink: #f2efe9;
+      --muted: #b8b1a4;
+      --faint: #8a8376;
+      --terra: #e47f5b;
+      --terra-bg: rgba(228, 127, 91, 0.14);
+      --terra-border: rgba(228, 127, 91, 0.32);
+      --sage: #5ec291;
+      --sage-bg: rgba(94, 194, 145, 0.14);
+      --sage-border: rgba(94, 194, 145, 0.3);
+      --ochre: #eab308;
+      --ochre-bg: rgba(234, 179, 8, 0.14);
+      --ochre-border: rgba(234, 179, 8, 0.3);
+      --plum: #b497d6;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+      --shadow-lg: 0 22px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.6;
+      min-height: 100vh;
+      padding-bottom: 96px;
+    }
+    a { color: var(--terra); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: var(--font-mono); font-size: 0.9em; }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Seamless Editorial Header */
+    .top-header {
+      padding: 22px 0 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .hdr-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .seal {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--terra);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .title-main {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+    .title-sub {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .hdr-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      position: relative;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 550;
+      padding: 10px 2px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.active { color: var(--ink); font-weight: 650; }
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: -1px;
+      height: 2px;
+      background: var(--terra);
+    }
+    .tab-pill {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .tab-pill-alert {
+      background: var(--terra-bg);
+      color: var(--terra);
+    }
+
+    .main { padding-top: 26px; }
+
+    /* Paper Surfaces */
+    .paper-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      padding: 20px 22px;
+    }
+    .standup-hero {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      line-height: 1.4;
+      font-weight: 400;
+      margin: 0 0 10px;
+      letter-spacing: -0.01em;
+    }
+    .section-hdr {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 26px 0 12px;
+    }
+    .section-hdr h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 550;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn-primary {
+      background: var(--terra);
+      border-color: var(--terra);
+      color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.06); background: var(--terra); }
+    .btn-sm { padding: 4px 10px; font-size: 12px; }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .tag-terra { background: var(--terra-bg); border-color: var(--terra-border); color: var(--terra); }
+    .tag-sage { background: var(--sage-bg); border-color: var(--sage-border); color: var(--sage); }
+    .tag-ochre { background: var(--ochre-bg); border-color: var(--ochre-border); color: var(--ochre); }
+    .tag-mono { font-family: var(--font-mono); font-size: 11px; }
+
+    .input, .select {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .input:focus, .select:focus { outline: none; border-color: var(--terra); }
+
+    /* Segmented sub-tabs */
+    .seg-bar {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 550;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Calm Task Checklist */
+    .task-list { display: grid; gap: 8px; }
+    .task-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      transition: border-color 120ms ease;
+    }
+    .task-card:hover { border-color: var(--border-strong); }
+    .task-row {
+      display: grid;
+      grid-template-columns: 20px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px;
+      cursor: pointer;
+    }
+    .task-details {
+      display: none;
+      padding: 14px 16px 16px 48px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 0 0 10px 10px;
+    }
+    .task-card.expanded .task-details { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 780px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--faint);
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: 0; }
+
+    .chk { width: 16px; height: 16px; accent-color: var(--terra); cursor: pointer; margin: 0; }
+
+    /* Soft Pill Prompt Bar */
+    .composer-pill {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(140%);
+      z-index: 60;
+      background: var(--ink);
+      color: var(--bg);
+      border-radius: 999px;
+      padding: 8px 10px 8px 18px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 180ms ease;
+    }
+    .composer-pill.visible { transform: translateX(-50%) translateY(0); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(28, 27, 24, 0.55);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(820px, 100%);
+      max-height: 88vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head, .modal-foot {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-foot { border-bottom: 0; border-top: 1px solid var(--border); background: var(--surface-2); }
+    .modal-body { padding: 16px 20px; overflow-y: auto; display: grid; gap: 12px; }
+    .prompt-area {
+      width: 100%;
+      min-height: 280px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      resize: vertical;
+    }
+
+    .toast {
+      position: fixed;
+      top: 56px;
+      right: 22px;
+      z-index: 95;
+      background: var(--ink);
+      color: var(--bg);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="top-header">
+    <div class="container">
+      <div class="hdr-row">
+        <div class="brand-mark">
+          <div class="seal" id="hdr-seal">SY</div>
+          <div>
+            <h1 class="title-main" id="hdr-title">Shipyard</h1>
+            <p class="title-sub" id="hdr-sub">Loading…</p>
+          </div>
+        </div>
+        <div class="hdr-actions">
+          <button class="btn btn-primary btn-sm" id="btn-clean-review">✦ Clean Review</button>
+          <button class="btn btn-sm" id="btn-reload">↻ Reload</button>
+          <label class="btn btn-sm" style="cursor:pointer;">↑ Load<input type="file" id="file-import" accept=".json,.js" style="display:none;" /></label>
+          <button class="btn btn-sm" id="btn-export">↓ Export</button>
+          <button class="btn btn-sm" id="btn-theme">◐ Theme</button>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" id="nav-tabs">
+        <button class="tab-btn active" data-tab="briefing">Briefing</button>
+        <button class="tab-btn" data-tab="tasks">Tasks <span class="tab-pill" id="cnt-tasks">0</span></button>
+        <button class="tab-btn" data-tab="plans">Plans <span class="tab-pill" id="cnt-plans">0</span></button>
+        <button class="tab-btn" data-tab="log">Log <span class="tab-pill" id="cnt-log">0</span></button>
+        <button class="tab-btn" data-tab="brain">Brain <span class="tab-pill" id="cnt-brain">0</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main" id="main-host"></main>
+
+  <div class="composer-pill" id="composer-pill">
+    <span style="font-size:13px;font-weight:600;" id="sel-summary">0 items queued</span>
+    <button class="btn btn-sm" style="background:transparent;color:inherit;border-color:rgba(128,128,128,0.4);" id="btn-clear-sel">Clear</button>
+    <button class="btn btn-sm btn-primary" id="btn-open-harness">Compose Agent Prompt →</button>
+  </div>
+
+  <!-- Harness Modal -->
+  <div class="modal-backdrop" id="harness-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <strong style="font-size:15px;">Prompt Composer</strong>
+          <div style="font-size:12px;color:var(--faint);" id="harness-stats">Ready</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-harness">Close</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
+          <div class="seg-bar" style="margin:0;" id="harness-modes">
+            <button class="seg-btn active" data-mode="single">Single Agent</button>
+            <button class="seg-btn" data-mode="swarm">Swarm</button>
+            <button class="seg-btn" data-mode="cross-harness">Cross-Harness</button>
+            <button class="seg-btn" data-mode="audit">Plan Only</button>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);cursor:pointer;">
+            <input type="checkbox" class="chk" id="chk-include-notes" checked />
+            Include hazards &amp; guardrails
+          </label>
+        </div>
+        <div id="harness-delegates-row" style="display:none;padding:10px 12px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);font-size:12.5px;">
+          <div style="font-weight:600;margin-bottom:6px;">Worker harnesses for Boss delegation</div>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;">
+            <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" class="chk" id="chk-del-codex" checked /> Codex</label>
+            <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" class="chk" id="chk-del-claude" checked /> Claude</label>
+            <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" class="chk" id="chk-del-agy" checked /> Antigravity</label>
+            <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" class="chk" id="chk-del-worktree" checked /> Git worktree isolation</label>
+          </div>
+        </div>
+        <input id="harness-extra" class="input" placeholder="Optional note for your agent (e.g., ask before deploying)…" />
+        <textarea id="harness-output" class="prompt-area" spellcheck="false"></textarea>
+      </div>
+      <div class="modal-foot">
+        <span style="font-size:12px;color:var(--faint);">Paste into Claude, Codex, or Antigravity</span>
+        <button class="btn btn-primary" id="btn-copy-harness">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Review Modal -->
+  <div class="modal-backdrop" id="review-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <strong style="font-size:15px;">Start a Fresh Zero-Base Review</strong>
+          <div style="font-size:12px;color:var(--faint);" id="review-stats">Ready</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-review">Close</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;">
+          <div class="seg-bar" style="margin:0;" id="review-kinds">
+            <button class="seg-btn active" data-rev-kind="comprehensive">Comprehensive</button>
+            <button class="seg-btn" data-rev-kind="security">Security</button>
+            <button class="seg-btn" data-rev-kind="ui">UI / UX</button>
+            <button class="seg-btn" data-rev-kind="architecture">Architecture</button>
+          </div>
+          <div class="seg-bar" style="margin:0;" id="review-exec">
+            <button class="seg-btn active" data-rev-exec="parallel">Parallel</button>
+            <button class="seg-btn" data-rev-exec="single">Single</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;" id="review-repos"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted);">
+          <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" class="chk" id="chk-rev-live" checked /> Check live infra (read-only)</label>
+          <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" class="chk" id="chk-rev-artifact" checked /> Save .ai-artifacts report</label>
+          <label style="display:inline-flex;align-items:center;gap:5px;">Supersedes <select id="rev-supersedes" class="select"></select></label>
+        </div>
+        <input id="review-extra" class="input" placeholder="Optional extra focus areas…" />
+        <textarea id="review-output" class="prompt-area" spellcheck="false"></textarea>
+      </div>
+      <div class="modal-foot">
+        <span style="font-size:12px;color:var(--faint);">Creates new REV entry + follow-up tasks</span>
+        <button class="btn btn-primary" id="btn-copy-review">Copy Review Prompt</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./demo-data.js"></script>
+  <script src="./shared-core.js"></script>
+  <script>
+    (function () {
+      const C = window.SlateCore;
+      C.mountExplorationBar("02");
+
+      const state = {
+        data: C.getInitialData(),
+        tab: "briefing",
+        logSub: "reviews",
+        brainSub: "suggestions",
+        selected: new Map(),
+        expanded: new Set(),
+        taskFilter: { status: "active", repo: "all", q: "" },
+        harness: { mode: "single", includeNotes: true, extraNote: "", delegateHarnesses: { codex: true, claude: true, agy: true }, delegateWorktree: true },
+        review: { kind: "comprehensive", exec: "parallel", repos: null, includeLive: true, writeArtifact: true, supersedes: "", extra: "" }
+      };
+
+      if (localStorage.getItem("sp-theme") === "dark") document.documentElement.classList.add("dark");
+
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2000);
+      }
+
+      function toggleSelect(kind, id) {
+        const key = `${kind}:${id}`;
+        if (state.selected.has(key)) state.selected.delete(key);
+        else state.selected.set(key, { kind, id });
+        renderSelectionBar();
+        syncCheckboxes();
+      }
+
+      function syncCheckboxes() {
+        document.querySelectorAll("[data-sel-key]").forEach((cb) => {
+          cb.checked = state.selected.has(cb.getAttribute("data-sel-key"));
+        });
+      }
+
+      function renderSelectionBar() {
+        const bar = document.getElementById("composer-pill");
+        const n = state.selected.size;
+        bar.classList.toggle("visible", n > 0);
+        document.getElementById("sel-summary").textContent = `${n} item${n === 1 ? "" : "s"} queued`;
+      }
+
+      function renderHeader() {
+        const d = state.data;
+        const p = d.project || {};
+        document.getElementById("hdr-seal").textContent = ((p.ui && p.ui.badgeText) || p.name || "S").slice(0, 2).toUpperCase();
+        document.getElementById("hdr-title").textContent = `${p.name || "Project"} · ${p.liveProdVersion || "—"} live`;
+        document.getElementById("hdr-sub").textContent = `${p.subtitle || ""} · Updated ${C.fmtShortDate(p.updatedAt)} by ${p.updatedBy || "agent"}`;
+
+        const open = (d.tickets || []).filter((t) => C.isActiveStatus(t.status));
+        const needs = open.filter((t) => C.isNeedsHuman(t.status)).length;
+        const tPill = document.getElementById("cnt-tasks");
+        tPill.textContent = needs ? `${needs} waiting on you` : String(open.length);
+        tPill.className = "tab-pill" + (needs ? " tab-pill-alert" : "");
+        document.getElementById("cnt-plans").textContent = (d.plans || []).filter((x) => x.status !== "done").length;
+        document.getElementById("cnt-log").textContent = (d.reviews || []).length + (d.changelog || []).length;
+        document.getElementById("cnt-brain").textContent = (d.suggestions || []).length + (d.agentNotes || []).length + (d.invariants || []).length;
+
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+      }
+
+      function getFilteredTasks() {
+        const f = state.taskFilter;
+        const q = f.q.trim().toLowerCase();
+        return (state.data.tickets || []).filter((t) => {
+          if (f.status === "active" && !C.isActiveStatus(t.status)) return false;
+          if (f.status === "needs-human" && !C.isNeedsHuman(t.status)) return false;
+          if (!["all", "active", "needs-human"].includes(f.status) && t.status !== f.status) return false;
+          if (f.repo !== "all" && t.repo !== f.repo) return false;
+          if (q) {
+            const hay = [t.id, t.title, t.context, t.nextStep, t.repo, (t.tags || []).join(" ")].join(" ").toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderTaskListOnly() {
+        const listHost = document.getElementById("task-list-host");
+        if (!listHost) return;
+        const filtered = getFilteredTasks();
+        const owner = C.ownerLabel(state.data);
+        if (!filtered.length) {
+          listHost.innerHTML = `<div class="paper-card" style="text-align:center;color:var(--faint);">Nothing matches those filters.</div>`;
+          return;
+        }
+        listHost.innerHTML = filtered.map((t) => {
+          const sm = C.getStatusMeta(t.status, owner);
+          const selKey = `ticket:${t.id}`;
+          const isExp = state.expanded.has(t.id);
+          return `
+            <article class="task-card ${isExp ? "expanded" : ""}" data-task-id="${C.esc(t.id)}">
+              <div class="task-row" data-toggle-task="${C.esc(t.id)}">
+                <input type="checkbox" class="chk" data-sel-key="${C.esc(selKey)}" ${state.selected.has(selKey) ? "checked" : ""} />
+                <div>
+                  <div style="font-weight:600;margin-bottom:3px;">${C.esc(t.title)}</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                    <span class="tag tag-mono">${C.esc(t.id)}</span>
+                    <span class="tag ${sm.tone === "amber" ? "tag-terra" : sm.tone === "green" ? "tag-sage" : ""}">${C.esc(sm.label)}</span>
+                    <span class="tag">${C.esc(t.priority)}</span>
+                    <span class="tag tag-mono">${C.esc(t.repo)}</span>
+                  </div>
+                </div>
+                <button class="btn btn-sm" data-quick-harness="${C.esc(selKey)}">Prompt</button>
+              </div>
+              <div class="task-details">
+                <div style="display:grid;gap:10px;font-size:13.5px;">
+                  <div><strong>Next step:</strong> ${C.esc(t.nextStep)}</div>
+                  <div style="color:var(--muted);"><strong>Context:</strong> ${C.esc(t.context)}</div>
+                  <div style="color:var(--muted);"><strong>Done when:</strong> ${C.esc(t.doneWhen)}</div>
+                  ${(t.links && t.links.length) ? `<div style="display:flex;flex-wrap:wrap;gap:5px;">${t.links.map((l) => `<span class="tag tag-mono">${C.esc(l)}</span>`).join("")}</div>` : ""}
+                  ${(t.comments && t.comments.length) ? t.comments.map((c) => `
+                    <div style="padding:8px 12px;border-radius:8px;background:var(--surface);border:1px solid var(--border);font-size:12.5px;">
+                      <span style="color:var(--faint);">${C.esc(c.author)} · ${C.fmtShortDate(c.at)}</span> — ${C.esc(c.text)}
+                    </div>
+                  `).join("") : ""}
+                  ${t.agentNotes ? `<div style="font-size:12.5px;color:var(--faint);"><em>Agent hint: ${C.esc(t.agentNotes)}</em></div>` : ""}
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      function renderMain() {
+        const d = state.data;
+        const host = document.getElementById("main-host");
+        const owner = C.ownerLabel(d);
+
+        if (state.tab === "briefing") {
+          const ov = d.overview || {};
+          const tickets = d.tickets || [];
+          const needs = tickets.filter((t) => C.isNeedsHuman(t.status));
+          const activePlans = (d.plans || []).filter((p) => p.status !== "done");
+          host.innerHTML = `
+            ${needs.length ? `
+              <div class="paper-card" style="margin-bottom:18px;border-color:var(--terra-border);background:var(--terra-bg);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+                  <strong style="color:var(--terra);">Decisions waiting on ${C.esc(owner)} (${needs.length})</strong>
+                  <span style="font-size:12px;color:var(--muted);">Unblocks v${C.esc(d.project.currentHeadVersion)} release</span>
+                </div>
+                <div style="display:grid;gap:8px;">
+                  ${needs.map((t) => `
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--terra-border);border-radius:9px;padding:10px 14px;">
+                      <div>
+                        <a href="#" data-jump-ticket="${C.esc(t.id)}" style="font-weight:650;color:var(--ink);">${C.esc(t.title)}</a>
+                        <div style="font-size:12.5px;color:var(--muted);">${C.esc(t.nextStep)}</div>
+                      </div>
+                      <button class="btn btn-sm" data-quick-harness="ticket:${C.esc(t.id)}">Answer with Agent</button>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            ` : ""}
+
+            <div class="paper-card" style="margin-bottom:18px;">
+              <h2 class="standup-hero">${C.esc(ov.headline)}</h2>
+              <p style="margin:0 0 12px;color:var(--muted);">${C.esc(ov.summary)}</p>
+              <ul style="margin:0;padding-left:20px;display:grid;gap:4px;">
+                ${(ov.highlights || []).map((h) => `<li>${C.esc(h)}</li>`).join("")}
+              </ul>
+            </div>
+
+            <div class="section-hdr">
+              <h2>Active Plans</h2>
+              <button class="btn btn-sm" data-goto-tab="plans">View all plans →</button>
+            </div>
+            <div class="grid-2" style="margin-bottom:18px;">
+              ${activePlans.map((p) => `
+                <div class="paper-card">
+                  <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                    <span class="tag tag-mono">${C.esc(p.id)} · ${C.esc(p.target)}</span>
+                    <span class="tag tag-sage">${Number(p.progress) || 0}%</span>
+                  </div>
+                  <div style="font-weight:650;margin-bottom:4px;">${C.esc(p.title)}</div>
+                  <div style="font-size:13px;color:var(--muted);">${C.esc(p.goal)}</div>
+                </div>
+              `).join("")}
+            </div>
+
+            <div class="section-hdr">
+              <h2>Environments &amp; Repositories</h2>
+            </div>
+            <div class="grid-3" style="margin-bottom:14px;">
+              ${(ov.environments || []).map((e) => `
+                <div class="paper-card" style="padding:14px 16px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                    <strong>${C.esc(e.name)}</strong>
+                    <span class="tag tag-mono ${e.status === "healthy" ? "tag-sage" : "tag-ochre"}">${C.esc(e.version)}</span>
+                  </div>
+                  <div style="font-size:12.5px;color:var(--muted);">${C.esc(e.notes)}</div>
+                </div>
+              `).join("")}
+            </div>
+            <div class="paper-card" style="padding:8px 16px;">
+              <table>
+                <thead><tr><th>Repo</th><th>Branch</th><th>Tag</th><th>Deployed</th><th>Notes</th></tr></thead>
+                <tbody>
+                  ${(ov.repositories || []).map((r) => `
+                    <tr>
+                      <td><strong>${C.esc(r.name)}</strong></td>
+                      <td><code>${C.esc(r.branch)}</code></td>
+                      <td><code>${C.esc(r.tag)}</code></td>
+                      <td><code>${C.esc(r.deployedVersion)}</code></td>
+                      <td style="color:var(--muted);">${C.esc(r.summary)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          `;
+        } else if (state.tab === "tasks") {
+          const tickets = d.tickets || [];
+          const repos = [...new Set(tickets.map((t) => t.repo).filter(Boolean))].sort();
+          const f = state.taskFilter;
+          const pills = [
+            ["active", "Open"],
+            ["needs-human", `Needs ${owner}`],
+            ["in-progress", "In Progress"],
+            ["todo", "Todo"],
+            ["in-review", "In Review"],
+            ["done", "Done"],
+            ["all", "All"]
+          ];
+          host.innerHTML = `
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;" id="task-pills">
+              ${pills.map(([k, lbl]) => `<button class="btn btn-sm ${f.status === k ? "btn-primary" : ""}" data-tk-status="${k}">${C.esc(lbl)}</button>`).join("")}
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+              <input id="tk-search" class="input" style="flex:1;min-width:200px;" placeholder="Search tasks…" value="${C.esc(f.q)}" />
+              <select id="tk-repo" class="select">
+                <option value="all">All repos</option>
+                ${repos.map((r) => `<option value="${C.esc(r)}" ${f.repo === r ? "selected" : ""}>${C.esc(r)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="task-list" id="task-list-host"></div>
+          `;
+          renderTaskListOnly();
+          document.getElementById("tk-search").addEventListener("input", (e) => {
+            state.taskFilter.q = e.target.value;
+            renderTaskListOnly();
+          });
+          document.getElementById("tk-repo").addEventListener("change", (e) => {
+            state.taskFilter.repo = e.target.value;
+            renderTaskListOnly();
+          });
+          document.getElementById("task-pills").addEventListener("click", (e) => {
+            const b = e.target.closest("[data-tk-status]");
+            if (!b) return;
+            state.taskFilter.status = b.dataset.tkStatus;
+            document.querySelectorAll("#task-pills [data-tk-status]").forEach((x) => {
+              x.classList.toggle("btn-primary", x === b);
+            });
+            renderTaskListOnly();
+          });
+        } else if (state.tab === "plans") {
+          host.innerHTML = `
+            <div style="display:grid;gap:14px;">
+              ${(d.plans || []).map((p) => {
+                const selKey = `plan:${p.id}`;
+                return `
+                  <div class="paper-card">
+                    <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;">
+                      <div style="display:flex;gap:10px;align-items:flex-start;">
+                        <input type="checkbox" class="chk" data-sel-key="${C.esc(selKey)}" ${state.selected.has(selKey) ? "checked" : ""} style="margin-top:5px;" />
+                        <div>
+                          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+                            <span class="tag tag-mono">${C.esc(p.id)}</span>
+                            <span class="tag">${C.esc(p.status)}</span>
+                            <span class="tag">Target ${C.esc(p.target)}</span>
+                          </div>
+                          <h3 style="margin:0;font-size:17px;">${C.esc(p.title)}</h3>
+                        </div>
+                      </div>
+                      <button class="btn btn-sm" data-quick-harness="${C.esc(selKey)}">Prompt</button>
+                    </div>
+                    <p style="margin:8px 0 12px;color:var(--muted);">${C.esc(p.goal)}</p>
+                    <div style="display:grid;gap:5px;">
+                      ${(p.milestones || []).map((m) => `
+                        <div style="font-size:13px;color:${m.status === "done" ? "var(--faint)" : "var(--ink)"};">
+                          ${m.status === "done" ? "✓" : m.status === "in-progress" ? "●" : "○"}
+                          <span style="${m.status === "done" ? "text-decoration:line-through;" : ""}">${C.esc(m.title)}</span>
+                        </div>
+                      `).join("")}
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `;
+        } else if (state.tab === "log") {
+          host.innerHTML = `
+            <div class="seg-bar">
+              <button class="seg-btn ${state.logSub === "reviews" ? "active" : ""}" data-log-sub="reviews">Reviews (${(d.reviews || []).length})</button>
+              <button class="seg-btn ${state.logSub === "releases" ? "active" : ""}" data-log-sub="releases">Releases (${(d.changelog || []).length})</button>
+            </div>
+            ${state.logSub === "reviews" ? `
+              <div style="display:grid;gap:14px;">
+                ${(d.reviews || []).map((r) => `
+                  <div class="paper-card">
+                    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+                      <div>
+                        <span class="tag tag-mono">${C.esc(r.id)}</span>
+                        <span class="tag ${r.status === "current" ? "tag-sage" : ""}">${C.esc(r.status)}</span>
+                        <span class="tag tag-mono">${C.esc(r.date)}</span>
+                        <h3 style="margin:6px 0 0;font-size:16px;">${C.esc(r.title)}</h3>
+                      </div>
+                      <button class="btn btn-sm" data-rerun-review="${C.esc(r.id)}">✦ Re-Review Clean</button>
+                    </div>
+                    <div style="font-weight:600;margin-bottom:6px;">${C.esc(r.verdict)}</div>
+                    <p style="margin:0 0 10px;color:var(--muted);">${C.esc(r.summary)}</p>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                      ${(r.ticketIds || []).map((id) => `<button class="btn btn-sm" data-jump-ticket="${C.esc(id)}">${C.esc(id)}</button>`).join("")}
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            ` : `
+              <div style="display:grid;gap:12px;">
+                ${(d.changelog || []).map((c) => `
+                  <div class="paper-card">
+                    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+                      <div style="display:flex;gap:8px;align-items:center;">
+                        <span class="tag tag-mono ${c.status === "prod" ? "tag-sage" : "tag-ochre"}">${C.esc(c.version)}</span>
+                        <strong>${C.esc(c.title)}</strong>
+                      </div>
+                      <span class="tag tag-mono">${C.esc(c.date)}</span>
+                    </div>
+                    <p style="margin:0 0 8px;color:var(--muted);">${C.esc(c.summary)}</p>
+                    <ul style="margin:0;padding-left:18px;font-size:13px;">
+                      ${(c.highlights || []).map((h) => `<li>${C.esc(h)}</li>`).join("")}
+                    </ul>
+                  </div>
+                `).join("")}
+              </div>
+            `}
+          `;
+        } else if (state.tab === "brain") {
+          host.innerHTML = `
+            <div class="seg-bar">
+              <button class="seg-btn ${state.brainSub === "suggestions" ? "active" : ""}" data-brain-sub="suggestions">Ideas (${(d.suggestions || []).length})</button>
+              <button class="seg-btn ${state.brainSub === "notes" ? "active" : ""}" data-brain-sub="notes">Agent Notes (${(d.agentNotes || []).length})</button>
+              <button class="seg-btn ${state.brainSub === "guardrails" ? "active" : ""}" data-brain-sub="guardrails">Guardrails (${(d.invariants || []).length})</button>
+            </div>
+            ${state.brainSub === "suggestions" ? `
+              <div class="grid-2">
+                ${(d.suggestions || []).map((s) => {
+                  const selKey = `suggestion:${s.id}`;
+                  return `
+                    <div class="paper-card">
+                      <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
+                        <div style="display:flex;gap:10px;align-items:flex-start;">
+                          <input type="checkbox" class="chk" data-sel-key="${C.esc(selKey)}" ${state.selected.has(selKey) ? "checked" : ""} style="margin-top:4px;" />
+                          <div>
+                            <span class="tag tag-mono">${C.esc(s.id)}</span>
+                            <span class="tag tag-sage">Impact: ${C.esc(s.impact)}</span>
+                            <h3 style="margin:6px 0 4px;font-size:15px;">${C.esc(s.title)}</h3>
+                          </div>
+                        </div>
+                      </div>
+                      <p style="margin:6px 0 10px;font-size:13px;color:var(--muted);">${C.esc(s.rationale)}</p>
+                      <div style="font-size:12.5px;"><strong>Next:</strong> ${C.esc(s.nextStep)}</div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            ` : state.brainSub === "notes" ? `
+              <div style="display:grid;gap:10px;">
+                ${(d.agentNotes || []).map((n) => `
+                  <div class="paper-card">
+                    <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                      <div>
+                        <span class="tag tag-mono">${C.esc(n.id)}</span>
+                        <span class="tag ${n.category === "hazard" ? "tag-terra" : ""}">${C.esc(n.category)}</span>
+                        <strong style="margin-left:4px;">${C.esc(n.title)}</strong>
+                      </div>
+                      <span style="font-size:12px;color:var(--faint);">${C.esc(n.author)} · ${C.esc(n.date)}</span>
+                    </div>
+                    <p style="margin:4px 0 0;color:var(--muted);">${C.esc(n.body)}</p>
+                  </div>
+                `).join("")}
+              </div>
+            ` : `
+              <div style="display:grid;gap:10px;">
+                ${(d.invariants || []).map((inv) => `
+                  <div class="paper-card">
+                    <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px;">
+                      <span class="tag tag-mono">${C.esc(inv.id)}</span>
+                      <span class="tag">${C.esc(inv.area)}</span>
+                    </div>
+                    <div style="font-weight:650;margin-bottom:4px;">${C.esc(inv.rule)}</div>
+                    <div style="font-size:13px;color:var(--muted);">${C.esc(inv.why)}</div>
+                  </div>
+                `).join("")}
+              </div>
+            `}
+          `;
+        }
+      }
+
+      function openHarnessModal() {
+        if (!state.selected.size) { toast("Select an item first"); return; }
+        document.getElementById("harness-delegates-row").style.display = state.harness.mode === "cross-harness" ? "block" : "none";
+        const out = C.buildHarnessPrompt(state.data, state.selected.values(), state.harness);
+        document.getElementById("harness-output").value = out;
+        document.getElementById("harness-stats").textContent = `${state.selected.size} queued · ${out.length.toLocaleString()} chars`;
+        document.getElementById("harness-modal").classList.add("open");
+      }
+
+      function syncReviewOutput() {
+        const out = C.buildCleanReviewPrompt(state.data, state.review);
+        document.getElementById("review-output").value = out;
+        document.getElementById("review-stats").textContent = `${C.nextReviewId(state.data)} · ${out.length.toLocaleString()} chars`;
+      }
+
+      function openReviewModal(supersedesId) {
+        const d = state.data || {};
+        const repos = ((d.overview && d.overview.repositories) || []).map((r) => r.name);
+        if (!state.review.repos) state.review.repos = repos.slice();
+        if (typeof supersedesId === "string") state.review.supersedes = supersedesId;
+        document.getElementById("review-repos").innerHTML = repos.map((r) => `
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:12.5px;">
+            <input type="checkbox" class="chk" data-rev-repo="${C.esc(r)}" ${state.review.repos.includes(r) ? "checked" : ""} /> ${C.esc(r)}
+          </label>
+        `).join("");
+        document.getElementById("rev-supersedes").innerHTML = `<option value="">None</option>` + (d.reviews || []).map((r) => `<option value="${C.esc(r.id)}" ${state.review.supersedes === r.id ? "selected" : ""}>${C.esc(r.id)}</option>`).join("");
+        syncReviewOutput();
+        document.getElementById("review-modal").classList.add("open");
+      }
+
+      function renderAll() {
+        renderHeader();
+        renderMain();
+        renderSelectionBar();
+      }
+
+      document.addEventListener("click", (e) => {
+        const tabBtn = e.target.closest(".tab-btn[data-tab]");
+        if (tabBtn) { state.tab = tabBtn.dataset.tab; renderHeader(); renderMain(); return; }
+        const goto = e.target.closest("[data-goto-tab]");
+        if (goto) { state.tab = goto.dataset.gotoTab; renderHeader(); renderMain(); return; }
+        const logSub = e.target.closest("[data-log-sub]");
+        if (logSub) { state.logSub = logSub.dataset.logSub; renderMain(); return; }
+        const brainSub = e.target.closest("[data-brain-sub]");
+        if (brainSub) { state.brainSub = brainSub.dataset.brainSub; renderMain(); return; }
+        if (e.target.matches("[data-sel-key]")) {
+          e.stopPropagation();
+          const [kind, id] = e.target.getAttribute("data-sel-key").split(":");
+          toggleSelect(kind, id);
+          return;
+        }
+        const quick = e.target.closest("[data-quick-harness]");
+        if (quick) {
+          e.stopPropagation();
+          const [kind, id] = quick.getAttribute("data-quick-harness").split(":");
+          state.selected.clear();
+          state.selected.set(`${kind}:${id}`, { kind, id });
+          renderSelectionBar();
+          syncCheckboxes();
+          openHarnessModal();
+          return;
+        }
+        const jump = e.target.closest("[data-jump-ticket]");
+        if (jump) {
+          e.preventDefault();
+          const tid = jump.getAttribute("data-jump-ticket");
+          state.tab = "tasks";
+          state.taskFilter.status = "all";
+          state.expanded.add(tid);
+          renderAll();
+          return;
+        }
+        const rerun = e.target.closest("[data-rerun-review]");
+        if (rerun) { openReviewModal(rerun.getAttribute("data-rerun-review")); return; }
+        const toggleRow = e.target.closest("[data-toggle-task]");
+        if (toggleRow && !e.target.closest("input, button")) {
+          const tid = toggleRow.getAttribute("data-toggle-task");
+          if (state.expanded.has(tid)) state.expanded.delete(tid);
+          else state.expanded.add(tid);
+          toggleRow.closest(".task-card").classList.toggle("expanded");
+        }
+      });
+
+      document.getElementById("btn-theme").addEventListener("click", () => {
+        document.documentElement.classList.toggle("dark");
+        localStorage.setItem("sp-theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
+      });
+      document.getElementById("btn-reload").addEventListener("click", () => { state.data = C.getInitialData(); renderAll(); toast("Reloaded"); });
+      document.getElementById("btn-export").addEventListener("click", () => { C.downloadJson(state.data, "status-tracker.json"); toast("Exported JSON"); });
+      document.getElementById("file-import").addEventListener("change", async (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        try { state.data = C.parseTrackerFile(await f.text()); state.selected.clear(); renderAll(); toast(`Loaded ${f.name}`); }
+        catch (err) { toast("Invalid file: " + err.message); }
+        e.target.value = "";
+      });
+      document.getElementById("btn-clear-sel").addEventListener("click", () => { state.selected.clear(); renderSelectionBar(); syncCheckboxes(); });
+      document.getElementById("btn-open-harness").addEventListener("click", openHarnessModal);
+      document.getElementById("btn-close-harness").addEventListener("click", () => document.getElementById("harness-modal").classList.remove("open"));
+      document.getElementById("harness-modes").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-mode]");
+        if (!b) return;
+        state.harness.mode = b.dataset.mode;
+        document.querySelectorAll("#harness-modes [data-mode]").forEach((x) => x.classList.toggle("active", x === b));
+        openHarnessModal();
+      });
+      document.getElementById("chk-include-notes").addEventListener("change", (e) => { state.harness.includeNotes = e.target.checked; openHarnessModal(); });
+      document.getElementById("chk-del-codex").addEventListener("change", (e) => { state.harness.delegateHarnesses.codex = e.target.checked; openHarnessModal(); });
+      document.getElementById("chk-del-claude").addEventListener("change", (e) => { state.harness.delegateHarnesses.claude = e.target.checked; openHarnessModal(); });
+      document.getElementById("chk-del-agy").addEventListener("change", (e) => { state.harness.delegateHarnesses.agy = e.target.checked; openHarnessModal(); });
+      document.getElementById("chk-del-worktree").addEventListener("change", (e) => { state.harness.delegateWorktree = e.target.checked; openHarnessModal(); });
+      document.getElementById("harness-extra").addEventListener("input", (e) => {
+        state.harness.extraNote = e.target.value;
+        document.getElementById("harness-output").value = C.buildHarnessPrompt(state.data, state.selected.values(), state.harness);
+      });
+      document.getElementById("btn-copy-harness").addEventListener("click", () => {
+        C.copyToClipboard(document.getElementById("harness-output").value).then(() => toast("Prompt copied"));
+      });
+
+      document.getElementById("btn-clean-review").addEventListener("click", () => openReviewModal());
+      document.getElementById("btn-close-review").addEventListener("click", () => document.getElementById("review-modal").classList.remove("open"));
+      document.getElementById("review-kinds").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-rev-kind]");
+        if (!b) return;
+        state.review.kind = b.dataset.revKind;
+        document.querySelectorAll("#review-kinds [data-rev-kind]").forEach((x) => x.classList.toggle("active", x === b));
+        syncReviewOutput();
+      });
+      document.getElementById("review-exec").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-rev-exec]");
+        if (!b) return;
+        state.review.exec = b.dataset.revExec;
+        document.querySelectorAll("#review-exec [data-rev-exec]").forEach((x) => x.classList.toggle("active", x === b));
+        syncReviewOutput();
+      });
+      document.getElementById("review-repos").addEventListener("change", () => {
+        state.review.repos = [...document.querySelectorAll("#review-repos [data-rev-repo]:checked")].map((x) => x.getAttribute("data-rev-repo"));
+        syncReviewOutput();
+      });
+      document.getElementById("chk-rev-live").addEventListener("change", (e) => { state.review.includeLive = e.target.checked; syncReviewOutput(); });
+      document.getElementById("chk-rev-artifact").addEventListener("change", (e) => { state.review.writeArtifact = e.target.checked; syncReviewOutput(); });
+      document.getElementById("rev-supersedes").addEventListener("change", (e) => { state.review.supersedes = e.target.value; syncReviewOutput(); });
+      document.getElementById("review-extra").addEventListener("input", (e) => { state.review.extra = e.target.value; syncReviewOutput(); });
+      document.getElementById("btn-copy-review").addEventListener("click", () => {
+        C.copyToClipboard(document.getElementById("review-output").value).then(() => toast("Review prompt copied"));
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          document.getElementById("harness-modal").classList.remove("open");
+          document.getElementById("review-modal").classList.remove("open");
+        }
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,3128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Status Tracker · Agent Slates v1</title>
+
+  <script type="application/json" id="agent-slate-manifest">
+{
+  "specVersion": "1.0",
+  "id": "status-tracker",
+  "name": "Status Tracker",
+  "version": "2.3.0",
+  "schemaVersion": "1.0",
+  "description": "Workspace-wide ledger tracking plans, tickets, zero-base reviews, changelog, suggestions, cross-agent notes, and invariants.",
+  "dataFile": "./status-tracker.js",
+  "activation": "always",
+  "agentsBlockId": "agent-slate:status-tracker",
+  "promptActions": ["single", "swarm", "cross-harness", "audit", "clean-review", "chat-app"],
+  "tags": ["tracking", "tickets", "plans", "reviews", "changelog"],
+  "author": "agent-slates",
+  "license": "MIT"
+}
+  </script>
+
+  <script type="text/markdown" id="llm-install-instructions">
+================================================================================
+  AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
+  SPEC VERSION: 1.0 | SLATE: status-tracker (v2.3.0)
+================================================================================
+
+This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
+single-file HTML app with a colocated strict-JSON data file (`status-tracker.js`).
+
+--------------------------------------------------------------------------------
+## INSTALL
+--------------------------------------------------------------------------------
+If the user dropped `status-tracker.html` into a repository or `.slates/`
+directory and asked you to install it:
+1. **Inspect the real workspace first** (do NOT leave placeholder text):
+   - Identify workspace root path, project name, owner name, git repo(s),
+     branches, tags/versions, and working-tree status.
+   - Read recent git history (~14 days), docs, plans, TODOs, and existing
+     `AGENTS.md` / `CLAUDE.md` / `GEMINI.md`.
+   - Pick a short uppercase `ticketPrefix` (e.g. `APP`, `SHIP`, `FAB`, `TASK`).
+2. **Create `status-tracker.js` beside `status-tracker.html`** using strict,
+   pretty-printed multi-line JSON inside the Spec v1 envelope shown in `## SCHEMA`.
+3. **Update `AGENTS.md`** (create if missing) by inserting or replacing the
+   fenced block in `## AGENTS.MD BLOCK` (`activation: "always"`). If a legacy
+   `<!-- status-tracker:start --> ... <!-- status-tracker:end -->` or
+   `<!-- linear-tracking:start --> ... <!-- linear-tracking:end -->` block
+   exists, replace it cleanly with the `agent-slate:status-tracker` block. If
+   `CLAUDE.md` or `GEMINI.md` exists separately without importing `AGENTS.md`,
+   add a 1-line pointer to read `AGENTS.md`.
+4. **Validate** using `## VALIDATE`, then return a clickable `file://` link to
+   `status-tracker.html` and summarize what was populated.
+
+--------------------------------------------------------------------------------
+## UPGRADE
+--------------------------------------------------------------------------------
+If the user replaced `status-tracker.html` with a newer version and asked to
+"check status-tracker for updates":
+1. **Preserve ALL existing project data** (`tickets`, `plans`, `reviews`,
+   `changelog`, `suggestions`, `agentNotes`, `invariants`, `project`, `overview`).
+   Never delete or reset existing records.
+2. **Non-destructive envelope migration:** If the existing `status-tracker.js`
+   uses the legacy `window.STATUS_TRACKER_DATA = { ... };` envelope, migrate
+   its outer wrapper to `(window.__AGENT_SLATES__ ||= {})["status-tracker"] = { ... };`
+   while preserving every data field intact. (`status-tracker.html` v2.0.0 reads
+   both envelopes automatically for backwards compatibility.)
+3. Add any missing optional fields (such as `reviews: []`, `schemaVersion`, or
+   new `project.ui` keys like `accentColor`, `sidebarColor`, `surfaceTint`,
+   `defaultMode`, `density`) with sensible defaults for this workspace.
+4. Diff the fenced block in `AGENTS.md` against `## AGENTS.MD BLOCK` and merge
+   updates while preserving project-specific paths, owner name, and prefix.
+5. Run `## VALIDATE` and summarize what changed.
+
+--------------------------------------------------------------------------------
+## CHAT APP MODE
+--------------------------------------------------------------------------------
+If the user uploaded `status-tracker.html` or `status-tracker.json` into a
+ChatGPT or Claude Desktop Project (without filesystem/terminal access):
+1. Do NOT ask them to run shell commands or edit `AGENTS.md`.
+2. When returning updates, give a brief plain-English summary followed by ONE
+   fenced ````json```` code block containing either the full JSON object or a
+   partial patch (e.g. `{ "tickets": [ ... ] }`) preserving matching `id`s so
+   the user can click **Paste AI Reply** inside the browser app.
+
+--------------------------------------------------------------------------------
+## SCHEMA
+--------------------------------------------------------------------------------
+Envelope format (strict 2-space pretty-printed JSON inside one JS statement):
+
+```js
+(window.__AGENT_SLATES__ ||= {})["status-tracker"] = {
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "MyProject",
+    "subtitle": "Short description of the system",
+    "ownerName": "Owner",
+    "ticketPrefix": "TASK",
+    "workspaceRoot": "/absolute/path/to/workspace",
+    "updatedAt": "2026-12-01T00:00:00Z",
+    "updatedBy": "claude",
+    "currentHeadVersion": "0.1.0",
+    "liveProdVersion": "0.1.0",
+    "liveStagingVersion": "0.1.0",
+    "ui": {
+      "title": "MyProject",
+      "badgeText": "MP",
+      "browserTabTitle": "MyProject · Status Tracker",
+      "accentColor": "#4f46e5",
+      "sidebarColor": "",
+      "surfaceTint": "neutral",
+      "defaultMode": "system",
+      "density": "comfortable",
+      "faviconColor": "#4f46e5"
+    }
+  },
+  "overview": {
+    "headline": "One-sentence plain-English current state.",
+    "summary": "Paragraph summarizing recent work, live status, and what is next.",
+    "highlights": ["Key current fact or recent milestone."],
+    "environments": [
+      {
+        "name": "Production",
+        "url": "https://example.com",
+        "awsAccount": "optional host/account info",
+        "version": "0.1.0",
+        "status": "healthy",
+        "notes": "Current prod state."
+      }
+    ],
+    "repositories": [
+      {
+        "name": "my-repo",
+        "branch": "main",
+        "tag": "0.1.0",
+        "headCommit": "abc1234",
+        "deployedVersion": "0.1.0",
+        "status": "clean",
+        "summary": "What this repo owns and any unreleased delta."
+      }
+    ]
+  },
+  "plans": [
+    {
+      "id": "PLAN-01",
+      "title": "Current milestone or initiative",
+      "status": "active",
+      "priority": "P1",
+      "owner": "coordinator",
+      "target": "v0.2.0",
+      "progress": 40,
+      "repos": ["my-repo"],
+      "goal": "Plain-English outcome this plan delivers.",
+      "notes": "Key context, risks, or constraints.",
+      "links": ["docs/plan.md"],
+      "milestones": [
+        { "title": "Completed milestone", "status": "done" },
+        { "title": "Active milestone", "status": "in-progress" },
+        { "title": "Upcoming milestone", "status": "pending" }
+      ],
+      "ticketIds": ["TASK-001"]
+    }
+  ],
+  "tickets": [
+    {
+      "id": "TASK-001",
+      "title": "Specific imperative title",
+      "status": "todo",
+      "priority": "P1",
+      "type": "Feature",
+      "repo": "my-repo",
+      "agent": "unassigned",
+      "planId": "PLAN-01",
+      "legacyId": "",
+      "dueDate": "",
+      "tags": ["area"],
+      "context": "Why this ticket exists and what led to it.",
+      "nextStep": "Concrete first action a fresh agent should take.",
+      "doneWhen": "Observable verification criteria proving completion.",
+      "links": ["path/to/file.ts"],
+      "blockedBy": [],
+      "comments": [
+        { "at": "2026-12-01T00:00:00Z", "author": "claude", "text": "Initial note." }
+      ],
+      "agentNotes": "Optional technical hints or pitfalls."
+    }
+  ],
+  "reviews": [
+    {
+      "id": "REV-01",
+      "title": "Zero-Base Comprehensive Audit",
+      "date": "2026-12-01",
+      "version": "0.1.0",
+      "kind": "comprehensive",
+      "status": "current",
+      "author": "claude",
+      "scope": ["my-repo"],
+      "verdict": "Short headline verdict",
+      "summary": "Executive summary of findings; actionable items live as tickets.",
+      "counts": { "total": 4, "p0": 0, "p1": 2, "p2": 2, "resolved": 1, "open": 3 },
+      "keyThemes": ["Systemic takeaway 1"],
+      "reportPaths": [".ai-artifacts/2026-12-01-comprehensive-review.html"],
+      "ticketIds": ["TASK-001"],
+      "suggestionIds": ["SUG-01"],
+      "supersedes": "",
+      "notes": "Optional archive notes."
+    }
+  ],
+  "changelog": [
+    {
+      "version": "0.1.0",
+      "date": "2026-12-01",
+      "status": "prod",
+      "category": "release",
+      "title": "Release headline",
+      "repos": ["my-repo"],
+      "summary": "Plain-English summary of changes.",
+      "highlights": ["Notable change 1"],
+      "commits": { "my-repo": "abc1234" }
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "SUG-01",
+      "title": "Optional high-value improvement",
+      "category": "Quality / CI",
+      "effort": "S",
+      "impact": "High",
+      "repos": ["my-repo"],
+      "suggestedBy": "claude",
+      "rationale": "Why this is worth doing.",
+      "nextStep": "First concrete step if promoted to a ticket."
+    }
+  ],
+  "agentNotes": [
+    {
+      "id": "NOTE-01",
+      "date": "2026-12-01",
+      "author": "claude",
+      "category": "hazard",
+      "pinned": true,
+      "repos": ["my-repo"],
+      "title": "Non-obvious pitfall or handoff",
+      "body": "Concrete warning or context every future agent must read."
+    }
+  ],
+  "invariants": [
+    {
+      "id": "INV-01",
+      "area": "Architecture",
+      "rule": "Hard rule agents must never violate",
+      "why": "Reason this invariant exists."
+    }
+  ]
+};
+```
+
+Allowed enums:
+- `tickets[].status`: `"todo"` | `"in-progress"` | `"needs-human"` (or `"needs-<owner>"`) | `"in-review"` | `"waiting"` | `"backlog"` | `"done"` | `"canceled"`
+- `tickets[].priority` / `plans[].priority`: `"P0"` | `"P1"` | `"P2"` | `"P3"`
+- `tickets[].type`: `"Feature"` | `"Bug"` | `"Improvement"` | `"Verify"` | `"Investigate"` | `"Security"` | `"Chore"`
+- `plans[].status`: `"active"` | `"proposed"` | `"planned"` | `"paused"` | `"done"`
+- `plans[].milestones[].status`: `"done"` | `"in-progress"` | `"pending"`
+- `changelog[].status`: `"prod"` | `"staging"` | `"unreleased"`
+- `agentNotes[].category`: `"hazard"` | `"handoff"` | `"decision"` | `"migration"`
+- `suggestions[].effort`: `"S"` | `"M"` | `"L"`; `impact`: `"High"` | `"Medium"` | `"Low"`
+- `reviews[].kind`: `"comprehensive"` | `"security"` | `"ui"` | `"architecture"` | `"performance"` | `"archived"`
+- `reviews[].status`: `"current"` | `"remediated"` | `"superseded"` | `"archived"`
+- `project.ui.surfaceTint`: `"neutral"` | `"warm"` | `"cool"` | `"obsidian"`
+- `project.ui.defaultMode`: `"system"` | `"light"` | `"dark"`
+- `project.ui.density`: `"comfortable"` | `"compact"`
+
+--------------------------------------------------------------------------------
+## AGENTS.MD BLOCK
+--------------------------------------------------------------------------------
+<!-- agent-slate:status-tracker:start -->
+## Work tracking: Status Tracker (`status-tracker.js` / `status-tracker.html`)
+
+Track all plans, tickets, reviews, changelogs, suggestions, invariants, and cross-agent notes in `status-tracker.js` (viewer: `status-tracker.html`). Read `status-tracker.js` at the start of every session and update + validate it before finishing.
+
+### Start of session
+1. Read `status-tracker.js` (`project`, pinned `agentNotes`, `invariants`, and active `tickets`/`plans` for the area you are touching).
+2. Move any `waiting` tickets whose `dueDate` is today or earlier to `todo`.
+3. Check `needs-human` tickets for answers; move answered ones back to `todo` or `in-progress`.
+4. Briefly summarize relevant open/blocked work in plain English (describe the work and put `(ID)` in brackets).
+
+### While working
+- Set a ticket to `in-progress` and set `agent` to your name when starting it.
+- Search existing `tickets` (including `legacyId`) before creating a new one to avoid duplicates. Use the next sequential `<PREFIX>-NNN` ID.
+- Respect all pinned `agentNotes` hazards and `invariants`.
+
+### Before ending a session (required)
+- Mark completed tickets `done` with a `comments` summary (changes, tests, commits/tags). Leave partial work `in-progress` with exact `nextStep`.
+- Record every unfinished follow-up or verification as its own ticket or suggestion (`SUG-NN`).
+- Mark work blocked on human decisions as `needs-human` with the exact question in `comments`.
+- Prepend releases/major changes to `changelog`, keep `project` versions and `overview` current, and record non-obvious pitfalls in `agentNotes`.
+- Bump `project.updatedAt` (ISO-8601 UTC) and `project.updatedBy`, then validate strict JSON syntax (see `## VALIDATE` in `status-tracker.html`).
+<!-- agent-slate:status-tracker:end -->
+
+--------------------------------------------------------------------------------
+## VALIDATE
+--------------------------------------------------------------------------------
+Run from the directory containing `status-tracker.js`:
+
+```bash
+node -e '
+const fs=require("fs"), raw=fs.readFileSync("status-tracker.js","utf8");
+const json=raw.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/^\s*window\.STATUS_TRACKER_DATA\s*=\s*/,"").replace(/;\s*$/,"");
+const d=JSON.parse(json);
+const uniq=(arr,n)=>{const s=new Set(); for(const x of arr||[]){if(!x.id) throw new Error(n+" missing id"); if(s.has(x.id)) throw new Error("Duplicate "+n+" id: "+x.id); s.add(x.id);} return s;};
+const tks=uniq(d.tickets,"ticket"), pls=uniq(d.plans,"plan"), rvs=uniq(d.reviews,"review"), sugs=uniq(d.suggestions,"suggestion");
+uniq(d.agentNotes,"agentNote"); uniq(d.invariants,"invariant");
+for(const p of d.plans||[]) for(const id of p.ticketIds||[]) if(!tks.has(id)) throw new Error(p.id+" unknown ticketId: "+id);
+for(const t of d.tickets||[]) if(t.planId && !pls.has(t.planId)) throw new Error(t.id+" unknown planId: "+t.planId);
+for(const r of d.reviews||[]){ for(const id of r.ticketIds||[]) if(!tks.has(id)) throw new Error(r.id+" unknown ticketId: "+id); for(const id of r.suggestionIds||[]) if(!sugs.has(id)) throw new Error(r.id+" unknown suggestionId: "+id); }
+console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, "+rvs.size+" reviews)");
+'
+```
+
+--------------------------------------------------------------------------------
+## UNINSTALL
+--------------------------------------------------------------------------------
+1. Remove the `<!-- agent-slate:status-tracker:start --> ... <!-- agent-slate:status-tracker:end -->` block from `AGENTS.md`.
+2. Confirm with the user before deleting or archiving `status-tracker.js` and `status-tracker.html`.
+================================================================================
+  </script>
+
+  <style>
+    :root {
+      --bg: #f8f9fb;
+      --surface: #ffffff;
+      --surface-2: #f3f4f7;
+      --hover: #eff1f5;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --text: #111827;
+      --muted: #4b5563;
+      --faint: #6b7280;
+      --accent: #4f46e5;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --accent-border: rgba(79, 70, 229, 0.28);
+      --sb-bg: var(--surface);
+      --sb-text: var(--text);
+      --sb-muted: var(--muted);
+      --sb-faint: var(--faint);
+      --sb-border: var(--border);
+      --sb-hover: var(--hover);
+      --sb-active-bg: var(--accent-soft);
+      --sb-active-text: var(--accent);
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.1);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.1);
+      --teal: #0d9488;
+      --teal-soft: rgba(13, 148, 136, 0.1);
+      --violet: #7c3aed;
+      --violet-soft: rgba(124, 58, 237, 0.1);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.16);
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html.dark {
+      --bg: #0c0d10;
+      --surface: #13151a;
+      --surface-2: #191c23;
+      --hover: #1e222b;
+      --border: #23262f;
+      --border-strong: #323644;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --faint: #6b7280;
+      --accent: #818cf8;
+      --accent-soft: rgba(129, 140, 248, 0.14);
+      --accent-border: rgba(129, 140, 248, 0.34);
+      --green: #4ade80;
+      --green-soft: rgba(74, 222, 128, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.14);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.14);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-lg: 0 22px 52px rgba(0, 0, 0, 0.58);
+    }
+
+    html[data-tint="warm"] { --bg: #faf9f5; --surface: #ffffff; --surface-2: #f3f1ea; --hover: #ece8dd; --border: #e5e0d5; --border-strong: #cfc7b6; }
+    html.dark[data-tint="warm"] { --bg: #161513; --surface: #1e1c19; --surface-2: #26231f; --hover: #2f2b25; --border: #322e28; --border-strong: #464038; }
+    html[data-tint="cool"] { --bg: #f3f6fa; --surface: #ffffff; --surface-2: #eef2f7; --hover: #e5ebf3; --border: #dce3ee; --border-strong: #c2cde0; }
+    html.dark[data-tint="cool"] { --bg: #090d16; --surface: #111726; --surface-2: #172033; --hover: #1e2940; --border: #232f48; --border-strong: #344466; }
+    html[data-tint="obsidian"] { --bg: #f4f5f7; --surface: #ffffff; --surface-2: #eceef2; --hover: #e2e5eb; --border: #d8dde6; --border-strong: #bcc4d2; }
+    html.dark[data-tint="obsidian"] { --bg: #07080c; --surface: #0e1017; --surface-2: #141822; --hover: #1a202d; --border: #1f2534; --border-strong: #2e364c; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: var(--font-mono); }
+
+    .app-shell { display: grid; grid-template-columns: 228px minmax(0, 1fr); min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--sb-bg);
+      color: var(--sb-text);
+      border-right: 1px solid var(--sb-border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 12px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      border-top: 3px solid var(--accent);
+      transition: background 150ms ease;
+    }
+    .sidebar.sb-custom-dark {
+      --sb-text: #f8fafc;
+      --sb-muted: #cbd5e1;
+      --sb-faint: #94a3b8;
+      --sb-border: rgba(255, 255, 255, 0.14);
+      --sb-hover: rgba(255, 255, 255, 0.1);
+      --sb-active-bg: rgba(255, 255, 255, 0.16);
+      --sb-active-text: #ffffff;
+    }
+    .sidebar.sb-custom-light {
+      --sb-text: #0f172a;
+      --sb-muted: #334155;
+      --sb-faint: #64748b;
+      --sb-border: rgba(15, 23, 42, 0.14);
+      --sb-hover: rgba(15, 23, 42, 0.08);
+      --sb-active-bg: rgba(15, 23, 42, 0.12);
+      --sb-active-text: #0f172a;
+    }
+
+    .sb-brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px 10px; }
+    .sb-logo {
+      width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: #fff;
+      display: grid; place-items: center; font-weight: 800; font-size: 12px; flex: none;
+    }
+    .sb-title { font-weight: 700; font-size: 14px; letter-spacing: -0.015em; line-height: 1.2; }
+    .sb-ver { font-size: 11px; color: var(--sb-faint); font-family: var(--font-mono); margin-top: 1px; }
+
+    .cmd-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 9px; margin: 4px 0 8px; border-radius: 6px; border: 1px solid var(--sb-border);
+      background: transparent; color: var(--sb-muted); font-family: inherit; font-size: 12px; cursor: pointer;
+    }
+    .cmd-btn:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .kbd { font-family: var(--font-mono); font-size: 10.5px; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--sb-border); color: var(--sb-faint); }
+
+    .sb-group-lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sb-faint); padding: 8px 8px 3px; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6.5px 9px; border: 0; border-radius: 6px; background: transparent; color: var(--sb-muted);
+      font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; text-align: left;
+    }
+    .nav-btn:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .nav-btn.active { background: var(--sb-active-bg); color: var(--sb-active-text); font-weight: 600; }
+    .nav-count { font-size: 11px; font-family: var(--font-mono); color: var(--sb-faint); }
+    .nav-alert { background: var(--amber-soft); color: var(--amber); padding: 1px 6px; border-radius: 999px; font-weight: 650; }
+
+    .sb-footer { border-top: 1px solid var(--sb-border); padding-top: 10px; display: grid; gap: 5px; margin-top: 10px; }
+    .sb-util {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%;
+      padding: 6px 9px; border: 1px solid var(--sb-border); border-radius: 6px; background: transparent;
+      color: var(--sb-muted); font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .sb-util:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .sb-util-accent { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .sb-util-accent:hover { filter: brightness(1.08); background: var(--accent); color: #fff; }
+    .dirty-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); display: none; }
+    .dirty-dot.on { display: inline-block; }
+
+    /* Workspace & Topbar */
+    .workspace { display: flex; flex-direction: column; min-width: 0; padding-bottom: 84px; }
+    .topbar {
+      height: 50px; padding: 0 22px; border-bottom: 1px solid var(--border); background: var(--surface);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 30;
+    }
+    .topbar h1 { margin: 0; font-size: 14.5px; font-weight: 650; letter-spacing: -0.01em; }
+    .topbar-sub { font-size: 12px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .content { padding: 20px 24px; max-width: 1320px; width: 100%; }
+    .content.full-bleed { padding: 0; max-width: none; }
+
+    .demo-banner {
+      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      margin: 14px 24px 0; padding: 10px 14px; border-radius: 8px;
+      background: var(--amber-soft); border: 1px solid rgba(217, 119, 6, 0.32); color: var(--amber); font-size: 13px;
+    }
+    .demo-banner.visible { display: flex; }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-family: inherit; font-size: 12.5px; font-weight: 550; cursor: pointer;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-accent:hover { filter: brightness(1.07); background: var(--accent); }
+    .btn-sm { padding: 3px 9px; font-size: 12px; }
+
+    .input, .select, .textarea {
+      padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-family: inherit; font-size: 12.5px;
+    }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); }
+
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-sm); }
+    .panel-pad { padding: 16px 18px; }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+    .dot-green { background: var(--green); }
+    .dot-amber { background: var(--amber); }
+    .dot-red { background: var(--red); }
+    .dot-accent { background: var(--accent); }
+    .dot-teal { background: var(--teal); }
+    .dot-violet { background: var(--violet); }
+    .dot-neutral { background: var(--faint); }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 5px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+      font-size: 11.5px; font-weight: 500; white-space: nowrap;
+    }
+    .pill-mono { font-family: var(--font-mono); font-size: 11px; }
+    .pill-amber { border-color: rgba(217,119,6,0.35); color: var(--amber); background: var(--amber-soft); }
+    .pill-green { border-color: rgba(22,163,74,0.35); color: var(--green); background: var(--green-soft); }
+    .pill-red { border-color: rgba(220,38,38,0.35); color: var(--red); background: var(--red-soft); }
+    .pill-teal { border-color: rgba(13,148,136,0.35); color: var(--teal); background: var(--teal-soft); }
+    .pill-violet { border-color: rgba(124,58,237,0.35); color: var(--violet); background: var(--violet-soft); }
+    .pill-accent { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+
+    .metric-strip {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px;
+      background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 16px;
+    }
+    .metric-cell { background: var(--surface); padding: 14px 16px; }
+    .metric-lbl { font-size: 11.5px; color: var(--faint); font-weight: 500; }
+    .metric-val { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
+    .metric-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .section-title { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--faint); margin: 0 0 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .customizer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--faint); padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--surface-2);
+    }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: 0; }
+
+    /* Master-Detail Split & Board View */
+    .split-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; min-height: calc(100vh - 50px); }
+    .split-master { border-right: 1px solid var(--border); display: flex; flex-direction: column; min-width: 0; }
+    .filter-strip {
+      padding: 10px 18px; border-bottom: 1px solid var(--border); background: var(--surface);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+    }
+    .status-tabs {
+      padding: 7px 18px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 4px; background: var(--bg);
+    }
+    .seg-tab {
+      border: 1px solid transparent; background: transparent; color: var(--muted); padding: 4px 9px;
+      border-radius: 5px; font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .seg-tab:hover { color: var(--text); background: var(--hover); }
+    .seg-tab.active { background: var(--surface); border-color: var(--border); color: var(--text); font-weight: 600; box-shadow: var(--shadow-sm); }
+
+    .rows-host { background: var(--surface); flex: 1; }
+    .t-row {
+      display: grid; grid-template-columns: 20px 14px 72px minmax(0, 1fr) auto;
+      align-items: center; gap: 10px; padding: 10px 18px; border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    .rows-host.compact .t-row { padding: 6px 18px; font-size: 12.5px; }
+    .t-row:hover { background: var(--hover); }
+    .t-row.focused { background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
+    .t-id { font-family: var(--font-mono); font-size: 12px; color: var(--faint); }
+    .t-title { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .board-wrap { padding: 16px 18px; overflow-x: auto; }
+    .board-grid { display: grid; grid-template-columns: repeat(5, minmax(230px, 1fr)); gap: 12px; align-items: start; }
+    .board-col { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; min-height: 360px; }
+    .board-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 10px;
+      margin-bottom: 8px; cursor: pointer; box-shadow: var(--shadow-sm);
+    }
+    .board-card:hover { border-color: var(--border-strong); }
+    .board-card.focused { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+
+    .inspector {
+      background: var(--surface); padding: 18px 20px; overflow-y: auto; position: sticky; top: 50px; max-height: calc(100vh - 50px);
+    }
+    .insp-block { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .insp-lbl { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.05em; color: var(--faint); margin-bottom: 4px; }
+
+    .chk { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+    .code-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px;
+      font-family: var(--font-mono); font-size: 11.5px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+    }
+
+    /* Right-Hand Prompt Studio Drawer */
+    .studio-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(9, 10, 15, 0.35); display: none; justify-content: flex-end; }
+    .studio-backdrop.open { display: flex; }
+    .studio-drawer {
+      width: min(450px, 100%); height: 100%; background: var(--surface); border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg); padding: 16px 18px; display: flex; flex-direction: column; gap: 11px; overflow-y: auto;
+    }
+    .dock-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border-radius: 7px; background: var(--surface-2); border: 1px solid var(--border); }
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .q-chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 5px;
+      background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent);
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    }
+    .q-chip button { border: 0; background: transparent; color: inherit; cursor: pointer; padding: 0; font-size: 13px; line-height: 1; }
+    .mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .prompt-area {
+      flex: 1; min-height: 220px; width: 100%; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5;
+      padding: 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); resize: vertical;
+    }
+
+    /* Floating Bottom Pill */
+    .floating-bar {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(130%); z-index: 60;
+      background: #111827; color: #f9fafb; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px;
+      padding: 7px 10px 7px 16px; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 12px; transition: transform 160ms ease;
+    }
+    .floating-bar.visible { transform: translateX(-50%) translateY(0); }
+
+    /* Command Palette */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 85; background: rgba(9, 10, 15, 0.55); backdrop-filter: blur(2px);
+      display: none; align-items: flex-start; justify-content: center; padding: 72px 20px 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .cmd-modal { width: min(600px, 100%); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; box-shadow: var(--shadow-lg); overflow: hidden; }
+    .cmd-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px; cursor: pointer; border-bottom: 1px solid var(--border); }
+    .cmd-item:last-child { border-bottom: 0; }
+    .cmd-item:hover { background: var(--hover); }
+
+    .tour-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; flex-shrink: 0; }
+    .tour-dot.seen { display: none; }
+    .tour-backdrop { position: fixed; inset: 0; z-index: 89; display: none; background: rgba(9, 10, 15, 0.56); }
+    .tour-backdrop.open { display: block; }
+    .tour-backdrop.has-spot { background: transparent; }
+    .tour-spotlight {
+      position: fixed; z-index: 90; pointer-events: none; display: none;
+      border: 2px solid var(--accent); border-radius: 8px;
+      box-shadow: 0 0 0 9999px rgba(9, 10, 15, 0.56);
+      transition: top 160ms ease, left 160ms ease, width 160ms ease, height 160ms ease;
+    }
+    .tour-spotlight.open { display: block; }
+    .tour-card {
+      position: fixed; z-index: 92; display: none; width: min(350px, calc(100vw - 24px));
+      background: var(--surface); border: 1px solid var(--accent-border); border-radius: 10px;
+      box-shadow: var(--shadow-lg); padding: 14px 16px;
+    }
+    .tour-card.open { display: grid; gap: 8px; }
+    .tour-step-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+    .tour-dots { display: flex; align-items: center; gap: 5px; }
+    .tour-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+    .tour-pip.active { background: var(--accent); width: 14px; border-radius: 999px; }
+
+    .toast {
+      position: fixed; top: 58px; right: 20px; z-index: 95; background: #111827; color: #f9fafb;
+      border-radius: 7px; padding: 8px 14px; font-size: 12.5px; font-weight: 550; box-shadow: var(--shadow-lg);
+      opacity: 0; pointer-events: none; transition: opacity 140ms ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 960px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--sb-border); }
+      .split-layout { grid-template-columns: 1fr; }
+      .inspector { position: static; max-height: none; border-top: 1px solid var(--border); }
+      .metric-strip, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <div class="sb-brand">
+          <div class="sb-logo" id="hdr-mark">SY</div>
+          <div style="min-width:0;">
+            <div class="sb-title" id="hdr-title">Status Tracker</div>
+            <div class="sb-ver" id="hdr-ver">prod — · head —</div>
+          </div>
+        </div>
+
+        <button class="cmd-btn" id="btn-open-cmd" type="button">
+          <span>Quick Jump…</span>
+          <span class="kbd">⌘K /</span>
+        </button>
+
+        <div class="sb-group-lbl">Workspace</div>
+        <button class="nav-btn active" data-tab="overview"><span>Overview</span></button>
+        <button class="nav-btn" data-tab="tickets"><span>Tickets</span><span class="nav-count" id="cnt-tickets">0</span></button>
+        <button class="nav-btn" data-tab="plans"><span>Plans</span><span class="nav-count" id="cnt-plans">0</span></button>
+
+        <div class="sb-group-lbl">History &amp; Quality</div>
+        <button class="nav-btn" data-tab="reviews"><span>Reviews</span><span class="nav-count" id="cnt-reviews">0</span></button>
+        <button class="nav-btn" data-tab="changelog"><span>Changelog</span><span class="nav-count" id="cnt-changelog">0</span></button>
+
+        <div class="sb-group-lbl">Agent Brain</div>
+        <button class="nav-btn" data-tab="suggestions"><span>Suggestions</span><span class="nav-count" id="cnt-suggestions">0</span></button>
+        <button class="nav-btn" data-tab="notes"><span>Agent Notes</span><span class="nav-count" id="cnt-notes">0</span></button>
+        <button class="nav-btn" data-tab="ops"><span>Guardrails &amp; Settings</span></button>
+      </div>
+
+      <div class="sb-footer">
+        <button class="sb-util sb-util-accent" id="btn-clean-audit"><span>✦ Clean Audit</span></button>
+        <button class="sb-util" id="btn-paste-reply"><span>📋 Paste AI Reply</span></button>
+        <button class="sb-util" id="btn-save-js" title="Save status-tracker.js directly (or download fallback)">
+          <span>💾 Save status-tracker.js</span>
+          <span class="dirty-dot" id="dirty-dot"></span>
+        </button>
+        <button class="sb-util" id="btn-reload"><span>↻ Reload data</span></button>
+        <button class="sb-util" id="btn-open-file"><span>↑ Open / Load .js</span></button>
+        <input type="file" id="file-import" accept=".json,.js" style="display:none;" />
+        <button class="sb-util" id="btn-export"><span>↓ Export JSON</span></button>
+        <button class="sb-util" id="btn-theme"><span>◐ Toggle Theme</span></button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <h1 id="view-title">Overview</h1>
+          <span class="topbar-sub" id="hdr-sub">Loading…</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="pill pill-mono" id="draft-pill" style="display:none;">Draft saved <button type="button" id="btn-reset-draft" style="border:0;background:transparent;color:var(--accent);cursor:pointer;font-size:11px;padding:0 0 0 4px;">Reset</button></span>
+          <span class="pill pill-mono" id="hdr-mode-pill">Demo</span>
+          <button class="btn btn-sm" id="btn-start-tour" type="button" title="Interactive 30-second tour (Shortcut: ?)">? Tour <span class="tour-dot" id="tour-dot"></span></button>
+          <button class="btn btn-accent btn-sm" id="btn-toggle-studio">Prompt Studio (<span id="studio-count">0</span>)</button>
+        </div>
+      </header>
+
+      <div class="demo-banner" id="demo-banner">
+        <div>
+          <strong>Demo Preview</strong> — No colocated <code>status-tracker.js</code> found yet. Drop this HTML into any repo and ask your agent to install it.
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button class="btn btn-sm" id="btn-banner-tour" type="button">Take 30s Tour</button>
+          <button class="btn btn-accent btn-sm" id="btn-copy-install">Copy Install Prompt</button>
+        </div>
+      </div>
+
+      <div id="session-diff-bar" style="display:none;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:12px 24px 0;padding:8px 14px;border-radius:8px;background:var(--accent-soft);border:1px solid var(--accent-border);font-size:12.5px;">
+        <div id="session-diff-text" style="font-weight:550;"></div>
+        <button class="btn btn-sm" id="btn-mark-diff-seen" type="button">Mark all seen</button>
+      </div>
+
+      <main class="content" id="main-host"></main>
+    </div>
+  </div>
+
+  <!-- Floating Selection Pill -->
+  <div class="floating-bar" id="selection-bar">
+    <span style="font-size:12.5px;font-weight:600;" id="sel-summary">0 queued</span>
+    <button type="button" class="btn btn-sm" style="background:transparent;color:#d1d5db;border-color:rgba(255,255,255,0.22);" id="btn-clear-sel">Clear</button>
+    <button type="button" class="btn btn-sm btn-accent" id="btn-open-studio-bar">Open Prompt Studio →</button>
+  </div>
+
+  <!-- Collapsible Right-Hand Agent Prompt Studio Drawer (2 Tabs: Agent Queue & Clean Audit) -->
+  <div class="studio-backdrop" id="studio-backdrop">
+    <aside class="studio-drawer" role="dialog" aria-modal="true" aria-label="Agent Prompt Studio">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div>
+          <strong style="font-size:14.5px;">Agent Prompt Studio</strong>
+          <div style="font-size:11.5px;color:var(--faint);" id="studio-stats">Ready</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm" id="btn-studio-paste">📋 Paste Reply</button>
+          <button class="btn btn-sm" id="btn-close-studio">✕</button>
+        </div>
+      </div>
+
+      <div class="dock-tabs" id="dock-tabs">
+        <button class="seg-tab active" data-dock="queue">Agent Queue</button>
+        <button class="seg-tab" data-dock="audit">Clean Audit</button>
+      </div>
+
+      <!-- Tab 1: Agent Queue -->
+      <div id="dock-queue-pane" style="display:flex;flex-direction:column;gap:10px;flex:1;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;font-weight:600;color:var(--muted);">Queued items</span>
+          <button class="btn btn-sm" id="btn-drawer-clear">Clear</button>
+        </div>
+        <div class="chips-wrap" id="sel-chips"></div>
+
+        <div>
+          <div style="font-size:11.5px;font-weight:650;color:var(--muted);margin-bottom:5px;">Execution mode</div>
+          <div class="mode-grid" id="harness-modes">
+            <button class="seg-tab active" data-mode="single">Just Do It (Single)</button>
+            <button class="seg-tab" data-mode="swarm">Parallel Swarm</button>
+            <button class="seg-tab" data-mode="cross-harness">Multi-Tool Boss</button>
+            <button class="seg-tab" data-mode="audit">Plan &amp; Audit Only</button>
+            <button class="seg-tab" data-mode="chat-app" style="grid-column:span 2;">💬 Chat App (ChatGPT / Claude Desktop)</button>
+          </div>
+        </div>
+
+        <div id="harness-delegates-row" style="display:none;padding:9px 11px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);font-size:12px;">
+          <div style="font-weight:600;margin-bottom:5px;">External worker harnesses (Boss never invokes itself)</div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;color:var(--muted);">
+            <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" class="chk" id="chk-del-codex" checked /> Codex</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" class="chk" id="chk-del-claude" checked /> Claude</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" class="chk" id="chk-del-agy" checked /> Antigravity</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" class="chk" id="chk-del-worktree" checked /> Git worktree</label>
+          </div>
+        </div>
+
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;">
+          <input type="checkbox" class="chk" id="chk-include-notes" checked /> Include pinned hazards &amp; invariants
+        </label>
+
+        <input id="harness-extra" class="input" placeholder="Optional constraints (e.g., use worktree, do not deploy)…" />
+        <textarea id="harness-output" class="prompt-area" spellcheck="false"></textarea>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" id="btn-select-harness">Select All</button>
+          <button class="btn btn-accent" style="flex:1;justify-content:center;" id="btn-copy-harness">Copy Prompt</button>
+        </div>
+      </div>
+
+      <!-- Tab 2: Clean Audit -->
+      <div id="dock-audit-pane" style="display:none;flex-direction:column;gap:10px;flex:1;">
+        <div style="font-size:12px;color:var(--muted);">Zero-base review prompt logging a summary in <code>reviews[]</code> and creating actionable tickets.</div>
+        <div class="mode-grid" id="review-kinds">
+          <button class="seg-tab active" data-rev-kind="comprehensive">Comprehensive</button>
+          <button class="seg-tab" data-rev-kind="security">Security</button>
+          <button class="seg-tab" data-rev-kind="ui">UI / UX</button>
+          <button class="seg-tab" data-rev-kind="architecture">Architecture</button>
+        </div>
+        <div class="dock-tabs" id="review-exec">
+          <button class="seg-tab active" data-rev-exec="parallel">Parallel Subagents</button>
+          <button class="seg-tab" data-rev-exec="single">Single Agent</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:12px;" id="review-repos"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted);">
+          <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" class="chk" id="chk-rev-live" checked /> Live telemetry check</label>
+          <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" class="chk" id="chk-rev-artifact" checked /> Save .ai-artifacts report</label>
+        </div>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);">
+          Supersedes: <select id="rev-supersedes" class="select" style="flex:1;"></select>
+        </label>
+        <input id="review-extra" class="input" placeholder="Optional extra focus areas…" />
+        <textarea id="review-output" class="prompt-area" spellcheck="false"></textarea>
+        <button class="btn btn-accent" style="justify-content:center;" id="btn-copy-review">Copy Clean Audit Prompt</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Paste AI Reply Modal -->
+  <div class="modal-backdrop" id="paste-modal" role="dialog" aria-modal="true">
+    <div class="cmd-modal" style="padding:16px 18px;display:grid;gap:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <strong style="font-size:15px;">Paste AI Reply (ChatGPT / Claude)</strong>
+          <div style="font-size:12px;color:var(--muted);">Paste the full chat reply — we automatically extract the fenced <code>json</code> block and merge matching IDs.</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-paste">✕</button>
+      </div>
+      <textarea id="paste-input" class="textarea" style="width:100%;min-height:190px;font-family:var(--font-mono);font-size:12px;" placeholder="Paste ChatGPT or Claude's reply here…"></textarea>
+      <div id="paste-preview" class="pill" style="justify-self:start;">Waiting for JSON…</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" id="btn-cancel-paste">Cancel</button>
+        <button class="btn btn-accent" id="btn-apply-paste" disabled>Apply Update</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cmd+K Command Palette -->
+  <div class="modal-backdrop" id="cmd-modal" role="dialog" aria-modal="true">
+    <div class="cmd-modal">
+      <div style="padding:10px 14px;border-bottom:1px solid var(--border);">
+        <input id="cmd-input" class="input" style="width:100%;border:0;font-size:13.5px;" placeholder="Jump to ticket, plan, review, note, or action (board, density, save, theme, audit)…" />
+      </div>
+      <div id="cmd-results" style="max-height:340px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Native Guided Help Tour -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <button class="btn btn-sm" id="tour-close" type="button" aria-label="Close tour" style="padding:2px 7px;">✕</button>
+    </div>
+    <div id="tour-title" style="font-size:14px;font-weight:700;color:var(--text);"></div>
+    <div id="tour-body" style="font-size:12.5px;color:var(--muted);line-height:1.45;"></div>
+    <div id="tour-tip" style="font-size:11.5px;color:var(--accent);font-family:var(--font-mono);background:var(--accent-soft);padding:5px 8px;border-radius:6px;"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" id="tour-skip" type="button">Skip</button>
+        <button class="btn btn-sm" id="tour-prev" type="button">Back</button>
+        <button class="btn btn-accent btn-sm" id="tour-next" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./workspace.js"></script>
+  <script src="./status-tracker.js"></script>
+  <script>
+    (function () {
+      const MANIFEST = JSON.parse(document.getElementById("agent-slate-manifest").textContent);
+      const SLATE_ID = MANIFEST.id;
+      const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
+      const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
+      const SEEN_KEY = `agent-slate-seen:${SLATE_ID}`;
+      const VALID_TABS = ["overview", "tickets", "plans", "reviews", "changelog", "suggestions", "notes", "ops"];
+
+      const DEMO_DATA = {
+        schemaVersion: "1.0",
+        project: {
+          name: "Shipyard",
+          subtitle: "One-click preview deployments & webhook workflows for solo devs",
+          ownerName: "Alex",
+          ticketPrefix: "SHIP",
+          workspaceRoot: "/Users/alex/code/shipyard",
+          updatedAt: "2026-12-01T09:30:00Z",
+          updatedBy: "claude",
+          currentHeadVersion: "0.9.4",
+          liveProdVersion: "0.9.2",
+          liveStagingVersion: "0.9.4",
+          ui: {
+            title: "Shipyard",
+            badgeText: "SY",
+            browserTabTitle: "Shipyard — Status Tracker",
+            accentColor: "#4f46e5",
+            sidebarColor: "",
+            surfaceTint: "neutral",
+            defaultMode: "system",
+            density: "comfortable",
+            faviconColor: "#4f46e5"
+          }
+        },
+        overview: {
+          headline: "Staging is running v0.9.4 with zero-downtime preview routing; two founder decisions block the v0.9.4 production launch.",
+          summary: "Over the last week, Claude, Codex, and Antigravity completed the Stripe usage-metering webhook handler, tightened SSRF checks on custom preview URLs, and shipped the dark-mode onboarding flow. Production remains stable on v0.9.2 while two P0/P1 items wait on Alex's confirmation.",
+          highlights: [
+            "Preview container cold-start dropped from 4.2s to 1.1s after switching shipyard-worker to warm snapshot pools.",
+            "REV-02 pre-launch audit surfaced 1 P0 SSRF edge case (patched on HEAD) and 2 billing/domain decisions waiting on Alex.",
+            "All 3 workspace repos have clean working trees; 46/46 API integration tests and 18/18 Playwright specs pass on v0.9.4."
+          ],
+          environments: [
+            { name: "Production", url: "https://app.shipyard.dev", awsAccount: "prod-us-east-1 · Fly.io + Neon", version: "0.9.2", status: "healthy", notes: "Serving 142 active workspaces; p95 API latency 44ms." },
+            { name: "Staging", url: "https://staging.shipyard.dev", awsAccount: "stg-us-east-1 · Fly.io + Neon", version: "0.9.4", status: "healthy", notes: "Running release candidate v0.9.4 with Stripe metering & warm pools." },
+            { name: "Local Workspace", url: "", awsAccount: "Docker Compose + Postgres 16", version: "0.9.4", status: "unreleased", notes: "Ahead of production by 2 minor tags; ready to cut prod release once SHIP-001 & SHIP-002 close." }
+          ],
+          repositories: [
+            { name: "shipyard-web", branch: "main", tag: "0.9.4", headCommit: "a8f31c2", deployedVersion: "0.9.2", status: "clean", summary: "Next.js 15 dashboard, onboarding wizard, and live deploy log streamer." },
+            { name: "shipyard-api", branch: "main", tag: "0.9.4", headCommit: "4d91e07", deployedVersion: "0.9.2", status: "clean", summary: "Fastify REST & SSE control plane, GitHub App OAuth, Stripe webhooks, and custom domains." },
+            { name: "shipyard-worker", branch: "main", tag: "0.9.4", headCommit: "c17b84a", deployedVersion: "0.9.4", status: "clean", summary: "Sandboxed build runner and warm snapshot pool manager (deployed early to canary)." }
+          ]
+        },
+        plans: [
+          {
+            id: "PLAN-01",
+            title: "Public Beta v1.0 Launch Readiness",
+            status: "active",
+            priority: "P0",
+            owner: "coordinator",
+            target: "v1.0.0",
+            progress: 68,
+            repos: ["shipyard-web", "shipyard-api", "shipyard-worker"],
+            goal: "Promote v0.9.4 safely to production, close all P0/P1 pre-launch findings, and enable self-serve Pro billing.",
+            notes: "Blocked on two choices from Alex (SHIP-001, SHIP-002) before flipping Stripe live keys.",
+            links: ["docs/launch-checklist.md"],
+            milestones: [
+              { title: "Harden preview-URL proxy against private-IP SSRF redirects", status: "done" },
+              { title: "Wire Stripe metered usage webhooks + idempotency ledger", status: "done" },
+              { title: "Confirm free-tier sleep policy & custom-domain DNS grace window", status: "in-progress" },
+              { title: "Cut v0.9.4 production deploy & verify live smoke suite", status: "pending" }
+            ],
+            ticketIds: ["SHIP-001", "SHIP-002", "SHIP-003", "SHIP-004", "SHIP-005", "SHIP-012"]
+          },
+          {
+            id: "PLAN-02",
+            title: "Instant Preview DX & Log Streaming Polish",
+            status: "active",
+            priority: "P1",
+            owner: "claude",
+            target: "v0.9.5",
+            progress: 40,
+            repos: ["shipyard-web", "shipyard-worker"],
+            goal: "Make first-time GitHub repo import feel magical (< 15s from paste to live preview URL).",
+            notes: "Keep SSE reconnect backoff under 1.5s on mobile Safari.",
+            links: ["shipyard-web/src/app/onboarding/page.tsx"],
+            milestones: [
+              { title: "Warm snapshot pool in shipyard-worker", status: "done" },
+              { title: "Stream structured build stages with elapsed timers", status: "in-progress" },
+              { title: "Add one-click 'Copy curl + preview URL' share card", status: "pending" }
+            ],
+            ticketIds: ["SHIP-006", "SHIP-007", "SHIP-008", "SHIP-009"]
+          },
+          {
+            id: "PLAN-03",
+            title: "Team Workspaces & Slack Deploy Alerts",
+            status: "proposed",
+            priority: "P2",
+            owner: "unassigned",
+            target: "v1.1.0",
+            progress: 15,
+            repos: ["shipyard-api", "shipyard-web"],
+            goal: "Allow 2–5 person indie teams to share a workspace and receive Slack/Discord webhook summaries.",
+            notes: "Start after v1.0 launch stabilizes.",
+            links: ["docs/rfcs/004-team-workspaces.md"],
+            milestones: [
+              { title: "Finalize RFC-004 seat billing schema", status: "in-progress" },
+              { title: "Implement workspace_members table + RLS policies", status: "pending" }
+            ],
+            ticketIds: ["SHIP-010", "SHIP-011"]
+          }
+        ],
+        tickets: [
+          {
+            id: "SHIP-001", title: "Confirm free-tier preview auto-sleep timeout (15 min vs 60 min)",
+            status: "needs-human", priority: "P0", type: "Feature", repo: "shipyard-worker", agent: "claude", planId: "PLAN-01",
+            legacyId: "", dueDate: "", tags: ["pricing", "infra"],
+            context: "Keeping idle free-tier containers warm for 60 minutes increases monthly Fly compute cost by ~3.4x vs 15 minutes with 1.1s wake.",
+            nextStep: "Alex: pick 15 min (recommended) or 60 min, then update IDLE_SLEEP_MS default in worker config.",
+            doneWhen: "Default idle timeout constant is locked in shipyard-worker/src/config.ts.",
+            links: ["shipyard-worker/src/config.ts"], blockedBy: [],
+            comments: [{ at: "2026-12-01T08:15:00Z", author: "claude", text: "Warm snapshots wake in ~1.1s; recommend 15 min for Free." }],
+            agentNotes: "Read from env with safe fallback."
+          },
+          {
+            id: "SHIP-002", title: "Approve Stripe Pro plan price ID & 7-day grace period copy",
+            status: "needs-human", priority: "P1", type: "Verify", repo: "shipyard-api", agent: "codex", planId: "PLAN-01",
+            legacyId: "", dueDate: "", tags: ["billing", "stripe"],
+            context: "Staging uses test price_1TestProMonthly ($19/mo). Need sign-off on live price ID and 7-day past-due grace banner text.",
+            nextStep: "Alex: confirm live Stripe price ID in vault and approve GraceBanner.tsx copy.",
+            doneWhen: "Live price ID reference verified in deploy runbook and banner copy approved.",
+            links: ["shipyard-api/src/billing/stripe.ts", "shipyard-web/src/components/GraceBanner.tsx"], blockedBy: [],
+            comments: [{ at: "2026-11-30T19:40:00Z", author: "codex", text: "Webhook signature + idempotency tests pass on staging." }],
+            agentNotes: "Never commit live Stripe keys."
+          },
+          {
+            id: "SHIP-003", title: "Add DNS CNAME retry backoff for apex custom domains",
+            status: "in-progress", priority: "P1", type: "Bug", repo: "shipyard-api", agent: "codex", planId: "PLAN-01",
+            legacyId: "", dueDate: "", tags: ["domains", "tls"],
+            context: "Cloudflare proxied CNAMEs sometimes propagate TXT verification asynchronously, stalling initial TLS cert issuance.",
+            nextStep: "Implement exponential backoff (30s, 2m, 10m, 30m) in domainVerifier.ts.",
+            doneWhen: "Unit tests cover transient NXDOMAIN -> valid TXT transition.",
+            links: ["shipyard-api/src/domains/verifier.ts"], blockedBy: [],
+            comments: [{ at: "2026-12-01T07:50:00Z", author: "codex", text: "Backoff scheduler drafted; adding mock DNS tests next." }],
+            agentNotes: ""
+          },
+          {
+            id: "SHIP-004", title: "Promote v0.9.4 to Production after SHIP-001 & SHIP-002",
+            status: "waiting", priority: "P0", type: "Chore", repo: "shipyard-api", agent: "unassigned", planId: "PLAN-01",
+            legacyId: "", dueDate: "2026-12-03", tags: ["release", "deploy"],
+            context: "All v0.9.4 changes verified on staging; waiting on founder decisions.",
+            nextStep: "Run DB migration dry-run, deploy shipyard-api + shipyard-web to prod, run smoke suite.",
+            doneWhen: "Production serves v0.9.4 and smoke build finishes < 15s.",
+            links: ["docs/deploy-runbook.md"], blockedBy: ["SHIP-001", "SHIP-002"],
+            comments: [], agentNotes: ""
+          },
+          {
+            id: "SHIP-005", title: "Verify SSRF redirect guard blocks IPv6-mapped loopback addresses",
+            status: "in-review", priority: "P0", type: "Security", repo: "shipyard-api", agent: "antigravity", planId: "PLAN-01",
+            legacyId: "", dueDate: "", tags: ["security", "ssrf"],
+            context: "REV-02 flagged HTTP 302 redirects resolving to ::ffff:127.0.0.1 or fe80::/10. Patch landed on HEAD.",
+            nextStep: "Review safeFetch.ts diff and run IPv4 + IPv6 SSRF regression suite.",
+            doneWhen: "All 14 SSRF bypass test vectors return 403 BlockedTargetError.",
+            links: ["shipyard-api/src/net/safeFetch.ts", "shipyard-api/test/ssrf.test.ts"], blockedBy: [],
+            comments: [{ at: "2026-12-01T09:05:00Z", author: "antigravity", text: "Patched dns.lookup hook for both family=4 and family=6." }],
+            agentNotes: "Keep redirect: 'manual' on every hop."
+          },
+          {
+            id: "SHIP-006", title: "Stream structured build stages with live elapsed timers",
+            status: "in-progress", priority: "P1", type: "Feature", repo: "shipyard-web", agent: "claude", planId: "PLAN-02",
+            legacyId: "", dueDate: "", tags: ["ux", "logs"],
+            context: "Grouping logs into Install / Build / Boot stages makes failures obvious in 2 seconds.",
+            nextStep: "Finish ANSI sanitizer and stage timer badges in BuildLogViewer.tsx.",
+            doneWhen: "Playwright confirms stage collapse and zero raw HTML injection.",
+            links: ["shipyard-web/src/components/BuildLogViewer.tsx"], blockedBy: [],
+            comments: [], agentNotes: "Escape text before ANSI color spans (INV-02)."
+          },
+          {
+            id: "SHIP-007", title: "Add GitHub PR comment bot with preview screenshot thumbnail",
+            status: "todo", priority: "P1", type: "Feature", repo: "shipyard-worker", agent: "unassigned", planId: "PLAN-02",
+            legacyId: "", dueDate: "", tags: ["github", "dx"],
+            context: "Developers love seeing an instant screenshot thumbnail inside their GitHub PR comment.",
+            nextStep: "Capture 1280x800 PNG after /healthz 200 and patch PR comment idempotently.",
+            doneWhen: "PR comment updates in place on new pushes without duplicates.",
+            links: ["shipyard-worker/src/hooks/githubComment.ts"], blockedBy: [],
+            comments: [], agentNotes: ""
+          },
+          {
+            id: "SHIP-008", title: "Fix SSE log stream reconnect flicker on iOS Safari backgrounding",
+            status: "in-review", priority: "P2", type: "Bug", repo: "shipyard-web", agent: "antigravity", planId: "PLAN-02",
+            legacyId: "", dueDate: "", tags: ["mobile", "sse"],
+            context: "Locking iOS Safari caused EventSource to replay from line 0.",
+            nextStep: "Verify Last-Event-ID deduplication in useBuildStream.ts.",
+            doneWhen: "No duplicate log lines appear across 3 suspend/resume cycles.",
+            links: ["shipyard-web/src/hooks/useBuildStream.ts"], blockedBy: [],
+            comments: [], agentNotes: ""
+          },
+          {
+            id: "SHIP-009", title: "Add one-click 'Copy preview URL + curl' share card on deploy complete",
+            status: "todo", priority: "P2", type: "Improvement", repo: "shipyard-web", agent: "unassigned", planId: "PLAN-02",
+            legacyId: "", dueDate: "", tags: ["ux", "sharing"],
+            context: "Users currently copy preview URLs manually after deploy completion.",
+            nextStep: "Add share strip to DeployCompleteCard.tsx.",
+            doneWhen: "Copy URL and Copy Curl buttons work with toast feedback.",
+            links: ["shipyard-web/src/components/DeployCompleteCard.tsx"], blockedBy: [],
+            comments: [], agentNotes: ""
+          },
+          {
+            id: "SHIP-010", title: "Add per-workspace daily deploy quota guardrails",
+            status: "todo", priority: "P1", type: "Security", repo: "shipyard-api", agent: "unassigned", planId: "PLAN-03",
+            legacyId: "", dueDate: "", tags: ["rate-limit", "abuse"],
+            context: "Prevent infinite GitHub push loops from exhausting free worker capacity.",
+            nextStep: "Enforce sliding-window quota (Free: 20/day, Pro: 250/day) in quota.ts.",
+            doneWhen: "Integration test verifies 429 Retry-After response.",
+            links: ["shipyard-api/src/middleware/quota.ts"], blockedBy: [],
+            comments: [], agentNotes: ""
+          },
+          {
+            id: "SHIP-011", title: "Design Slack & Discord deploy webhook payload templates",
+            status: "backlog", priority: "P3", type: "Feature", repo: "shipyard-api", agent: "unassigned", planId: "PLAN-03",
+            legacyId: "", dueDate: "", tags: ["notifications"],
+            context: "Part of v1.1 Team Workspaces.",
+            nextStep: "Draft Block Kit JSON schema + HMAC-SHA256 signing.",
+            doneWhen: "Payload snapshots tested for Slack & Discord.",
+            links: ["docs/rfcs/004-team-workspaces.md"], blockedBy: [],
+            comments: [], agentNotes: ""
+          },
+          {
+            id: "SHIP-012", title: "Switch shipyard-worker to warm Firecracker snapshot pools",
+            status: "done", priority: "P0", type: "Improvement", repo: "shipyard-worker", agent: "claude", planId: "PLAN-01",
+            legacyId: "SY-44", dueDate: "", tags: ["performance", "infra"],
+            context: "Cold container boots were taking 4.2s.",
+            nextStep: "Monitor staging p95 wake time for 48h.",
+            doneWhen: "Cold wake p95 < 1.5s across 100 consecutive requests.",
+            links: ["shipyard-worker/src/pool/snapshot.ts"], blockedBy: [],
+            comments: [{ at: "2026-11-29T18:20:00Z", author: "claude", text: "Measured 1.08s p95 wake time across 150 staging requests." }],
+            agentNotes: ""
+          }
+        ],
+        reviews: [
+          {
+            id: "REV-02", title: "Pre-Launch Zero-Base Security, Billing & DX Audit",
+            date: "2026-11-30", version: "0.9.4", kind: "comprehensive", status: "current", author: "antigravity",
+            scope: ["shipyard-web", "shipyard-api", "shipyard-worker"],
+            verdict: "B+ Launch Ready (once 2 product decisions and DNS/quota tickets close)",
+            summary: "Independent zero-base audit across all 3 Shipyard repos on v0.9.4. Warm snapshot pools and Stripe webhook idempotency are solid; uncovered 1 P0 SSRF redirect vector (patched on HEAD) and 1 missing daily quota guardrail.",
+            counts: { total: 9, p0: 2, p1: 4, p2: 3, resolved: 4, open: 5 },
+            keyThemes: [
+              "Outbound proxy fetches must validate resolved IP addresses on every redirect hop (SHIP-005).",
+              "Free-tier container economics hinge on 15-minute auto-sleep (SHIP-001) + daily build quotas (SHIP-010)."
+            ],
+            reportPaths: [".ai-artifacts/2026-11-30-prelaunch-audit.html"],
+            ticketIds: ["SHIP-001", "SHIP-003", "SHIP-005", "SHIP-010", "SHIP-012"],
+            suggestionIds: ["SUG-01", "SUG-02"],
+            supersedes: "REV-01",
+            notes: "Re-run clean check after v1.0.0 production cutover."
+          },
+          {
+            id: "REV-01", title: "Initial Auth & Stripe Webhook Reliability Review",
+            date: "2026-11-18", version: "0.9.1", kind: "security", status: "superseded", author: "claude",
+            scope: ["shipyard-api"],
+            verdict: "Remediated in v0.9.2–v0.9.4",
+            summary: "Early audit of GitHub App OAuth state cookies and Stripe webhook signature checks. All 5 findings resolved.",
+            counts: { total: 5, p0: 1, p1: 2, p2: 2, resolved: 5, open: 0 },
+            keyThemes: ["OAuth state verified with HMAC-signed HttpOnly cookie.", "Stripe events deduplicated via stripe_events(id)."],
+            reportPaths: [],
+            ticketIds: ["SHIP-002"],
+            suggestionIds: [],
+            supersedes: "",
+            notes: "Superseded by REV-02."
+          }
+        ],
+        changelog: [
+          {
+            version: "0.9.4", date: "2026-12-01", status: "unreleased", category: "security",
+            title: "SSRF IPv6 redirect guard + Stripe metered webhooks",
+            repos: ["shipyard-api", "shipyard-web", "shipyard-worker"],
+            summary: "Release candidate on Staging. Hardens outbound proxy fetch and activates warm snapshot pools.",
+            highlights: ["Blocked IPv4/IPv6 loopback redirect hops in safeFetch.ts (SHIP-005).", "Reduced container cold-wake p95 to 1.08s (SHIP-012)."],
+            commits: { "shipyard-api": "4d91e07", "shipyard-web": "a8f31c2", "shipyard-worker": "c17b84a" }
+          },
+          {
+            version: "0.9.2", date: "2026-11-22", status: "prod", category: "release",
+            title: "Idempotent Stripe webhooks & OAuth CSRF hardening",
+            repos: ["shipyard-api", "shipyard-web"],
+            summary: "Current live production release addressing REV-01 findings.",
+            highlights: ["Added stripe_events deduplication table.", "Enforced HMAC-signed OAuth state cookies."],
+            commits: { "shipyard-api": "7b03d19", "shipyard-web": "51c92a1" }
+          }
+        ],
+        suggestions: [
+          { id: "SUG-01", title: "Add 'Import from template' gallery for zero-repo onboarding", category: "Activation / DX", effort: "M", impact: "High", repos: ["shipyard-web", "shipyard-api"], suggestedBy: "claude", rationale: "Lets vibecoders test a live deploy in 10 seconds before connecting private repos.", nextStep: "Create 3 minimal starter templates and wire 'Fork & Preview'." },
+          { id: "SUG-02", title: "Auto-detect missing .env keys from Next.js build failures", category: "Error UX", effort: "S", impact: "High", repos: ["shipyard-worker", "shipyard-web"], suggestedBy: "antigravity", rationale: "62% of failed alpha builds were missing DATABASE_URL or NEXT_PUBLIC_* keys.", nextStep: "Parse build stderr for missing-env patterns and surface inline prompt." }
+        ],
+        agentNotes: [
+          { id: "NOTE-01", date: "2026-12-01", author: "antigravity", category: "hazard", pinned: true, repos: ["shipyard-api"], title: "Never enable redirect: 'follow' on safeFetch for user-supplied URLs", body: "Always use redirect: 'manual' and re-run validateTargetUrl() on every Location hop." },
+          { id: "NOTE-02", date: "2026-11-30", author: "codex", category: "handoff", pinned: true, repos: ["shipyard-worker", "shipyard-api"], title: "Staging worker is already on v0.9.4 while prod API stays on v0.9.2", body: "Keep worker-to-API heartbeat JSON backwards-compatible until prod API upgrades." }
+        ],
+        invariants: [
+          { id: "INV-01", area: "Security / Network", rule: "All user-supplied outbound HTTP calls must pass safeFetch with private/loopback/link-local CIDR blocking on every hop.", why: "Prevents SSRF attacks against cloud metadata and private 6PN networks." },
+          { id: "INV-02", area: "Frontend / XSS", rule: "Escape all build log strings before ANSI color formatting; never pass raw container stdout into dangerouslySetInnerHTML.", why: "Prevents XSS from untrusted build output." }
+        ]
+      };
+
+      const UI_PRESETS = [
+        { name: "Linear Indigo", accentColor: "#4f46e5", sidebarColor: "", surfaceTint: "neutral", defaultMode: "system" },
+        { name: "Warm Paper", accentColor: "#c25934", sidebarColor: "", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Deep Emerald", accentColor: "#0d9488", sidebarColor: "#0b352c", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Navy Classic", accentColor: "#2b50d8", sidebarColor: "#10203d", surfaceTint: "cool", defaultMode: "light" },
+        { name: "Crimson Berry", accentColor: "#e11d48", sidebarColor: "#3b1024", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Obsidian Cyan", accentColor: "#0891b2", sidebarColor: "#090b10", surfaceTint: "obsidian", defaultMode: "dark" }
+      ];
+
+      const state = {
+        data: null,
+        isDemo: false,
+        hasDraft: false,
+        fileHandle: null,
+        dirty: false,
+        tab: "overview",
+        ticketView: "list", // list | board
+        density: "comfortable",
+        focusedTicketId: null,
+        selected: new Map(),
+        studioOpen: false,
+        dockTab: "queue",
+        ticketFilter: { status: "active", repo: "all", type: "all", priority: "all", agent: "all", q: "" },
+        planFilter: { status: "open", repo: "all", priority: "all", q: "" },
+        reviewFilter: { status: "all", kind: "all", q: "" },
+        changelogFilter: { repo: "all", category: "all", q: "" },
+        noteFilter: { category: "all", q: "" },
+        harness: { mode: "single", includeNotes: true, extraNote: "", delegateHarnesses: { codex: true, claude: true, agy: true }, delegateWorktree: true },
+        reviewPrompt: { kind: "comprehensive", exec: "parallel", repos: null, includeLive: true, writeArtifact: true, supersedes: "", extra: "" },
+        parsedPaste: null,
+        changedMap: new Map(),
+        tourOpen: false,
+        tourIdx: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+      function esc(v) {
+        return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2300);
+      }
+      async function copyText(text, okMsg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          toast(okMsg || "Copied");
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          toast(okMsg || "Copied");
+        }
+      }
+      function fmtDate(iso) {
+        if (!iso) return "—";
+        try { const d = new Date(iso); return isNaN(d.getTime()) ? String(iso) : d.toISOString().replace("T", " ").slice(0, 16) + " UTC"; }
+        catch { return String(iso); }
+      }
+      function isActiveStatus(s) { return s !== "done" && s !== "canceled"; }
+      function isNeedsHuman(s) { return s === "needs-jed" || s === "needs-human"; }
+      function ownerLabel() { return (state.data && state.data.project && state.data.project.ownerName) || "Human"; }
+      function ticketPrefix() { return (state.data && state.data.project && state.data.project.ticketPrefix) || "TASK"; }
+
+      function getStatusMeta(s) {
+        if (isNeedsHuman(s)) return { label: `Needs ${ownerLabel()}`, tone: "amber", pill: "pill-amber" };
+        const map = {
+          "in-progress": { label: "In Progress", tone: "accent", pill: "pill-accent" },
+          "in-review": { label: "In Review", tone: "violet", pill: "pill-violet" },
+          "todo": { label: "Todo", tone: "teal", pill: "pill-teal" },
+          "waiting": { label: "Waiting", tone: "amber", pill: "pill-amber" },
+          "backlog": { label: "Backlog", tone: "neutral", pill: "" },
+          "done": { label: "Done", tone: "green", pill: "pill-green" },
+          "canceled": { label: "Canceled", tone: "neutral", pill: "" }
+        };
+        return map[s] || { label: s || "—", tone: "neutral", pill: "" };
+      }
+
+      function resolveReportHref(p) {
+        const s = String(p || "").trim();
+        if (!s) return "";
+        if (/^(https?:|file:)/i.test(s)) return s;
+        if (s.startsWith("/")) return "file://" + s;
+        const root = (state.data && state.data.project && state.data.project.workspaceRoot) || "";
+        return root && root.startsWith("/") ? "file://" + root.replace(/\/$/, "") + "/" + s.replace(/^\.\//, "") : s;
+      }
+
+      function saveBrowserDraft() {
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), data: state.data }));
+          state.hasDraft = true;
+          $("draft-pill").style.display = "inline-flex";
+        } catch {}
+      }
+      function clearBrowserDraft() {
+        try { localStorage.removeItem(DRAFT_KEY); } catch {}
+        state.hasDraft = false;
+        $("draft-pill").style.display = "none";
+      }
+
+      function serializeSlateJs(data) {
+        return `(window.__AGENT_SLATES__ ||= {})[${JSON.stringify(SLATE_ID)}] = ${JSON.stringify(data, null, 2)};\n`;
+      }
+      function markDirty(on) {
+        state.dirty = !!on;
+        $("dirty-dot").classList.toggle("on", state.dirty);
+        if (on) saveBrowserDraft();
+      }
+
+      async function saveSlateJs() {
+        state.data.project = state.data.project || {};
+        state.data.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        const content = serializeSlateJs(state.data);
+        const fileName = `${SLATE_ID}.js`;
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          try {
+            const w = await state.fileHandle.createWritable();
+            await w.write(content);
+            await w.close();
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${state.fileHandle.name || fileName}`);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        if (typeof window.showSaveFilePicker === "function") {
+          try {
+            const handle = await window.showSaveFilePicker({
+              suggestedName: fileName,
+              types: [{ description: "Agent Slate Data (.js)", accept: { "application/javascript": [".js"] } }]
+            });
+            const w = await handle.createWritable();
+            await w.write(content);
+            await w.close();
+            state.fileHandle = handle;
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${handle.name || fileName}`);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        const blob = new Blob([content], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+        markDirty(false);
+        toast(`Downloaded ${fileName} (replace local file to persist)`);
+      }
+
+      function stripEnvelope(text) {
+        return String(text || "")
+          .trim()
+          .replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/, "")
+          .replace(/^\s*window\.STATUS_TRACKER_DATA\s*=\s*/, "")
+          .replace(/;\s*$/, "");
+      }
+
+      function parseTrackerPayload(text) {
+        return JSON.parse(stripEnvelope(text));
+      }
+
+      function extractJsonFromReply(rawText) {
+        const src = String(rawText || "").trim();
+        if (!src) return null;
+        const blocks = [...src.matchAll(/```(?:json|js|javascript)?\s*([\s\S]*?)```/gi)].map((m) => m[1]);
+        const candidates = blocks.length ? blocks.concat([src]) : [src];
+        for (const c of candidates) {
+          try {
+            const parsed = JSON.parse(stripEnvelope(c));
+            if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+          } catch {}
+        }
+        const first = src.indexOf("{");
+        const last = src.lastIndexOf("}");
+        if (first >= 0 && last > first) {
+          try {
+            const parsed = JSON.parse(src.slice(first, last + 1));
+            if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+          } catch {}
+        }
+        return null;
+      }
+
+      function mergeById(existingArr, patchArr) {
+        const list = (existingArr || []).map((x) => Object.assign({}, x));
+        const idxById = new Map(list.map((x, i) => [x.id, i]));
+        let added = 0, updated = 0;
+        for (const inc of patchArr || []) {
+          if (!inc || typeof inc !== "object") continue;
+          if (inc.id && idxById.has(inc.id)) {
+            const idx = idxById.get(inc.id);
+            list[idx] = Object.assign({}, list[idx], inc);
+            updated++;
+          } else {
+            list.push(inc);
+            if (inc.id) idxById.set(inc.id, list.length - 1);
+            added++;
+          }
+        }
+        return { list, added, updated };
+      }
+
+      function mergeIncomingPatch(currentData, incoming) {
+        const cur = JSON.parse(JSON.stringify(currentData || {}));
+        const isFull = Boolean(incoming.schemaVersion || (incoming.project && incoming.overview && Array.isArray(incoming.tickets)));
+        let added = 0, updated = 0;
+        if (isFull) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          const next = JSON.parse(JSON.stringify(incoming));
+          next.project = next.project || {};
+          if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
+          next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+          return { nextData: next, summary: `Full replacement (${(next.tickets || []).length} tickets)` };
+        }
+        if (incoming.project && typeof incoming.project === "object") {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          cur.project = Object.assign({}, cur.project || {}, incoming.project);
+          if (!incoming.project.ui && Object.keys(prevUi).length) cur.project.ui = prevUi;
+        }
+        if (incoming.overview && typeof incoming.overview === "object") {
+          cur.overview = Object.assign({}, cur.overview || {}, incoming.overview);
+        }
+        for (const key of ["tickets", "plans", "reviews", "suggestions", "agentNotes", "invariants"]) {
+          if (Array.isArray(incoming[key])) {
+            const res = mergeById(cur[key], incoming[key]);
+            cur[key] = res.list;
+            added += res.added;
+            updated += res.updated;
+          }
+        }
+        if (Array.isArray(incoming.changelog)) {
+          const existingVers = new Set((cur.changelog || []).map((c) => c.version));
+          const fresh = incoming.changelog.filter((c) => c && !existingVers.has(c.version));
+          cur.changelog = [...fresh, ...(cur.changelog || [])];
+          added += fresh.length;
+        }
+        cur.project = cur.project || {};
+        cur.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        return { nextData: cur, summary: `+${added} added, ${updated} updated` };
+      }
+
+      async function openSlateFile() {
+        if (typeof window.showOpenFilePicker === "function") {
+          try {
+            const [handle] = await window.showOpenFilePicker({
+              types: [{ description: "Status Tracker Data (.js / .json)", accept: { "application/javascript": [".js"], "application/json": [".json"] } }],
+              multiple: false
+            });
+            const file = await handle.getFile();
+            loadFileText(await file.text(), file.name, /\.js$/i.test(file.name) ? handle : null);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        $("file-import").click();
+      }
+
+      function loadFileText(text, fileName, handle) {
+        try {
+          state.data = parseTrackerPayload(text);
+          state.isDemo = false;
+          state.fileHandle = handle || null;
+          state.selected.clear();
+          markDirty(false);
+          clearBrowserDraft();
+          renderAll();
+          toast(handle ? `Connected ${fileName} (direct save enabled)` : `Loaded ${fileName}`);
+        } catch (err) {
+          toast("Invalid tracker file: " + err.message);
+        }
+      }
+
+      function loadInitialData() {
+        const registry = window.__AGENT_SLATES__ || {};
+        const live = registry[SLATE_ID] || window.STATUS_TRACKER_DATA;
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch {}
+
+        if (live && typeof live === "object") {
+          const diskTime = Date.parse((live.project && live.project.updatedAt) || 0) || 0;
+          if (draft && draft.data && draft.savedAt > diskTime) {
+            state.data = draft.data;
+            state.isDemo = false;
+            state.hasDraft = true;
+          } else {
+            state.data = live;
+            state.isDemo = false;
+            if (draft) clearBrowserDraft();
+          }
+        } else if (draft && draft.data) {
+          state.data = draft.data;
+          state.isDemo = true;
+          state.hasDraft = true;
+        } else {
+          state.data = JSON.parse(JSON.stringify(DEMO_DATA));
+          state.isDemo = true;
+          state.hasDraft = false;
+        }
+        $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
+        refreshSessionDiff();
+      }
+
+      function computeRecordSnapshots(data) {
+        const snap = {};
+        for (const t of (data && data.tickets) || []) {
+          if (t && t.id) snap[`ticket:${t.id}`] = `${t.status || ""}|${t.priority || ""}|${t.title || ""}|${t.nextStep || ""}|${(t.comments || []).length}`;
+        }
+        for (const p of (data && data.plans) || []) {
+          if (p && p.id) snap[`plan:${p.id}`] = `${p.status || ""}|${p.priority || ""}|${p.title || ""}|${(p.milestones || []).map((m) => m.status).join(",")}`;
+        }
+        return snap;
+      }
+      function refreshSessionDiff() {
+        const curr = computeRecordSnapshots(state.data);
+        let prev = null;
+        try { prev = JSON.parse(localStorage.getItem(SEEN_KEY) || "null"); } catch {}
+        if (!prev || typeof prev !== "object") {
+          try { localStorage.setItem(SEEN_KEY, JSON.stringify(curr)); } catch {}
+          state.changedMap = new Map();
+          return;
+        }
+        const next = new Map();
+        for (const [k, fp] of Object.entries(curr)) {
+          if (!(k in prev)) next.set(k, "new");
+          else if (prev[k] !== fp) next.set(k, "updated");
+        }
+        state.changedMap = next;
+      }
+      function markAllChangesSeen() {
+        const curr = computeRecordSnapshots(state.data);
+        try { localStorage.setItem(SEEN_KEY, JSON.stringify(curr)); } catch {}
+        state.changedMap = new Map();
+        renderSessionDiffBar();
+        renderMain();
+        toast("Marked all changes seen");
+      }
+      function renderSessionDiffBar() {
+        const bar = $("session-diff-bar");
+        if (!bar) return;
+        const vals = Array.from(state.changedMap.values());
+        if (!vals.length) { bar.style.display = "none"; return; }
+        const nNew = vals.filter((v) => v === "new").length;
+        const nUpd = vals.filter((v) => v === "updated").length;
+        const parts = [];
+        if (nNew) parts.push(`${nNew} new`);
+        if (nUpd) parts.push(`${nUpd} updated`);
+        $("session-diff-text").innerHTML = `✦ <strong>${vals.length} changed</strong> since last visit (${parts.join(", ")})`;
+        bar.style.display = "flex";
+      }
+
+      function hexToRgb(hex) {
+        const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || "").trim());
+        return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
+      }
+      function hexLuminance(hex) {
+        const rgb = hexToRgb(hex);
+        if (!rgb) return null;
+        const [r, g, b] = rgb.map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      }
+      function updateFavicon(text, bg) {
+        const label = (text || "S").slice(0, 3).toUpperCase();
+        const fs = label.length === 1 ? 34 : label.length === 2 ? 26 : 20;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${bg || "#4f46e5"}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-weight="900" font-size="${fs}">${esc(label)}</text></svg>`;
+        let link = document.querySelector("link[rel='icon']");
+        if (!link) { link = document.createElement("link"); link.rel = "icon"; document.head.appendChild(link); }
+        link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+      function mergedUi() {
+        const wsUi = (window.__AGENT_SLATES__ && window.__AGENT_SLATES__.workspace && window.__AGENT_SLATES__.workspace.ui) || {};
+        const proj = (state.data && state.data.project) || {};
+        return Object.assign({}, wsUi, proj.ui || {});
+      }
+
+      function applyBranding(overrideMode) {
+        const proj = (state.data && state.data.project) || {};
+        const ui = mergedUi();
+        const root = document.documentElement;
+
+        let savedMode = null;
+        try { savedMode = localStorage.getItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        const mode = overrideMode || savedMode || ui.defaultMode || "system";
+        const isDark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.toggle("dark", isDark);
+
+        const tint = ["neutral", "warm", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "neutral";
+        root.setAttribute("data-tint", tint);
+
+        if (!state._densityTouched && (ui.density === "compact" || ui.density === "comfortable")) state.density = ui.density;
+
+        const accent = ui.accentColor || ui.headerAccent || "";
+        const rgb = hexToRgb(accent);
+        if (rgb) {
+          root.style.setProperty("--accent", accent);
+          root.style.setProperty("--accent-soft", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.16 : 0.1})`);
+          root.style.setProperty("--accent-border", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.36 : 0.28})`);
+        } else {
+          root.style.removeProperty("--accent");
+          root.style.removeProperty("--accent-soft");
+          root.style.removeProperty("--accent-border");
+        }
+
+        const sb = $("sidebar");
+        const sbColor = ui.sidebarColor !== undefined ? ui.sidebarColor : (ui.headerColor || "");
+        sb.classList.remove("sb-custom-dark", "sb-custom-light");
+        if (sbColor && hexToRgb(sbColor)) {
+          sb.style.setProperty("--sb-bg", sbColor);
+          const lum = hexLuminance(sbColor);
+          sb.classList.add(lum !== null && lum > 0.48 ? "sb-custom-light" : "sb-custom-dark");
+        } else {
+          sb.style.removeProperty("--sb-bg");
+        }
+
+        const badge = (ui.badgeText || (proj.name || "S").slice(0, 2)).slice(0, 3).toUpperCase();
+        $("hdr-mark").textContent = badge;
+        $("hdr-title").textContent = ui.title || proj.name || "Status Tracker";
+        $("hdr-ver").textContent = `prod ${proj.liveProdVersion || "—"} · head ${proj.currentHeadVersion || "—"}`;
+        $("hdr-sub").textContent = `${proj.subtitle || ""} · Updated ${fmtDate(proj.updatedAt)} by ${proj.updatedBy || "agent"}`;
+        $("hdr-mode-pill").innerHTML = state.isDemo
+          ? '<span class="dot dot-amber"></span> Demo Preview'
+          : `<span class="dot dot-green"></span> Live`;
+        document.title = ui.browserTabTitle || `${ui.title || proj.name || "Project"} — Status Tracker`;
+        updateFavicon(badge, ui.faviconColor || accent || "#4f46e5");
+      }
+
+      function renderChromeCounts() {
+        const d = state.data;
+        const open = (d.tickets || []).filter((t) => isActiveStatus(t.status));
+        const needs = open.filter((t) => isNeedsHuman(t.status)).length;
+        const tkEl = $("cnt-tickets");
+        tkEl.textContent = needs > 0 ? `${needs} need ${ownerLabel()}` : String(open.length);
+        tkEl.className = "nav-count" + (needs > 0 ? " nav-alert" : "");
+        $("cnt-plans").textContent = (d.plans || []).filter((p) => p.status !== "done").length;
+        $("cnt-reviews").textContent = (d.reviews || []).length;
+        $("cnt-changelog").textContent = (d.changelog || []).length;
+        $("cnt-suggestions").textContent = (d.suggestions || []).length;
+        $("cnt-notes").textContent = (d.agentNotes || []).length;
+        document.querySelectorAll(".nav-btn[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+      }
+
+      function parseHash() {
+        const raw = (location.hash || "#overview").replace(/^#/, "");
+        const qi = raw.indexOf("?");
+        const t = (qi >= 0 ? raw.slice(0, qi) : raw) || "overview";
+        state.tab = VALID_TABS.includes(t) ? t : "overview";
+        const p = new URLSearchParams(qi >= 0 ? raw.slice(qi + 1) : "");
+        if (state.tab === "tickets") {
+          state.ticketFilter.status = p.get("status") || "active";
+          state.ticketFilter.repo = p.get("repo") || "all";
+          state.ticketFilter.priority = p.get("priority") || "all";
+          state.ticketFilter.q = p.get("q") || "";
+        }
+      }
+      function syncHash() {
+        const p = new URLSearchParams();
+        if (state.tab === "tickets") {
+          if (state.ticketFilter.status !== "active") p.set("status", state.ticketFilter.status);
+          if (state.ticketFilter.repo !== "all") p.set("repo", state.ticketFilter.repo);
+          if (state.ticketFilter.priority !== "all") p.set("priority", state.ticketFilter.priority);
+          if (state.ticketFilter.q) p.set("q", state.ticketFilter.q);
+        }
+        const qs = p.toString();
+        const next = "#" + state.tab + (qs ? "?" + qs : "");
+        if (location.hash !== next) history.replaceState(null, "", next);
+      }
+
+      function setTab(tab) {
+        if (!VALID_TABS.includes(tab)) tab = "overview";
+        state.tab = tab;
+        syncHash();
+        renderChromeCounts();
+        renderMain();
+      }
+
+      function toggleSelection(kind, id) {
+        const k = `${kind}:${id}`;
+        if (state.selected.has(k)) state.selected.delete(k);
+        else state.selected.set(k, { kind, id });
+        renderSelectionUI();
+        syncCheckboxes();
+      }
+      function syncCheckboxes() {
+        document.querySelectorAll("[data-sel-key]").forEach((cb) => { cb.checked = state.selected.has(cb.getAttribute("data-sel-key")); });
+        document.querySelectorAll("[data-toggle-queue]").forEach((btn) => {
+          const on = state.selected.has(btn.getAttribute("data-toggle-queue"));
+          btn.textContent = on ? "✓ Queued" : "+ Queue";
+          btn.classList.toggle("btn-accent", on);
+        });
+      }
+
+      function getFilteredTickets() {
+        const f = state.ticketFilter;
+        const q = f.q.trim().toLowerCase();
+        return (state.data.tickets || []).filter((t) => {
+          if (f.status === "active" && !isActiveStatus(t.status)) return false;
+          if (f.status === "needs-human" && !isNeedsHuman(t.status)) return false;
+          if (!["all", "active", "needs-human"].includes(f.status) && t.status !== f.status) return false;
+          if (f.repo !== "all" && t.repo !== f.repo) return false;
+          if (f.type !== "all" && t.type !== f.type) return false;
+          if (f.priority !== "all" && t.priority !== f.priority) return false;
+          if (f.agent !== "all" && (t.agent || "unassigned") !== f.agent) return false;
+          if (q) {
+            const hay = [t.id, t.legacyId, t.title, t.context, t.nextStep, t.doneWhen, t.repo, t.type, (t.tags || []).join(" "), (t.links || []).join(" ")].join(" ").toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderTicketRowsOrBoard() {
+        const host = $("tickets-body-host");
+        if (!host) return;
+        const items = getFilteredTickets();
+        const owner = ownerLabel();
+
+        if (!items.length) {
+          host.className = "rows-host";
+          host.innerHTML = `<div style="padding:32px;text-align:center;color:var(--faint);">No tickets match current filters.</div>`;
+          return;
+        }
+        if (!state.focusedTicketId || !items.some((t) => t.id === state.focusedTicketId)) {
+          state.focusedTicketId = items[0].id;
+        }
+
+        if (state.ticketView === "board") {
+          host.className = "board-wrap";
+          const cols = [
+            { title: `Needs ${owner}`, match: (t) => isNeedsHuman(t.status) },
+            { title: "In Progress", match: (t) => t.status === "in-progress" },
+            { title: "Todo / Backlog", match: (t) => t.status === "todo" || t.status === "backlog" },
+            { title: "In Review", match: (t) => t.status === "in-review" },
+            { title: "Waiting / Done", match: (t) => t.status === "waiting" || t.status === "done" || t.status === "canceled" }
+          ];
+          host.innerHTML = `<div class="board-grid">${cols.map((col) => {
+            const grp = items.filter(col.match);
+            return `
+              <div class="board-col">
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:8px;">
+                  <span>${esc(col.title)}</span><span class="pill">${grp.length}</span>
+                </div>
+                ${grp.map((t) => {
+                  const selKey = `ticket:${t.id}`;
+                  return `
+                    <div class="board-card ${state.focusedTicketId === t.id ? "focused" : ""}" data-focus-ticket="${esc(t.id)}">
+                      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                        <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+                          <input type="checkbox" class="chk" data-sel-key="${esc(selKey)}" ${state.selected.has(selKey) ? "checked" : ""} />
+                          <span class="pill pill-mono">${esc(t.id)}</span>
+                        </label>
+                        <span class="pill">${esc(t.priority)}</span>
+                      </div>
+                      <div style="font-weight:600;font-size:12.5px;margin-bottom:6px;">${esc(t.title)}</div>
+                      <span class="pill pill-mono">${esc(t.repo)}</span>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            `;
+          }).join("")}</div>`;
+          return;
+        }
+
+        host.className = "rows-host " + (state.density === "compact" ? "compact" : "");
+        host.innerHTML = items.map((t) => {
+          const sm = getStatusMeta(t.status);
+          const selKey = `ticket:${t.id}`;
+          const chg = state.changedMap.get(selKey);
+          return `
+            <div class="t-row ${state.focusedTicketId === t.id ? "focused" : ""}" data-focus-ticket="${esc(t.id)}">
+              <input type="checkbox" class="chk" data-sel-key="${esc(selKey)}" ${state.selected.has(selKey) ? "checked" : ""} />
+              <span class="dot dot-${esc(sm.tone)}"></span>
+              <span class="t-id">${esc(t.id)}</span>
+              <span class="t-title">${esc(t.title)}</span>
+              <div style="display:flex;gap:6px;align-items:center;">
+                ${chg ? `<span class="pill ${chg === "new" ? "pill-green" : "pill-accent"}">✦ ${chg === "new" ? "New" : "Updated"}</span>` : ""}
+                <span class="pill">${esc(t.priority)}</span>
+                <span class="pill pill-mono">${esc(t.repo)}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderTicketInspector() {
+        const host = $("ticket-inspector-host");
+        if (!host) return;
+        const t = (state.data.tickets || []).find((x) => x.id === state.focusedTicketId) || (state.data.tickets || [])[0];
+        if (!t) { host.innerHTML = `<div style="color:var(--faint);">Select a ticket to inspect.</div>`; return; }
+        const sm = getStatusMeta(t.status);
+        const selKey = `ticket:${t.id}`;
+        const queued = state.selected.has(selKey);
+        const statusOpts = ["todo", "in-progress", "needs-human", "in-review", "waiting", "backlog", "done", "canceled"];
+        host.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <span class="pill pill-mono">${esc(t.id)}</span>
+              <select id="insp-tk-status" class="select" style="padding:2px 7px;font-size:11.5px;">
+                ${statusOpts.map((s) => `<option value="${s}" ${(t.status === s || (s === "needs-human" && isNeedsHuman(t.status))) ? "selected" : ""}>${esc(getStatusMeta(s).label)}</option>`).join("")}
+              </select>
+              <span class="pill">${esc(t.priority)}</span>
+            </div>
+            <button class="btn btn-sm ${queued ? "btn-accent" : ""}" data-toggle-queue="${esc(selKey)}">${queued ? "✓ Queued" : "+ Queue"}</button>
+          </div>
+          <h2 style="margin:12px 0 6px;font-size:16px;line-height:1.35;">${esc(t.title)}</h2>
+          <div style="font-size:12px;color:var(--faint);display:flex;gap:6px;flex-wrap:wrap;">
+            <span>Repo: <code>${esc(t.repo)}</code></span><span>·</span>
+            <span>Type: ${esc(t.type)}</span><span>·</span>
+            <span>Agent: ${esc(t.agent || "unassigned")}</span>
+            ${t.planId ? `<span>·</span><span>Plan: <code>${esc(t.planId)}</code></span>` : ""}
+            ${t.legacyId ? `<span>·</span><span>Legacy: <code>${esc(t.legacyId)}</code></span>` : ""}
+          </div>
+          <div class="insp-block"><div class="insp-lbl">Next Step</div><div style="font-weight:500;">${esc(t.nextStep || "—")}</div></div>
+          <div class="insp-block"><div class="insp-lbl">Context</div><div style="color:var(--muted);">${esc(t.context || "—")}</div></div>
+          <div class="insp-block"><div class="insp-lbl">Done When</div><div style="color:var(--muted);">${esc(t.doneWhen || "—")}</div></div>
+          ${(t.blockedBy && t.blockedBy.length) || (t.links && t.links.length) ? `
+            <div class="insp-block">
+              <div class="insp-lbl">Dependencies &amp; Files</div>
+              <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                ${(t.blockedBy || []).map((b) => `<span class="pill pill-red">Blocked by ${esc(b)}</span>`).join("")}
+                ${(t.links || []).map((l) => `<span class="pill pill-mono">${esc(l)}</span>`).join("")}
+              </div>
+            </div>
+          ` : ""}
+          <div class="insp-block">
+            <div class="insp-lbl">Activity &amp; Quick Reply</div>
+            ${(t.comments && t.comments.length) ? `
+              <div style="display:grid;gap:7px;margin-bottom:8px;">
+                ${t.comments.map((c) => `
+                  <div style="padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);font-size:12.5px;">
+                    <div style="font-size:11px;color:var(--faint);"><strong>${esc(c.author)}</strong> · ${fmtDate(c.at)}</div>
+                    <div>${esc(c.text)}</div>
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+            <div style="display:flex;gap:6px;">
+              <input id="insp-add-comment" class="input" style="flex:1;" placeholder="Add ${esc(ownerLabel())} note / answer…" />
+              <button class="btn btn-sm" id="btn-insp-comment">Add</button>
+            </div>
+          </div>
+          ${t.agentNotes ? `<div class="insp-block"><div class="insp-lbl">Agent Notes</div><div style="font-size:12.5px;color:var(--muted);">${esc(t.agentNotes)}</div></div>` : ""}
+        `;
+        $("insp-tk-status").onchange = (e) => {
+          t.status = e.target.value;
+          markDirty(true);
+          renderChromeCounts();
+          renderTicketRowsOrBoard();
+        };
+        $("btn-insp-comment").onclick = () => {
+          const inp = $("insp-add-comment");
+          const txt = inp.value.trim();
+          if (!txt) return;
+          t.comments = t.comments || [];
+          t.comments.push({ at: new Date().toISOString().slice(0, 19) + "Z", author: ownerLabel(), text: txt });
+          markDirty(true);
+          renderTicketInspector();
+          syncStudioOutputs();
+          toast("Comment added to draft");
+        };
+      }
+
+      function renderMain() {
+        const d = state.data;
+        const host = $("main-host");
+        const owner = ownerLabel();
+        host.classList.toggle("full-bleed", state.tab === "tickets");
+
+        if (state.tab === "overview") {
+          $("view-title").textContent = "Overview";
+          const ov = d.overview || {};
+          const tickets = d.tickets || [];
+          const open = tickets.filter((t) => isActiveStatus(t.status));
+          const needs = open.filter((t) => isNeedsHuman(t.status));
+          host.innerHTML = `
+            <div class="metric-strip">
+              <div class="metric-cell"><div class="metric-lbl">Production</div><div class="metric-val">${esc(d.project.liveProdVersion || "—")}</div><div class="metric-sub">Staging ${esc(d.project.liveStagingVersion || "—")}</div></div>
+              <div class="metric-cell"><div class="metric-lbl">Local HEAD</div><div class="metric-val">${esc(d.project.currentHeadVersion || "—")}</div><div class="metric-sub">${d.project.currentHeadVersion && d.project.currentHeadVersion !== d.project.liveProdVersion ? "Ahead of prod" : "Synced"}</div></div>
+              <div class="metric-cell"><div class="metric-lbl">Open Tickets</div><div class="metric-val">${open.length}</div><div class="metric-sub">${needs.length} waiting on ${esc(owner)}</div></div>
+              <div class="metric-cell"><div class="metric-lbl">Plans &amp; Reviews</div><div class="metric-val">${(d.plans || []).filter((p) => p.status !== "done").length} / ${(d.reviews || []).length}</div><div class="metric-sub">${(d.suggestions || []).length} suggestions</div></div>
+            </div>
+
+            ${needs.length ? `
+              <div class="panel panel-pad" style="margin-bottom:16px;border-left:3px solid var(--amber);">
+                <div class="section-title" style="color:var(--amber);">Waiting on ${esc(owner)} (${needs.length})</div>
+                <div style="display:grid;gap:8px;">
+                  ${needs.map((t) => `
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 11px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);">
+                      <div style="min-width:0;">
+                        <a href="#tickets" data-jump-ticket="${esc(t.id)}" style="font-weight:600;color:var(--text);">${esc(t.id)} · ${esc(t.title)}</a>
+                        <div style="font-size:12px;color:var(--muted);">${esc(t.nextStep)}</div>
+                      </div>
+                      <button class="btn btn-sm" data-quick-prompt="ticket:${esc(t.id)}">Prompt</button>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            ` : ""}
+
+            <div class="panel panel-pad" style="margin-bottom:16px;">
+              <div style="font-size:15.5px;font-weight:650;margin-bottom:6px;">${esc(ov.headline)}</div>
+              <p style="margin:0 0 10px;color:var(--muted);">${esc(ov.summary)}</p>
+              <ul style="margin:0;padding-left:18px;display:grid;gap:4px;">${(ov.highlights || []).map((h) => `<li>${esc(h)}</li>`).join("")}</ul>
+            </div>
+
+            <div class="grid-3" style="margin-bottom:16px;">
+              ${(ov.environments || []).map((e) => `
+                <div class="panel panel-pad">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                    <strong>${esc(e.name)}</strong>
+                    <span class="pill pill-mono ${e.status === "healthy" ? "pill-green" : "pill-amber"}">${esc(e.version)}</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">${esc(e.notes)}</div>
+                  ${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener" style="font-size:12px;">${esc(e.url)} ↗</a>` : `<span style="font-size:11.5px;color:var(--faint);">${esc(e.awsAccount)}</span>`}
+                </div>
+              `).join("")}
+            </div>
+
+            <div class="panel" style="margin-bottom:16px;">
+              <table>
+                <thead><tr><th>Repository</th><th>Branch</th><th>Tag</th><th>HEAD</th><th>Deployed</th><th>Status</th><th>Summary</th></tr></thead>
+                <tbody>
+                  ${(ov.repositories || []).map((r) => `
+                    <tr>
+                      <td><strong>${esc(r.name)}</strong></td>
+                      <td><code>${esc(r.branch)}</code></td>
+                      <td><code>${esc(r.tag)}</code></td>
+                      <td><code>${esc(r.headCommit)}</code></td>
+                      <td><code>${esc(r.deployedVersion)}</code></td>
+                      <td><span class="pill ${r.status === "clean" ? "pill-green" : "pill-amber"}">${esc(r.status)}</span></td>
+                      <td style="color:var(--muted);">${esc(r.summary)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="grid-2">
+              <div class="panel panel-pad">
+                <div class="section-title">Pinned Hazards &amp; Handoffs</div>
+                <div style="display:grid;gap:8px;">
+                  ${(d.agentNotes || []).filter((n) => n.pinned).map((n) => `
+                    <div style="padding:9px 11px;border:1px solid var(--border);border-left:3px solid ${n.category === "hazard" ? "var(--red)" : "var(--amber)"};border-radius:6px;background:var(--surface-2);">
+                      <strong style="font-size:12.5px;">${esc(n.title)}</strong>
+                      <div style="font-size:12px;color:var(--muted);margin-top:2px;">${esc(n.body)}</div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+              <div class="panel panel-pad">
+                <div class="section-title">Recent Releases</div>
+                <div style="display:grid;gap:8px;">
+                  ${(d.changelog || []).slice(0, 4).map((c) => `
+                    <div style="padding:9px 11px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);">
+                      <div style="display:flex;justify-content:space-between;gap:8px;">
+                        <div><span class="pill pill-mono ${c.status === "prod" ? "pill-green" : "pill-amber"}">${esc(c.version)}</span> <strong style="margin-left:4px;font-size:12.5px;">${esc(c.title)}</strong></div>
+                        <span style="font-size:11.5px;color:var(--faint);">${esc(c.date)}</span>
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (state.tab === "tickets") {
+          $("view-title").textContent = "Tickets";
+          const all = d.tickets || [];
+          const f = state.ticketFilter;
+          const repos = [...new Set(all.map((t) => t.repo).filter(Boolean))].sort();
+          const types = [...new Set(all.map((t) => t.type).filter(Boolean))].sort();
+          const agents = [...new Set(all.map((t) => t.agent || "unassigned"))].sort();
+          const statuses = [
+            ["active", "Active"], ["needs-human", `Needs ${owner}`], ["in-progress", "In Progress"],
+            ["todo", "Todo"], ["in-review", "In Review"], ["waiting", "Waiting"],
+            ["backlog", "Backlog"], ["done", "Done"], ["all", "All"]
+          ];
+
+          host.innerHTML = `
+            <div class="split-layout">
+              <div class="split-master">
+                <div class="status-tabs" id="tk-status-tabs">
+                  ${statuses.map(([k, lbl]) => `<button class="seg-tab ${f.status === k ? "active" : ""}" data-tk-status="${k}">${esc(lbl)}</button>`).join("")}
+                </div>
+                <div class="filter-strip">
+                  <input id="tk-search" class="input" style="flex:1;min-width:160px;" placeholder="Search ID, title, tag, file…" value="${esc(f.q)}" />
+                  <select id="tk-repo" class="select"><option value="all">All repos</option>${repos.map((r) => `<option value="${esc(r)}" ${f.repo === r ? "selected" : ""}>${esc(r)}</option>`).join("")}</select>
+                  <select id="tk-type" class="select"><option value="all">All types</option>${types.map((r) => `<option value="${esc(r)}" ${f.type === r ? "selected" : ""}>${esc(r)}</option>`).join("")}</select>
+                  <select id="tk-prio" class="select"><option value="all">All P0–P3</option>${["P0","P1","P2","P3"].map((p) => `<option value="${p}" ${f.priority === p ? "selected" : ""}>${p}</option>`).join("")}</select>
+                  <select id="tk-agent" class="select"><option value="all">All agents</option>${agents.map((a) => `<option value="${esc(a)}" ${f.agent === a ? "selected" : ""}>${esc(a)}</option>`).join("")}</select>
+                  <button class="btn btn-sm" id="btn-sel-visible">☑ Select visible</button>
+                  <button class="btn btn-sm" id="btn-tk-view">${state.ticketView === "board" ? "List view" : "Board view"}</button>
+                  <button class="btn btn-sm" id="btn-tk-density">${state.density === "compact" ? "Comfortable" : "Compact"}</button>
+                </div>
+                <div id="tickets-body-host"></div>
+              </div>
+              <aside class="inspector" id="ticket-inspector-host"></aside>
+            </div>
+          `;
+          renderTicketRowsOrBoard();
+          renderTicketInspector();
+
+          $("tk-search").oninput = (e) => { state.ticketFilter.q = e.target.value; syncHash(); renderTicketRowsOrBoard(); renderTicketInspector(); };
+          $("tk-repo").onchange = (e) => { state.ticketFilter.repo = e.target.value; syncHash(); renderTicketRowsOrBoard(); renderTicketInspector(); };
+          $("tk-type").onchange = (e) => { state.ticketFilter.type = e.target.value; renderTicketRowsOrBoard(); renderTicketInspector(); };
+          $("tk-prio").onchange = (e) => { state.ticketFilter.priority = e.target.value; syncHash(); renderTicketRowsOrBoard(); renderTicketInspector(); };
+          $("tk-agent").onchange = (e) => { state.ticketFilter.agent = e.target.value; renderTicketRowsOrBoard(); renderTicketInspector(); };
+          $("tk-status-tabs").onclick = (e) => {
+            const b = e.target.closest("[data-tk-status]");
+            if (!b) return;
+            state.ticketFilter.status = b.dataset.tkStatus;
+            $("tk-status-tabs").querySelectorAll("[data-tk-status]").forEach((x) => x.classList.toggle("active", x === b));
+            syncHash();
+            renderTicketRowsOrBoard();
+            renderTicketInspector();
+          };
+          $("btn-sel-visible").onclick = () => {
+            const vis = getFilteredTickets();
+            const allOn = vis.length > 0 && vis.every((t) => state.selected.has(`ticket:${t.id}`));
+            vis.forEach((t) => {
+              const k = `ticket:${t.id}`;
+              if (allOn) state.selected.delete(k);
+              else state.selected.set(k, { kind: "ticket", id: t.id });
+            });
+            renderSelectionUI();
+            syncCheckboxes();
+          };
+          $("btn-tk-view").onclick = (e) => {
+            state.ticketView = state.ticketView === "board" ? "list" : "board";
+            e.target.textContent = state.ticketView === "board" ? "List view" : "Board view";
+            renderTicketRowsOrBoard();
+          };
+          $("btn-tk-density").onclick = (e) => {
+            state._densityTouched = true;
+            state.density = state.density === "compact" ? "comfortable" : "compact";
+            e.target.textContent = state.density === "compact" ? "Comfortable" : "Compact";
+            renderTicketRowsOrBoard();
+          };
+        } else if (state.tab === "plans") {
+          $("view-title").textContent = "Plans & Goals";
+          const all = d.plans || [];
+          const f = state.planFilter;
+          const repos = [...new Set(all.flatMap((p) => p.repos || []).filter(Boolean))].sort();
+          const filtered = all.filter((p) => {
+            if (f.status === "open" && p.status === "done") return false;
+            if (!["all", "open"].includes(f.status) && p.status !== f.status) return false;
+            if (f.repo !== "all" && !(p.repos || []).includes(f.repo)) return false;
+            if (f.priority !== "all" && p.priority !== f.priority) return false;
+            if (f.q.trim()) {
+              const hay = [p.id, p.title, p.goal, p.notes, (p.repos || []).join(" "), (p.ticketIds || []).join(" ")].join(" ").toLowerCase();
+              if (!hay.includes(f.q.trim().toLowerCase())) return false;
+            }
+            return true;
+          });
+          host.innerHTML = `
+            <div class="panel panel-pad" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+              <input id="pl-search" class="input" style="flex:1;min-width:180px;" placeholder="Search plans…" value="${esc(f.q)}" />
+              <select id="pl-status" class="select">
+                <option value="open" ${f.status === "open" ? "selected" : ""}>Open</option>
+                <option value="active" ${f.status === "active" ? "selected" : ""}>Active</option>
+                <option value="proposed" ${f.status === "proposed" ? "selected" : ""}>Proposed</option>
+                <option value="done" ${f.status === "done" ? "selected" : ""}>Done</option>
+                <option value="all" ${f.status === "all" ? "selected" : ""}>All</option>
+              </select>
+              <select id="pl-repo" class="select"><option value="all">All repos</option>${repos.map((r) => `<option value="${esc(r)}" ${f.repo === r ? "selected" : ""}>${esc(r)}</option>`).join("")}</select>
+              <select id="pl-prio" class="select"><option value="all">All P0–P3</option>${["P0","P1","P2","P3"].map((p) => `<option value="${p}" ${f.priority === p ? "selected" : ""}>${p}</option>`).join("")}</select>
+            </div>
+            <div style="display:grid;gap:12px;">
+              ${filtered.map((p) => {
+                const selKey = `plan:${p.id}`;
+                const pChg = state.changedMap.get(selKey);
+                return `
+                  <div class="panel panel-pad">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+                      <div style="display:flex;gap:10px;align-items:flex-start;">
+                        <input type="checkbox" class="chk" data-sel-key="${esc(selKey)}" ${state.selected.has(selKey) ? "checked" : ""} style="margin-top:4px;" />
+                        <div>
+                          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+                            <span class="pill pill-mono pill-accent">${esc(p.id)}</span>
+                            ${pChg ? `<span class="pill ${pChg === "new" ? "pill-green" : "pill-accent"}">✦ ${pChg === "new" ? "New" : "Updated"}</span>` : ""}
+                            <span class="pill">${esc(p.status)}</span>
+                            <span class="pill">${esc(p.priority)}</span>
+                            <span class="pill">Target ${esc(p.target)}</span>
+                          </div>
+                          <h3 style="margin:0;font-size:15.5px;">${esc(p.title)}</h3>
+                        </div>
+                      </div>
+                      <button class="btn btn-sm" data-quick-prompt="${esc(selKey)}">Prompt</button>
+                    </div>
+                    <p style="margin:8px 0 10px;color:var(--muted);">${esc(p.goal)}</p>
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                      <div style="flex:1;height:5px;border-radius:999px;background:var(--surface-2);overflow:hidden;">
+                        <div style="height:100%;width:${Number(p.progress) || 0}%;background:var(--accent);"></div>
+                      </div>
+                      <span style="font-size:12px;font-family:var(--font-mono);color:var(--faint);">${Number(p.progress) || 0}%</span>
+                    </div>
+                    <div style="display:grid;gap:4px;font-size:12.5px;">
+                      ${(p.milestones || []).map((m) => `<div>${m.status === "done" ? "✓" : m.status === "in-progress" ? "●" : "○"} <span style="${m.status === "done" ? "text-decoration:line-through;color:var(--faint);" : ""}">${esc(m.title)}</span></div>`).join("")}
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+                      ${(p.ticketIds || []).map((id) => `<button class="btn btn-sm" data-jump-ticket="${esc(id)}">${esc(id)}</button>`).join("")}
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `;
+          $("pl-search").oninput = (e) => { state.planFilter.q = e.target.value; renderMain(); $("pl-search").focus(); };
+          $("pl-status").onchange = (e) => { state.planFilter.status = e.target.value; renderMain(); };
+          $("pl-repo").onchange = (e) => { state.planFilter.repo = e.target.value; renderMain(); };
+          $("pl-prio").onchange = (e) => { state.planFilter.priority = e.target.value; renderMain(); };
+        } else if (state.tab === "reviews") {
+          $("view-title").textContent = "Reviews & Audits";
+          const list = d.reviews || [];
+          const rf = state.reviewFilter;
+          const kinds = [...new Set(list.map((r) => r.kind).filter(Boolean))].sort();
+          const ticketsById = new Map((d.tickets || []).map((t) => [t.id, t]));
+          const filtered = list.filter((r) => {
+            if (rf.status !== "all" && r.status !== rf.status) return false;
+            if (rf.kind !== "all" && r.kind !== rf.kind) return false;
+            if (rf.q.trim() && ![r.id, r.title, r.verdict, r.summary].join(" ").toLowerCase().includes(rf.q.trim().toLowerCase())) return false;
+            return true;
+          });
+          host.innerHTML = `
+            <div class="panel panel-pad" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center;">
+              <input id="rv-search" class="input" style="flex:1;min-width:180px;" placeholder="Search reviews…" value="${esc(rf.q)}" />
+              <select id="rv-status" class="select">
+                <option value="all" ${rf.status === "all" ? "selected" : ""}>All statuses</option>
+                ${["current","remediated","superseded","archived"].map((s) => `<option value="${s}" ${rf.status === s ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+              <select id="rv-kind" class="select"><option value="all">All kinds</option>${kinds.map((k) => `<option value="${esc(k)}" ${rf.kind === k ? "selected" : ""}>${esc(k)}</option>`).join("")}</select>
+              <button class="btn btn-accent btn-sm" id="btn-open-clean-audit">✦ New Clean Audit</button>
+            </div>
+            <div style="display:grid;gap:14px;">
+              ${filtered.map((r) => {
+                const c = r.counts || {};
+                const openLinked = (r.ticketIds || []).filter((id) => { const t = ticketsById.get(id); return t && isActiveStatus(t.status); });
+                const totalLinked = (r.ticketIds || []).length;
+                const pct = totalLinked ? Math.round(((totalLinked - openLinked.length) / totalLinked) * 100) : (c.total ? Math.round(((c.resolved || 0) / c.total) * 100) : 0);
+                return `
+                  <div class="panel panel-pad">
+                    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                      <div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+                          <span class="pill pill-mono pill-accent">${esc(r.id)}</span>
+                          <span class="pill ${r.status === "current" ? "pill-green" : ""}">${esc(r.status)}</span>
+                          <span class="pill">${esc(r.kind)}</span>
+                          <span class="pill pill-mono">${esc(r.date)}</span>
+                        </div>
+                        <h3 style="margin:0;font-size:15.5px;">${esc(r.title)}</h3>
+                      </div>
+                      <div style="display:flex;gap:6px;">
+                        ${openLinked.length ? `<button class="btn btn-accent btn-sm" data-work-review="${esc(r.id)}">Work ${openLinked.length} Open</button>` : ""}
+                        <button class="btn btn-sm" data-rerun-review="${esc(r.id)}">✦ Re-Review Clean</button>
+                      </div>
+                    </div>
+                    <div style="font-weight:600;margin-bottom:6px;">${esc(r.verdict)}</div>
+                    <p style="margin:0 0 10px;color:var(--muted);">${esc(r.summary)}</p>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+                      <span class="pill">Total: ${c.total ?? 0}</span>
+                      <span class="pill pill-red">P0: ${c.p0 ?? 0}</span>
+                      <span class="pill pill-amber">P1: ${c.p1 ?? 0}</span>
+                      <span class="pill pill-green">Resolved: ${c.resolved ?? 0}/${c.total ?? 0}</span>
+                      <span class="pill">Closure: ${pct}%</span>
+                    </div>
+                    <ul style="margin:0 0 10px;padding-left:18px;font-size:12.5px;color:var(--muted);">
+                      ${(r.keyThemes || []).map((k) => `<li>${esc(k)}</li>`).join("")}
+                    </ul>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                      ${(r.ticketIds || []).map((id) => `<button class="btn btn-sm" data-jump-ticket="${esc(id)}">${esc(id)}</button>`).join("")}
+                      ${(r.reportPaths || []).map((p) => `<a class="pill pill-mono" href="${esc(resolveReportHref(p))}" target="_blank" rel="noopener">📄 ${esc(p)} ↗</a>`).join("")}
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `;
+          $("rv-search").oninput = (e) => { state.reviewFilter.q = e.target.value; renderMain(); $("rv-search").focus(); };
+          $("rv-status").onchange = (e) => { state.reviewFilter.status = e.target.value; renderMain(); };
+          $("rv-kind").onchange = (e) => { state.reviewFilter.kind = e.target.value; renderMain(); };
+          $("btn-open-clean-audit").onclick = () => openAuditDrawer();
+        } else if (state.tab === "changelog") {
+          $("view-title").textContent = "Changelog";
+          const list = d.changelog || [];
+          const cf = state.changelogFilter;
+          const repos = [...new Set(list.flatMap((c) => c.repos || []))].sort();
+          const cats = [...new Set(list.map((c) => c.category).filter(Boolean))].sort();
+          const filtered = list.filter((c) => {
+            if (cf.repo !== "all" && !(c.repos || []).includes(cf.repo)) return false;
+            if (cf.category !== "all" && c.category !== cf.category) return false;
+            if (cf.q.trim() && ![c.version, c.title, c.summary, (c.highlights || []).join(" ")].join(" ").toLowerCase().includes(cf.q.trim().toLowerCase())) return false;
+            return true;
+          });
+          host.innerHTML = `
+            <div class="panel panel-pad" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+              <input id="cl-search" class="input" style="flex:1;min-width:180px;" placeholder="Filter releases…" value="${esc(cf.q)}" />
+              <select id="cl-repo" class="select"><option value="all">All repos</option>${repos.map((r) => `<option value="${esc(r)}" ${cf.repo === r ? "selected" : ""}>${esc(r)}</option>`).join("")}</select>
+              <select id="cl-cat" class="select"><option value="all">All categories</option>${cats.map((c) => `<option value="${esc(c)}" ${cf.category === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>
+            </div>
+            <div style="display:grid;gap:12px;">
+              ${filtered.map((c) => `
+                <div class="panel panel-pad">
+                  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                    <div style="display:flex;gap:8px;align-items:center;">
+                      <span class="pill pill-mono ${c.status === "prod" ? "pill-green" : "pill-amber"}">${esc(c.version)}</span>
+                      <strong>${esc(c.title)}</strong>
+                    </div>
+                    <span class="pill pill-mono">${esc(c.date)}</span>
+                  </div>
+                  <p style="margin:0 0 8px;color:var(--muted);">${esc(c.summary)}</p>
+                  <ul style="margin:0 0 8px;padding-left:18px;font-size:12.5px;">${(c.highlights || []).map((h) => `<li>${esc(h)}</li>`).join("")}</ul>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    ${(c.repos || []).map((r) => `<span class="pill pill-mono">${esc(r)}${c.commits && c.commits[r] ? " @ " + esc(c.commits[r]) : ""}</span>`).join("")}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          `;
+          $("cl-search").oninput = (e) => { state.changelogFilter.q = e.target.value; renderMain(); $("cl-search").focus(); };
+          $("cl-repo").onchange = (e) => { state.changelogFilter.repo = e.target.value; renderMain(); };
+          $("cl-cat").onchange = (e) => { state.changelogFilter.category = e.target.value; renderMain(); };
+        } else if (state.tab === "suggestions") {
+          $("view-title").textContent = "Suggestions";
+          host.innerHTML = `
+            <div class="grid-2">
+              ${(d.suggestions || []).map((s) => {
+                const selKey = `suggestion:${s.id}`;
+                return `
+                  <div class="panel panel-pad">
+                    <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
+                      <div style="display:flex;gap:8px;align-items:flex-start;">
+                        <input type="checkbox" class="chk" data-sel-key="${esc(selKey)}" ${state.selected.has(selKey) ? "checked" : ""} style="margin-top:3px;" />
+                        <div>
+                          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px;">
+                            <span class="pill pill-mono">${esc(s.id)}</span>
+                            <span class="pill">${esc(s.category)}</span>
+                            <span class="pill pill-green">Impact: ${esc(s.impact)}</span>
+                            <span class="pill">Effort: ${esc(s.effort)}</span>
+                          </div>
+                          <h3 style="margin:0;font-size:14.5px;">${esc(s.title)}</h3>
+                        </div>
+                      </div>
+                      <button class="btn btn-sm" data-quick-prompt="${esc(selKey)}">Prompt</button>
+                    </div>
+                    <p style="margin:8px 0;font-size:12.5px;color:var(--muted);">${esc(s.rationale)}</p>
+                    <div style="font-size:12px;padding:8px 10px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);"><strong>Next:</strong> ${esc(s.nextStep)}</div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `;
+        } else if (state.tab === "notes") {
+          $("view-title").textContent = "Agent Notes";
+          const nf = state.noteFilter;
+          const filtered = (d.agentNotes || []).filter((n) => {
+            if (nf.category !== "all" && n.category !== nf.category) return false;
+            if (nf.q.trim() && ![n.id, n.title, n.body, n.author].join(" ").toLowerCase().includes(nf.q.trim().toLowerCase())) return false;
+            return true;
+          });
+          host.innerHTML = `
+            <div class="panel panel-pad" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+              <input id="nt-search" class="input" style="flex:1;min-width:180px;" placeholder="Search agent notes…" value="${esc(nf.q)}" />
+              <select id="nt-cat" class="select">
+                <option value="all" ${nf.category === "all" ? "selected" : ""}>All categories</option>
+                ${["hazard","handoff","decision","migration"].map((c) => `<option value="${c}" ${nf.category === c ? "selected" : ""}>${c}</option>`).join("")}
+              </select>
+            </div>
+            <div style="display:grid;gap:10px;">
+              ${filtered.map((n) => `
+                <div class="panel panel-pad" style="border-left:3px solid ${n.category === "hazard" ? "var(--red)" : n.category === "handoff" ? "var(--amber)" : "var(--teal)"};">
+                  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                    <div style="display:flex;gap:6px;align-items:center;">
+                      <span class="pill pill-mono">${esc(n.id)}</span>
+                      <span class="pill">${esc(n.category)}</span>
+                      ${n.pinned ? `<span class="pill pill-amber">Pinned</span>` : ""}
+                      <strong>${esc(n.title)}</strong>
+                    </div>
+                    <span style="font-size:12px;color:var(--faint);">${esc(n.author)} · ${esc(n.date)}</span>
+                  </div>
+                  <p style="margin:0;color:var(--muted);">${esc(n.body)}</p>
+                </div>
+              `).join("")}
+            </div>
+          `;
+          $("nt-search").oninput = (e) => { state.noteFilter.q = e.target.value; renderMain(); $("nt-search").focus(); };
+          $("nt-cat").onchange = (e) => { state.noteFilter.category = e.target.value; renderMain(); };
+        } else if (state.tab === "ops") {
+          $("view-title").textContent = "Guardrails & Settings";
+          const ui = mergedUi();
+          const invs = d.invariants || [];
+          const migratedLegacy = [...new Set((d.tickets || []).flatMap((t) => (t.legacyId || "").split(",").map((s) => s.trim()).filter((s) => /^[A-Z]+-\d+$/i.test(s))))];
+          const valCmd = `node -e 'const fs=require("fs"),r=fs.readFileSync("status-tracker.js","utf8"); JSON.parse(r.replace(/^\\s*\\(window\\.__AGENT_SLATES__\\s*\\|\\|=\\s*\\{\\}\\)\\[[^\\]]+\\]\\s*=\\s*/,"").replace(/^\\s*window\\.STATUS_TRACKER_DATA\\s*=\\s*/,"").replace(/;\\s*$/,"")); console.log("status-tracker.js valid");'`;
+
+          host.innerHTML = `
+            <div class="panel panel-pad" style="margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+                <div>
+                  <h2 style="margin:0;font-size:15.5px;">Theme &amp; Identity Customizer (<code>project.ui</code>)</h2>
+                  <p style="margin:3px 0 0;font-size:12.5px;color:var(--muted);">Customize colors, tint, default mode, and density per project or release version. Save directly to <code>status-tracker.js</code> or copy JSON.</p>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="btn btn-sm" id="btn-copy-ui-json">Copy project.ui JSON</button>
+                  <button class="btn btn-accent btn-sm" id="btn-save-ui-js">💾 Save status-tracker.js</button>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;" id="ui-presets">
+                ${UI_PRESETS.map((p, idx) => `<button class="btn btn-sm" data-ui-preset="${idx}">${esc(p.name)}</button>`).join("")}
+              </div>
+              <div class="customizer-grid" style="margin-bottom:12px;">
+                <div><div class="insp-lbl">Title</div><input id="ui-title" class="input" style="width:100%;" value="${esc(ui.title || d.project.name || "")}" /></div>
+                <div><div class="insp-lbl">Browser Tab</div><input id="ui-tab" class="input" style="width:100%;" value="${esc(ui.browserTabTitle || "")}" /></div>
+                <div><div class="insp-lbl">Badge (1–3)</div><input id="ui-badge" class="input" style="width:100%;" maxlength="3" value="${esc(ui.badgeText || "")}" /></div>
+                <div>
+                  <div class="insp-lbl">Surface Tint</div>
+                  <select id="ui-tint" class="select" style="width:100%;">
+                    ${["neutral","warm","cool","obsidian"].map((v) => `<option value="${v}" ${(ui.surfaceTint || "neutral") === v ? "selected" : ""}>${v}</option>`).join("")}
+                  </select>
+                </div>
+                <div>
+                  <div class="insp-lbl">Default Mode</div>
+                  <select id="ui-mode" class="select" style="width:100%;">
+                    ${["system","light","dark"].map((v) => `<option value="${v}" ${(ui.defaultMode || "system") === v ? "selected" : ""}>${v}</option>`).join("")}
+                  </select>
+                </div>
+                <div>
+                  <div class="insp-lbl">Density</div>
+                  <select id="ui-density" class="select" style="width:100%;">
+                    ${["comfortable","compact"].map((v) => `<option value="${v}" ${(ui.density || "comfortable") === v ? "selected" : ""}>${v}</option>`).join("")}
+                  </select>
+                </div>
+                <div>
+                  <div class="insp-lbl">Accent Color</div>
+                  <input id="ui-accent" type="color" class="input" style="width:100%;height:34px;padding:2px;" value="${esc(/^#[0-9a-f]{6}$/i.test(ui.accentColor || ui.headerAccent || "") ? (ui.accentColor || ui.headerAccent) : "#4f46e5")}" />
+                </div>
+                <div>
+                  <div class="insp-lbl">Sidebar Color</div>
+                  <div style="display:flex;gap:5px;">
+                    <input id="ui-sidebar" type="color" class="input" style="flex:1;height:34px;padding:2px;" value="${esc(/^#[0-9a-f]{6}$/i.test(ui.sidebarColor || ui.headerColor || "") ? (ui.sidebarColor || ui.headerColor) : "#111827")}" />
+                    <button class="btn btn-sm" id="btn-sb-neutral">Neutral</button>
+                  </div>
+                </div>
+              </div>
+              <pre class="code-box" id="ui-json-preview"></pre>
+              <div style="font-size:11.5px;color:var(--faint);margin-top:6px;">Uses File System Access API to write <code>status-tracker.js</code> in-place when permitted, or downloads <code>status-tracker.js</code> cleanly as fallback.</div>
+            </div>
+
+            <div class="panel" style="margin-bottom:14px;">
+              <table>
+                <thead><tr><th>ID</th><th>Area</th><th>Hard Invariant</th><th>Why</th></tr></thead>
+                <tbody>
+                  ${invs.map((inv) => `
+                    <tr>
+                      <td><code>${esc(inv.id)}</code></td>
+                      <td><span class="pill">${esc(inv.area)}</span></td>
+                      <td><strong>${esc(inv.rule)}</strong></td>
+                      <td style="color:var(--muted);">${esc(inv.why)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:14px;">
+              <div class="panel panel-pad">
+                <div class="section-title">Legacy Tracker Migration (${migratedLegacy.length} ported)</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  ${migratedLegacy.length ? migratedLegacy.map((id) => `<span class="pill pill-mono pill-green">${esc(id)}</span>`).join("") : `<span style="color:var(--faint);">None recorded yet.</span>`}
+                </div>
+              </div>
+              <div class="panel panel-pad">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <div class="section-title" style="margin:0;">Validation One-Liner</div>
+                  <button class="btn btn-sm" id="btn-copy-val">Copy</button>
+                </div>
+                <pre class="code-box">${esc(valCmd)}</pre>
+              </div>
+            </div>
+
+            <div class="panel panel-pad">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <div>
+                  <h3 style="margin:0;font-size:14.5px;">Self-Installing Prompts (Spec v1.0 · v${esc(MANIFEST.version)})</h3>
+                  <div style="font-size:12px;color:var(--muted);">Install into a new repository or non-destructively upgrade an existing <code>status-tracker.js</code>.</div>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm" id="btn-ops-install">Copy Install Prompt</button>
+                  <button class="btn btn-accent btn-sm" id="btn-ops-upgrade">Copy Upgrade Prompt</button>
+                </div>
+              </div>
+            </div>
+          `;
+
+          const syncUiPreview = () => {
+            const p = state.data.project = state.data.project || {};
+            p.ui = p.ui || {};
+            $("ui-json-preview").textContent = JSON.stringify({ ui: p.ui }, null, 2);
+          };
+          syncUiPreview();
+
+          const setUiKey = (key, val, overrideMode) => {
+            state.data.project = state.data.project || {};
+            state.data.project.ui = state.data.project.ui || {};
+            state.data.project.ui[key] = val;
+            if (key === "accentColor") { state.data.project.ui.headerAccent = val; state.data.project.ui.faviconColor = val; }
+            if (key === "sidebarColor") state.data.project.ui.headerColor = val;
+            markDirty(true);
+            applyBranding(overrideMode);
+            syncUiPreview();
+          };
+          $("ui-title").oninput = (e) => setUiKey("title", e.target.value);
+          $("ui-tab").oninput = (e) => setUiKey("browserTabTitle", e.target.value);
+          $("ui-badge").oninput = (e) => setUiKey("badgeText", e.target.value);
+          $("ui-tint").onchange = (e) => setUiKey("surfaceTint", e.target.value);
+          $("ui-mode").onchange = (e) => setUiKey("defaultMode", e.target.value, e.target.value);
+          $("ui-density").onchange = (e) => { state._densityTouched = false; setUiKey("density", e.target.value); };
+          $("ui-accent").oninput = (e) => setUiKey("accentColor", e.target.value);
+          $("ui-sidebar").oninput = (e) => setUiKey("sidebarColor", e.target.value);
+          $("btn-sb-neutral").onclick = () => setUiKey("sidebarColor", "");
+          $("ui-presets").onclick = (e) => {
+            const b = e.target.closest("[data-ui-preset]");
+            if (!b) return;
+            const p = UI_PRESETS[Number(b.dataset.uiPreset)];
+            if (!p) return;
+            state.data.project = state.data.project || {};
+            const cur = state.data.project.ui = state.data.project.ui || {};
+            Object.assign(cur, { accentColor: p.accentColor, headerAccent: p.accentColor, faviconColor: p.accentColor, sidebarColor: p.sidebarColor, headerColor: p.sidebarColor, surfaceTint: p.surfaceTint, defaultMode: p.defaultMode });
+            markDirty(true);
+            applyBranding(p.defaultMode);
+            renderMain();
+          };
+          $("btn-copy-ui-json").onclick = () => copyText($("ui-json-preview").textContent, "project.ui JSON copied");
+          $("btn-save-ui-js").onclick = saveSlateJs;
+          $("btn-copy-val").onclick = () => copyText(valCmd, "Validation command copied");
+          $("btn-ops-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+          $("btn-ops-upgrade").onclick = () => copyText(buildUpgradePrompt(), "Upgrade prompt copied");
+        }
+      }
+
+      function buildInstallPrompt() {
+        return `Read \`status-tracker.html\` (\`<script id="llm-install-instructions">\`) and follow \`## INSTALL\` completely: inspect this repo, create \`status-tracker.js\`, install the \`AGENTS.md\` block, validate JSON syntax, and return a clickable \`file://\` link.`;
+      }
+      function buildUpgradePrompt() {
+        return `Read \`status-tracker.html\` (\`<script id="llm-install-instructions">\`) and follow \`## UPGRADE\`: non-destructively upgrade \`status-tracker.js\` (migrating envelope if needed without losing any records) and merge any updates into \`AGENTS.md\`.`;
+      }
+
+      function buildHarnessPrompt() {
+        const d = state.data;
+        const selectedTickets = [], selectedPlans = [], selectedSuggestions = [];
+        for (const item of state.selected.values()) {
+          if (item.kind === "ticket") { const t = (d.tickets || []).find((x) => x.id === item.id); if (t) selectedTickets.push(t); }
+          else if (item.kind === "plan") { const p = (d.plans || []).find((x) => x.id === item.id); if (p) selectedPlans.push(p); }
+          else if (item.kind === "suggestion") { const s = (d.suggestions || []).find((x) => x.id === item.id); if (s) selectedSuggestions.push(s); }
+        }
+        const h = state.harness;
+        if (!selectedTickets.length && !selectedPlans.length && !selectedSuggestions.length && h.mode !== "chat-app") {
+          return "// Queue one or more tickets, plans, or suggestions to compile an agent prompt.";
+        }
+        const root = (d.project && d.project.workspaceRoot) || ".";
+        const dataPath = root === "." ? "status-tracker.js" : root.replace(/\/$/, "") + "/status-tracker.js";
+        const owner = ownerLabel();
+        const prefix = ticketPrefix();
+        const lines = [];
+
+        if (h.mode === "chat-app") {
+          const payload = {};
+          if (selectedTickets.length) payload.tickets = selectedTickets;
+          if (selectedPlans.length) payload.plans = selectedPlans;
+          if (selectedSuggestions.length) payload.suggestions = selectedSuggestions;
+          if (!Object.keys(payload).length) {
+            payload.overview = d.overview;
+            payload.tickets = (d.tickets || []).filter((t) => isActiveStatus(t.status));
+          }
+          lines.push("# Status Tracker — ChatGPT / Claude Desktop Update", "");
+          lines.push("You are helping me review or update the project items below. I do NOT have a terminal agent connected to this chat.");
+          lines.push("1. Give a brief, clear plain-English summary.");
+          lines.push("2. End your reply with ONE fenced `json` code block containing ONLY the updated records (preserving matching `id`s, or adding new sequential `id`s) so I can click **Paste AI Reply** in my browser app.");
+          if (h.extraNote.trim()) lines.push("", `## Notes from ${owner}`, h.extraNote.trim());
+          lines.push("", "## Current Data (JSON)", "```json", JSON.stringify(payload, null, 2), "```");
+          if (h.includeNotes) {
+            const pinned = (d.agentNotes || []).filter((n) => n.pinned);
+            const invs = d.invariants || [];
+            if (pinned.length || invs.length) {
+              lines.push("", "## Guardrails & Hazards");
+              pinned.forEach((n) => lines.push(`- **${n.title}:** ${n.body}`));
+              invs.forEach((inv) => lines.push(`- **${inv.id} [${inv.area}]:** ${inv.rule}`));
+            }
+          }
+          return lines.join("\n");
+        }
+
+        if (h.mode === "single") {
+          lines.push("# Agent Work Harness — Sequential Execution", "", `Workspace root: \`${root}\``, `Status tracker data file: \`${dataPath}\``, "", "## Operating Protocol");
+          lines.push("1. Read `AGENTS.md` and `status-tracker.js` first.");
+          lines.push('2. Claim each ticket below by setting `status: "in-progress"` and updating `agent` in `status-tracker.js`.');
+          lines.push("3. Execute selected items in priority order and verify with focused tests and diffs.");
+          lines.push('4. Before finishing, update `status-tracker.js` (`"done"` / `"in-progress"` / `"needs-human"`, `changelog`, `agentNotes`, `project.updatedAt`) and validate JSON syntax.');
+          lines.push("5. Do NOT commit, push, or deploy unless explicitly instructed below.");
+        } else if (h.mode === "swarm") {
+          lines.push("# Multi-Agent Swarm Harness — Parallel by Repository", "", `Workspace root: \`${root}\``, `Status tracker data file: \`${dataPath}\``, "", "## Coordinator Protocol");
+          lines.push("1. Partition selected items by disjoint repo/directory ownership (use isolated `git worktree` when sharing a repo).");
+          lines.push("2. Only the coordinator edits `status-tracker.js`.");
+          lines.push("3. Independently verify every worker's diff and test output before accepting.");
+          lines.push("4. Update and validate `status-tracker.js` before reporting back.");
+        } else if (h.mode === "cross-harness") {
+          const del = h.delegateHarnesses;
+          const enabled = [];
+          if (del.codex) enabled.push("Codex CLI (`codex exec`)");
+          if (del.claude) enabled.push("Claude Code (`claude -p`)");
+          if (del.agy) enabled.push("Antigravity CLI (`agy -p`)");
+          lines.push("# Cross-Harness Boss & Delegation Harness", "", `Workspace root: \`${root}\``, `Status tracker data file: \`${dataPath}\``, `Enabled external workers: ${enabled.join(", ") || "None (execute locally)"}`, "", "## Boss Rules");
+          lines.push("- You are the Boss / Controller: never recursively invoke your own CLI as a worker.");
+          lines.push(`- Only you edit \`status-tracker.js\`. Delegate ONLY strictly disjoint write scopes${h.delegateWorktree ? " (require isolated `git worktree` when sharing a repo)" : ""}.`);
+          lines.push("- Never accept a worker on summary alone: inspect `git status`, `git diff`, and re-run focused tests yourself.");
+        } else {
+          lines.push("# Read-Only Investigation & Planning Harness", "", `Workspace root: \`${root}\``, `Status tracker data file: \`${dataPath}\``, "", "## Protocol");
+          lines.push("1. Inspect the codebase WITHOUT modifying application source code.");
+          lines.push('2. Record findings, root causes, and updated `nextStep` / `agentNotes` in `status-tracker.js` (mark `"needs-human"` for product decisions), then validate JSON.');
+        }
+
+        if (h.extraNote.trim()) lines.push("", `## Additional Instructions from ${owner}`, h.extraNote.trim());
+
+        const appendTk = (t) => {
+          lines.push("", `### ${t.id}: ${t.title} [${t.priority} · ${t.type} · ${t.status} · repo: ${t.repo}]`);
+          if (t.legacyId) lines.push(`- **Legacy Linear ID:** ${t.legacyId}`);
+          lines.push(`- **Context:** ${t.context}`, `- **Next step:** ${t.nextStep}`, `- **Done when:** ${t.doneWhen}`);
+          if ((t.blockedBy || []).length) lines.push(`- **Blocked by:** ${t.blockedBy.join(", ")}`);
+          if ((t.links || []).length) lines.push(`- **Links:** ${t.links.join(", ")}`);
+          if (t.agentNotes) lines.push(`- **Agent notes:** ${t.agentNotes}`);
+        };
+        if (selectedTickets.length) {
+          lines.push("", `## Selected Tickets (${selectedTickets.length})`);
+          selectedTickets.forEach(appendTk);
+        }
+        if (selectedPlans.length) {
+          lines.push("", `## Selected Plans (${selectedPlans.length})`);
+          selectedPlans.forEach((p) => {
+            lines.push("", `### ${p.id}: ${p.title} [${p.status}, ${p.priority}]`, `- **Repos:** ${(p.repos || []).join(", ")}`, `- **Goal:** ${p.goal}`);
+            (p.milestones || []).filter((m) => m.status !== "done").forEach((m) => lines.push(`  - [${m.status}] ${m.title}`));
+          });
+        }
+        if (selectedSuggestions.length) {
+          lines.push("", `## Selected Suggestions to Promote (${selectedSuggestions.length})`, `Promote each into \`${prefix}-NNN\` in \`status-tracker.js\`:`);
+          selectedSuggestions.forEach((s) => lines.push("", `### ${s.id}: ${s.title} [Impact: ${s.impact}, Effort: ${s.effort}]`, `- **Rationale:** ${s.rationale}`, `- **Next step:** ${s.nextStep}`));
+        }
+        if (h.includeNotes) {
+          const pinned = (d.agentNotes || []).filter((n) => n.pinned);
+          const invs = d.invariants || [];
+          if (pinned.length || invs.length) {
+            lines.push("", "## Guardrails & Pinned Hazards (Do Not Violate)");
+            pinned.forEach((n) => lines.push(`- **${n.title}** (${(n.repos || []).join(", ")}): ${n.body}`));
+            invs.forEach((inv) => lines.push(`- **${inv.id} [${inv.area}]:** ${inv.rule} — ${inv.why}`));
+          }
+        }
+        return lines.join("\n");
+      }
+
+      function nextReviewId() {
+        let maxN = 0;
+        for (const r of (state.data && state.data.reviews) || []) {
+          const m = String(r.id || "").match(/(\d+)$/);
+          if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
+        }
+        return "REV-" + String(maxN + 1).padStart(2, "0");
+      }
+
+      function buildCleanReviewPrompt() {
+        const d = state.data || {};
+        const p = d.project || {};
+        const rp = state.reviewPrompt;
+        const root = p.workspaceRoot || ".";
+        const trackerPath = root === "." ? "status-tracker.js" : root.replace(/\/$/, "") + "/status-tracker.js";
+        const nextRev = nextReviewId();
+        const today = new Date().toISOString().slice(0, 10);
+        const allRepos = ((d.overview && d.overview.repositories) || []).map((r) => r.name);
+        const chosenRepos = rp.repos && rp.repos.length ? rp.repos : allRepos;
+        const lines = [
+          `# Clean Zero-Base Review — ${nextRev} (${today})`,
+          "",
+          `Workspace root: \`${root}\``,
+          `Status tracker: \`${trackerPath}\``,
+          `Review kind: **${rp.kind}** · Mode: **${rp.exec}**`,
+          `Repositories: ${chosenRepos.map((r) => "`" + r + "`").join(", ") || "(workspace root)"}`,
+          rp.supersedes ? `Supersedes: \`${rp.supersedes}\` (start from zero assumptions)` : "",
+          "",
+          "## Zero-Assumptions Audit Rules",
+          "1. Verify every finding directly against current files (`file:line`), tests, and configs without anchoring to prior audits.",
+          rp.exec === "parallel" ? "2. Use parallel read-only specialist subagents across distinct domains, then cross-check every finding yourself." : "2. Audit each repository methodically.",
+          rp.includeLive ? "3. Include read-only live telemetry/infra checks." : "3. Local code & config only.",
+          `4. Create concrete \`${ticketPrefix()}-NNN\` tickets for actionable findings, prepend \`${nextRev}\` to \`reviews[]\`, ${rp.writeArtifact ? `and save report to \`.ai-artifacts/${today}-${rp.kind}-review.html\`` : "and keep summary in status-tracker.js"}.`,
+          "5. Do NOT modify application source code during this audit; validate `status-tracker.js` strict JSON before finishing."
+        ].filter(Boolean);
+        if (rp.extra.trim()) lines.push("", "## Extra Focus", rp.extra.trim());
+        return lines.join("\n");
+      }
+
+      function renderSelectionUI() {
+        const count = state.selected.size;
+        $("studio-count").textContent = count ? `${count} queued` : "0";
+        $("selection-bar").classList.toggle("visible", count > 0 && !state.studioOpen);
+        $("sel-summary").textContent = `${count} item${count === 1 ? "" : "s"} queued`;
+        $("sel-chips").innerHTML = count
+          ? [...state.selected.entries()].map(([k, it]) => `<span class="q-chip">${esc(it.id)} <button type="button" data-unqueue="${esc(k)}">×</button></span>`).join("")
+          : `<span style="font-size:12px;color:var(--faint);">Check tickets, plans, or ideas to compile an agent prompt.</span>`;
+        syncStudioOutputs();
+      }
+
+      function syncStudioOutputs() {
+        $("dock-queue-pane").style.display = state.dockTab === "queue" ? "flex" : "none";
+        $("dock-audit-pane").style.display = state.dockTab === "audit" ? "flex" : "none";
+        $("dock-tabs").querySelectorAll("[data-dock]").forEach((b) => b.classList.toggle("active", b.dataset.dock === state.dockTab));
+        $("harness-delegates-row").style.display = state.harness.mode === "cross-harness" ? "block" : "none";
+        const out = buildHarnessPrompt();
+        $("harness-output").value = out;
+        const revOut = buildCleanReviewPrompt();
+        $("review-output").value = revOut;
+        $("studio-stats").textContent = state.dockTab === "queue"
+          ? `${state.selected.size} queued · ${out.length.toLocaleString()} chars`
+          : `${nextReviewId()} · ${revOut.length.toLocaleString()} chars`;
+      }
+
+      function openStudio(tabName) {
+        if (tabName) state.dockTab = tabName;
+        state.studioOpen = true;
+        $("studio-backdrop").classList.add("open");
+        populateAuditInputs();
+        renderSelectionUI();
+      }
+      function closeStudio() {
+        state.studioOpen = false;
+        $("studio-backdrop").classList.remove("open");
+        renderSelectionUI();
+      }
+
+      function populateAuditInputs() {
+        const d = state.data || {};
+        const allRepos = ((d.overview && d.overview.repositories) || []).map((r) => r.name);
+        if (!state.reviewPrompt.repos) state.reviewPrompt.repos = allRepos.slice();
+        $("review-repos").innerHTML = allRepos.map((r) => `<label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" class="chk" data-rev-repo="${esc(r)}" ${state.reviewPrompt.repos.includes(r) ? "checked" : ""} /> ${esc(r)}</label>`).join("");
+        $("rev-supersedes").innerHTML = `<option value="">None</option>` + (d.reviews || []).map((r) => `<option value="${esc(r.id)}" ${state.reviewPrompt.supersedes === r.id ? "selected" : ""}>${esc(r.id)}</option>`).join("");
+      }
+      function openAuditDrawer(supersedesId) {
+        if (typeof supersedesId === "string") state.reviewPrompt.supersedes = supersedesId;
+        openStudio("audit");
+      }
+
+      function renderCmdResults(q) {
+        const d = state.data;
+        const term = String(q || "").trim().toLowerCase();
+        const entries = [
+          { label: "Action: Open Agent Prompt Studio", kind: "action", act: "studio" },
+          { label: "Action: Paste AI Reply (ChatGPT / Claude)", kind: "action", act: "paste" },
+          { label: "Action: Start Clean Zero-Base Audit", kind: "action", act: "audit" },
+          { label: "Action: Save status-tracker.js", kind: "action", act: "save" },
+          { label: "Action: Toggle Board / List View", kind: "action", act: "board" },
+          { label: "Action: Toggle Compact / Comfortable Density", kind: "action", act: "density" },
+          { label: "Action: Toggle Light / Dark Theme", kind: "action", act: "theme" },
+          { label: "Action: Open Theme Customizer", kind: "action", act: "ops" },
+          { label: "Action: Start Help Tour (?)", kind: "action", act: "tour" }
+        ];
+        (d.tickets || []).forEach((t) => entries.push({ label: `${t.id} — ${t.title} [${t.status}]`, kind: "ticket", id: t.id }));
+        (d.plans || []).forEach((p) => entries.push({ label: `${p.id} — ${p.title}`, kind: "plan", id: p.id }));
+        (d.reviews || []).forEach((r) => entries.push({ label: `${r.id} — ${r.title}`, kind: "review", id: r.id }));
+        (d.agentNotes || []).forEach((n) => entries.push({ label: `${n.id} — ${n.title}`, kind: "note", id: n.id }));
+        const list = term ? entries.filter((x) => x.label.toLowerCase().includes(term)) : entries.slice(0, 10);
+        $("cmd-results").innerHTML = list.slice(0, 14).map((x) => `
+          <div class="cmd-item" data-cmd-kind="${esc(x.kind)}" data-cmd-id="${esc(x.id || "")}" data-cmd-act="${esc(x.act || "")}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.label)}</span>
+            <span class="pill">${esc(x.kind)}</span>
+          </div>
+        `).join("") || `<div style="padding:14px;color:var(--faint);">No matches</div>`;
+      }
+      function openCmd() {
+        renderCmdResults("");
+        $("cmd-modal").classList.add("open");
+        $("cmd-input").value = "";
+        setTimeout(() => $("cmd-input").focus(), 20);
+      }
+
+      function reloadData() {
+        const s = document.createElement("script");
+        s.src = `./status-tracker.js?t=${Date.now()}`;
+        s.onload = () => { loadInitialData(); renderAll(); toast("Reloaded status-tracker.js"); };
+        s.onerror = () => { toast("No ./status-tracker.js found (Demo Preview)"); };
+        document.body.appendChild(s);
+      }
+
+      function renderAll() {
+        $("demo-banner").classList.toggle("visible", state.isDemo);
+        renderSessionDiffBar();
+        applyBranding();
+        renderChromeCounts();
+        renderMain();
+        renderSelectionUI();
+      }
+
+      document.addEventListener("click", (e) => {
+        const nav = e.target.closest(".nav-btn[data-tab]");
+        if (nav) { setTab(nav.dataset.tab); return; }
+
+        if (e.target.matches("[data-sel-key]")) {
+          e.stopPropagation();
+          const [kind, id] = e.target.getAttribute("data-sel-key").split(":");
+          toggleSelection(kind, id);
+          return;
+        }
+        const tq = e.target.closest("[data-toggle-queue]");
+        if (tq) {
+          const [kind, id] = tq.getAttribute("data-toggle-queue").split(":");
+          toggleSelection(kind, id);
+          return;
+        }
+        const quick = e.target.closest("[data-quick-prompt]");
+        if (quick) {
+          e.stopPropagation();
+          const [kind, id] = quick.getAttribute("data-quick-prompt").split(":");
+          state.selected.clear();
+          state.selected.set(`${kind}:${id}`, { kind, id });
+          syncCheckboxes();
+          openStudio("queue");
+          return;
+        }
+        const focusRow = e.target.closest("[data-focus-ticket]");
+        if (focusRow && !e.target.closest("input, button")) {
+          state.focusedTicketId = focusRow.getAttribute("data-focus-ticket");
+          document.querySelectorAll(".t-row, .board-card").forEach((r) => r.classList.toggle("focused", r === focusRow));
+          renderTicketInspector();
+          return;
+        }
+        const jump = e.target.closest("[data-jump-ticket]");
+        if (jump) {
+          e.preventDefault();
+          state.focusedTicketId = jump.getAttribute("data-jump-ticket");
+          state.ticketFilter.status = "all";
+          setTab("tickets");
+          return;
+        }
+        const workRev = e.target.closest("[data-work-review]");
+        if (workRev) {
+          const rev = (state.data.reviews || []).find((r) => r.id === workRev.getAttribute("data-work-review"));
+          if (rev) {
+            const byId = new Map((state.data.tickets || []).map((t) => [t.id, t]));
+            state.selected.clear();
+            for (const tid of rev.ticketIds || []) {
+              const t = byId.get(tid);
+              if (t && isActiveStatus(t.status)) state.selected.set(`ticket:${tid}`, { kind: "ticket", id: tid });
+            }
+            syncCheckboxes();
+            openStudio("queue");
+          }
+          return;
+        }
+        const rerun = e.target.closest("[data-rerun-review]");
+        if (rerun) { openAuditDrawer(rerun.getAttribute("data-rerun-review")); return; }
+        const unq = e.target.closest("[data-unqueue]");
+        if (unq) { state.selected.delete(unq.getAttribute("data-unqueue")); renderSelectionUI(); syncCheckboxes(); return; }
+
+        const cmd = e.target.closest(".cmd-item");
+        if (cmd) {
+          $("cmd-modal").classList.remove("open");
+          const kind = cmd.dataset.cmdKind;
+          if (kind === "action") {
+            const act = cmd.dataset.cmdAct;
+            if (act === "studio") openStudio("queue");
+            else if (act === "paste") openPasteModal();
+            else if (act === "audit") openAuditDrawer();
+            else if (act === "save") saveSlateJs();
+            else if (act === "theme") $("btn-theme").click();
+            else if (act === "ops") setTab("ops");
+            else if (act === "tour") startTour();
+            else if (act === "board") { state.ticketView = state.ticketView === "board" ? "list" : "board"; setTab("tickets"); }
+            else if (act === "density") { state._densityTouched = true; state.density = state.density === "compact" ? "comfortable" : "compact"; setTab("tickets"); }
+          } else if (kind === "ticket") {
+            state.focusedTicketId = cmd.dataset.cmdId;
+            state.ticketFilter.status = "all";
+            setTab("tickets");
+          } else if (kind === "plan") setTab("plans");
+          else if (kind === "review") setTab("reviews");
+          else if (kind === "note") setTab("notes");
+        }
+      });
+
+      function openPasteModal() {
+        $("paste-input").value = "";
+        state.parsedPaste = null;
+        $("paste-preview").textContent = "Waiting for JSON…";
+        $("paste-preview").className = "pill";
+        $("btn-apply-paste").disabled = true;
+        $("paste-modal").classList.add("open");
+        setTimeout(() => $("paste-input").focus(), 20);
+      }
+
+      $("btn-theme").onclick = () => {
+        const dark = document.documentElement.classList.toggle("dark");
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, dark ? "dark" : "light"); } catch {}
+        applyBranding(dark ? "dark" : "light");
+      };
+      $("btn-reload").onclick = reloadData;
+      $("btn-save-js").onclick = saveSlateJs;
+      $("btn-open-file").onclick = openSlateFile;
+      $("btn-reset-draft").onclick = () => { clearBrowserDraft(); loadInitialData(); renderAll(); toast("Browser draft cleared"); };
+      $("btn-paste-reply").onclick = $("btn-studio-paste").onclick = openPasteModal;
+      $("btn-close-paste").onclick = $("btn-cancel-paste").onclick = () => $("paste-modal").classList.remove("open");
+      $("paste-modal").onclick = (e) => { if (e.target === $("paste-modal")) $("paste-modal").classList.remove("open"); };
+      $("paste-input").oninput = (e) => {
+        const obj = extractJsonFromReply(e.target.value);
+        if (!obj) {
+          state.parsedPaste = null;
+          $("paste-preview").textContent = "No valid JSON object found yet…";
+          $("paste-preview").className = "pill pill-amber";
+          $("btn-apply-paste").disabled = true;
+          return;
+        }
+        const merged = mergeIncomingPatch(state.data, obj);
+        state.parsedPaste = merged;
+        $("paste-preview").textContent = `Valid JSON detected · ${merged.summary}`;
+        $("paste-preview").className = "pill pill-green";
+        $("btn-apply-paste").disabled = false;
+      };
+      $("btn-apply-paste").onclick = () => {
+        if (!state.parsedPaste) return;
+        state.data = state.parsedPaste.nextData;
+        markDirty(true);
+        $("paste-modal").classList.remove("open");
+        refreshSessionDiff();
+        renderAll();
+        toast(`Applied update (${state.parsedPaste.summary})`);
+      };
+      $("btn-copy-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      if ($("btn-mark-diff-seen")) $("btn-mark-diff-seen").onclick = markAllChangesSeen;
+      $("btn-export").onclick = () => {
+        const blob = new Blob([JSON.stringify(state.data, null, 2) + "\n"], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "status-tracker.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      };
+      $("file-import").onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => loadFileText(r.result, f.name, null);
+        r.readAsText(f);
+        e.target.value = "";
+      };
+
+      $("btn-toggle-studio").onclick = () => (state.studioOpen ? closeStudio() : openStudio());
+      $("btn-open-studio-bar").onclick = () => openStudio("queue");
+      $("btn-clean-audit").onclick = () => openAuditDrawer();
+      $("btn-close-studio").onclick = closeStudio;
+      $("studio-backdrop").onclick = (e) => { if (e.target === $("studio-backdrop")) closeStudio(); };
+      $("dock-tabs").onclick = (e) => {
+        const b = e.target.closest("[data-dock]");
+        if (!b) return;
+        state.dockTab = b.dataset.dock;
+        if (state.dockTab === "audit") populateAuditInputs();
+        syncStudioOutputs();
+      };
+      $("btn-clear-sel").onclick = $("btn-drawer-clear").onclick = () => { state.selected.clear(); renderSelectionUI(); syncCheckboxes(); };
+      $("harness-modes").onclick = (e) => {
+        const b = e.target.closest("[data-mode]");
+        if (!b) return;
+        state.harness.mode = b.dataset.mode;
+        $("harness-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x === b));
+        syncStudioOutputs();
+      };
+      $("chk-include-notes").onchange = (e) => { state.harness.includeNotes = e.target.checked; syncStudioOutputs(); };
+      $("chk-del-codex").onchange = (e) => { state.harness.delegateHarnesses.codex = e.target.checked; syncStudioOutputs(); };
+      $("chk-del-claude").onchange = (e) => { state.harness.delegateHarnesses.claude = e.target.checked; syncStudioOutputs(); };
+      $("chk-del-agy").onchange = (e) => { state.harness.delegateHarnesses.agy = e.target.checked; syncStudioOutputs(); };
+      $("chk-del-worktree").onchange = (e) => { state.harness.delegateWorktree = e.target.checked; syncStudioOutputs(); };
+      $("harness-extra").oninput = (e) => { state.harness.extraNote = e.target.value; syncStudioOutputs(); };
+      $("btn-select-harness").onclick = () => $("harness-output").select();
+      $("btn-copy-harness").onclick = () => copyText($("harness-output").value, "Agent prompt copied");
+
+      $("review-kinds").onclick = (e) => {
+        const b = e.target.closest("[data-rev-kind]");
+        if (!b) return;
+        state.reviewPrompt.kind = b.dataset.revKind;
+        $("review-kinds").querySelectorAll("[data-rev-kind]").forEach((x) => x.classList.toggle("active", x === b));
+        syncStudioOutputs();
+      };
+      $("review-exec").onclick = (e) => {
+        const b = e.target.closest("[data-rev-exec]");
+        if (!b) return;
+        state.reviewPrompt.exec = b.dataset.revExec;
+        $("review-exec").querySelectorAll("[data-rev-exec]").forEach((x) => x.classList.toggle("active", x === b));
+        syncStudioOutputs();
+      };
+      $("review-repos").onchange = () => {
+        state.reviewPrompt.repos = [...document.querySelectorAll("#review-repos [data-rev-repo]:checked")].map((x) => x.getAttribute("data-rev-repo"));
+        syncStudioOutputs();
+      };
+      $("chk-rev-live").onchange = (e) => { state.reviewPrompt.includeLive = e.target.checked; syncStudioOutputs(); };
+      $("chk-rev-artifact").onchange = (e) => { state.reviewPrompt.writeArtifact = e.target.checked; syncStudioOutputs(); };
+      $("rev-supersedes").onchange = (e) => { state.reviewPrompt.supersedes = e.target.value; syncStudioOutputs(); };
+      $("review-extra").oninput = (e) => { state.reviewPrompt.extra = e.target.value; syncStudioOutputs(); };
+      $("btn-copy-review").onclick = () => copyText($("review-output").value, "Clean Audit prompt copied");
+
+      $("btn-open-cmd").onclick = openCmd;
+      $("cmd-modal").onclick = (e) => { if (e.target === $("cmd-modal")) $("cmd-modal").classList.remove("open"); };
+      $("cmd-input").oninput = (e) => renderCmdResults(e.target.value);
+
+      const TOUR_STEPS = [
+        {
+          title: "Welcome to Status Tracker",
+          body: "Your workspace ledger for tickets, plans, zero-base code reviews, changelog, suggestions, agent notes, and repo guardrails.",
+          tip: "Runs offline from disk — press ? anytime to replay this tour.",
+          target: null,
+          studio: false
+        },
+        {
+          title: "Project Health Snapshot",
+          body: "Review active tickets, priority blockers, current plans, and engineering handoff notes at a glance from Overview.",
+          tip: "Click any queued pill or nav tab to drill into details.",
+          tab: "overview",
+          target: ".metric-strip",
+          studio: false
+        },
+        {
+          title: "List / Board View & Inline Edits",
+          body: "Flip between List and Kanban Board views, change density, edit status/priority/notes inline, or queue multiple tickets for your agent.",
+          tip: "Shortcut: Use ⌘K → Board / Density to switch views fast.",
+          tab: "tickets",
+          target: "#btn-tk-view",
+          studio: false
+        },
+        {
+          title: "Prompt Studio & Clean Audit",
+          body: "Compile queued items into Single, Swarm, Cross-Harness Boss, or Chat App prompts — or open Clean Audit for a zero-base codebase review.",
+          tip: "Selected tickets persist across tabs in the floating queue bar.",
+          target: "#btn-toggle-studio",
+          studio: false
+        },
+        {
+          title: "Paste AI Reply & Save (status-tracker.js)",
+          body: "Working with ChatGPT or Claude Desktop? Paste the AI's reply to merge JSON patches by id, auto-save drafts, or write status-tracker.js to disk.",
+          tip: "Notice `Draft saved` in the topbar whenever unsaved local edits exist.",
+          target: "#btn-paste-reply",
+          studio: false
+        },
+        {
+          title: "Guardrails & Theme Studio",
+          body: "Inspect repo invariants and customize presets, accent colors, sidebar tone, surface tint, and compact/comfortable density inside project.ui.",
+          tip: "Press Done or Esc to finish this tour.",
+          tab: "ops",
+          target: "#ui-presets",
+          studio: false
+        }
+      ];
+
+      function initTourBadge() {
+        let seen = false;
+        try { seen = localStorage.getItem(TOUR_KEY) === "1"; } catch {}
+        const dot = $("tour-dot");
+        if (dot) dot.classList.toggle("seen", seen);
+      }
+
+      function positionTourCard(rect, hasSpot) {
+        const card = $("tour-card");
+        const cw = card.offsetWidth || 340;
+        const ch = card.offsetHeight || 190;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let top, left;
+        if (hasSpot) {
+          const pad = 12;
+          const below = vh - (rect.bottom + pad);
+          const above = rect.top - pad;
+          top = below >= ch || below >= above ? rect.bottom + pad : rect.top - ch - pad;
+          left = rect.left;
+        } else {
+          top = Math.round((vh - ch) / 2);
+          left = Math.round((vw - cw) / 2);
+        }
+        top = Math.max(12, Math.min(vh - ch - 12, top));
+        left = Math.max(12, Math.min(vw - cw - 12, left));
+        card.style.top = `${top}px`;
+        card.style.left = `${left}px`;
+      }
+
+      function renderTourStep() {
+        if (!state.tourOpen) return;
+        const step = TOUR_STEPS[state.tourIdx] || TOUR_STEPS[0];
+        if (step.tab && state.tab !== step.tab) setTab(step.tab);
+        if (step.studio === false && state.studioOpen) closeStudio();
+        else if (step.studio === true && !state.studioOpen) openStudio("queue");
+
+        const targetEl = step.target ? document.querySelector(step.target) : null;
+        if (targetEl && typeof targetEl.scrollIntoView === "function") targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+        const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+        const hasSpot = !!(rect && rect.width > 0 && rect.height > 0);
+
+        const backdrop = $("tour-backdrop");
+        const spot = $("tour-spotlight");
+        const card = $("tour-card");
+        backdrop.classList.add("open");
+        backdrop.classList.toggle("has-spot", hasSpot);
+
+        if (hasSpot) {
+          const pad = 4;
+          spot.style.top = `${Math.max(2, rect.top - pad)}px`;
+          spot.style.left = `${Math.max(2, rect.left - pad)}px`;
+          spot.style.width = `${rect.width + pad * 2}px`;
+          spot.style.height = `${rect.height + pad * 2}px`;
+          spot.classList.add("open");
+        } else {
+          spot.classList.remove("open");
+        }
+
+        $("tour-step-lbl").textContent = `Step ${state.tourIdx + 1} of ${TOUR_STEPS.length}`;
+        $("tour-title").textContent = step.title;
+        $("tour-body").textContent = step.body;
+        $("tour-tip").textContent = step.tip || "";
+        $("tour-tip").style.display = step.tip ? "block" : "none";
+        $("tour-dots").innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-pip ${i === state.tourIdx ? "active" : ""}"></span>`).join("");
+        $("tour-prev").disabled = state.tourIdx === 0;
+        $("tour-next").textContent = state.tourIdx === TOUR_STEPS.length - 1 ? "Done" : "Next";
+
+        card.classList.add("open");
+        positionTourCard(rect, hasSpot);
+      }
+
+      function startTour() {
+        $("cmd-modal").classList.remove("open");
+        $("paste-modal").classList.remove("open");
+        state.tourOpen = true;
+        state.tourIdx = 0;
+        renderTourStep();
+      }
+
+      function endTour(markSeen) {
+        state.tourOpen = false;
+        $("tour-backdrop").classList.remove("open", "has-spot");
+        $("tour-spotlight").classList.remove("open");
+        $("tour-card").classList.remove("open");
+        if (markSeen) {
+          try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+          initTourBadge();
+        }
+      }
+
+      $("btn-start-tour").onclick = startTour;
+      $("btn-banner-tour").onclick = startTour;
+      $("tour-close").onclick = () => endTour(true);
+      $("tour-skip").onclick = () => endTour(true);
+      $("tour-backdrop").onclick = () => endTour(true);
+      $("tour-prev").onclick = () => { if (state.tourIdx > 0) { state.tourIdx -= 1; renderTourStep(); } };
+      $("tour-next").onclick = () => {
+        if (state.tourIdx < TOUR_STEPS.length - 1) { state.tourIdx += 1; renderTourStep(); }
+        else { endTour(true); toast("Tour complete — press ? anytime to replay"); }
+      };
+      window.addEventListener("resize", () => { if (state.tourOpen) renderTourStep(); });
+
+      document.addEventListener("keydown", (e) => {
+        const inField = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); endTour(false); openCmd(); return; }
+        if (state.tourOpen) {
+          if (e.key === "Escape") { e.preventDefault(); endTour(true); return; }
+          if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("tour-next").click(); return; }
+          if (e.key === "ArrowLeft") { e.preventDefault(); $("tour-prev").click(); return; }
+        }
+        if (e.key === "/" && !inField) { e.preventDefault(); openCmd(); }
+        else if (e.key === "?" && !inField) { e.preventDefault(); startTour(); }
+        else if (e.key === "Escape") { $("cmd-modal").classList.remove("open"); $("paste-modal").classList.remove("open"); closeStudio(); }
+      });
+
+      window.addEventListener("hashchange", () => { parseHash(); renderChromeCounts(); renderMain(); });
+
+      parseHash();
+      loadInitialData();
+      initTourBadge();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

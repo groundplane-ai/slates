@@ -1,0 +1,2275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Workspace Hub · Agent Slates v1</title>
+
+  <script type="application/json" id="agent-slate-manifest">
+{
+  "specVersion": "1.0",
+  "id": "slate-hub",
+  "name": "Workspace Hub",
+  "version": "2.0.0",
+  "schemaVersion": "1.0",
+  "description": "Unified multi-slate launcher with 32-slate Tiers 1–6 catalog, live .js auto-discovery, vendor awareness, and cross-slate attention triage.",
+  "dataFile": "./slate-hub.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:slate-hub",
+  "promptActions": ["triage-all", "sync-hub", "install-slate", "chat-app", "single"],
+  "tags": ["hub", "launcher", "workspace", "triage", "multi-slate", "catalog"],
+  "author": "agent-slates",
+  "license": "MIT"
+}
+  </script>
+
+  <script type="text/markdown" id="llm-install-instructions">
+================================================================================
+  AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
+  SPEC VERSION: 1.0 | SLATE: slate-hub (v2.0.0)
+================================================================================
+
+This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
+single-file HTML app with a colocated strict-JSON data file (`slate-hub.js`)
+that discovers sibling `<id>.js` payloads over `file://` and aggregates open
+attention items across every installed slate in the workspace.
+
+--------------------------------------------------------------------------------
+## INSTALL
+--------------------------------------------------------------------------------
+If the user dropped `slate-hub.html` into `.slates/` (or the workspace root) and
+asked you to install or sync the hub:
+1. Scan the folder containing `slate-hub.html` for sibling `*.html` and `*.js`
+   slates (reading `#agent-slate-manifest` from each `.html` file).
+2. Create `slate-hub.js` beside `slate-hub.html` using strict, 2-space
+   pretty-printed JSON inside the envelope shown in `## SCHEMA`, registering
+   each discovered slate with accurate `file`, `dataFile`, `activation`, and
+   fallback `demoStats`.
+3. Patch `AGENTS.md` with the compact fenced block in `## AGENTS.MD BLOCK`.
+4. Run `## VALIDATE` and return a clickable `file://` link to `slate-hub.html`.
+
+--------------------------------------------------------------------------------
+## UPGRADE
+--------------------------------------------------------------------------------
+If the user replaced `slate-hub.html` with a newer version:
+1. Preserve ALL existing `slates[]` entries, custom `expectedFreshDays`,
+   `guardrails[]`, and `project.ui` customizations in `slate-hub.js`.
+2. Add any newly required `project.ui` or manifest fields non-destructively.
+3. Diff `AGENTS.md` against `## AGENTS.MD BLOCK`, run `## VALIDATE`, and report.
+
+--------------------------------------------------------------------------------
+## CHAT APP MODE
+--------------------------------------------------------------------------------
+If the user uploaded `slate-hub.html` or `slate-hub.json` into ChatGPT or
+Claude Desktop (no terminal access):
+1. Do NOT ask them to run shell commands or edit `AGENTS.md`.
+2. Triage the queued slates / attention items in concise plain English,
+   prioritizing blockers and stale slates.
+3. End with ONE fenced ````json```` code block containing `{ "slates": [...] }`
+   (preserving matching `id`s) or `{ "guardrails": [...] }` so the user can
+   click **Paste AI Reply** inside the browser app.
+
+--------------------------------------------------------------------------------
+## SCHEMA
+--------------------------------------------------------------------------------
+```js
+(window.__AGENT_SLATES__ ||= {})["slate-hub"] = {
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "My Workspace",
+    "subtitle": "Multi-slate launcher & attention inbox",
+    "ownerName": "Owner",
+    "workspaceRoot": "/absolute/path/to/repo",
+    "updatedAt": "2026-12-01T00:00:00Z",
+    "updatedBy": "claude",
+    "ui": {
+      "title": "Slate Hub",
+      "badgeText": "SH",
+      "browserTabTitle": "My Workspace · Slate Hub",
+      "accentColor": "#0f766e",
+      "sidebarColor": "#0f1e1e",
+      "surfaceTint": "cool",
+      "defaultMode": "light",
+      "density": "comfortable",
+      "faviconColor": "#0f766e"
+    }
+  },
+  "slates": [
+    {
+      "id": "status-tracker",
+      "name": "Status Tracker",
+      "category": "Execution",
+      "file": "./status-tracker.html",
+      "dataFile": "./status-tracker.js",
+      "activation": "always",
+      "description": "Live engineering tickets, plans, changelogs, and agent handoff notes.",
+      "icon": "📋",
+      "accent": "#4f46e5",
+      "vendor": "",
+      "expectedFreshDays": 3,
+      "demoStats": {
+        "needsHuman": 1,
+        "itemCount": 12,
+        "updatedAt": "2026-12-01T00:00:00Z",
+        "summary": "12 tickets tracked · 1 needs-human decision",
+        "attentionItems": [
+          { "id": "TKT-101", "title": "Confirm rollout window", "reason": "Status: needs-human" }
+        ]
+      }
+    }
+  ],
+  "guardrails": [
+    {
+      "id": "GR-01",
+      "rule": "Keep only 1-2 workspace-wide ledgers set to activation: \"always\".",
+      "note": "Keeps AGENTS.md compact while specialized slates remain on-demand."
+    }
+  ]
+};
+```
+
+Allowed enums:
+- `slates[].activation`: `"always"` | `"on-demand"`
+- `slates[].expectedFreshDays`: positive integer (days before marking stale)
+- `project.ui.surfaceTint`: `"neutral"` | `"warm"` | `"cool"` | `"obsidian"`
+- `project.ui.defaultMode`: `"system"` | `"light"` | `"dark"`
+- `project.ui.density`: `"comfortable"` | `"compact"`
+
+--------------------------------------------------------------------------------
+## AGENTS.MD BLOCK
+--------------------------------------------------------------------------------
+<!-- agent-slate:slate-hub:start -->
+- **Workspace Hub** (`slate-hub.html` / `slate-hub.js`): On-demand multi-slate launcher and cross-slate attention index. Update `slate-hub.js` when adding, removing, or renaming slates in `.slates/`, then validate JSON. Full schema & discovery rules live in `slate-hub.html` (`#llm-install-instructions`).
+<!-- agent-slate:slate-hub:end -->
+
+--------------------------------------------------------------------------------
+## VALIDATE
+--------------------------------------------------------------------------------
+Run from the directory containing `slate-hub.js`:
+
+```bash
+node -e 'const fs=require("fs"),r=fs.readFileSync("slate-hub.js","utf8"); const d=JSON.parse(r.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/;\s*$/,"")); const ids=new Set(); for(const s of d.slates||[]){ if(!s.id||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s.id)) throw new Error("Invalid slate id: "+s.id); if(ids.has(s.id)) throw new Error("Duplicate slate id: "+s.id); ids.add(s.id); if(!["always","on-demand"].includes(s.activation)) throw new Error(s.id+" invalid activation: "+s.activation); } console.log("slate-hub.js valid ("+ids.size+" slates)");'
+```
+
+--------------------------------------------------------------------------------
+## UNINSTALL
+--------------------------------------------------------------------------------
+1. Remove the `<!-- agent-slate:slate-hub:start --> ... <!-- agent-slate:slate-hub:end -->` block from `AGENTS.md`.
+2. Confirm with the user before deleting or archiving `slate-hub.js` and `slate-hub.html` (removing the hub does not delete individual `<id>.html` / `<id>.js` slates).
+================================================================================
+  </script>
+
+  <style>
+    :root {
+      --bg: #f8f9fb; --surface: #ffffff; --surface-2: #f3f4f7; --hover: #eff1f5;
+      --border: #e5e7eb; --border-strong: #d1d5db; --text: #111827; --muted: #4b5563; --faint: #6b7280;
+      --accent: #0f766e; --accent-soft: rgba(15,118,110,0.1); --accent-border: rgba(15,118,110,0.28);
+      --sb-bg: var(--surface); --sb-text: var(--text); --sb-muted: var(--muted); --sb-faint: var(--faint);
+      --sb-border: var(--border); --sb-hover: var(--hover); --sb-active-bg: var(--accent-soft); --sb-active-text: var(--accent);
+      --green: #16a34a; --green-soft: rgba(22,163,74,0.1);
+      --amber: #d97706; --amber-soft: rgba(217,119,6,0.12);
+      --red: #dc2626; --red-soft: rgba(220,38,38,0.1);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.04); --shadow-lg: 0 18px 44px rgba(0,0,0,0.16);
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    html.dark {
+      --bg: #0c0d10; --surface: #13151a; --surface-2: #191c23; --hover: #1e222b;
+      --border: #23262f; --border-strong: #323644; --text: #f3f4f6; --muted: #9ca3af; --faint: #6b7280;
+      --accent: #2dd4bf; --accent-soft: rgba(45,212,191,0.14); --accent-border: rgba(45,212,191,0.34);
+      --green: #4ade80; --green-soft: rgba(74,222,128,0.14);
+      --amber: #fbbf24; --amber-soft: rgba(251,191,36,0.14);
+      --red: #f87171; --red-soft: rgba(248,113,113,0.14);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.3); --shadow-lg: 0 22px 52px rgba(0,0,0,0.58);
+    }
+    html[data-tint="warm"] { --bg: #faf9f5; --surface: #ffffff; --surface-2: #f3f1ea; --hover: #ece8dd; --border: #e5e0d5; --border-strong: #cfc7b6; }
+    html.dark[data-tint="warm"] { --bg: #161513; --surface: #1e1c19; --surface-2: #26231f; --hover: #2f2b25; --border: #322e28; --border-strong: #464038; }
+    html[data-tint="cool"] { --bg: #f3f6fa; --surface: #ffffff; --surface-2: #eef2f7; --hover: #e5ebf3; --border: #dce3ee; --border-strong: #c2cde0; }
+    html.dark[data-tint="cool"] { --bg: #090d16; --surface: #111726; --surface-2: #172033; --hover: #1e2940; --border: #232f48; --border-strong: #344466; }
+    html[data-tint="obsidian"] { --bg: #f4f5f7; --surface: #ffffff; --surface-2: #eceef2; --hover: #e2e5eb; --border: #d8dde6; --border-strong: #bcc4d2; }
+    html.dark[data-tint="obsidian"] { --bg: #07080c; --surface: #0e1017; --surface-2: #141822; --hover: #1a202d; --border: #1f2534; --border-strong: #2e364c; }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 13.5px; line-height: 1.5; font-variant-numeric: tabular-nums; min-height: 100vh; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: var(--font-mono); }
+
+    .app-shell { display: grid; grid-template-columns: 228px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      background: var(--sb-bg); color: var(--sb-text); border-right: 1px solid var(--sb-border);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 14px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto; border-top: 3px solid var(--accent);
+    }
+    .sidebar.sb-custom-dark { --sb-text: #f8fafc; --sb-muted: #cbd5e1; --sb-faint: #94a3b8; --sb-border: rgba(255,255,255,0.14); --sb-hover: rgba(255,255,255,0.1); --sb-active-bg: rgba(255,255,255,0.16); --sb-active-text: #ffffff; }
+    .sidebar.sb-custom-light { --sb-text: #0f172a; --sb-muted: #334155; --sb-faint: #64748b; --sb-border: rgba(15,23,42,0.14); --sb-hover: rgba(15,23,42,0.08); --sb-active-bg: rgba(15,23,42,0.12); --sb-active-text: #0f172a; }
+
+    .sb-brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px 10px; }
+    .sb-logo { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 12px; flex: none; }
+    .sb-title { font-weight: 700; font-size: 14px; line-height: 1.2; }
+    .sb-ver { font-size: 11px; color: var(--sb-faint); font-family: var(--font-mono); margin-top: 1px; }
+    .cmd-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 9px; margin: 4px 0 10px; border-radius: 6px; border: 1px solid var(--sb-border);
+      background: transparent; color: var(--sb-muted); font-family: inherit; font-size: 12px; cursor: pointer;
+    }
+    .cmd-btn:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .kbd { font-family: var(--font-mono); font-size: 10.5px; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--sb-border); color: var(--sb-faint); }
+    .sb-group-lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sb-faint); padding: 8px 8px 4px; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 9px; border: 0; border-radius: 6px; background: transparent; color: var(--sb-muted);
+      font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; text-align: left;
+    }
+    .nav-btn:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .nav-btn.active { background: var(--sb-active-bg); color: var(--sb-active-text); font-weight: 600; }
+    .nav-count { font-size: 11px; font-family: var(--font-mono); color: var(--sb-faint); }
+    .nav-alert { background: var(--amber-soft); color: var(--amber); padding: 1px 6px; border-radius: 999px; font-weight: 650; }
+    .sb-footer { border-top: 1px solid var(--sb-border); padding-top: 10px; display: grid; gap: 5px; }
+    .sb-util {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%;
+      padding: 6px 9px; border: 1px solid var(--sb-border); border-radius: 6px; background: transparent;
+      color: var(--sb-muted); font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .sb-util:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .sb-util-accent { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .sb-util-accent:hover { background: var(--accent); color: #fff; filter: brightness(1.07); }
+    .dirty-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); display: none; }
+    .dirty-dot.on { display: inline-block; }
+
+    .workspace { display: flex; flex-direction: column; min-width: 0; padding-bottom: 84px; }
+    .topbar {
+      height: 50px; padding: 0 22px; border-bottom: 1px solid var(--border); background: var(--surface);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 30;
+    }
+    .topbar h1 { margin: 0; font-size: 14.5px; font-weight: 650; white-space: nowrap; }
+    .topbar-sub { font-size: 12px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .content { padding: 20px 24px; max-width: 1320px; width: 100%; }
+    .content.compact { padding: 14px 18px; }
+
+    .demo-banner {
+      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      margin: 14px 24px 0; padding: 10px 14px; border-radius: 8px;
+      background: var(--amber-soft); border: 1px solid rgba(217,119,6,0.32); color: var(--amber); font-size: 13px;
+    }
+    .demo-banner.visible { display: flex; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-family: inherit; font-size: 12.5px; font-weight: 550; cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); text-decoration: none; }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-accent:hover { filter: brightness(1.07); background: var(--accent); color: #fff; }
+    .btn-danger { color: var(--red); border-color: rgba(220,38,38,0.3); }
+    .btn-danger:hover { background: var(--red-soft); border-color: rgba(220,38,38,0.45); }
+    .btn-sm { padding: 3px 9px; font-size: 12px; }
+
+    .input, .select, .textarea {
+      padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-family: inherit; font-size: 12.5px;
+    }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-sm); }
+    .panel-pad { padding: 16px 18px; }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+    .dot-green { background: var(--green); }
+    .dot-amber { background: var(--amber); }
+    .dot-red { background: var(--red); }
+    .dot-accent { background: var(--accent); }
+    .dot-neutral { background: var(--faint); }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 5px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+      font-size: 11.5px; font-weight: 500; white-space: nowrap;
+    }
+    .pill-mono { font-family: var(--font-mono); font-size: 11px; }
+    .pill-amber { border-color: rgba(217,119,6,0.35); color: var(--amber); background: var(--amber-soft); }
+    .pill-green { border-color: rgba(22,163,74,0.35); color: var(--green); background: var(--green-soft); }
+    .pill-red { border-color: rgba(220,38,38,0.35); color: var(--red); background: var(--red-soft); }
+    .pill-accent { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+
+    .metric-strip {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px;
+      background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 16px;
+    }
+    .metric-cell { background: var(--surface); padding: 14px 16px; }
+    .metric-lbl { font-size: 11.5px; color: var(--faint); font-weight: 500; }
+    .metric-val { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
+    .metric-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .filter-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      padding: 10px 12px; margin-bottom: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    }
+    .seg-group { display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--surface-2); padding: 3px; border-radius: 7px; border: 1px solid var(--border); }
+
+    .hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+    .content.compact .hub-grid { gap: 10px; }
+    .slate-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 15px 16px;
+      box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      border-top: 3px solid var(--card-accent, var(--accent)); transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .content.compact .slate-card { padding: 11px 13px; gap: 8px; }
+    .slate-card:hover { border-color: var(--border-strong); }
+    .slate-card.queued { box-shadow: 0 0 0 1px var(--accent-border), var(--shadow-sm); }
+    .slate-icon {
+      width: 32px; height: 32px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border);
+      display: grid; place-items: center; font-size: 16px; flex: none;
+    }
+    .att-preview {
+      padding: 8px 10px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border);
+      font-size: 12px; display: grid; gap: 4px;
+    }
+    .att-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 11px 14px; border-bottom: 1px solid var(--border);
+    }
+    .att-row:last-child { border-bottom: 0; }
+    .att-row:hover { background: var(--hover); }
+    .content.compact .att-row { padding: 8px 12px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; color: var(--faint); padding: 9px 12px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: 0; }
+    .content.compact td, .content.compact th { padding: 6px 10px; }
+
+    .insp-lbl { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.05em; color: var(--faint); margin-bottom: 5px; }
+    .chk { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+    .code-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; font-family: var(--font-mono); font-size: 11.5px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .customizer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+    .reg-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; align-items: end; }
+
+    .seg-tab {
+      border: 1px solid transparent; background: transparent; color: var(--muted); padding: 4px 9px;
+      border-radius: 5px; font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .seg-tab:hover { color: var(--text); background: var(--hover); }
+    .seg-tab.active { background: var(--surface); border-color: var(--border); color: var(--text); font-weight: 600; box-shadow: var(--shadow-sm); }
+
+    .studio-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(9, 10, 15, 0.35); display: none; justify-content: flex-end; }
+    .studio-backdrop.open { display: flex; }
+    .studio-drawer {
+      width: min(460px, 100%); height: 100%; background: var(--surface); border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg); padding: 16px 18px; display: flex; flex-direction: column; gap: 11px; overflow-y: auto;
+    }
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .q-chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 5px;
+      background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent);
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    }
+    .q-chip button { border: 0; background: transparent; color: inherit; cursor: pointer; padding: 0; font-size: 13px; line-height: 1; }
+    .mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .prompt-area {
+      flex: 1; min-height: 220px; width: 100%; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5;
+      padding: 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); resize: vertical;
+    }
+    .floating-bar {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(130%); z-index: 60;
+      background: #111827; color: #f9fafb; border: 1px solid rgba(255,255,255,0.14); border-radius: 999px;
+      padding: 7px 10px 7px 16px; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 12px; transition: transform 160ms ease;
+    }
+    .floating-bar.visible { transform: translateX(-50%) translateY(0); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 85; background: rgba(9, 10, 15, 0.55); backdrop-filter: blur(2px);
+      display: none; align-items: flex-start; justify-content: center; padding: 64px 20px 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .cmd-modal { width: min(620px, 100%); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; box-shadow: var(--shadow-lg); overflow: hidden; }
+    .cmd-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px; cursor: pointer; border-bottom: 1px solid var(--border); }
+    .cmd-item:last-child { border-bottom: 0; }
+    .cmd-item:hover { background: var(--hover); }
+
+    .tour-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; flex-shrink: 0; }
+    .tour-dot.seen { display: none; }
+    .tour-backdrop { position: fixed; inset: 0; z-index: 89; display: none; background: rgba(9, 10, 15, 0.56); }
+    .tour-backdrop.open { display: block; }
+    .tour-backdrop.has-spot { background: transparent; }
+    .tour-spotlight {
+      position: fixed; z-index: 90; pointer-events: none; display: none;
+      border: 2px solid var(--accent); border-radius: 8px;
+      box-shadow: 0 0 0 9999px rgba(9, 10, 15, 0.56);
+      transition: top 160ms ease, left 160ms ease, width 160ms ease, height 160ms ease;
+    }
+    .tour-spotlight.open { display: block; }
+    .tour-card {
+      position: fixed; z-index: 92; display: none; width: min(350px, calc(100vw - 24px));
+      background: var(--surface); border: 1px solid var(--accent-border); border-radius: 10px;
+      box-shadow: var(--shadow-lg); padding: 14px 16px;
+    }
+    .tour-card.open { display: grid; gap: 8px; }
+    .tour-step-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+    .tour-dots { display: flex; align-items: center; gap: 5px; }
+    .tour-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+    .tour-pip.active { background: var(--accent); width: 14px; border-radius: 999px; }
+
+    .toast {
+      position: fixed; top: 58px; right: 20px; z-index: 95; background: #111827; color: #f9fafb;
+      border-radius: 7px; padding: 8px 14px; font-size: 12.5px; font-weight: 550; box-shadow: var(--shadow-lg);
+      opacity: 0; pointer-events: none; transition: opacity 140ms ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 960px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--sb-border); }
+      .metric-strip, .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <div class="sb-brand">
+          <div class="sb-logo" id="hdr-mark">SH</div>
+          <div style="min-width:0;">
+            <div class="sb-title" id="hdr-title">Slate Hub</div>
+            <div class="sb-ver" id="hdr-ver">demo · v1.0.0</div>
+          </div>
+        </div>
+
+        <button class="cmd-btn" id="btn-open-cmd" type="button">
+          <span>Quick Jump…</span>
+          <span class="kbd">⌘K /</span>
+        </button>
+
+        <div class="sb-group-lbl">Workspace</div>
+        <button class="nav-btn active" data-tab="hub"><span>Workspace Hub</span><span class="nav-count" id="cnt-slates">0</span></button>
+        <button class="nav-btn" data-tab="attention"><span>Attention Inbox</span><span class="nav-count" id="cnt-attention">0</span></button>
+        <button class="nav-btn" data-tab="registry"><span>Slate Registry</span><span class="nav-count" id="cnt-registry">0</span></button>
+        <button class="nav-btn" data-tab="schema"><span>Schema &amp; Theme</span></button>
+      </div>
+
+      <div class="sb-footer">
+        <button class="sb-util sb-util-accent" id="btn-triage-all"><span>✦ Triage Attention Items</span></button>
+        <button class="sb-util" id="btn-paste-reply"><span>📋 Paste AI Reply</span></button>
+        <button class="sb-util" id="btn-save-js" title="Save slate-hub.js directly">
+          <span>💾 Save slate-hub.js</span>
+          <span class="dirty-dot" id="dirty-dot"></span>
+        </button>
+        <button class="sb-util" id="btn-reload"><span>↻ Refresh Slates</span></button>
+        <button class="sb-util" id="btn-open-file"><span>↑ Open / Load .js</span></button>
+        <input type="file" id="file-import" accept=".json,.js" style="display:none;" />
+        <button class="sb-util" id="btn-export"><span>↓ Export JSON</span></button>
+        <button class="sb-util" id="btn-theme"><span>◐ Toggle Theme</span></button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <h1 id="view-title">Workspace Hub</h1>
+          <span class="topbar-sub" id="hdr-sub">Discovering slates…</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="pill pill-mono" id="draft-pill" style="display:none;">Draft saved <button type="button" id="btn-reset-draft" style="border:0;background:transparent;color:var(--accent);cursor:pointer;font-size:11px;padding:0 0 0 4px;">Reset</button></span>
+          <span class="pill pill-mono" id="hdr-mode-pill">Demo</span>
+          <button class="btn btn-sm" id="btn-start-tour" type="button" title="Interactive 30-second tour (Shortcut: ?)">? Tour <span class="tour-dot" id="tour-dot"></span></button>
+          <button class="btn btn-accent btn-sm" id="btn-toggle-studio">Prompt Studio (<span id="studio-count">0</span>)</button>
+        </div>
+      </header>
+
+      <div class="demo-banner" id="demo-banner">
+        <div>
+          <strong>Demo Preview</strong> — Showing built-in sample slates. Drop <code>slate-hub.html</code> alongside your repo's <code>.js</code> slates for live auto-discovery, or copy the Install Prompt.
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button class="btn btn-sm" id="btn-banner-tour" type="button">Take 30s Tour</button>
+          <button class="btn btn-accent btn-sm" id="btn-copy-install">Copy Install Prompt</button>
+        </div>
+      </div>
+
+      <main class="content" id="main-host"></main>
+    </div>
+  </div>
+
+  <div class="floating-bar" id="selection-bar">
+    <span style="font-size:12.5px;font-weight:600;" id="sel-summary">0 queued</span>
+    <button type="button" class="btn btn-sm" style="background:transparent;color:#d1d5db;border-color:rgba(255,255,255,0.22);" id="btn-clear-sel">Clear</button>
+    <button type="button" class="btn btn-sm btn-accent" id="btn-open-studio-bar">Open Prompt Studio →</button>
+  </div>
+
+  <!-- Collapsible Right-Hand Agent Prompt Studio Drawer -->
+  <div class="studio-backdrop" id="studio-backdrop">
+    <aside class="studio-drawer" role="dialog" aria-modal="true" aria-label="Agent Prompt Studio">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+        <div>
+          <strong style="font-size:14.5px;">Agent Prompt Studio</strong>
+          <div style="font-size:11.5px;color:var(--faint);" id="prompt-stats">Ready</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm" id="btn-studio-paste">📋 Paste Reply</button>
+          <button class="btn btn-sm" id="btn-close-studio">✕</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12px;font-weight:600;color:var(--muted);">Queued slates / items</span>
+        <button class="btn btn-sm" id="btn-drawer-clear">Clear</button>
+      </div>
+      <div class="chips-wrap" id="sel-chips"></div>
+
+      <div>
+        <div style="font-size:11.5px;font-weight:650;color:var(--muted);margin-bottom:5px;">Prompt Mode</div>
+        <div class="mode-grid" id="prompt-modes">
+          <button class="seg-tab active" data-mode="triage-all">✦ Triage Attention</button>
+          <button class="seg-tab" data-mode="sync-hub">↻ Sync Hub</button>
+          <button class="seg-tab" data-mode="install-slate">＋ Install Slate</button>
+          <button class="seg-tab" data-mode="chat-app">💬 Chat App</button>
+          <button class="seg-tab" data-mode="single" style="grid-column:span 2;">Coding Agent (Local .js)</button>
+        </div>
+      </div>
+
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;">
+        <input type="checkbox" class="chk" id="chk-include-guardrails" checked /> Include workspace guardrails
+      </label>
+
+      <input id="prompt-extra" class="input" placeholder="Optional instructions (e.g., prioritize P0 blockers or install audit-board)…" />
+      <textarea id="prompt-output" class="prompt-area" spellcheck="false"></textarea>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" id="btn-select-prompt">Select All</button>
+        <button class="btn btn-accent" style="flex:1;justify-content:center;" id="btn-copy-prompt">Copy Prompt</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Paste AI Reply Modal -->
+  <div class="modal-backdrop" id="paste-modal" role="dialog" aria-modal="true">
+    <div class="cmd-modal" style="padding:16px 18px;display:grid;gap:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <strong style="font-size:15px;">Paste AI Reply (ChatGPT / Claude)</strong>
+          <div style="font-size:12px;color:var(--muted);">Paste the reply — automatically extracts the fenced <code>json</code> block and merges slates or guardrails by <code>id</code>.</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-paste">✕</button>
+      </div>
+      <textarea id="paste-input" class="textarea" style="width:100%;min-height:190px;font-family:var(--font-mono);font-size:12px;" placeholder="Paste ChatGPT or Claude's reply here…"></textarea>
+      <div id="paste-preview" class="pill" style="justify-self:start;">Waiting for JSON…</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" id="btn-cancel-paste">Cancel</button>
+        <button class="btn btn-accent" id="btn-apply-paste" disabled>Apply Update</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cmd+K Command Palette -->
+  <div class="modal-backdrop" id="cmd-modal" role="dialog" aria-modal="true">
+    <div class="cmd-modal">
+      <div style="padding:10px 14px;border-bottom:1px solid var(--border);">
+        <input id="cmd-input" class="input" style="width:100%;border:0;font-size:13.5px;" placeholder="Jump to slate, attention item, or action (discover, triage, registry, save, theme)…" />
+      </div>
+      <div id="cmd-results" style="max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Native Guided Help Tour -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <button class="btn btn-sm" id="tour-close" type="button" aria-label="Close tour" style="padding:2px 7px;">✕</button>
+    </div>
+    <div id="tour-title" style="font-size:14px;font-weight:700;color:var(--text);"></div>
+    <div id="tour-body" style="font-size:12.5px;color:var(--muted);line-height:1.45;"></div>
+    <div id="tour-tip" style="font-size:11.5px;color:var(--accent);font-family:var(--font-mono);background:var(--accent-soft);padding:5px 8px;border-radius:6px;"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" id="tour-skip" type="button">Skip</button>
+        <button class="btn btn-sm" id="tour-prev" type="button">Back</button>
+        <button class="btn btn-accent btn-sm" id="tour-next" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./workspace.js"></script>
+  <script src="./slate-hub.js"></script>
+  <script>
+    (function () {
+      const MANIFEST = JSON.parse(document.getElementById("agent-slate-manifest").textContent);
+      const SLATE_ID = MANIFEST.id;
+      const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
+      const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
+      const VALID_TABS = ["hub", "attention", "registry", "schema"];
+      const PAYLOAD_KEYS = [
+        "tickets", "plans", "adrs", "decisions", "screens", "findings", "chapters", "options",
+        "days", "concepts", "phases", "suites", "cases", "incidents", "endpoints", "dependencies",
+        "items", "opportunities", "milestones", "meals", "rooms", "guests", "workouts",
+        "subscriptions", "listings", "books", "recipients", "plants", "members", "layouts",
+        "levels", "puzzles", "questions"
+      ];
+      const CATALOG_PRESETS = [
+        { id: "status-tracker", name: "Status Tracker", category: "Core Engineering", icon: "📋", accent: "#4f46e5", activation: "always", vendor: "", description: "Active engineering tickets, sprint plans, release changelog, invariants, and agent notes." },
+        { id: "adr-atlas", name: "Architecture & ADR Atlas", category: "Core Engineering", icon: "🧭", accent: "#0d9488", activation: "on-demand", vendor: "D3.js 7.9", description: "ADRs with supersede chains, D3 force-directed & zoomable boundary graph, invariants, and glossary." },
+        { id: "spec-studio", name: "Spec & Decision Studio", category: "Core Engineering", icon: "📐", accent: "#7c3aed", activation: "on-demand", vendor: "Marked 18.4", description: "Interactive RFC /grill-me studio with safe Marked Markdown rendering, tradeoffs, and compiled specs." },
+        { id: "audit-board", name: "Audit & Tech-Debt Triage", category: "Core Engineering", icon: "🛡️", accent: "#dc2626", activation: "on-demand", vendor: "", description: "Security/perf/a11y findings, Canvas severity treemap, remediation waves, and accepted-risk expiry." },
+        { id: "rollout-tracker", name: "Migration & Rollout Runbook", category: "Core Engineering", icon: "🚀", accent: "#2563eb", activation: "on-demand", vendor: "", description: "5-stage cutover stepper, dev/stg/prod parity matrix, soak timers, and rollback drills." },
+        { id: "ui-review", name: "Visual / UI Review Deck", category: "Visual & Reviews", icon: "🎨", accent: "#db2777", activation: "on-demand", vendor: "", description: "Before/after comparison slider, Canvas pin/box annotations with 2x loupe, and viewport/token audit." },
+        { id: "review-deck", name: "Guided Change Walkthrough", category: "Visual & Reviews", icon: "🗂️", accent: "#d97706", activation: "on-demand", vendor: "", description: "Risk-ordered PR walkthrough chapters, color-coded unified diffs, touched invariants, and test proof." },
+        { id: "qa-matrix", name: "QA, Flake & Perf Matrix", category: "Visual & Reviews", icon: "🧪", accent: "#059669", activation: "on-demand", vendor: "", description: "Requirement-to-test coverage, quarantined flaky tests + repros, perf budgets, and UAT checklists." },
+        { id: "eval-scorecard", name: "Eval & Experiment Scorecard", category: "Visual & Reviews", icon: "📈", accent: "#7c3aed", activation: "on-demand", vendor: "Chart.js 4.6", description: "Chart.js Pareto frontier, grouped Suite Bars & Capability Radar alongside Expected/Candidate diffs." },
+        { id: "incidents", name: "Incident & Override Ledger", category: "Operations", icon: "🚨", accent: "#dc2626", activation: "on-demand", vendor: "", description: "Postmortem timelines, 5-whys, temporary production overrides with expiry alarms, and follow-ups." },
+        { id: "api-contracts", name: "API & Contract Diff Explorer", category: "Operations", icon: "🔌", accent: "#0f766e", activation: "on-demand", vendor: "Cytoscape 3.35", description: "Cytoscape blast-radius graph, endpoint schemas, OpenAPI/SDK drift flags, and breaking windows." },
+        { id: "deps-radar", name: "Dependency & Env-Var Radar", category: "Operations", icon: "📡", accent: "#0284c7", activation: "on-demand", vendor: "", description: "Polyrepo version drift matrix, CVE triage, deprecation countdowns, and secret rotation metadata." },
+        { id: "decision-matrix", name: "Decision & Comparison Matrix", category: "Consumer Mini-Apps", icon: "⚖️", accent: "#2563eb", activation: "on-demand", vendor: "", description: "Interactive comparison playground with weighted priority sliders, live #1 podium, and research gaps." },
+        { id: "trip-slate", name: "Trip & Itinerary Planner", category: "Consumer Mini-Apps", icon: "🧳", accent: "#0284c7", activation: "on-demand", vendor: "", description: "Travel boarding-pass planner with Canvas route map, day-clock scrubber, stays, and packing bag." },
+        { id: "study-slate", name: "Study & Research Vault", category: "Consumer Mini-Apps", icon: "🧠", accent: "#6d28d9", activation: "on-demand", vendor: "", description: "Flashcard desk, Canvas constellation knowledge graph, Web Audio recall chimes, and reading shelf." },
+        { id: "content-studio", name: "Content & Launch Studio", category: "Consumer Mini-Apps", icon: "🎬", accent: "#e11d48", activation: "on-demand", vendor: "", description: "4-column editorial Kanban board with A/B Hook Lab and multi-channel repurpose workbench." },
+        { id: "pipeline-slate", name: "Job Search / Freelance CRM", category: "Consumer Mini-Apps", icon: "💼", accent: "#0d9488", activation: "on-demand", vendor: "", description: "4-column career/client Kanban pipeline with role prep modal, follow-ups, and Ask AI prompts." },
+        { id: "goal-slate", name: "Life Project & Goal Tracker", category: "Consumer Mini-Apps", icon: "🎯", accent: "#16a34a", activation: "on-demand", vendor: "", description: "Milestone progress cards with inline checklists, weekly reflection journal, and budget bar." },
+        { id: "meal-slate", name: "Meal Prep & Grocery Matrix", category: "Everyday Life", icon: "🥗", accent: "#15803d", activation: "on-demand", vendor: "", description: "5-day menu board, Canvas macro & budget bars, pantry-deducting grocery list, and Web Audio prep timers." },
+        { id: "reno-slate", name: "Home Renovation Hub", category: "Everyday Life", icon: "🔨", accent: "#b45309", activation: "on-demand", vendor: "", description: "Room remodel scope cards, contractor bid showdown, permit gates, and material lead times." },
+        { id: "event-slate", name: "Event & Wedding Planner", category: "Everyday Life", icon: "🥂", accent: "#be185d", activation: "on-demand", vendor: "", description: "Drag-and-drop Canvas ballroom seating floorplan, dietary seat rings, Run of Show, and vendor deposits." },
+        { id: "wellness-slate", name: "Fitness & Habit Log", category: "Everyday Life", icon: "🏃", accent: "#059669", activation: "on-demand", vendor: "", description: "Clickable soreness body silhouette, Web Audio HIIT/rest timer, Canvas PR sparklines, and habit streaks." },
+        { id: "budget-slate", name: "Personal Cashflow & Subs", category: "Everyday Life", icon: "💳", accent: "#0f766e", activation: "on-demand", vendor: "", description: "Animated Canvas Cashflow Sankey, 12-month savings runway curve, and Keep/Downgrade/Cancel triage." },
+        { id: "home-hunt", name: "Apartment / House Hunt", category: "Everyday Life", icon: "🏡", accent: "#2563eb", activation: "on-demand", vendor: "", description: "Weighted apartment & house scorecard ranking listings live with tour checklists and dealbreakers." },
+        { id: "book-vault", name: "Reading & Cookbook Vault", category: "Everyday Life", icon: "📚", accent: "#9333ea", activation: "on-demand", vendor: "", description: "Cover & spine shelf cards, 1-click 5-star ratings, quote scrapbook, and mood/pantry finder." },
+        { id: "gift-slate", name: "Gift & Celebration Planner", category: "Everyday Life", icon: "🎁", accent: "#e11d48", activation: "on-demand", vendor: "", description: "Recipient gift cards with Idea -> Ordered -> Wrapped -> Given cycler, past gifts archive, and caps." },
+        { id: "garden-slate", name: "Garden & Houseplant Log", category: "Everyday Life", icon: "🪴", accent: "#16a34a", activation: "on-demand", vendor: "", description: "Botanical shelf cards with 1-tap watering and interactive 6AM-8PM Canvas Sun-Arc light simulator." },
+        { id: "family-care", name: "Family Care & Pet Binder", category: "Everyday Life", icon: "🩺", accent: "#0284c7", activation: "on-demand", vendor: "", description: "Profile cards with allergy alerts, medication refill toggles, and printable 1-page Sitter Sheet." },
+        { id: "floorplan-studio", name: "Room & Floorplan Sketchpad", category: "Interactive & Wait-Time", icon: "📏", accent: "#2563eb", activation: "on-demand", vendor: "Rough.js 4.6", description: "2D Canvas drafting studio with Rough.js Sketch/Blueprint modes, drag/resize/rotate furniture, and PNG export." },
+        { id: "orbit-arcade", name: "Starlight Drift · Arcade", category: "Interactive & Wait-Time", icon: "🛸", accent: "#6366f1", activation: "on-demand", vendor: "", description: "WebGL GLSL nebula + 60fps Canvas Newtonian slingshot arcade with portals, Web Audio SFX, and Level Lab." },
+        { id: "wait-puzzle", name: "Idle Break · Wait Puzzles", category: "Interactive & Wait-Time", icon: "🧩", accent: "#d97706", activation: "on-demand", vendor: "", description: "LLM-seeded 4x4 Connections, Word Drop & Logic Riddles with live wait timer while agents build." },
+        { id: "codebase-quiz", name: "While You Wait · Quiz", category: "Interactive & Wait-Time", icon: "🎓", accent: "#4f46e5", activation: "on-demand", vendor: "", description: "LLM-seeded project revision quizzes with topic mastery and Flag steering prompts while agents run." }
+      ];
+
+      const DEMO_DATA = {
+        schemaVersion: "1.0",
+        project: {
+          name: "Acme Platform Workspace",
+          subtitle: "Multi-slate launcher, live .js discovery & cross-slate triage",
+          ownerName: "Platform Team",
+          workspaceRoot: "/workspace/acme-platform",
+          updatedAt: "2026-12-01T11:00:00Z",
+          updatedBy: "demo",
+          ui: {
+            title: "Slate Hub",
+            badgeText: "SH",
+            browserTabTitle: "Acme Platform · Slate Hub",
+            accentColor: "#0f766e",
+            sidebarColor: "#0f1e1e",
+            surfaceTint: "cool",
+            defaultMode: "light",
+            density: "comfortable",
+            faviconColor: "#0f766e"
+          }
+        },
+        slates: [
+          {
+            id: "status-tracker",
+            name: "Status Tracker",
+            category: "Execution",
+            file: "./status-tracker.html",
+            dataFile: "./status-tracker.js",
+            activation: "always",
+            description: "Active engineering tickets, sprint plans, release changelog, invariants, and agent handoff notes.",
+            icon: "📋",
+            accent: "#4f46e5",
+            expectedFreshDays: 3,
+            demoStats: {
+              needsHuman: 2,
+              itemCount: 18,
+              updatedAt: "2026-12-01T09:15:00Z",
+              summary: "18 items tracked · 2 tickets waiting on human decision",
+              attentionItems: [
+                { id: "TKT-142", title: "Approve webhook retry backoff ceiling (30s vs 120s)", reason: "Status: needs-human" },
+                { id: "TKT-147", title: "Confirm cutover window for billing worker migration", reason: "Status: blocked" }
+              ]
+            }
+          },
+          {
+            id: "adr-atlas",
+            name: "Architecture & ADR Atlas",
+            category: "Core Engineering",
+            file: "./adr-atlas.html",
+            dataFile: "./adr-atlas.js",
+            activation: "on-demand",
+            description: "Architecture decision records, D3.js force-directed component boundaries, hard invariants, and domain glossary.",
+            icon: "🧭",
+            accent: "#0d9488",
+            vendor: "D3.js 7.9",
+            expectedFreshDays: 14,
+            demoStats: {
+              needsHuman: 1,
+              itemCount: 11,
+              updatedAt: "2026-11-28T16:40:00Z",
+              summary: "11 ADRs · 1 proposed record awaiting sign-off",
+              attentionItems: [
+                { id: "ADR-014", title: "Adopt outbox pattern for cross-region event replay", reason: "Status: proposed" }
+              ]
+            }
+          },
+          {
+            id: "spec-studio",
+            name: "Spec & Decision Studio",
+            category: "Core Engineering",
+            file: "./spec-studio.html",
+            dataFile: "./spec-studio.js",
+            activation: "on-demand",
+            description: "Interactive RFC workspace with Marked Markdown rendering, option tradeoffs, and implementation risks.",
+            icon: "📐",
+            accent: "#7c3aed",
+            vendor: "Marked 18.4",
+            expectedFreshDays: 7,
+            demoStats: {
+              needsHuman: 2,
+              itemCount: 9,
+              updatedAt: "2026-11-29T18:00:00Z",
+              summary: "9 decisions · 2 open RFC choices before lock",
+              attentionItems: [
+                { id: "DEC-03", title: "Choose cursor pagination vs keyset token format for v2 API", reason: "Status: open" },
+                { id: "DEC-05", title: "Select tenant rate-limit fallback when Redis is degraded", reason: "Status: open" }
+              ]
+            }
+          },
+          {
+            id: "eval-scorecard",
+            name: "Eval & Experiment Scorecard",
+            category: "Visual & Reviews",
+            file: "./eval-scorecard.html",
+            dataFile: "./eval-scorecard.js",
+            activation: "on-demand",
+            description: "Chart.js Pareto frontier, grouped Suite Bars & Capability Radar with side-by-side eval diffs.",
+            icon: "📈",
+            accent: "#7c3aed",
+            vendor: "Chart.js 4.6",
+            expectedFreshDays: 5,
+            demoStats: {
+              needsHuman: 2,
+              itemCount: 13,
+              updatedAt: "2026-12-01T10:30:00Z",
+              summary: "5 runs · 8 cases · 2 regressions to triage",
+              attentionItems: [
+                { id: "EVAL-02", title: "Structured JSON output wrapped in markdown fences", reason: "Verdict: regression" }
+              ]
+            }
+          },
+          {
+            id: "api-contracts",
+            name: "API & Contract Diff Explorer",
+            category: "Operations",
+            file: "./api-contracts.html",
+            dataFile: "./api-contracts.js",
+            activation: "on-demand",
+            description: "Cytoscape.js Producer -> Endpoint -> Consumer blast-radius graph & OpenAPI/SDK drift tracking.",
+            icon: "🔌",
+            accent: "#0f766e",
+            vendor: "Cytoscape 3.35",
+            expectedFreshDays: 7,
+            demoStats: {
+              needsHuman: 1,
+              itemCount: 8,
+              updatedAt: "2026-12-01T08:00:00Z",
+              summary: "8 contracts · 1 pending breaking window",
+              attentionItems: [
+                { id: "EP-01", title: "POST /v2/invoices legacy amount field removal", reason: "Status: breaking-pending" }
+              ]
+            }
+          },
+          {
+            id: "ui-review",
+            name: "UI & Screen Review",
+            category: "Visual & Reviews",
+            file: "./ui-review.html",
+            dataFile: "./ui-review.js",
+            activation: "on-demand",
+            description: "Screen-by-screen visual polish, Canvas pin/box annotations with 2x loupe, and accessibility checks.",
+            icon: "🎨",
+            accent: "#db2777",
+            vendor: "",
+            expectedFreshDays: 7,
+            demoStats: {
+              needsHuman: 2,
+              itemCount: 14,
+              updatedAt: "2026-11-12T10:00:00Z",
+              summary: "14 screens · 2 screens flagged needs-fix (stale)",
+              attentionItems: [
+                { id: "SCR-04", title: "Billing invoice table overflows horizontally at 375px", reason: "Status: needs-fix" },
+                { id: "SCR-09", title: "Keyboard focus ring obscured on modal close button", reason: "Status: needs-fix" }
+              ]
+            }
+          },
+          {
+            id: "audit-board",
+            name: "Security & Audit Board",
+            category: "Core Engineering",
+            file: "./audit-board.html",
+            dataFile: "./audit-board.js",
+            activation: "on-demand",
+            description: "Security findings, Canvas severity treemap, dependency advisories, and remediation waves.",
+            icon: "🛡️",
+            accent: "#dc2626",
+            vendor: "",
+            expectedFreshDays: 7,
+            demoStats: {
+              needsHuman: 1,
+              itemCount: 10,
+              updatedAt: "2026-11-30T12:10:00Z",
+              summary: "10 findings · 1 open finding pending verification",
+              attentionItems: [
+                { id: "FND-08", title: "Enforce HMAC timestamp replay window <= 300s on webhook ingress", reason: "Status: open" }
+              ]
+            }
+          },
+          {
+            id: "floorplan-studio",
+            name: "Room & Floorplan Sketchpad",
+            category: "Interactive & Wait-Time",
+            file: "./floorplan-studio.html",
+            dataFile: "./floorplan-studio.js",
+            activation: "on-demand",
+            description: "2D Canvas room drafting studio with Rough.js Sketch & CAD Blueprint modes.",
+            icon: "📏",
+            accent: "#2563eb",
+            vendor: "Rough.js 4.6",
+            expectedFreshDays: 30,
+            demoStats: {
+              needsHuman: 0,
+              itemCount: 2,
+              updatedAt: "2026-12-01T12:00:00Z",
+              summary: "2 layouts · 0 clearance overlaps",
+              attentionItems: []
+            }
+          },
+          {
+            id: "codebase-quiz",
+            name: "While You Wait · Quiz",
+            category: "Interactive & Wait-Time",
+            file: "./codebase-quiz.html",
+            dataFile: "./codebase-quiz.js",
+            activation: "on-demand",
+            description: "Agent-seeded project revision quizzes & Flag steering while long builds run.",
+            icon: "🎓",
+            accent: "#4f46e5",
+            vendor: "",
+            expectedFreshDays: 7,
+            demoStats: {
+              needsHuman: 0,
+              itemCount: 6,
+              updatedAt: "2026-12-01T12:00:00Z",
+              summary: "6 revision questions ready for wait-time review",
+              attentionItems: []
+            }
+          }
+        ],
+        guardrails: [
+          {
+            id: "GR-01",
+            rule: "Keep only 1-2 workspace-wide ledgers (such as status-tracker) at activation: \"always\"; keep specialized slates on-demand.",
+            note: "Prevents AGENTS.md context bloat across coding sessions."
+          },
+          {
+            id: "GR-02",
+            rule: "Never store secrets, API keys, or credentials inside any slate .js file.",
+            note: "Slates are committed to version control and opened over file://."
+          },
+          {
+            id: "GR-03",
+            rule: "Validate every edited <id>.js file with strict JSON parsing before ending a session.",
+            note: "Malformed envelopes prevent live auto-discovery in Slate Hub."
+          }
+        ]
+      };
+
+      const UI_PRESETS = [
+        { name: "Hub Teal", accentColor: "#0f766e", sidebarColor: "#0f1e1e", surfaceTint: "cool", defaultMode: "light" },
+        { name: "Linear Indigo", accentColor: "#4f46e5", sidebarColor: "", surfaceTint: "neutral", defaultMode: "system" },
+        { name: "Warm Paper", accentColor: "#c25934", sidebarColor: "", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Navy Classic", accentColor: "#2b50d8", sidebarColor: "#10203d", surfaceTint: "cool", defaultMode: "light" },
+        { name: "Crimson Berry", accentColor: "#e11d48", sidebarColor: "#3b1024", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Obsidian Cyan", accentColor: "#0891b2", sidebarColor: "#090b10", surfaceTint: "obsidian", defaultMode: "dark" }
+      ];
+
+      const state = {
+        data: null, isDemo: false, hasDraft: false, fileHandle: null, dirty: false,
+        tab: "hub", density: "comfortable",
+        hubFilter: "all", hubSearch: "",
+        attSlateFilter: "all", attSearch: "",
+        liveMap: {}, discoverRunId: 0, discovering: false,
+        selected: new Set(), studioOpen: false, promptMode: "triage-all", includeGuardrails: true, extraNote: "", parsedPaste: null,
+        tourOpen: false, tourIdx: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+      function esc(v) { return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+      function toast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2300); }
+      async function copyText(text, okMsg) {
+        try { await navigator.clipboard.writeText(text); toast(okMsg || "Copied"); }
+        catch { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); toast(okMsg || "Copied"); }
+      }
+      function isSafeLocalPath(p) {
+        const s = String(p || "").trim();
+        if (!s) return false;
+        if (/^(?:https?:|\/\/|javascript:|data:|vbscript:)/i.test(s)) return false;
+        return true;
+      }
+      function safeHref(p) { return isSafeLocalPath(p) ? String(p).trim() : "#"; }
+
+      function stripEnvelope(raw) {
+        return String(raw || "").trim()
+          .replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/, "")
+          .replace(/^\s*window\.STATUS_TRACKER_DATA\s*=\s*/, "").replace(/;\s*$/, "");
+      }
+      function extractJsonFromReply(rawText) {
+        const src = String(rawText || "").trim();
+        if (!src) return null;
+        const blocks = [...src.matchAll(/```(?:json|js|javascript)?\s*([\s\S]*?)```/gi)].map((m) => m[1]);
+        for (const c of blocks.concat([src])) {
+          try { const p = JSON.parse(stripEnvelope(c)); if (p && typeof p === "object" && !Array.isArray(p)) return p; } catch {}
+        }
+        const f = src.indexOf("{"), l = src.lastIndexOf("}");
+        if (f >= 0 && l > f) { try { const p = JSON.parse(src.slice(f, l + 1)); if (p && typeof p === "object" && !Array.isArray(p)) return p; } catch {} }
+        return null;
+      }
+      function mergeById(existingArr, patchArr) {
+        const list = (existingArr || []).map((x) => Object.assign({}, x));
+        const idxById = new Map(list.map((x, i) => [x.id, i]));
+        let added = 0, updated = 0;
+        for (const inc of patchArr || []) {
+          if (!inc || typeof inc !== "object") continue;
+          if (inc.id && idxById.has(inc.id)) {
+            const idx = idxById.get(inc.id);
+            const mergedDemo = (list[idx].demoStats || inc.demoStats) ? Object.assign({}, list[idx].demoStats || {}, inc.demoStats || {}) : undefined;
+            list[idx] = Object.assign({}, list[idx], inc);
+            if (mergedDemo) list[idx].demoStats = mergedDemo;
+            updated++;
+          } else { list.push(inc); if (inc.id) idxById.set(inc.id, list.length - 1); added++; }
+        }
+        return { list, added, updated };
+      }
+      function mergeIncomingPatch(currentData, incoming) {
+        const cur = JSON.parse(JSON.stringify(currentData || {}));
+        const isFull = Boolean(incoming.schemaVersion && incoming.project && Array.isArray(incoming.slates));
+        let added = 0, updated = 0;
+        if (isFull) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          const next = JSON.parse(JSON.stringify(incoming));
+          next.project = next.project || {};
+          if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
+          next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+          return { nextData: next, summary: `Full replacement (${(next.slates || []).length} slates)` };
+        }
+        if (incoming.project) { const prevUi = (cur.project && cur.project.ui) || {}; cur.project = Object.assign({}, cur.project || {}, incoming.project); if (!incoming.project.ui && Object.keys(prevUi).length) cur.project.ui = prevUi; }
+        for (const key of ["slates", "guardrails"]) {
+          if (Array.isArray(incoming[key])) { const res = mergeById(cur[key], incoming[key]); cur[key] = res.list; added += res.added; updated += res.updated; }
+        }
+        cur.project = cur.project || {};
+        cur.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        return { nextData: cur, summary: `+${added} added, ${updated} updated` };
+      }
+
+      function saveBrowserDraft() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), data: state.data })); state.hasDraft = true; $("draft-pill").style.display = "inline-flex"; } catch {} }
+      function clearBrowserDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch {} state.hasDraft = false; $("draft-pill").style.display = "none"; }
+      function serializeSlateJs(data) { return `(window.__AGENT_SLATES__ ||= {})[${JSON.stringify(SLATE_ID)}] = ${JSON.stringify(data, null, 2)};\n`; }
+      function markDirty(on) { state.dirty = !!on; $("dirty-dot").classList.toggle("on", state.dirty); if (on) saveBrowserDraft(); }
+
+      async function saveSlateJs() {
+        state.data.project = state.data.project || {};
+        state.data.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        const content = serializeSlateJs(state.data);
+        const fileName = `${SLATE_ID}.js`;
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          try { const w = await state.fileHandle.createWritable(); await w.write(content); await w.close(); markDirty(false); clearBrowserDraft(); toast(`Saved directly to ${state.fileHandle.name || fileName}`); return; }
+          catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        if (typeof window.showSaveFilePicker === "function") {
+          try { const h = await window.showSaveFilePicker({ suggestedName: fileName, types: [{ description: "Agent Slate Data (.js)", accept: { "application/javascript": [".js"] } }] }); const w = await h.createWritable(); await w.write(content); await w.close(); state.fileHandle = h; markDirty(false); clearBrowserDraft(); toast(`Saved directly to ${h.name || fileName}`); return; }
+          catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        const blob = new Blob([content], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = fileName; a.click(); URL.revokeObjectURL(url);
+        markDirty(false); toast(`Downloaded ${fileName}`);
+      }
+
+      async function openSlateFile() {
+        if (typeof window.showOpenFilePicker === "function") {
+          try { const [h] = await window.showOpenFilePicker({ types: [{ description: "Slate Data (.js / .json)", accept: { "application/javascript": [".js"], "application/json": [".json"] } }], multiple: false }); const f = await h.getFile(); loadFileText(await f.text(), f.name, /\.js$/i.test(f.name) ? h : null); return; }
+          catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        $("file-import").click();
+      }
+      function loadFileText(text, fileName, handle) {
+        try { state.data = JSON.parse(stripEnvelope(text)); state.isDemo = false; state.fileHandle = handle || null; markDirty(false); clearBrowserDraft(); renderAll(); discoverSlates(false); toast(handle ? `Connected ${fileName}` : `Loaded ${fileName}`); }
+        catch (err) { toast("Invalid file: " + err.message); }
+      }
+      function loadInitialData() {
+        const live = (window.__AGENT_SLATES__ || {})[SLATE_ID];
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch {}
+        if (live && typeof live === "object") {
+          const diskTime = Date.parse((live.project && live.project.updatedAt) || 0) || 0;
+          if (draft && draft.data && draft.savedAt > diskTime) { state.data = draft.data; state.isDemo = false; state.hasDraft = true; }
+          else { state.data = live; state.isDemo = false; if (draft) clearBrowserDraft(); }
+        } else if (draft && draft.data) { state.data = draft.data; state.isDemo = true; state.hasDraft = true; }
+        else { state.data = JSON.parse(JSON.stringify(DEMO_DATA)); state.isDemo = true; state.hasDraft = false; }
+        $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
+      }
+
+      function hexToRgb(hex) { const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || "").trim()); return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null; }
+      function hexLuminance(hex) { const rgb = hexToRgb(hex); if (!rgb) return null; const [r, g, b] = rgb.map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
+      function updateFavicon(text, bg) {
+        const label = (text || "SH").slice(0, 3).toUpperCase(); const fs = label.length === 1 ? 34 : label.length === 2 ? 26 : 20;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${bg || "#0f766e"}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-weight="900" font-size="${fs}">${esc(label)}</text></svg>`;
+        let link = document.querySelector("link[rel='icon']"); if (!link) { link = document.createElement("link"); link.rel = "icon"; document.head.appendChild(link); }
+        link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+      function mergedUi() { const wsUi = (window.__AGENT_SLATES__ && window.__AGENT_SLATES__.workspace && window.__AGENT_SLATES__.workspace.ui) || {}; const proj = (state.data && state.data.project) || {}; return Object.assign({}, wsUi, proj.ui || {}); }
+      function applyBranding(overrideMode) {
+        const proj = (state.data && state.data.project) || {}; const ui = mergedUi(); const root = document.documentElement;
+        let savedMode = null; try { savedMode = localStorage.getItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        const mode = overrideMode || savedMode || ui.defaultMode || "system";
+        const isDark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.toggle("dark", isDark);
+        root.setAttribute("data-tint", ["neutral","warm","cool","obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "cool");
+        if (!state._densityTouched && (ui.density === "compact" || ui.density === "comfortable")) state.density = ui.density;
+        const accent = ui.accentColor || ui.headerAccent || ""; const rgb = hexToRgb(accent);
+        if (rgb) { root.style.setProperty("--accent", accent); root.style.setProperty("--accent-soft", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.16 : 0.1})`); root.style.setProperty("--accent-border", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.36 : 0.28})`); }
+        else { root.style.removeProperty("--accent"); root.style.removeProperty("--accent-soft"); root.style.removeProperty("--accent-border"); }
+        const sb = $("sidebar"); const sbColor = ui.sidebarColor !== undefined ? ui.sidebarColor : (ui.headerColor || "");
+        sb.classList.remove("sb-custom-dark", "sb-custom-light");
+        if (sbColor && hexToRgb(sbColor)) { sb.style.setProperty("--sb-bg", sbColor); const lum = hexLuminance(sbColor); sb.classList.add(lum !== null && lum > 0.48 ? "sb-custom-light" : "sb-custom-dark"); }
+        else sb.style.removeProperty("--sb-bg");
+        const badge = (ui.badgeText || "SH").slice(0, 3).toUpperCase();
+        $("hdr-mark").textContent = badge;
+        $("hdr-title").textContent = ui.title || proj.name || MANIFEST.name;
+        $("hdr-ver").textContent = state.isDemo ? `demo · v${MANIFEST.version}` : `${MANIFEST.id} · v${MANIFEST.version}`;
+        $("hdr-sub").textContent = `${proj.subtitle || MANIFEST.description}`;
+        $("hdr-mode-pill").innerHTML = state.isDemo ? '<span class="dot dot-amber"></span> Demo Preview' : '<span class="dot dot-green"></span> Live';
+        document.title = ui.browserTabTitle || `${ui.title || proj.name || "Workspace"} · Slate Hub`;
+        updateFavicon(badge, ui.faviconColor || accent || "#0f766e");
+        const host = $("main-host");
+        if (host) host.classList.toggle("compact", state.density === "compact");
+      }
+
+      // Live Multi-Slate Auto-Discovery & Payload Analyzer
+      function computeAgeAndStale(updatedAt, expectedFreshDays) {
+        if (!updatedAt) return { ageDays: null, isStale: false };
+        const ts = Date.parse(updatedAt);
+        if (Number.isNaN(ts)) return { ageDays: null, isStale: false };
+        const ageDays = Math.max(0, Math.floor((Date.now() - ts) / 86400000));
+        const limit = Number(expectedFreshDays) || 0;
+        return { ageDays, isStale: limit > 0 && ageDays > limit };
+      }
+
+      function computeDemoStats(slateCfg) {
+        const ds = slateCfg.demoStats || {};
+        const items = Array.isArray(ds.attentionItems) ? ds.attentionItems.map((a) => Object.assign({}, a)) : [];
+        const needsHuman = typeof ds.needsHuman === "number" ? ds.needsHuman : items.length;
+        const itemCount = typeof ds.itemCount === "number" ? ds.itemCount : 0;
+        const updatedAt = ds.updatedAt || null;
+        const { ageDays, isStale } = computeAgeAndStale(updatedAt, slateCfg.expectedFreshDays);
+        return {
+          source: "demo",
+          needsHuman,
+          itemCount,
+          updatedAt,
+          ageDays,
+          isStale,
+          summary: ds.summary || `${itemCount} items · ${needsHuman} attention`,
+          attentionItems: items
+        };
+      }
+
+      function itemTitle(item, fallbackPrefix, idx) {
+        return item.title || item.question || item.name || item.label || item.topic || `${fallbackPrefix}-${idx + 1}`;
+      }
+
+      function analyzeSlatePayload(slateCfg, payload) {
+        if (!payload || typeof payload !== "object") return computeDemoStats(slateCfg);
+        let itemCount = 0;
+        const attentionItems = [];
+        const seenAtt = new Set();
+        const pushAtt = (id, title, reason) => {
+          const key = `${id}::${title}`;
+          if (seenAtt.has(key)) return;
+          seenAtt.add(key);
+          attentionItems.push({ id: String(id || "ITEM"), title: String(title || "Attention item"), reason: String(reason || "Needs review") });
+        };
+
+        for (const key of PAYLOAD_KEYS) {
+          const arr = payload[key];
+          if (!Array.isArray(arr)) continue;
+          itemCount += arr.length;
+
+          arr.forEach((item, idx) => {
+            if (!item || typeof item !== "object") return;
+            const id = item.id || `${key.slice(0, 3).toUpperCase()}-${idx + 1}`;
+            const title = itemTitle(item, key, idx);
+            const st = String(item.status || "").trim();
+            const stLow = st.toLowerCase();
+
+            if (key === "options") {
+              if (item.scores && typeof item.scores === "object") {
+                for (const [cid, cell] of Object.entries(item.scores)) {
+                  if (cell && (cell.gap === true || typeof cell.score !== "number")) {
+                    pushAtt(`${id}:${cid}`, `${title} (${cid})`, cell.note || "Unverified research gap");
+                  }
+                }
+              }
+              if (item.needsHuman === true || /^(needs-|pending|blocked|open)/i.test(stLow)) {
+                pushAtt(id, title, st ? `Status: ${st}` : "Needs human");
+              }
+              return;
+            }
+
+            if (key === "findings") {
+              const resolved = /^(resolved|fixed|closed|accepted|wontfix|done|mitigated|verified)$/i.test(stLow);
+              if (item.needsHuman === true || (!stLow ? true : !resolved)) {
+                pushAtt(id, title, st ? `Status: ${st}` : "Open finding");
+              }
+              return;
+            }
+
+            if (key === "screens") {
+              const openIssues = Array.isArray(item.issues)
+                ? item.issues.filter((iss) => iss && !iss.resolved && !/^(resolved|fixed|done)$/i.test(String(iss.status || "")))
+                : [];
+              if (item.needsHuman === true || /^(needs-fix|needs-|blocked|pending|open|changes-requested|failed)$/i.test(stLow)) {
+                pushAtt(id, title, st ? `Status: ${st}` : "Needs fix");
+              } else if (openIssues.length) {
+                pushAtt(id, title, `${openIssues.length} open UI issue${openIssues.length > 1 ? "s" : ""}`);
+              }
+              return;
+            }
+
+            if (key === "plans") {
+              const pendingMs = Array.isArray(item.milestones)
+                ? item.milestones.filter((m) => m && /^(blocked|needs-|pending-human)$/i.test(String(m.status || ""))).length
+                : 0;
+              if (item.needsHuman === true || /^(proposed|paused|blocked|pending|needs-|open)$/i.test(stLow)) {
+                pushAtt(id, title, st ? `Status: ${st}` : "Needs decision");
+              } else if (pendingMs > 0) {
+                pushAtt(id, title, `${pendingMs} blocked milestone${pendingMs > 1 ? "s" : ""}`);
+              }
+              return;
+            }
+
+            if (key === "decisions") {
+              if (item.needsHuman === true || /^(open|pending|proposed|draft|needs-|blocked)$/i.test(stLow)) {
+                pushAtt(id, title, st ? `Status: ${st}` : "Open decision");
+              }
+              return;
+            }
+
+            if (key === "adrs" || key === "concepts") {
+              if (item.needsHuman === true || /^(proposed|draft|pending|needs-|open|review|unverified)$/i.test(stLow)) {
+                pushAtt(id, title, st ? `Status: ${st}` : "Needs sign-off");
+              }
+              return;
+            }
+
+            if (key === "chapters") {
+              if (item.needsHuman === true || /^(needs-|pending|open|draft|flagged|changes-requested|needs-fix|blocked)$/i.test(stLow)) {
+                pushAtt(id, title, st ? `Status: ${st}` : "Needs review");
+              }
+              return;
+            }
+
+            if (key === "days") {
+              if (item.needsHuman === true || /^(pending|needs-|blocked|open|unbooked)$/i.test(stLow)) {
+                pushAtt(id, title, st ? `Status: ${st}` : "Pending action");
+              }
+              return;
+            }
+
+            if (key === "endpoints") {
+              if (item.needsHuman === true || /drift|breaking/i.test(stLow)) {
+                pushAtt(id, `${item.method || ""} ${item.path || title}`.trim(), st ? `Status: ${st}` : "Contract drift");
+              }
+              return;
+            }
+
+            if (key === "cases") {
+              const v = String(item.verdict || "").toLowerCase();
+              if (v === "fail" || v === "regression") {
+                pushAtt(id, title, `Verdict: ${v}`);
+              }
+              return;
+            }
+
+            if (key === "dependencies") {
+              if (/vulnerable|critical|drift|deprecated/i.test(stLow) || item.needsHuman === true) {
+                pushAtt(id, title, st ? `Status: ${st}` : "Dependency alert");
+              }
+              return;
+            }
+
+            if (key === "questions" && item.flagged === true) {
+              pushAtt(id, title, "Flagged during quiz");
+              return;
+            }
+
+            // tickets (and default fallback)
+            if (item.needsHuman === true || /^(needs-|blocked|waiting|in-review|pending|open|needs-fix|active|investigating|critical)$/i.test(stLow)) {
+              pushAtt(id, title, st ? `Status: ${st}` : "Needs human");
+            }
+          });
+        }
+
+        const updatedAt = (payload.project && payload.project.updatedAt) || payload.updatedAt || null;
+        const { ageDays, isStale } = computeAgeAndStale(updatedAt, slateCfg.expectedFreshDays);
+        const needsHuman = attentionItems.length;
+        const summary = `${itemCount} tracked · ${needsHuman} attention${isStale ? " · stale" : ""}`;
+        return {
+          source: "live",
+          needsHuman,
+          itemCount,
+          updatedAt,
+          ageDays,
+          isStale,
+          summary,
+          attentionItems
+        };
+      }
+
+      function readGlobalPayload(slateId) {
+        const reg = window.__AGENT_SLATES__ || {};
+        if (reg[slateId] && typeof reg[slateId] === "object") return reg[slateId];
+        if (slateId === "status-tracker" && window.STATUS_TRACKER_DATA && typeof window.STATUS_TRACKER_DATA === "object") {
+          return window.STATUS_TRACKER_DATA;
+        }
+        return null;
+      }
+
+      function seedDiscoverySnapshot() {
+        const slates = (state.data && state.data.slates) || [];
+        for (const s of slates) {
+          const payload = readGlobalPayload(s.id);
+          if (payload) {
+            state.liveMap[s.id] = { status: "live", payload, stats: analyzeSlatePayload(s, payload) };
+          } else {
+            state.liveMap[s.id] = { status: "demo", payload: null, stats: computeDemoStats(s) };
+          }
+        }
+      }
+
+      function getSlateViewModel(s) {
+        const entry = state.liveMap[s.id];
+        if (entry && entry.stats) {
+          return { slate: s, status: entry.status, payload: entry.payload, stats: entry.stats };
+        }
+        const payload = readGlobalPayload(s.id);
+        if (payload) {
+          const stats = analyzeSlatePayload(s, payload);
+          return { slate: s, status: "live", payload, stats };
+        }
+        return { slate: s, status: "demo", payload: null, stats: computeDemoStats(s) };
+      }
+
+      function getAllSlateViewModels() {
+        return ((state.data && state.data.slates) || []).map(getSlateViewModel);
+      }
+
+      function discoverSlates(showToast) {
+        const slates = (state.data && state.data.slates) || [];
+        const runId = ++state.discoverRunId;
+        document.querySelectorAll("script[data-hub-discover]").forEach((el) => el.remove());
+
+        const candidates = slates.filter((s) => s && s.id && isSafeLocalPath(s.dataFile));
+        if (!candidates.length) {
+          seedDiscoverySnapshot();
+          state.discovering = false;
+          renderAll();
+          if (showToast) toast("No local .js dataFiles configured");
+          return;
+        }
+
+        state.discovering = true;
+        let pending = candidates.length;
+        let liveFound = 0;
+
+        const finishOne = () => {
+          if (runId !== state.discoverRunId) return;
+          pending -= 1;
+          if (pending <= 0) {
+            state.discovering = false;
+            renderCounts();
+            renderMain();
+            syncPromptOutput();
+            if (showToast) toast(`Discovery complete (${liveFound} live, ${candidates.length - liveFound} demo fallback)`);
+          }
+        };
+
+        for (const s of candidates) {
+          const existing = readGlobalPayload(s.id);
+          if (existing) {
+            state.liveMap[s.id] = { status: "live", payload: existing, stats: analyzeSlatePayload(s, existing) };
+          } else if (!state.liveMap[s.id]) {
+            state.liveMap[s.id] = { status: "demo", payload: null, stats: computeDemoStats(s) };
+          }
+
+          const script = document.createElement("script");
+          script.setAttribute("data-hub-discover", s.id);
+          const sep = s.dataFile.includes("?") ? "&" : "?";
+          script.src = `${s.dataFile}${sep}t=${Date.now()}`;
+          script.onload = () => {
+            if (runId !== state.discoverRunId) return;
+            const payload = readGlobalPayload(s.id);
+            if (payload) {
+              liveFound += 1;
+              state.liveMap[s.id] = { status: "live", payload, stats: analyzeSlatePayload(s, payload) };
+            } else {
+              state.liveMap[s.id] = { status: "demo", payload: null, stats: computeDemoStats(s) };
+            }
+            finishOne();
+          };
+          script.onerror = () => {
+            if (runId !== state.discoverRunId) return;
+            state.liveMap[s.id] = { status: "demo", payload: null, stats: computeDemoStats(s) };
+            finishOne();
+          };
+          document.body.appendChild(script);
+        }
+      }
+
+      function collectAllAttention() {
+        const rows = [];
+        for (const vm of getAllSlateViewModels()) {
+          for (const item of vm.stats.attentionItems || []) {
+            rows.push({
+              key: `${vm.slate.id}::${item.id}`,
+              slate: vm.slate,
+              status: vm.status,
+              item
+            });
+          }
+        }
+        return rows;
+      }
+
+      function computeHubKpis() {
+        const vms = getAllSlateViewModels();
+        let liveCount = 0, demoCount = 0, totalNeedsHuman = 0, staleCount = 0, totalItems = 0;
+        for (const vm of vms) {
+          if (vm.status === "live") liveCount += 1;
+          else demoCount += 1;
+          totalNeedsHuman += vm.stats.needsHuman || 0;
+          if (vm.stats.isStale) staleCount += 1;
+          totalItems += vm.stats.itemCount || 0;
+        }
+        return { total: vms.length, liveCount, demoCount, totalNeedsHuman, staleCount, totalItems };
+      }
+
+      function formatAge(stats) {
+        if (!stats.updatedAt) return "No timestamp";
+        if (stats.ageDays === 0) return "Updated today";
+        if (stats.ageDays === 1) return "Updated 1d ago";
+        if (typeof stats.ageDays === "number") return `Updated ${stats.ageDays}d ago`;
+        return stats.updatedAt.slice(0, 10);
+      }
+
+      function renderCounts() {
+        const kpis = computeHubKpis();
+        $("cnt-slates").textContent = String(kpis.total);
+        $("cnt-registry").textContent = String(kpis.total);
+        const attEl = $("cnt-attention");
+        attEl.textContent = String(kpis.totalNeedsHuman);
+        attEl.className = "nav-count" + (kpis.totalNeedsHuman > 0 ? " nav-alert" : "");
+        document.querySelectorAll(".nav-btn[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+      }
+
+      function setTab(tab) {
+        if (!VALID_TABS.includes(tab)) tab = "hub";
+        state.tab = tab;
+        renderCounts();
+        renderMain();
+      }
+
+      function renderHubCards() {
+        const host = $("hub-grid");
+        if (!host) return;
+        const term = state.hubSearch.trim().toLowerCase();
+        const vms = getAllSlateViewModels().filter((vm) => {
+          const s = vm.slate;
+          if (state.hubFilter === "needs-human" && !(vm.stats.needsHuman > 0)) return false;
+          if (state.hubFilter === "live" && vm.status !== "live") return false;
+          if (state.hubFilter === "always" && s.activation !== "always") return false;
+          if (term) {
+            const hay = [
+              s.id, s.name, s.category, s.description, vm.stats.summary,
+              ...(vm.stats.attentionItems || []).map((a) => `${a.id} ${a.title} ${a.reason}`)
+            ].join(" ").toLowerCase();
+            if (!hay.includes(term)) return false;
+          }
+          return true;
+        });
+
+        if (!vms.length) {
+          host.innerHTML = `<div class="panel panel-pad" style="grid-column:1/-1;color:var(--muted);">No configured slates match the current filter. Try clearing the search box or switching to <strong>All</strong>.</div>`;
+          return;
+        }
+
+        host.innerHTML = vms.map((vm) => {
+          const s = vm.slate;
+          const st = vm.stats;
+          const isLive = vm.status === "live";
+          const queued = state.selected.has(s.id);
+          const attPreview = (st.attentionItems || []).slice(0, 2);
+          const accent = /^#[0-9a-f]{3,8}$/i.test(s.accent || "") ? s.accent : "var(--accent)";
+
+          return `
+            <article class="slate-card ${queued ? "queued" : ""}" style="--card-accent:${esc(accent)};" data-slate-card="${esc(s.id)}">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                  <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                    <div class="slate-icon">${esc(s.icon || "📄")}</div>
+                    <div style="min-width:0;">
+                      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <span class="dot" style="background:${esc(accent)};"></span>
+                        <strong style="font-size:14px;">${esc(s.name)}</strong>
+                      </div>
+                      <div style="font-size:11.5px;color:var(--faint);font-family:var(--font-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(s.id)} · ${esc(s.category || "Slate")}</div>
+                    </div>
+                  </div>
+                  <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);cursor:pointer;" title="Queue slate for Prompt Studio">
+                    <input type="checkbox" class="chk hub-chk" data-id="${esc(s.id)}" ${queued ? "checked" : ""} /> Queue
+                  </label>
+                </div>
+
+                <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;">
+                  <span class="pill ${isLive ? "pill-green" : "pill-amber"}">
+                    <span class="dot ${isLive ? "dot-green" : "dot-amber"}"></span>
+                    ${isLive ? "Live" : "Demo"}
+                  </span>
+                  <span class="pill ${s.activation === "always" ? "pill-accent" : ""}">${esc(s.activation || "on-demand")}</span>
+                  ${s.vendor ? `<span class="pill pill-amber">Vendored: ${esc(s.vendor)}</span>` : `<span class="pill pill-green">Zero-Dep</span>`}
+                  <span class="pill ${st.needsHuman > 0 ? "pill-amber" : "pill-green"}">${st.needsHuman > 0 ? `${st.needsHuman} Needs Human` : "0 Attention"}</span>
+                  <span class="pill ${st.isStale ? "pill-red" : ""}">${st.isStale ? `Stale · ${st.ageDays}d` : formatAge(st)}</span>
+                  <span class="pill pill-mono">${st.itemCount} items</span>
+                </div>
+
+                <p style="margin:9px 0 0;font-size:12.5px;color:var(--muted);">${esc(s.description || "")}</p>
+
+                <div class="att-preview" style="margin-top:10px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                    <span style="font-weight:600;color:var(--text);">${esc(st.summary)}</span>
+                  </div>
+                  ${attPreview.length ? attPreview.map((a) => `
+                    <div style="color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                      <span class="pill pill-mono" style="padding:0 5px;font-size:10.5px;">${esc(a.id)}</span>
+                      <span>${esc(a.title)}</span>
+                    </div>
+                  `).join("") : `<div style="color:var(--green);">No open attention items.</div>`}
+                </div>
+              </div>
+
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:4px;border-top:1px solid var(--border);">
+                <span style="font-size:11px;color:var(--faint);font-family:var(--font-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(s.dataFile || s.file)}</span>
+                <div style="display:flex;gap:6px;flex-shrink:0;">
+                  ${st.needsHuman > 0 ? `<button type="button" class="btn btn-sm" data-quick-triage="${esc(s.id)}">Triage</button>` : ""}
+                  <a class="btn btn-accent btn-sm" href="${esc(safeHref(s.file))}">Open Slate →</a>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      function renderMain() {
+        const d = state.data;
+        const host = $("main-host");
+        host.classList.toggle("compact", state.density === "compact");
+        const kpis = computeHubKpis();
+        const allAttention = collectAllAttention();
+
+        if (state.tab === "hub") {
+          $("view-title").textContent = "Workspace Hub";
+          host.innerHTML = `
+            <div class="metric-strip">
+              <div class="metric-cell">
+                <div class="metric-lbl">Installed Slates (Live / Demo)</div>
+                <div class="metric-val" style="color:var(--accent);">${kpis.liveCount} <span style="font-size:14px;color:var(--muted);font-weight:500;">live · ${kpis.demoCount} demo</span></div>
+                <div class="metric-sub">${kpis.total} configured in workspace</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-lbl">Total Needs Human</div>
+                <div class="metric-val" style="color:${kpis.totalNeedsHuman ? "var(--amber)" : "var(--green)"};">${kpis.totalNeedsHuman}</div>
+                <div class="metric-sub">Aggregated across all slates</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-lbl">Stale Slates</div>
+                <div class="metric-val" style="color:${kpis.staleCount ? "var(--red)" : "var(--text)"};">${kpis.staleCount}</div>
+                <div class="metric-sub">Past expectedFreshDays</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-lbl">Tracked Items</div>
+                <div class="metric-val">${kpis.totalItems}</div>
+                <div class="metric-sub">${(d.guardrails || []).length} workspace guardrails</div>
+              </div>
+            </div>
+
+            <div class="filter-bar">
+              <div class="seg-group" id="hub-filter-tabs">
+                <button class="seg-tab ${state.hubFilter === "all" ? "active" : ""}" data-hub-filter="all">All (${kpis.total})</button>
+                <button class="seg-tab ${state.hubFilter === "needs-human" ? "active" : ""}" data-hub-filter="needs-human">Needs Human</button>
+                <button class="seg-tab ${state.hubFilter === "live" ? "active" : ""}" data-hub-filter="live">Live Only (${kpis.liveCount})</button>
+                <button class="seg-tab ${state.hubFilter === "always" ? "active" : ""}" data-hub-filter="always">Always Active</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <input id="hub-search" class="input" style="min-width:220px;" placeholder="Filter slates or attention items…" value="${esc(state.hubSearch)}" />
+                <button class="btn btn-sm" id="btn-discover-live" type="button">↻ Discover Live .js</button>
+              </div>
+            </div>
+
+            <div class="hub-grid" id="hub-grid"></div>
+          `;
+          renderHubCards();
+          $("hub-filter-tabs").onclick = (e) => {
+            const b = e.target.closest("[data-hub-filter]");
+            if (!b) return;
+            state.hubFilter = b.dataset.hubFilter;
+            $("hub-filter-tabs").querySelectorAll("[data-hub-filter]").forEach((x) => x.classList.toggle("active", x === b));
+            renderHubCards();
+          };
+          $("hub-search").oninput = (e) => { state.hubSearch = e.target.value; renderHubCards(); };
+          $("btn-discover-live").onclick = () => discoverSlates(true);
+        } else if (state.tab === "attention") {
+          $("view-title").textContent = "Attention Inbox";
+          const slatesWithAtt = getAllSlateViewModels().filter((vm) => (vm.stats.attentionItems || []).length > 0);
+          const term = state.attSearch.trim().toLowerCase();
+          const filtered = allAttention.filter((row) => {
+            if (state.attSlateFilter !== "all" && row.slate.id !== state.attSlateFilter) return false;
+            if (term) {
+              const hay = `${row.slate.id} ${row.slate.name} ${row.item.id} ${row.item.title} ${row.item.reason}`.toLowerCase();
+              if (!hay.includes(term)) return false;
+            }
+            return true;
+          });
+
+          host.innerHTML = `
+            <div class="filter-bar">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <select id="att-slate-filter" class="select">
+                  <option value="all">All Slates (${allAttention.length} items)</option>
+                  ${slatesWithAtt.map((vm) => `<option value="${esc(vm.slate.id)}" ${state.attSlateFilter === vm.slate.id ? "selected" : ""}>${esc(vm.slate.name)} (${vm.stats.attentionItems.length})</option>`).join("")}
+                </select>
+                <input id="att-search" class="input" style="min-width:220px;" placeholder="Search attention items…" value="${esc(state.attSearch)}" />
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <button class="btn btn-sm" id="btn-att-queue-visible" type="button">Queue All Visible</button>
+                <button class="btn btn-accent btn-sm" id="btn-att-triage" type="button">✦ Triage in Studio</button>
+              </div>
+            </div>
+
+            <div class="panel">
+              ${filtered.length ? filtered.map((row) => {
+                const queued = state.selected.has(row.slate.id) || state.selected.has(row.key);
+                const accent = /^#[0-9a-f]{3,8}$/i.test(row.slate.accent || "") ? row.slate.accent : "var(--accent)";
+                return `
+                  <div class="att-row">
+                    <div style="display:flex;align-items:flex-start;gap:10px;min-width:0;flex:1;">
+                      <input type="checkbox" class="chk att-chk" data-id="${esc(row.key)}" ${queued ? "checked" : ""} style="margin-top:3px;" />
+                      <div style="min-width:0;">
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                          <span class="pill">
+                            <span class="dot" style="background:${esc(accent)};"></span>
+                            ${esc(row.slate.name)}
+                          </span>
+                          <span class="pill ${row.status === "live" ? "pill-green" : "pill-amber"}">${row.status === "live" ? "Live" : "Demo"}</span>
+                          <span class="pill pill-mono">${esc(row.item.id)}</span>
+                          <span class="pill pill-amber">${esc(row.item.reason)}</span>
+                        </div>
+                        <div style="font-weight:600;margin-top:4px;">${esc(row.item.title)}</div>
+                      </div>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-shrink:0;">
+                      <a class="btn btn-sm" href="${esc(safeHref(row.slate.file))}">Open Slate →</a>
+                    </div>
+                  </div>
+                `;
+              }).join("") : `<div class="panel-pad" style="color:var(--green);">No open attention items match the current filter.</div>`}
+            </div>
+          `;
+          $("att-slate-filter").onchange = (e) => { state.attSlateFilter = e.target.value; renderMain(); };
+          $("att-search").oninput = (e) => { state.attSearch = e.target.value; renderMain(); };
+          $("btn-att-queue-visible").onclick = () => {
+            filtered.forEach((r) => state.selected.add(r.key));
+            renderSelectionUI();
+            renderMain();
+            toast(`Queued ${filtered.length} attention item${filtered.length === 1 ? "" : "s"}`);
+          };
+          $("btn-att-triage").onclick = () => { state.promptMode = "triage-all"; openStudio(true); };
+        } else if (state.tab === "registry") {
+          $("view-title").textContent = "Slate Registry";
+          const slates = d.slates || [];
+          const guardrails = d.guardrails || [];
+          const registeredIds = new Set(slates.map((x) => x.id));
+          const availablePresets = CATALOG_PRESETS.filter((p) => !registeredIds.has(p.id));
+          host.innerHTML = `
+            <div class="panel panel-pad" style="margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                <div>
+                  <h2 style="margin:0;font-size:15.5px;">Quick Add from 32-Slate Catalog</h2>
+                  <div style="font-size:12px;color:var(--muted);">One-click register any Tiers 1–6 engineering, consumer, everyday-life, or wait-time slate.</div>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                  <select id="cat-preset-select" class="select" style="min-width:250px;">
+                    <option value="">Choose a catalog slate (${availablePresets.length} unregistered)…</option>
+                    ${availablePresets.map((p) => `<option value="${esc(p.id)}">${esc(p.icon)} ${esc(p.name)} — ${esc(p.category)}${p.vendor ? " [" + esc(p.vendor) + "]" : ""}</option>`).join("")}
+                  </select>
+                  <button type="button" class="btn btn-accent btn-sm" id="btn-cat-add">+ Add Preset</button>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;max-height:112px;overflow:auto;">
+                ${availablePresets.slice(0, 14).map((p) => `
+                  <button type="button" class="btn btn-sm" data-add-preset="${esc(p.id)}">${esc(p.icon)} + ${esc(p.name)}</button>
+                `).join("") || `<span style="font-size:12px;color:var(--green);">All 32 catalog slates are registered in this workspace!</span>`}
+              </div>
+            </div>
+
+            <div class="panel panel-pad" style="margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                <div>
+                  <h2 style="margin:0;font-size:15.5px;">Register New Slate</h2>
+                  <div style="font-size:12px;color:var(--muted);">Add a sibling <code>.html</code> / <code>.js</code> slate to track in Workspace Hub and persist in <code>slate-hub.js</code>.</div>
+                </div>
+                <button class="btn btn-sm" id="btn-reg-install-prompt" type="button">✦ Prompt Agent to Install</button>
+              </div>
+              <form id="reg-form" class="reg-form-grid">
+                <div><div class="insp-lbl">ID (kebab-case)</div><input id="reg-id" class="input" style="width:100%;" placeholder="e.g. rollout-radar" required /></div>
+                <div><div class="insp-lbl">Name</div><input id="reg-name" class="input" style="width:100%;" placeholder="Rollout Radar" required /></div>
+                <div><div class="insp-lbl">HTML File</div><input id="reg-file" class="input" style="width:100%;" placeholder="./rollout-radar.html" /></div>
+                <div><div class="insp-lbl">Data .js File</div><input id="reg-datafile" class="input" style="width:100%;" placeholder="./rollout-radar.js" /></div>
+                <div><div class="insp-lbl">Category</div><input id="reg-cat" class="input" style="width:100%;" placeholder="Operations" /></div>
+                <div><div class="insp-lbl">Activation</div><select id="reg-act" class="select" style="width:100%;"><option value="on-demand">on-demand</option><option value="always">always</option></select></div>
+                <div><div class="insp-lbl">Freshness (Days)</div><input id="reg-fresh" type="number" min="1" max="365" class="input" style="width:100%;" value="7" /></div>
+                <div><button type="submit" class="btn btn-accent" style="width:100%;justify-content:center;">+ Register Slate</button></div>
+              </form>
+            </div>
+
+            <div class="panel" style="overflow-x:auto;margin-bottom:14px;">
+              <table>
+                <thead>
+                  <tr><th>Slate</th><th>Files</th><th>Activation</th><th>Freshness</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                  ${slates.map((s) => {
+                    const vm = getSlateViewModel(s);
+                    return `
+                      <tr>
+                        <td>
+                          <div style="display:flex;align-items:center;gap:8px;">
+                            <span>${esc(s.icon || "📄")}</span>
+                            <div>
+                              <strong>${esc(s.name)}</strong>
+                              <div style="font-size:11.5px;color:var(--faint);font-family:var(--font-mono);">${esc(s.id)} · ${esc(s.category || "Slate")}</div>
+                            </div>
+                          </div>
+                        </td>
+                        <td style="font-family:var(--font-mono);font-size:11.5px;">
+                          <div>${esc(s.file)}</div>
+                          <div style="color:var(--faint);">${esc(s.dataFile)}</div>
+                        </td>
+                        <td>
+                          <button type="button" class="btn btn-sm" data-toggle-act="${esc(s.id)}">${esc(s.activation)}</button>
+                        </td>
+                        <td>
+                          <input type="number" min="1" max="365" class="input" style="width:76px;" value="${Number(s.expectedFreshDays) || 7}" data-fresh-id="${esc(s.id)}" /> d
+                        </td>
+                        <td>
+                          <span class="pill ${vm.status === "live" ? "pill-green" : "pill-amber"}">${vm.status === "live" ? "Live" : "Demo"}</span>
+                        </td>
+                        <td>
+                          <div style="display:flex;gap:6px;">
+                            <a class="btn btn-sm" href="${esc(safeHref(s.file))}">Open</a>
+                            <button type="button" class="btn btn-sm btn-danger" data-remove-slate="${esc(s.id)}">Remove</button>
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="panel panel-pad">
+              <h2 style="margin:0 0 8px;font-size:15px;">Workspace Guardrails (${guardrails.length})</h2>
+              <div style="display:grid;gap:8px;">
+                ${guardrails.map((g) => `
+                  <div style="padding:9px 11px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);">
+                    <div><span class="pill pill-mono">${esc(g.id)}</span> <strong>${esc(g.rule)}</strong></div>
+                    ${g.note ? `<div style="font-size:12px;color:var(--muted);margin-top:3px;">${esc(g.note)}</div>` : ""}
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+
+          $("btn-reg-install-prompt").onclick = () => { state.promptMode = "install-slate"; openStudio(true); };
+          const registerPresetById = (presetId) => {
+            const p = CATALOG_PRESETS.find((x) => x.id === presetId);
+            if (!p) return;
+            d.slates = d.slates || [];
+            if (d.slates.some((x) => x.id === p.id)) { toast(`${p.id} is already registered`); return; }
+            d.slates.push({
+              id: p.id,
+              name: p.name,
+              category: p.category,
+              file: `./${p.id}.html`,
+              dataFile: `./${p.id}.js`,
+              activation: p.activation,
+              description: p.description,
+              icon: p.icon,
+              accent: p.accent,
+              vendor: p.vendor || "",
+              expectedFreshDays: p.activation === "always" ? 3 : 7,
+              demoStats: { needsHuman: 0, itemCount: 0, updatedAt: new Date().toISOString().slice(0, 19) + "Z", summary: "Awaiting live .js discovery", attentionItems: [] }
+            });
+            markDirty(true);
+            renderAll();
+            discoverSlates(false);
+            toast(`Registered ${p.name}`);
+          };
+          $("btn-cat-add").onclick = () => {
+            const val = $("cat-preset-select") ? $("cat-preset-select").value : "";
+            if (!val) { toast("Select a catalog slate first"); return; }
+            registerPresetById(val);
+          };
+          host.querySelectorAll("[data-add-preset]").forEach((btn) => {
+            btn.onclick = () => registerPresetById(btn.getAttribute("data-add-preset"));
+          });
+          $("reg-form").onsubmit = (e) => {
+            e.preventDefault();
+            const rawId = $("reg-id").value.trim().toLowerCase();
+            if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(rawId)) { toast("ID must be lowercase kebab-case (e.g. rollout-radar)"); return; }
+            if ((d.slates || []).some((x) => x.id === rawId)) { toast(`Slate "${rawId}" is already registered`); return; }
+            const name = $("reg-name").value.trim() || rawId;
+            const file = $("reg-file").value.trim() || `./${rawId}.html`;
+            const dataFile = $("reg-datafile").value.trim() || `./${rawId}.js`;
+            if (!isSafeLocalPath(file) || !isSafeLocalPath(dataFile)) { toast("Paths must be local relative paths (./...)"); return; }
+            d.slates = d.slates || [];
+            d.slates.push({
+              id: rawId,
+              name,
+              category: $("reg-cat").value.trim() || "Custom",
+              file,
+              dataFile,
+              activation: $("reg-act").value === "always" ? "always" : "on-demand",
+              description: "Registered workspace slate.",
+              icon: "📄",
+              accent: "#0f766e",
+              expectedFreshDays: Math.max(1, Number($("reg-fresh").value) || 7),
+              demoStats: { needsHuman: 0, itemCount: 0, updatedAt: new Date().toISOString().slice(0, 19) + "Z", summary: "Awaiting live .js discovery", attentionItems: [] }
+            });
+            markDirty(true);
+            renderAll();
+            discoverSlates(false);
+            toast(`Registered ${rawId}`);
+          };
+          host.querySelectorAll("[data-fresh-id]").forEach((inp) => {
+            inp.onchange = (e) => {
+              const s = (d.slates || []).find((x) => x.id === inp.dataset.freshId);
+              if (!s) return;
+              s.expectedFreshDays = Math.max(1, Math.min(365, Number(e.target.value) || 7));
+              markDirty(true);
+              if (state.liveMap[s.id] && state.liveMap[s.id].payload) {
+                state.liveMap[s.id].stats = analyzeSlatePayload(s, state.liveMap[s.id].payload);
+              } else {
+                state.liveMap[s.id] = { status: "demo", payload: null, stats: computeDemoStats(s) };
+              }
+              renderCounts();
+              toast(`Updated freshness threshold for ${s.id}`);
+            };
+          });
+        } else if (state.tab === "schema") {
+          $("view-title").textContent = "Schema & Theme";
+          const ui = mergedUi();
+          const valCmd = `node -e 'const fs=require("fs"),r=fs.readFileSync("slate-hub.js","utf8"); JSON.parse(r.replace(/^\\s*\\(window\\.__AGENT_SLATES__\\s*\\|\\|=\\s*\\{\\}\\)\\[[^\\]]+\\]\\s*=\\s*/,"").replace(/;\\s*$/,"")); console.log("slate-hub.js valid");'`;
+          host.innerHTML = `
+            <div class="panel panel-pad" style="margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+                <div>
+                  <h2 style="margin:0;font-size:15.5px;">Theme &amp; Identity Customizer (<code>project.ui</code>)</h2>
+                  <p style="margin:3px 0 0;font-size:12.5px;color:var(--muted);">Customize colors, tint, default mode, and density. Auto-saves in browser or save straight to <code>slate-hub.js</code>.</p>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm" id="btn-copy-ui-json">Copy project.ui JSON</button>
+                  <button class="btn btn-accent btn-sm" id="btn-save-ui-js">💾 Save slate-hub.js</button>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;" id="ui-presets">
+                ${UI_PRESETS.map((p, idx) => `<button class="btn btn-sm" data-ui-preset="${idx}">${esc(p.name)}</button>`).join("")}
+              </div>
+              <div class="customizer-grid" style="margin-bottom:12px;">
+                <div><div class="insp-lbl">Title</div><input id="ui-title" class="input" style="width:100%;" value="${esc(ui.title || d.project.name || "")}" /></div>
+                <div><div class="insp-lbl">Browser Tab</div><input id="ui-tab" class="input" style="width:100%;" value="${esc(ui.browserTabTitle || "")}" /></div>
+                <div><div class="insp-lbl">Badge</div><input id="ui-badge" class="input" style="width:100%;" maxlength="3" value="${esc(ui.badgeText || "")}" /></div>
+                <div><div class="insp-lbl">Surface Tint</div><select id="ui-tint" class="select" style="width:100%;">${["neutral","warm","cool","obsidian"].map((v) => `<option value="${v}" ${(ui.surfaceTint || "cool") === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+                <div><div class="insp-lbl">Default Mode</div><select id="ui-mode" class="select" style="width:100%;">${["system","light","dark"].map((v) => `<option value="${v}" ${(ui.defaultMode || "light") === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+                <div><div class="insp-lbl">Density</div><select id="ui-density" class="select" style="width:100%;">${["comfortable","compact"].map((v) => `<option value="${v}" ${(ui.density || "comfortable") === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+                <div><div class="insp-lbl">Accent Color</div><input id="ui-accent" type="color" class="input" style="width:100%;height:34px;padding:2px;" value="${esc(/^#[0-9a-f]{6}$/i.test(ui.accentColor || ui.headerAccent || "") ? (ui.accentColor || ui.headerAccent) : "#0f766e")}" /></div>
+                <div><div class="insp-lbl">Sidebar Color</div><div style="display:flex;gap:5px;"><input id="ui-sidebar" type="color" class="input" style="flex:1;height:34px;padding:2px;" value="${esc(/^#[0-9a-f]{6}$/i.test(ui.sidebarColor || ui.headerColor || "") ? (ui.sidebarColor || ui.headerColor) : "#0f1e1e")}" /><button class="btn btn-sm" id="btn-sb-neutral">Neutral</button></div></div>
+              </div>
+              <pre class="code-box" id="ui-json-preview"></pre>
+            </div>
+            <div class="panel panel-pad" style="margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                <div><h2 style="margin:0;font-size:15.5px;">Manifest (Spec v${esc(MANIFEST.specVersion)})</h2><div style="font-size:12px;color:var(--muted);">Activation: <code>${esc(MANIFEST.activation)}</code> · Version: <code>v${esc(MANIFEST.version)}</code></div></div>
+                <button class="btn btn-sm" id="btn-schema-install">Copy Install Prompt</button>
+              </div>
+              <pre class="code-box">${esc(JSON.stringify(MANIFEST, null, 2))}</pre>
+            </div>
+            <div class="panel panel-pad"><h2 style="margin:0 0 6px;font-size:15.5px;">Validation One-Liner</h2><pre class="code-box">${esc(valCmd)}</pre></div>
+          `;
+          const syncUiPreview = () => { const p = state.data.project = state.data.project || {}; p.ui = p.ui || {}; $("ui-json-preview").textContent = JSON.stringify({ ui: p.ui }, null, 2); };
+          syncUiPreview();
+          const setUiKey = (key, val, overrideMode) => {
+            state.data.project = state.data.project || {}; state.data.project.ui = state.data.project.ui || {};
+            state.data.project.ui[key] = val;
+            if (key === "accentColor") { state.data.project.ui.headerAccent = val; state.data.project.ui.faviconColor = val; }
+            if (key === "sidebarColor") state.data.project.ui.headerColor = val;
+            markDirty(true); applyBranding(overrideMode); syncUiPreview();
+          };
+          $("ui-title").oninput = (e) => setUiKey("title", e.target.value);
+          $("ui-tab").oninput = (e) => setUiKey("browserTabTitle", e.target.value);
+          $("ui-badge").oninput = (e) => setUiKey("badgeText", e.target.value);
+          $("ui-tint").onchange = (e) => setUiKey("surfaceTint", e.target.value);
+          $("ui-mode").onchange = (e) => setUiKey("defaultMode", e.target.value, e.target.value);
+          $("ui-density").onchange = (e) => { state._densityTouched = false; setUiKey("density", e.target.value); };
+          $("ui-accent").oninput = (e) => setUiKey("accentColor", e.target.value);
+          $("ui-sidebar").oninput = (e) => setUiKey("sidebarColor", e.target.value);
+          $("btn-sb-neutral").onclick = () => setUiKey("sidebarColor", "");
+          $("ui-presets").onclick = (e) => {
+            const b = e.target.closest("[data-ui-preset]"); if (!b) return;
+            const p = UI_PRESETS[Number(b.dataset.uiPreset)]; if (!p) return;
+            const cur = (state.data.project = state.data.project || {}).ui = state.data.project.ui || {};
+            Object.assign(cur, { accentColor: p.accentColor, headerAccent: p.accentColor, faviconColor: p.accentColor, sidebarColor: p.sidebarColor, headerColor: p.sidebarColor, surfaceTint: p.surfaceTint, defaultMode: p.defaultMode });
+            markDirty(true); applyBranding(p.defaultMode); renderMain();
+          };
+          $("btn-copy-ui-json").onclick = () => copyText($("ui-json-preview").textContent, "project.ui JSON copied");
+          $("btn-save-ui-js").onclick = saveSlateJs;
+          $("btn-schema-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+        }
+      }
+
+      function buildInstallPrompt() {
+        return `Read \`slate-hub.html\` (\`<script id="llm-install-instructions">\`) and follow \`## INSTALL\`: scan sibling slates, create \`slate-hub.js\`, patch \`AGENTS.md\` with the compact on-demand block, validate JSON, and return a clickable \`file://\` link.`;
+      }
+
+      function resolveSelectedContext() {
+        const vms = getAllSlateViewModels();
+        const vmById = new Map(vms.map((vm) => [vm.slate.id, vm]));
+        const allAtt = collectAllAttention();
+        const attByKey = new Map(allAtt.map((a) => [a.key, a]));
+
+        if (!state.selected.size) {
+          const needing = vms.filter((vm) => vm.stats.needsHuman > 0 || vm.stats.isStale);
+          return { vms: needing.length ? needing : vms, explicitItems: [] };
+        }
+
+        const chosenVmSet = new Set();
+        const explicitItems = [];
+        for (const token of state.selected) {
+          if (vmById.has(token)) {
+            chosenVmSet.add(vmById.get(token));
+          } else if (attByKey.has(token)) {
+            const row = attByKey.get(token);
+            explicitItems.push(row);
+            if (vmById.has(row.slate.id)) chosenVmSet.add(vmById.get(row.slate.id));
+          }
+        }
+        return { vms: Array.from(chosenVmSet), explicitItems };
+      }
+
+      function compilePrompt() {
+        const d = state.data;
+        const { vms, explicitItems } = resolveSelectedContext();
+        const lines = [];
+
+        if (state.promptMode === "triage-all") {
+          lines.push(`# Cross-Slate Attention Triage — ${d.project.name || "Workspace Hub"}`, "");
+          lines.push(`Workspace root: \`${d.project.workspaceRoot || "."}\``);
+          lines.push("Review the open attention items across the slates below, resolve or unblock what you can verify in the repo, and update each corresponding `<id>.js` file (plus `slate-hub.js` if registry metadata changed).");
+          if (state.extraNote.trim()) lines.push("", "## Focus / Constraints", state.extraNote.trim());
+          if (explicitItems.length) {
+            lines.push("", "## Queued Attention Items");
+            explicitItems.forEach((r) => lines.push(`- **[${r.slate.id}] ${r.item.id}:** ${r.item.title} (${r.item.reason}) — \`${r.slate.dataFile}\``));
+          }
+          lines.push("", "## Target Slates");
+          vms.forEach((vm) => {
+            lines.push(`- **${vm.slate.name}** (\`${vm.slate.id}\`, ${vm.status}, \`${vm.slate.dataFile}\`): ${vm.stats.summary}`);
+            (vm.stats.attentionItems || []).forEach((a) => lines.push(`  - \`${a.id}\`: ${a.title} (${a.reason})`));
+          });
+          lines.push("", "## Close-out", "Validate every modified `<id>.js` file as strict JSON before finishing.");
+        } else if (state.promptMode === "sync-hub") {
+          lines.push(`# Sync Workspace Hub Registry — \`slate-hub.js\``, "");
+          lines.push(`Workspace root: \`${d.project.workspaceRoot || "."}\``);
+          lines.push("1. Scan the slates directory for all `*.html` / `*.js` Agent Slates.");
+          lines.push("2. Read each slate's `#agent-slate-manifest` and update `slate-hub.js` (`slates[]`) so `id`, `name`, `file`, `dataFile`, and `activation` match disk state.");
+          lines.push("3. Verify `AGENTS.md` follows the context-budget rule (1–2 `always` slates, 1–4 lines for `on-demand` slates).");
+          if (state.extraNote.trim()) lines.push("", "## Notes", state.extraNote.trim());
+          lines.push("", "## Currently Registered Slates", ...(d.slates || []).map((s) => `- \`${s.id}\` (${s.activation}) -> \`${s.file}\` / \`${s.dataFile}\``));
+        } else if (state.promptMode === "install-slate") {
+          lines.push(`# Install & Register New Slate in Workspace Hub`, "");
+          lines.push(`Workspace root: \`${d.project.workspaceRoot || "."}\``);
+          lines.push("Install the requested `<id>.html` slate into the workspace:");
+          lines.push("1. Read `<id>.html` (`#llm-install-instructions`) and follow `## INSTALL`.");
+          lines.push("2. Populate `<id>.js` with real workspace evidence and validate strict JSON.");
+          lines.push("3. Register the new slate in `slate-hub.js` (`slates[]`) and validate `slate-hub.js`.");
+          if (state.extraNote.trim()) lines.push("", "## Slate to Install / Instructions", state.extraNote.trim());
+        } else if (state.promptMode === "chat-app") {
+          lines.push(`# ${d.project.name || "Workspace Hub"} — ChatGPT / Claude Triage`, "");
+          lines.push("Help me prioritize and triage these workspace slates.");
+          lines.push("1. Give a concise plain-English triage plan ordered by urgency and staleness.");
+          lines.push("2. If any `slates` metadata, `expectedFreshDays`, or `guardrails` should be updated, end with ONE fenced `json` code block containing `{ \"slates\": [...] }` (preserving matching `id`s) so I can click **Paste AI Reply**.");
+          if (state.extraNote.trim()) lines.push("", "## My Question / Notes", state.extraNote.trim());
+          lines.push("", "## Current Slates Snapshot (JSON)", "```json", JSON.stringify({ slates: vms.map((vm) => ({ id: vm.slate.id, name: vm.slate.name, status: vm.status, activation: vm.slate.activation, stats: vm.stats })) }, null, 2), "```");
+        } else {
+          lines.push(`# Coding Agent Update — \`slate-hub.js\``, "", `Workspace root: \`${d.project.workspaceRoot || "."}\``, "");
+          lines.push("Update `slate-hub.js` (and any targeted `<id>.js` files) for the slates below, then validate strict JSON.");
+          if (state.extraNote.trim()) lines.push("", "## Instructions", state.extraNote.trim());
+          lines.push("", "## Slates", ...vms.map((vm) => `- **${vm.slate.id} (${vm.slate.name})** [${vm.status}] \`${vm.slate.dataFile}\` — ${vm.stats.summary}`));
+        }
+
+        if (state.includeGuardrails && (d.guardrails || []).length) {
+          lines.push("", "## Workspace Guardrails");
+          d.guardrails.forEach((g) => lines.push(`- **${g.id}:** ${g.rule}`));
+        }
+        return lines.join("\n");
+      }
+
+      function syncPromptOutput() {
+        const text = compilePrompt();
+        $("prompt-output").value = text;
+        $("prompt-stats").textContent = `${state.selected.size ? state.selected.size + " queued" : "Auto-selected open items"} · ${text.length.toLocaleString()} chars`;
+      }
+
+      function renderSelectionUI() {
+        const ids = Array.from(state.selected);
+        $("studio-count").textContent = ids.length ? `${ids.length} queued` : "0";
+        $("selection-bar").classList.toggle("visible", ids.length > 0 && !state.studioOpen);
+        $("sel-summary").textContent = `${ids.length} queued`;
+        $("sel-chips").innerHTML = ids.length
+          ? ids.map((id) => `<span class="q-chip">${esc(id)} <button type="button" data-unqueue="${esc(id)}">×</button></span>`).join("")
+          : `<span style="font-size:12px;color:var(--faint);">Slates with open attention items are included automatically, or queue specific slates/items.</span>`;
+        syncPromptOutput();
+      }
+
+      function openStudio(open) {
+        state.studioOpen = open;
+        $("studio-backdrop").classList.toggle("open", open);
+        $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x.dataset.mode === state.promptMode));
+        renderSelectionUI();
+      }
+
+      function openPasteModal() {
+        $("paste-input").value = ""; state.parsedPaste = null;
+        $("paste-preview").textContent = "Waiting for JSON…"; $("paste-preview").className = "pill";
+        $("btn-apply-paste").disabled = true; $("paste-modal").classList.add("open");
+        setTimeout(() => $("paste-input").focus(), 20);
+      }
+
+      function renderCmdResults(q) {
+        const term = String(q || "").trim().toLowerCase();
+        const entries = [
+          { label: "Action: Discover Live .js Slates", kind: "action", act: "discover" },
+          { label: "Action: Triage Attention Items", kind: "action", act: "triage" },
+          { label: "Action: Open Attention Inbox", kind: "action", act: "attention" },
+          { label: "Action: Open Slate Registry", kind: "action", act: "registry" },
+          { label: "Action: Paste AI Reply (ChatGPT / Claude)", kind: "action", act: "paste" },
+          { label: "Action: Save slate-hub.js", kind: "action", act: "save" },
+          { label: "Action: Toggle Theme", kind: "action", act: "theme" },
+          { label: "Action: Start Help Tour (?)", kind: "action", act: "tour" }
+        ];
+        getAllSlateViewModels().forEach((vm) => {
+          entries.push({ label: `${vm.slate.id} — ${vm.slate.name} (${vm.status}, ${vm.stats.needsHuman} attention)`, kind: "slate", id: vm.slate.id });
+          (vm.stats.attentionItems || []).forEach((a) => {
+            entries.push({ label: `[${vm.slate.id}] ${a.id} — ${a.title}`, kind: "attention", id: vm.slate.id });
+          });
+        });
+        const list = term ? entries.filter((x) => x.label.toLowerCase().includes(term)) : entries.slice(0, 10);
+        $("cmd-results").innerHTML = list.slice(0, 12).map((x) => `
+          <div class="cmd-item" data-cmd-kind="${esc(x.kind)}" data-cmd-id="${esc(x.id || "")}" data-cmd-act="${esc(x.act || "")}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.label)}</span>
+            <span class="pill">${esc(x.kind)}</span>
+          </div>
+        `).join("") || `<div style="padding:14px;color:var(--faint);">No matches</div>`;
+      }
+      function openCmd() { renderCmdResults(""); $("cmd-modal").classList.add("open"); $("cmd-input").value = ""; setTimeout(() => $("cmd-input").focus(), 20); }
+
+      function renderAll() {
+        $("demo-banner").classList.toggle("visible", state.isDemo);
+        applyBranding();
+        renderCounts();
+        renderMain();
+        renderSelectionUI();
+      }
+
+      document.addEventListener("click", (e) => {
+        const nav = e.target.closest(".nav-btn[data-tab]"); if (nav) { setTab(nav.dataset.tab); return; }
+        if (e.target.matches(".hub-chk") || e.target.matches(".att-chk")) {
+          e.stopPropagation();
+          const id = e.target.dataset.id;
+          if (e.target.checked) state.selected.add(id); else state.selected.delete(id);
+          renderSelectionUI();
+          if (e.target.matches(".hub-chk")) {
+            const card = e.target.closest(".slate-card");
+            if (card) card.classList.toggle("queued", e.target.checked);
+          }
+          return;
+        }
+        const qt = e.target.closest("[data-quick-triage]");
+        if (qt) { state.selected.add(qt.dataset.quickTriage); state.promptMode = "triage-all"; openStudio(true); return; }
+        const ta = e.target.closest("[data-toggle-act]");
+        if (ta) {
+          const s = (state.data.slates || []).find((x) => x.id === ta.dataset.toggleAct);
+          if (s) { s.activation = s.activation === "always" ? "on-demand" : "always"; markDirty(true); renderAll(); toast(`${s.id} set to ${s.activation}`); }
+          return;
+        }
+        const rm = e.target.closest("[data-remove-slate]");
+        if (rm) {
+          const sid = rm.dataset.removeSlate;
+          state.data.slates = (state.data.slates || []).filter((x) => x.id !== sid);
+          delete state.liveMap[sid];
+          state.selected.delete(sid);
+          markDirty(true); renderAll(); toast(`Removed ${sid}`);
+          return;
+        }
+        const unq = e.target.closest("[data-unqueue]");
+        if (unq) { state.selected.delete(unq.getAttribute("data-unqueue")); renderSelectionUI(); renderMain(); return; }
+        const cmd = e.target.closest(".cmd-item");
+        if (cmd) {
+          $("cmd-modal").classList.remove("open");
+          const kind = cmd.dataset.cmdKind;
+          if (kind === "action") {
+            if (cmd.dataset.cmdAct === "discover") discoverSlates(true);
+            else if (cmd.dataset.cmdAct === "triage") { state.promptMode = "triage-all"; openStudio(true); }
+            else if (cmd.dataset.cmdAct === "attention") setTab("attention");
+            else if (cmd.dataset.cmdAct === "registry") setTab("registry");
+            else if (cmd.dataset.cmdAct === "paste") openPasteModal();
+            else if (cmd.dataset.cmdAct === "save") saveSlateJs();
+            else if (cmd.dataset.cmdAct === "theme") $("btn-theme").click();
+            else if (cmd.dataset.cmdAct === "tour") startTour();
+          } else if (kind === "slate") { state.hubSearch = cmd.dataset.cmdId; state.hubFilter = "all"; setTab("hub"); }
+          else if (kind === "attention") { state.attSlateFilter = cmd.dataset.cmdId; setTab("attention"); }
+        }
+      });
+
+      $("btn-theme").onclick = () => { const dark = document.documentElement.classList.toggle("dark"); try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, dark ? "dark" : "light"); } catch {} applyBranding(dark ? "dark" : "light"); };
+      $("btn-reload").onclick = () => {
+        const s = document.createElement("script");
+        s.src = `./slate-hub.js?t=${Date.now()}`;
+        s.onload = () => { loadInitialData(); renderAll(); discoverSlates(true); };
+        s.onerror = () => { discoverSlates(true); };
+        document.body.appendChild(s);
+      };
+      $("btn-save-js").onclick = saveSlateJs;
+      $("btn-open-file").onclick = openSlateFile;
+      $("btn-reset-draft").onclick = () => { clearBrowserDraft(); loadInitialData(); renderAll(); discoverSlates(false); toast("Draft cleared"); };
+      $("btn-copy-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      $("btn-export").onclick = () => { const blob = new Blob([JSON.stringify(state.data, null, 2) + "\n"], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "slate-hub.json"; a.click(); URL.revokeObjectURL(a.href); };
+      $("file-import").onchange = (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => loadFileText(r.result, f.name, null); r.readAsText(f); e.target.value = ""; };
+
+      $("btn-triage-all").onclick = () => { state.promptMode = "triage-all"; openStudio(true); };
+      $("btn-toggle-studio").onclick = () => openStudio(!state.studioOpen);
+      $("btn-open-studio-bar").onclick = () => openStudio(true);
+      $("btn-close-studio").onclick = () => openStudio(false);
+      $("studio-backdrop").onclick = (e) => { if (e.target === $("studio-backdrop")) openStudio(false); };
+      $("btn-clear-sel").onclick = $("btn-drawer-clear").onclick = () => { state.selected.clear(); renderSelectionUI(); renderMain(); };
+      $("prompt-modes").onclick = (e) => { const b = e.target.closest("[data-mode]"); if (!b) return; state.promptMode = b.dataset.mode; $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x === b)); syncPromptOutput(); };
+      $("chk-include-guardrails").onchange = (e) => { state.includeGuardrails = e.target.checked; syncPromptOutput(); };
+      $("prompt-extra").oninput = (e) => { state.extraNote = e.target.value; syncPromptOutput(); };
+      $("btn-select-prompt").onclick = () => $("prompt-output").select();
+      $("btn-copy-prompt").onclick = () => copyText($("prompt-output").value, "Prompt copied");
+
+      $("btn-paste-reply").onclick = $("btn-studio-paste").onclick = openPasteModal;
+      $("btn-close-paste").onclick = $("btn-cancel-paste").onclick = () => $("paste-modal").classList.remove("open");
+      $("paste-modal").onclick = (e) => { if (e.target === $("paste-modal")) $("paste-modal").classList.remove("open"); };
+      $("paste-input").oninput = (e) => {
+        const obj = extractJsonFromReply(e.target.value);
+        if (!obj) { state.parsedPaste = null; $("paste-preview").textContent = "No valid JSON object found yet…"; $("paste-preview").className = "pill pill-amber"; $("btn-apply-paste").disabled = true; return; }
+        const merged = mergeIncomingPatch(state.data, obj);
+        state.parsedPaste = merged; $("paste-preview").textContent = `Valid JSON detected · ${merged.summary}`; $("paste-preview").className = "pill pill-green"; $("btn-apply-paste").disabled = false;
+      };
+      $("btn-apply-paste").onclick = () => { if (!state.parsedPaste) return; state.data = state.parsedPaste.nextData; markDirty(true); $("paste-modal").classList.remove("open"); renderAll(); discoverSlates(false); toast(`Applied (${state.parsedPaste.summary})`); };
+
+      $("btn-open-cmd").onclick = openCmd;
+      $("cmd-modal").onclick = (e) => { if (e.target === $("cmd-modal")) $("cmd-modal").classList.remove("open"); };
+      $("cmd-input").oninput = (e) => renderCmdResults(e.target.value);
+
+      const TOUR_STEPS = [
+        {
+          title: "Welcome to Workspace Hub",
+          body: "Your unified command center for Agent Slates. Automatically discovers live sibling .js data files over file:// and aggregates open attention items across every slate in your repository.",
+          tip: "Replays anytime via ? Tour or pressing ?.",
+          target: null,
+          studio: false
+        },
+        {
+          title: "Cross-Slate Attention KPIs",
+          body: "See at a glance how many slates loaded live .js payloads versus built-in Demo fallbacks, total Needs Human blockers, stale slates past their freshness threshold, and tracked items.",
+          tip: "Click Refresh Slates or Discover Live .js after an agent session.",
+          tab: "hub",
+          target: ".metric-strip",
+          studio: false
+        },
+        {
+          title: "Launch & Monitor Repo Slates",
+          body: "Filter by Needs Human, Live Only, or Always Active, inspect attention summaries, queue slates for triage, or click Open Slate to launch any sibling .html slate directly.",
+          tip: "Missing .js files fall back cleanly to Demo stats without errors.",
+          tab: "hub",
+          target: "#hub-grid",
+          studio: false
+        },
+        {
+          title: "Unified Attention Inbox",
+          body: "View every open ticket, proposed ADR, unverified matrix gap, UI issue, and audit finding in one filterable inbox tagged by source slate.",
+          tip: "Queue individual attention items to compile focused agent prompts.",
+          tab: "attention",
+          target: "#main-host",
+          studio: false
+        },
+        {
+          title: "Triage Across Slates",
+          body: "Click Triage Attention Items to open Prompt Studio in triage-all, sync-hub, install-slate, or Chat App mode with workspace guardrails included.",
+          tip: "Supports both coding agents and ChatGPT / Claude Desktop replies.",
+          target: "#btn-triage-all",
+          studio: false
+        },
+        {
+          title: "Register Slates & Customize Theme",
+          body: "Use Slate Registry to add or tune repo slates, and Schema & Theme to customize colors, tint, density, and export or save slate-hub.js.",
+          tip: "Press Done or Esc to finish this tour.",
+          tab: "schema",
+          target: "#ui-presets",
+          studio: false
+        }
+      ];
+
+      function initTourBadge() {
+        let seen = false;
+        try { seen = localStorage.getItem(TOUR_KEY) === "1"; } catch {}
+        const dot = $("tour-dot");
+        if (dot) dot.classList.toggle("seen", seen);
+      }
+
+      function positionTourCard(rect, hasSpot) {
+        const card = $("tour-card");
+        const cw = card.offsetWidth || 340;
+        const ch = card.offsetHeight || 190;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let top, left;
+        if (hasSpot) {
+          const pad = 12;
+          const below = vh - (rect.bottom + pad);
+          const above = rect.top - pad;
+          top = below >= ch || below >= above ? rect.bottom + pad : rect.top - ch - pad;
+          left = rect.left;
+        } else {
+          top = Math.round((vh - ch) / 2);
+          left = Math.round((vw - cw) / 2);
+        }
+        top = Math.max(12, Math.min(vh - ch - 12, top));
+        left = Math.max(12, Math.min(vw - cw - 12, left));
+        card.style.top = `${top}px`;
+        card.style.left = `${left}px`;
+      }
+
+      function renderTourStep() {
+        if (!state.tourOpen) return;
+        const step = TOUR_STEPS[state.tourIdx] || TOUR_STEPS[0];
+        if (step.tab && state.tab !== step.tab) setTab(step.tab);
+        if (typeof step.studio === "boolean" && state.studioOpen !== step.studio) openStudio(step.studio);
+
+        const targetEl = step.target ? document.querySelector(step.target) : null;
+        if (targetEl && typeof targetEl.scrollIntoView === "function") targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+        const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+        const hasSpot = !!(rect && rect.width > 0 && rect.height > 0);
+
+        const backdrop = $("tour-backdrop");
+        const spot = $("tour-spotlight");
+        const card = $("tour-card");
+        backdrop.classList.add("open");
+        backdrop.classList.toggle("has-spot", hasSpot);
+
+        if (hasSpot) {
+          const pad = 4;
+          spot.style.top = `${Math.max(2, rect.top - pad)}px`;
+          spot.style.left = `${Math.max(2, rect.left - pad)}px`;
+          spot.style.width = `${rect.width + pad * 2}px`;
+          spot.style.height = `${rect.height + pad * 2}px`;
+          spot.classList.add("open");
+        } else {
+          spot.classList.remove("open");
+        }
+
+        $("tour-step-lbl").textContent = `Step ${state.tourIdx + 1} of ${TOUR_STEPS.length}`;
+        $("tour-title").textContent = step.title;
+        $("tour-body").textContent = step.body;
+        $("tour-tip").textContent = step.tip || "";
+        $("tour-tip").style.display = step.tip ? "block" : "none";
+        $("tour-dots").innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-pip ${i === state.tourIdx ? "active" : ""}"></span>`).join("");
+        $("tour-prev").disabled = state.tourIdx === 0;
+        $("tour-next").textContent = state.tourIdx === TOUR_STEPS.length - 1 ? "Done" : "Next";
+
+        card.classList.add("open");
+        positionTourCard(rect, hasSpot);
+      }
+
+      function startTour() {
+        $("cmd-modal").classList.remove("open");
+        $("paste-modal").classList.remove("open");
+        state.tourOpen = true;
+        state.tourIdx = 0;
+        renderTourStep();
+      }
+
+      function endTour(markSeen) {
+        state.tourOpen = false;
+        $("tour-backdrop").classList.remove("open", "has-spot");
+        $("tour-spotlight").classList.remove("open");
+        $("tour-card").classList.remove("open");
+        if (markSeen) {
+          try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+          initTourBadge();
+        }
+      }
+
+      $("btn-start-tour").onclick = startTour;
+      $("btn-banner-tour").onclick = startTour;
+      $("tour-close").onclick = () => endTour(true);
+      $("tour-skip").onclick = () => endTour(true);
+      $("tour-backdrop").onclick = () => endTour(true);
+      $("tour-prev").onclick = () => { if (state.tourIdx > 0) { state.tourIdx -= 1; renderTourStep(); } };
+      $("tour-next").onclick = () => {
+        if (state.tourIdx < TOUR_STEPS.length - 1) { state.tourIdx += 1; renderTourStep(); }
+        else { endTour(true); toast("Tour complete — press ? anytime to replay"); }
+      };
+      window.addEventListener("resize", () => { if (state.tourOpen) renderTourStep(); });
+
+      document.addEventListener("keydown", (e) => {
+        const inField = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); endTour(false); openCmd(); return; }
+        if (state.tourOpen) {
+          if (e.key === "Escape") { e.preventDefault(); endTour(true); return; }
+          if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("tour-next").click(); return; }
+          if (e.key === "ArrowLeft") { e.preventDefault(); $("tour-prev").click(); return; }
+        }
+        if (e.key === "/" && !inField) { e.preventDefault(); openCmd(); }
+        else if (e.key === "?" && !inField) { e.preventDefault(); startTour(); }
+        else if (e.key === "Escape") { $("cmd-modal").classList.remove("open"); $("paste-modal").classList.remove("open"); openStudio(false); }
+      });
+
+      loadInitialData();
+      seedDiscoverySnapshot();
+      initTourBadge();
+      renderAll();
+      discoverSlates(false);
+    })();
+  </script>
+</body>
+</html>

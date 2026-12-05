@@ -1,0 +1,2889 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Household Care Binder · Family &amp; Pets · Agent Slates v2</title>
+
+  <script type="application/json" id="agent-slate-manifest">
+{
+  "specVersion": "1.0",
+  "id": "family-care",
+  "name": "Family Care & Pet Health Binder",
+  "version": "2.0.0",
+  "schemaVersion": "1.0",
+  "description": "Offline family medical & pet care binder with allergy alerts, medication refill tracking, checkup timeline, and a 1-page sitter handoff sheet.",
+  "dataFile": "./family-care.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:family-care",
+  "promptActions": ["chat-app", "sitter-brief", "vet-doctor-qs", "refill-check", "single"],
+  "tags": ["consumer", "non-dev", "family", "pets", "care", "chatgpt", "claude-desktop"],
+  "author": "agent-slates",
+  "license": "MIT"
+}
+  </script>
+
+  <script type="text/markdown" id="llm-install-instructions">
+================================================================================
+  AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
+  SPEC VERSION: 1.0 | SLATE: family-care (v2.0.0)
+================================================================================
+
+This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
+single-file HTML app with a colocated strict-JSON data file (`family-care.js`)
+built for both **ChatGPT / Claude Desktop** and **coding agents**.
+
+--------------------------------------------------------------------------------
+## INSTALL
+--------------------------------------------------------------------------------
+If the user dropped `family-care.html` into a directory and asked you to
+populate or install it:
+1. Inspect any existing household notes, care sheets, or pet/medical schedules
+   in the workspace (or ask the user for their family members, pets, meds,
+   allergies, and emergency contacts).
+2. Create `family-care.js` beside `family-care.html` using strict, 2-space
+   pretty-printed JSON inside the envelope shown in `## SCHEMA`.
+3. Patch `AGENTS.md` (if in a repo) with the fenced block in `## AGENTS.MD BLOCK`.
+4. Run `## VALIDATE` and return a clickable `file://` link to `family-care.html`.
+
+--------------------------------------------------------------------------------
+## UPGRADE
+--------------------------------------------------------------------------------
+If the user replaced `family-care.html` with a newer version:
+1. **Preserve** ALL existing `members` (allergies, `meds`, `checkups`,
+   `routineSummary`, `humanNote`), `contacts`, `guardrails`, and `project` info.
+2. Add any missing `project.ui` or schema fields without deleting user data.
+3. Diff `AGENTS.md` against `## AGENTS.MD BLOCK`, run `## VALIDATE`, and summarize.
+
+--------------------------------------------------------------------------------
+## CHAT APP MODE
+--------------------------------------------------------------------------------
+If the user uploaded `family-care.html` or `family-care.json` into
+ChatGPT or Claude Desktop (no terminal access):
+1. Do NOT ask them to run shell commands or edit `AGENTS.md`.
+2. Answer their care, sitter-handoff, refill, or vet/doctor question clearly
+   in plain English, keeping allergy and medication safety front and center.
+3. End with ONE fenced ````json```` code block containing `{ "members": [...] }`
+   (or `contacts` / `guardrails`, preserving matching `id`s) so the user can
+   click **Paste AI Reply** inside the browser app.
+
+--------------------------------------------------------------------------------
+## SCHEMA
+--------------------------------------------------------------------------------
+```js
+(window.__AGENT_SLATES__ ||= {})["family-care"] = {
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "Our Household Care Binder",
+    "subtitle": "Family medical, pet routines & emergency contacts",
+    "ownerName": "Primary Caregiver",
+    "homeAddressHint": "142 Oakridge Lane (door code in locked drawer)",
+    "updatedAt": "2026-12-01T00:00:00Z",
+    "updatedBy": "claude",
+    "ui": {
+      "title": "Household Care Binder",
+      "badgeText": "FC",
+      "browserTabTitle": "Household Care Binder · Family & Pets",
+      "accentColor": "#2563eb",
+      "coralColor": "#dc2626",
+      "surfaceTint": "cool",
+      "defaultMode": "light",
+      "density": "comfortable",
+      "faviconColor": "#2563eb"
+    }
+  },
+  "members": [
+    {
+      "id": "MEM-01",
+      "name": "Maya Chen",
+      "kind": "person",
+      "roleOrBreed": "Daughter",
+      "ageOrDob": "Age 7 (2019-05-14)",
+      "provider": "Dr. Priya Patel · Oakridge Pediatrics",
+      "providerPhone": "(555) 234-8810",
+      "allergies": ["Peanuts (Anaphylaxis)", "Tree Nuts"],
+      "routineSummary": "Bedtime 8:00 PM; school backpack holds EpiPen pouch.",
+      "meds": [
+        {
+          "id": "MED-01",
+          "name": "EpiPen Jr (0.15mg)",
+          "dosage": "0.15mg auto-injector",
+          "schedule": "Emergency anaphylaxis only; call 911 immediately",
+          "refillDue": "2026-12-10",
+          "needsRefill": true
+        }
+      ],
+      "checkups": [
+        {
+          "id": "CHK-01",
+          "title": "6-Month Pediatric Dental Cleaning",
+          "dueDate": "2026-11-20",
+          "status": "overdue"
+        }
+      ],
+      "humanNote": ""
+    }
+  ],
+  "contacts": [
+    {
+      "id": "CON-01",
+      "label": "Pediatrician On-Call",
+      "name": "Oakridge Pediatrics Nurse Line",
+      "phone": "(555) 234-8810",
+      "role": "Primary pediatric care & after-hours triage",
+      "availability": "24/7 nurse line"
+    }
+  ],
+  "guardrails": [
+    {
+      "id": "GR-01",
+      "area": "Allergy & Anaphylaxis",
+      "rule": "Use EpiPen Jr immediately for wheezing, lip swelling, or hives, then call 911.",
+      "why": "Severe peanut and tree nut allergy requires immediate epinephrine."
+    }
+  ]
+};
+```
+
+Allowed enums:
+- `members[].kind`: `"person"` | `"pet"`
+- `members[].meds[].needsRefill`: `true` | `false`
+- `members[].checkups[].status`: `"scheduled"` | `"due-soon"` | `"overdue"` | `"done"`
+- `project.ui.surfaceTint`: `"neutral"` | `"warm"` | `"cool"` | `"obsidian"`
+- `project.ui.defaultMode`: `"system"` | `"light"` | `"dark"`
+- `project.ui.density`: `"comfortable"` | `"compact"`
+
+--------------------------------------------------------------------------------
+## AGENTS.MD BLOCK
+--------------------------------------------------------------------------------
+<!-- agent-slate:family-care:start -->
+- **Family Care & Pet Health Binder** (`family-care.html` / `family-care.js`): On-demand household medical & pet care binder. Read `family-care.js` when updating allergies, meds, checkups, or sitter notes; preserve existing IDs and `humanNote`s, then run JSON validation. Full schema lives in `family-care.html` (`#llm-install-instructions`).
+<!-- agent-slate:family-care:end -->
+
+--------------------------------------------------------------------------------
+## VALIDATE
+--------------------------------------------------------------------------------
+Run from the directory containing `family-care.js`:
+
+```bash
+node -e 'const fs=require("fs"),r=fs.readFileSync("family-care.js","utf8"); const d=JSON.parse(r.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/;\s*$/,"")); for(const m of d.members||[]){ if(!["person","pet"].includes(m.kind)) throw new Error(m.id+" invalid kind"); for(const c of m.checkups||[]) if(!["scheduled","due-soon","overdue","done"].includes(c.status)) throw new Error(c.id+" invalid checkup status"); } console.log("family-care.js valid ("+(d.members||[]).length+" members, "+(d.contacts||[]).length+" contacts)");'
+```
+
+--------------------------------------------------------------------------------
+## UNINSTALL
+--------------------------------------------------------------------------------
+1. Remove the `<!-- agent-slate:family-care:start --> ... <!-- agent-slate:family-care:end -->` block from `AGENTS.md`.
+2. Confirm with the user before deleting or archiving `family-care.js` and `family-care.html`.
+================================================================================
+  </script>
+
+  <style>
+    :root {
+      --bg: #f4f8fc;
+      --surface: #ffffff;
+      --surface-2: #edf3fa;
+      --hover: #e3ecf7;
+      --border: #dce6f2;
+      --border-strong: #c2d2e6;
+      --text: #0f172a;
+      --muted: #475569;
+      --faint: #64748b;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --accent-border: rgba(37, 99, 235, 0.28);
+      --coral: #dc2626;
+      --coral-soft: rgba(220, 38, 38, 0.09);
+      --coral-border: rgba(220, 38, 38, 0.34);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.11);
+      --amber-border: rgba(217, 119, 6, 0.32);
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.10);
+      --green-border: rgba(22, 163, 74, 0.30);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 22px 52px rgba(15, 23, 42, 0.18);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --card-pad: 20px;
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html.dark {
+      --bg: #10151f;
+      --surface: #171f2e;
+      --surface-2: #1e283b;
+      --hover: #26334a;
+      --border: #27344a;
+      --border-strong: #374865;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --faint: #64748b;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --accent-border: rgba(59, 130, 246, 0.36);
+      --coral: #f87171;
+      --coral-soft: rgba(248, 113, 113, 0.15);
+      --coral-border: rgba(248, 113, 113, 0.38);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.34);
+      --green: #4ade80;
+      --green-soft: rgba(74, 222, 128, 0.14);
+      --green-border: rgba(74, 222, 128, 0.32);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.34);
+      --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.65);
+    }
+
+    html[data-tint="neutral"] { --bg: #f8fafc; --surface: #ffffff; --surface-2: #f1f5f9; --hover: #e2e8f0; --border: #e2e8f0; --border-strong: #cbd5e1; }
+    html.dark[data-tint="neutral"] { --bg: #111318; --surface: #181b22; --surface-2: #21252f; --hover: #2a303d; --border: #282d39; --border-strong: #394050; }
+    html[data-tint="warm"] { --bg: #fbf9f4; --surface: #ffffff; --surface-2: #f4efe6; --hover: #ebe3d5; --border: #e6ded0; --border-strong: #d2c7b3; }
+    html.dark[data-tint="warm"] { --bg: #161412; --surface: #1f1c18; --surface-2: #28241e; --hover: #322d25; --border: #332e27; --border-strong: #494137; }
+    html[data-tint="cool"] { --bg: #f4f8fc; --surface: #ffffff; --surface-2: #edf3fa; --hover: #e3ecf7; --border: #dce6f2; --border-strong: #c2d2e6; }
+    html.dark[data-tint="cool"] { --bg: #10151f; --surface: #171f2e; --surface-2: #1e283b; --hover: #26334a; --border: #27344a; --border-strong: #374865; }
+    html[data-tint="obsidian"] { --bg: #f2f4f8; --surface: #ffffff; --surface-2: #e9edf4; --hover: #dfe5ef; --border: #d5dce7; --border-strong: #b9c4d4; }
+    html.dark[data-tint="obsidian"] { --bg: #090c14; --surface: #101521; --surface-2: #171e2f; --hover: #1f283e; --border: #20293d; --border-strong: #313f5c; }
+    html[data-density="compact"] { --card-pad: 14px 16px; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    code, pre { font-family: var(--font-mono); }
+
+    /* Airy Top App Bar */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    html.dark .app-header {
+      background: rgba(23, 31, 46, 0.88);
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--accent-soft), rgba(220, 38, 38, 0.08));
+      border: 1px solid var(--accent-border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 16.5px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pill-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .tab-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    }
+    .tab-pill:hover { color: var(--text); }
+    .tab-pill.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .tab-pill.active .tab-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .tab-badge.alert {
+      background: var(--coral-soft);
+      color: var(--coral);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-accent:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      filter: brightness(1.07);
+    }
+    .btn-coral {
+      background: var(--coral);
+      border-color: var(--coral);
+      color: #fff;
+    }
+    .btn-coral:hover { background: var(--coral); filter: brightness(1.07); }
+    .btn-sm { padding: 5px 11px; font-size: 12px; border-radius: 8px; }
+    .btn-icon { width: 34px; height: 34px; padding: 0; position: relative; border-radius: 10px; }
+
+    .dirty-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--coral);
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      display: none;
+    }
+    .dirty-dot.on { display: block; }
+
+    .draft-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .draft-pill button {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .page-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 24px 72px;
+    }
+
+    .demo-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      box-shadow: var(--shadow-sm);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .demo-banner.visible { display: flex; }
+    .demo-banner strong { color: var(--text); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+    .card-pad { padding: var(--card-pad); }
+
+    .input, .select, .textarea {
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill-mono { font-family: var(--font-mono); font-size: 11px; }
+    .pill-accent { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+    .pill-coral { border-color: var(--coral-border); color: var(--coral); background: var(--coral-soft); }
+    .pill-amber { border-color: var(--amber-border); color: var(--amber); background: var(--amber-soft); }
+    .pill-green { border-color: var(--green-border); color: var(--green); background: var(--green-soft); }
+
+    /* Care Hero Summary Strip */
+    .care-hero {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .hero-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .hero-stat.alert-coral {
+      border-color: var(--coral-border);
+      background: linear-gradient(180deg, var(--coral-soft), var(--surface) 60%);
+    }
+    .hero-lbl { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .hero-val { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
+    .hero-sub { font-size: 12px; color: var(--faint); }
+
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .seg-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg-pill:hover { background: var(--hover); color: var(--text); }
+    .seg-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    /* Profile Cards Grid */
+    .members-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .member-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: var(--card-pad);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: box-shadow 140ms ease, border-color 140ms ease;
+    }
+    .member-card:hover { box-shadow: var(--shadow-md); }
+    .member-card.has-allergy {
+      border-top: 3px solid var(--coral);
+    }
+    .member-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .member-id-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .avatar-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      border: 2px solid var(--accent-border);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .avatar-circle.pet {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+    .avatar-badge {
+      position: absolute;
+      right: -3px;
+      bottom: -3px;
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .member-name { font-size: 17.5px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.2; }
+    .member-meta { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .provider-line {
+      font-size: 12px;
+      color: var(--faint);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* High-Contrast Coral Allergy Strip */
+    .allergy-strip {
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--coral-soft);
+      border: 1px solid var(--coral-border);
+      border-left: 4px solid var(--coral);
+      color: var(--coral);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .allergy-strip.clear {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      border-left: 4px solid var(--green);
+      color: var(--green);
+    }
+    .allergy-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .allergy-items {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .section-lbl {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--faint);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .med-list { display: grid; gap: 8px; }
+    .med-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .med-row.needs-refill {
+      border-color: var(--coral-border);
+      background: var(--coral-soft);
+    }
+    .refill-toggle {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--green-border);
+      background: var(--surface);
+      color: var(--green);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .refill-toggle:hover { filter: brightness(0.97); }
+    .refill-toggle.needs-refill {
+      border-color: var(--coral);
+      background: var(--coral);
+      color: #fff;
+    }
+
+    .checkup-list { display: grid; gap: 7px; }
+    .checkup-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .checkup-row.overdue {
+      border-color: var(--coral-border);
+      background: var(--coral-soft);
+    }
+
+    .card-textarea {
+      width: 100%;
+      min-height: 58px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.45;
+      resize: vertical;
+    }
+    .card-textarea:focus {
+      outline: none;
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    /* Sitter Sheet (Tab 2) */
+    .sitter-sheet {
+      display: grid;
+      gap: 16px;
+    }
+    .sitter-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .sitter-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .contacts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+    }
+    .contact-tile {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    /* Upcoming Timeline (Tab 3) */
+    .timeline-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 128px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .timeline-row:last-child { border-bottom: 0; }
+    .timeline-row.urgent { background: var(--coral-soft); }
+
+    /* Modals & Settings Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(2px);
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer-panel {
+      width: min(520px, 100%);
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: rgba(15, 23, 42, 0.50);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 48px 18px 24px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    #paste-modal { z-index: 80; }
+    #cmd-modal { z-index: 84; }
+
+    .modal-card {
+      width: min(650px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .goal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .goal-card {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+    .goal-card:hover { background: var(--hover); }
+    .goal-card.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .prompt-area {
+      width: 100%;
+      min-height: 185px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      resize: vertical;
+    }
+
+    .preset-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .customizer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .field-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--faint);
+      margin-bottom: 4px;
+    }
+    .code-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+    }
+    .cmd-item:last-child { border-bottom: 0; }
+    .cmd-item:hover { background: var(--hover); }
+
+    /* Tour Overlay (Highest Layer) */
+    .tour-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--coral);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .tour-dot.seen { display: none; }
+    .tour-backdrop { position: fixed; inset: 0; z-index: 89; display: none; background: rgba(15, 23, 42, 0.58); }
+    .tour-backdrop.open { display: block; }
+    .tour-backdrop.has-spot { background: transparent; }
+    .tour-spotlight {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      display: none;
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.58);
+      transition: top 160ms ease, left 160ms ease, width 160ms ease, height 160ms ease;
+    }
+    .tour-spotlight.open { display: block; }
+    .tour-card {
+      position: fixed;
+      z-index: 92;
+      display: none;
+      width: min(365px, calc(100vw - 24px));
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      padding: 16px 18px;
+    }
+    .tour-card.open { display: grid; gap: 8px; }
+    .tour-step-lbl { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+    .tour-dots { display: flex; align-items: center; gap: 5px; }
+    .tour-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+    .tour-pip.active { background: var(--accent); width: 16px; border-radius: 999px; }
+
+    .toast {
+      position: fixed;
+      top: 66px;
+      right: 22px;
+      z-index: 96;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 960px) {
+      .care-hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .members-grid, .sitter-cards { grid-template-columns: 1fr; }
+      .goal-grid, .customizer-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .header-inner { padding: 10px 14px; }
+      .page-wrap { padding: 14px 14px 56px; }
+      .care-hero { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .timeline-row { grid-template-columns: 1fr; gap: 8px; }
+    }
+    @media print {
+      .app-header, .demo-banner, .no-print { display: none !important; }
+      body { background: #fff; color: #000; }
+      .page-wrap { padding: 0; max-width: none; }
+      .card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" id="hdr-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M3 10.5L12 3l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20v-9.5Z" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" />
+            <path d="M12 17.3s-3.8-2.3-3.8-5a2.1 2.1 0 0 1 3.8-1.2 2.1 2.1 0 0 1 3.8 1.2c0 2.7-3.8 5-3.8 5Z" fill="var(--coral)" />
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="brand-title" id="hdr-title">Household Care Binder</div>
+          <div class="brand-sub" id="hdr-sub">Family medical, pet routines &amp; emergency contacts</div>
+        </div>
+      </div>
+
+      <nav class="pill-nav" aria-label="Primary views">
+        <button class="tab-pill active" data-tab="members" type="button">
+          <span>Family &amp; Pets</span>
+          <span class="tab-badge" id="cnt-members">0</span>
+        </button>
+        <button class="tab-pill" data-tab="sitter" type="button">
+          <span>Sitter Sheet</span>
+          <span class="tab-badge" id="cnt-sitter">1-Page</span>
+        </button>
+        <button class="tab-pill" data-tab="calendar" type="button">
+          <span>Upcoming</span>
+          <span class="tab-badge" id="cnt-calendar">0</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <span class="draft-pill" id="draft-pill">
+          Saved locally
+          <button type="button" id="btn-reset-draft">Reset</button>
+        </span>
+        <button class="btn btn-accent btn-sm" id="btn-ask-ai" type="button">✦ Ask AI</button>
+        <button class="btn btn-sm" id="btn-start-tour" type="button" title="Take a 30-second tour (Shortcut: ?)">
+          ? Tour <span class="tour-dot" id="tour-dot"></span>
+        </button>
+        <button class="btn btn-icon" id="btn-open-settings" type="button" title="Preferences, Contacts &amp; Save" aria-label="Preferences, Contacts and Save">
+          <span aria-hidden="true">⚙</span>
+          <span class="dirty-dot" id="dirty-dot"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <div class="demo-banner" id="demo-banner">
+      <div>
+        <strong>Sample Household Loaded (v2.0.0)</strong> — Toggle medication refills, checkup statuses, and care notes right on each card (auto-saved locally), or copy the 1-page Sitter Sheet.
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+        <button class="btn btn-sm" id="btn-banner-tour" type="button">Take 30s Tour</button>
+        <button class="btn btn-coral btn-sm" id="btn-copy-install" type="button">Copy Install Prompt</button>
+      </div>
+    </div>
+
+    <div id="main-host"></div>
+  </main>
+
+  <!-- Ask AI Modal -->
+  <div class="modal-backdrop" id="ai-modal" role="dialog" aria-modal="true" aria-label="Ask AI Helper">
+    <div class="modal-card" style="padding:18px 20px;display:grid;gap:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+        <div>
+          <strong style="font-size:16.5px;">Ask AI Care Helper (ChatGPT or Claude)</strong>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Choose a goal below, copy the prompt into ChatGPT or Claude, then paste the AI's reply back in.</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-ai" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="goal-grid" id="ai-goals">
+        <button class="goal-card active" data-mode="sitter-brief" type="button">
+          <div style="font-weight:700;font-size:13px;">📋 Write friendly 1-page sitter brief</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Puts allergies, contacts, meds &amp; bedtime times at the top.</div>
+        </button>
+        <button class="goal-card" data-mode="vet-doctor-qs" type="button">
+          <div style="font-weight:700;font-size:13px;">🩺 Draft pediatrician / vet visit questions</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Turns overdue checkups &amp; notes into a crisp visit checklist.</div>
+        </button>
+        <button class="goal-card" data-mode="refill-check" type="button">
+          <div style="font-weight:700;font-size:13px;">💊 Audit expiring refills &amp; checkups</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Lists prescriptions to renew and drafts pharmacy requests.</div>
+        </button>
+        <button class="goal-card" data-mode="chat-app" type="button">
+          <div style="font-weight:700;font-size:13px;">💬 Update binder via chat</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Add a new med, allergy, or checkup and paste back JSON.</div>
+        </button>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;">
+          <input type="checkbox" id="chk-include-guardrails" checked style="accent-color:var(--accent);width:15px;height:15px;" />
+          Include house safety rules &amp; emergency contacts
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--faint);cursor:pointer;">
+          <input type="checkbox" id="chk-coding-agent" style="accent-color:var(--accent);" />
+          Local coding agent mode (.js)
+        </label>
+      </div>
+
+      <input id="prompt-extra" class="input" style="width:100%;" placeholder="Add context (e.g., Weekend babysitter Friday 6pm–Sunday, or Maya's EpiPen expires next month)…" />
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <span class="field-lbl" style="margin:0;">Ready-to-paste prompt</span>
+          <span style="font-size:11.5px;color:var(--faint);" id="prompt-stats">Ready</span>
+        </div>
+        <textarea id="prompt-output" class="prompt-area" spellcheck="false"></textarea>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <button class="btn" id="btn-paste-reply" type="button">📋 Paste AI Reply</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" id="btn-select-prompt" type="button">Select All</button>
+          <button class="btn btn-accent" id="btn-copy-prompt" type="button">Copy Prompt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paste AI Reply Modal -->
+  <div class="modal-backdrop" id="paste-modal" role="dialog" aria-modal="true" aria-label="Paste AI Reply">
+    <div class="modal-card" style="padding:18px 20px;display:grid;gap:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <strong style="font-size:16px;">Paste AI Reply</strong>
+          <div style="font-size:12.5px;color:var(--muted);">Paste ChatGPT or Claude's reply — matching family members, meds, checkups &amp; contacts merge safely by ID.</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-paste" type="button">✕</button>
+      </div>
+      <textarea id="paste-input" class="textarea" style="width:100%;min-height:190px;font-family:var(--font-mono);font-size:12px;" placeholder="Paste ChatGPT or Claude's reply here…"></textarea>
+      <div id="paste-preview" class="pill" style="justify-self:start;">Waiting for JSON…</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" id="btn-cancel-paste" type="button">Cancel</button>
+        <button class="btn btn-accent" id="btn-apply-paste" type="button" disabled>Apply Update</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preferences, Contacts & Save Drawer -->
+  <div class="drawer-backdrop" id="settings-backdrop">
+    <aside class="drawer-panel" id="settings-drawer" role="dialog" aria-modal="true" aria-label="Preferences, Contacts and Save">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+        <div>
+          <strong style="font-size:16px;">Binder Settings &amp; Contacts</strong>
+          <div style="font-size:12px;color:var(--muted);" id="settings-status-lbl">Sample Household · Saved locally</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-settings" type="button">✕</button>
+      </div>
+
+      <!-- Save & File Controls -->
+      <div class="card card-pad" style="display:grid;gap:8px;">
+        <div class="field-lbl">Save &amp; File Actions</div>
+        <button class="btn btn-accent" id="btn-save-js" type="button" style="width:100%;justify-content:center;">💾 Save family-care.js</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn btn-sm" id="btn-open-file" type="button">↑ Open / Load .js</button>
+          <button class="btn btn-sm" id="btn-export" type="button">↓ Export JSON</button>
+          <button class="btn btn-sm" id="btn-theme" type="button">◐ Light / Dark</button>
+          <button class="btn btn-sm" id="btn-reload" type="button">↻ Reload from disk</button>
+        </div>
+        <input type="file" id="file-import" accept=".json,.js" style="display:none;" />
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm" id="btn-settings-reset" type="button" style="flex:1;">Reset Draft</button>
+          <button class="btn btn-sm" id="btn-settings-install" type="button" style="flex:1;">Copy Coding Agent Install Prompt</button>
+        </div>
+      </div>
+
+      <!-- Household Info -->
+      <div class="card card-pad" style="display:grid;gap:10px;">
+        <div class="field-lbl" style="margin:0;">Household &amp; Caregiver Info</div>
+        <div class="customizer-grid">
+          <div>
+            <div class="field-lbl">Caregiver Names</div>
+            <input id="set-owner" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div class="field-lbl">Home / Entry Hint</div>
+            <input id="set-address" class="input" style="width:100%;" />
+          </div>
+        </div>
+        <div>
+          <div class="field-lbl">Binder Subtitle</div>
+          <input id="set-subtitle" class="input" style="width:100%;" />
+        </div>
+      </div>
+
+      <!-- Emergency & Care Contacts Editor -->
+      <div class="card card-pad" style="display:grid;gap:9px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="field-lbl" style="margin:0;">Emergency &amp; Care Contacts</div>
+          <span class="pill" id="contact-count">0 contacts</span>
+        </div>
+        <div id="settings-contacts-list" style="display:grid;gap:7px;"></div>
+        <form id="contact-add-form" style="display:grid;gap:6px;margin-top:2px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <input id="new-con-label" class="input" placeholder="Label (e.g. Aunt Clara)" />
+            <input id="new-con-phone" class="input" placeholder="Phone (e.g. (555) 333-4444)" />
+            <input id="new-con-name" class="input" placeholder="Full name" />
+            <input id="new-con-role" class="input" placeholder="Role / availability" />
+          </div>
+          <button class="btn btn-sm" type="submit" style="justify-self:start;">+ Add Contact</button>
+        </form>
+      </div>
+
+      <!-- House Safety Rules -->
+      <div class="card card-pad" style="display:grid;gap:9px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="field-lbl" style="margin:0;">House Safety Rules</div>
+          <span class="pill pill-coral" id="guardrail-count">0 rules</span>
+        </div>
+        <div id="settings-guardrails-list" style="display:grid;gap:7px;"></div>
+        <form id="guardrail-add-form" style="display:grid;gap:6px;margin-top:2px;">
+          <input id="new-gr-area" class="input" placeholder="Topic (e.g. Pool & Gate, Allergy)" />
+          <input id="new-gr-rule" class="input" placeholder="Safety rule for sitters & caregivers…" />
+          <input id="new-gr-why" class="input" placeholder="Why it matters (optional)…" />
+          <button class="btn btn-sm" type="submit" style="justify-self:start;">+ Add Safety Rule</button>
+        </form>
+      </div>
+
+      <!-- Theme Customizer (#ui-presets) -->
+      <div class="card card-pad" style="display:grid;gap:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="field-lbl" style="margin:0;">Theme &amp; Appearance</div>
+          <button class="btn btn-sm" id="btn-copy-ui-json" type="button">Copy Theme JSON</button>
+        </div>
+        <div class="preset-grid" id="ui-presets"></div>
+        <div class="customizer-grid">
+          <div>
+            <div class="field-lbl">Binder Title</div>
+            <input id="ui-title" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div class="field-lbl">Browser Tab</div>
+            <input id="ui-tab" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div class="field-lbl">Paper Tint</div>
+            <select id="ui-tint" class="select" style="width:100%;">
+              <option value="cool">Sky Soft</option>
+              <option value="neutral">Crisp Paper</option>
+              <option value="warm">Warm Linen</option>
+              <option value="obsidian">Midnight Slate</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Appearance</div>
+            <select id="ui-mode" class="select" style="width:100%;">
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="system">System</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Card Spacing</div>
+            <select id="ui-density" class="select" style="width:100%;">
+              <option value="comfortable">Comfortable</option>
+              <option value="compact">Compact</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Trust Accent</div>
+            <input id="ui-accent" type="color" class="input" style="width:100%;height:36px;padding:3px;" />
+          </div>
+        </div>
+        <pre class="code-box" id="ui-json-preview"></pre>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Cmd+K Quick Jump -->
+  <div class="modal-backdrop" id="cmd-modal" role="dialog" aria-modal="true" aria-label="Quick Jump">
+    <div class="modal-card">
+      <div style="padding:12px 16px;border-bottom:1px solid var(--border);">
+        <input id="cmd-input" class="input" style="width:100%;border:0;font-size:14px;" placeholder="Jump to family member, pet, contact, or action (sitter sheet, ask ai, save, theme, tour)…" />
+      </div>
+      <div id="cmd-results" style="max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Native Guided Help Tour -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <button class="btn btn-sm" id="tour-close" type="button" aria-label="Close tour" style="padding:2px 8px;">✕</button>
+    </div>
+    <div id="tour-title" style="font-size:15px;font-weight:750;color:var(--text);"></div>
+    <div id="tour-body" style="font-size:13px;color:var(--muted);line-height:1.45;"></div>
+    <div id="tour-tip" style="font-size:11.5px;color:var(--accent);font-family:var(--font-mono);background:var(--accent-soft);padding:6px 9px;border-radius:8px;"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" id="tour-skip" type="button">Skip</button>
+        <button class="btn btn-sm" id="tour-prev" type="button">Back</button>
+        <button class="btn btn-accent btn-sm" id="tour-next" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./workspace.js"></script>
+  <script src="./family-care.js"></script>
+  <script>
+    (function () {
+      const MANIFEST = JSON.parse(document.getElementById("agent-slate-manifest").textContent);
+      const SLATE_ID = MANIFEST.id;
+      const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
+      const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
+      const VALID_TABS = ["members", "sitter", "calendar"];
+
+      const DEMO_DATA = {
+        schemaVersion: "1.0",
+        project: {
+          name: "Household Care Binder",
+          subtitle: "Family medical, pet routines & emergency contacts",
+          ownerName: "Elena & Jordan Chen",
+          homeAddressHint: "142 Oakridge Lane (keypad code in hall drawer)",
+          updatedAt: "2026-12-01T00:00:00Z",
+          updatedBy: "demo",
+          ui: {
+            title: "Household Care Binder",
+            badgeText: "FC",
+            browserTabTitle: "Household Care Binder · Family & Pets",
+            accentColor: "#2563eb",
+            coralColor: "#dc2626",
+            surfaceTint: "cool",
+            defaultMode: "light",
+            density: "comfortable",
+            faviconColor: "#2563eb"
+          }
+        },
+        members: [
+          {
+            id: "MEM-MAYA",
+            name: "Maya Chen",
+            kind: "person",
+            roleOrBreed: "Daughter",
+            ageOrDob: "Age 7 (2019-05-14)",
+            provider: "Dr. Priya Patel · Oakridge Pediatrics",
+            providerPhone: "(555) 234-8810",
+            allergies: ["Peanuts (Anaphylaxis — EpiPen)", "Tree Nuts"],
+            routineSummary: "Bedtime 8:00 PM with chapter book. School backpack front pocket holds twin EpiPen Jr pouch; check label before any snack.",
+            meds: [
+              { id: "MED-EPI", name: "EpiPen Jr (0.15mg)", dosage: "0.15mg auto-injector (2-pack)", schedule: "Emergency anaphylaxis only; inject outer thigh & call 911", refillDue: "2026-12-08", needsRefill: true },
+              { id: "MED-ZYR", name: "Cetirizine Children's Chewable", dosage: "5mg chewable", schedule: "Once daily at breakfast during high-pollen weeks", refillDue: "2027-02-15", needsRefill: false }
+            ],
+            checkups: [
+              { id: "CHK-MAYA-DEN", title: "6-Month Pediatric Dental Cleaning", dueDate: "2026-11-22", status: "overdue" },
+              { id: "CHK-MAYA-WELL", title: "Annual Well-Child & Allergy Action Plan Renewal", dueDate: "2027-05-15", status: "scheduled" }
+            ],
+            humanNote: "Ask Dr. Patel to sign updated school camp anaphylaxis form at next visit."
+          },
+          {
+            id: "MEM-LEO",
+            name: "Leo Chen",
+            kind: "person",
+            roleOrBreed: "Son",
+            ageOrDob: "Age 4 (2022-08-03)",
+            provider: "Dr. Priya Patel · Oakridge Pediatrics",
+            providerPhone: "(555) 234-8810",
+            allergies: ["Amoxicillin (hives)"],
+            routineSummary: "Afternoon quiet time 1:00–2:15 PM; bedtime 7:30 PM with blue nightlight. Keep water bottle on nightstand.",
+            meds: [
+              { id: "MED-ALB", name: "Albuterol Inhaler + AeroChamber Spacer", dosage: "2 puffs (90mcg/puff)", schedule: "As needed for nighttime cough/wheeze; rinse mouth after", refillDue: "2026-12-20", needsRefill: false }
+            ],
+            checkups: [
+              { id: "CHK-LEO-4YR", title: "4-Year Vision & Booster Immunization Check", dueDate: "2026-12-12", status: "due-soon" },
+              { id: "CHK-LEO-DEN", title: "First Full Pediatric Dental Exam", dueDate: "2026-10-15", status: "done" }
+            ],
+            humanNote: "Preschool drop-off closes at 9:05 AM; spacer stays in red zip bag."
+          },
+          {
+            id: "MEM-BARNABY",
+            name: "Barnaby",
+            kind: "pet",
+            roleOrBreed: "Golden Retriever",
+            ageOrDob: "Age 6 (68 lbs)",
+            provider: "Dr. Hannah Brooks · Riverbend Animal Clinic",
+            providerPhone: "(555) 489-3320",
+            allergies: ["Chicken meal / poultry treats", "Grapes, raisins & xylitol (toxic)"],
+            routineSummary: "Fed 1.5 cups salmon & oat kibble at 7:00 AM and 5:30 PM. Leash walk 25 min morning & evening; wipe paws if muddy.",
+            meds: [
+              { id: "MED-APO", name: "Apoquel (Oclacitinib)", dosage: "16mg tablet", schedule: "1 tablet every morning with breakfast for seasonal skin itch", refillDue: "2026-12-05", needsRefill: true },
+              { id: "MED-HG", name: "Heartgard Plus (51–100 lb)", dosage: "1 chewable cube", schedule: "1st of every month with dinner", refillDue: "2027-01-01", needsRefill: false }
+            ],
+            checkups: [
+              { id: "CHK-BARN-ANN", title: "Annual Wellness Exam & Rabies / Bordetella Booster", dueDate: "2026-11-28", status: "overdue" },
+              { id: "CHK-BARN-LYM", title: "Spring Tick / Heartworm Blood Screen", dueDate: "2027-03-10", status: "scheduled" }
+            ],
+            humanNote: "Only salmon freeze-dried treats from the blue jar on pantry shelf."
+          },
+          {
+            id: "MEM-MOCHI",
+            name: "Mochi",
+            kind: "pet",
+            roleOrBreed: "Domestic Shorthair Cat",
+            ageOrDob: "Age 11 (9.4 lbs)",
+            provider: "Dr. Hannah Brooks · Riverbend Animal Clinic",
+            providerPhone: "(555) 489-3320",
+            allergies: [],
+            routineSummary: "Indoor-only (watch front door). Half can wet food at 7:00 AM & 6:00 PM; scoop litter box once daily.",
+            meds: [
+              { id: "MED-METH", name: "Methimazole (Transdermal Ear Gel)", dosage: "2.5mg click-pen dose", schedule: "Apply inside alternating ear pinna at 7:00 AM & 7:00 PM (wear finger cot)", refillDue: "2026-12-14", needsRefill: false }
+            ],
+            checkups: [
+              { id: "CHK-MOCHI-THY", title: "6-Month Senior Thyroid (T4) & Kidney Panel", dueDate: "2026-12-16", status: "due-soon" }
+            ],
+            humanNote: "Keep ear-gel pen in bathroom top drawer; wipe ear gently with damp tissue every Sunday."
+          }
+        ],
+        contacts: [
+          { id: "CON-911", label: "Emergency EMS / Fire / Police", name: "911 Dispatch", phone: "911", role: "Life-threatening emergency or anaphylaxis", availability: "24/7" },
+          { id: "CON-POISON", label: "Poison Control (Human)", name: "National Poison Control", phone: "(800) 222-1222", role: "Accidental ingestion or medication question", availability: "24/7" },
+          { id: "CON-PED", label: "Pediatrician On-Call", name: "Oakridge Pediatrics · Dr. Priya Patel", phone: "(555) 234-8810", role: "Maya & Leo primary doctor + after-hours nurse", availability: "Mon–Fri 8a–5p / 24h nurse" },
+          { id: "CON-VET", label: "Primary Vet", name: "Riverbend Animal Clinic · Dr. Brooks", phone: "(555) 489-3320", role: "Barnaby & Mochi routine & sick visits", availability: "Mon–Sat 8a–6p" },
+          { id: "CON-ERVET", label: "24/7 Emergency Vet", name: "Metro Veterinary Urgent & ER", phone: "(555) 901-7700", role: "After-hours pet emergencies (12 min away)", availability: "24/7" },
+          { id: "CON-NEIGHBOR", label: "Next-Door Neighbor & Spare Key", name: "Sam & Rosa Alvarez (#144)", phone: "(555) 612-4099", role: "Holds spare house key, knows Barnaby & kids", availability: "Evenings & weekends" }
+        ],
+        guardrails: [
+          { id: "GR-01", area: "Anaphylaxis Protocol", rule: "For Maya: if hives, lip/face swelling, vomiting, or wheezing appear after food, inject EpiPen Jr immediately into outer thigh and call 911.", why: "Severe peanut and tree nut allergy — never wait to see if symptoms pass." },
+          { id: "GR-02", area: "Medication Double-Dose Check", rule: "Initial the whiteboard strip beside the fridge whenever giving Leo's inhaler, Barnaby's Apoquel, or Mochi's ear gel.", why: "Prevents accidental double-dosing between parents and sitters." },
+          { id: "GR-03", area: "Pet Food & Door Safety", rule: "Keep grapes, chocolate, xylitol gum, and chicken scraps off low counters; Mochi is strictly indoor-only.", why: "Protects Barnaby's gut/toxins and keeps senior Mochi safe inside." }
+        ]
+      };
+
+      const UI_PRESETS = [
+        { name: "Sky Care", accentColor: "#2563eb", surfaceTint: "cool", defaultMode: "light" },
+        { name: "Crisp Paper", accentColor: "#2563eb", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Warm Linen", accentColor: "#c25934", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Sage Clinic", accentColor: "#0d9488", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Midnight Binder", accentColor: "#3b82f6", surfaceTint: "cool", defaultMode: "dark" }
+      ];
+
+      const state = {
+        data: null,
+        isDemo: false,
+        hasDraft: false,
+        fileHandle: null,
+        dirty: false,
+        tab: "members",
+        memberFilter: "all",
+        calFilter: "all",
+        aiOpen: false,
+        settingsOpen: false,
+        promptMode: "sitter-brief",
+        includeGuardrails: true,
+        codingAgentMode: false,
+        extraNote: "",
+        parsedPaste: null,
+        tourOpen: false,
+        tourIdx: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+      function esc(v) {
+        return String(v ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+      async function copyText(text, okMsg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          toast(okMsg || "Copied");
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          toast(okMsg || "Copied");
+        }
+      }
+
+      function stripEnvelope(raw) {
+        return String(raw || "")
+          .trim()
+          .replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/, "")
+          .replace(/^\s*window\.STATUS_TRACKER_DATA\s*=\s*/, "")
+          .replace(/;\s*$/, "");
+      }
+
+      function extractJsonFromReply(rawText) {
+        const src = String(rawText || "").trim();
+        if (!src) return null;
+        const blocks = [...src.matchAll(/```(?:json|js|javascript)?\s*([\s\S]*?)```/gi)].map((m) => m[1]);
+        for (const c of blocks.concat([src])) {
+          try {
+            const p = JSON.parse(stripEnvelope(c));
+            if (p && typeof p === "object" && !Array.isArray(p)) return p;
+          } catch {}
+        }
+        const f = src.indexOf("{");
+        const l = src.lastIndexOf("}");
+        if (f >= 0 && l > f) {
+          try {
+            const p = JSON.parse(src.slice(f, l + 1));
+            if (p && typeof p === "object" && !Array.isArray(p)) return p;
+          } catch {}
+        }
+        return null;
+      }
+
+      function mergeById(existingArr, patchArr) {
+        const list = (existingArr || []).map((x) => Object.assign({}, x));
+        const idxById = new Map(list.map((x, i) => [x.id, i]));
+        let added = 0;
+        let updated = 0;
+        for (const inc of patchArr || []) {
+          if (!inc || typeof inc !== "object") continue;
+          if (inc.id && idxById.has(inc.id)) {
+            const idx = idxById.get(inc.id);
+            const merged = Object.assign({}, list[idx], inc);
+            if (Array.isArray(inc.meds) && Array.isArray(list[idx].meds)) {
+              merged.meds = mergeById(list[idx].meds, inc.meds).list;
+            }
+            if (Array.isArray(inc.checkups) && Array.isArray(list[idx].checkups)) {
+              merged.checkups = mergeById(list[idx].checkups, inc.checkups).list;
+            }
+            list[idx] = merged;
+            updated++;
+          } else {
+            list.push(inc);
+            if (inc.id) idxById.set(inc.id, list.length - 1);
+            added++;
+          }
+        }
+        return { list, added, updated };
+      }
+
+      function mergeIncomingPatch(currentData, incoming) {
+        const cur = JSON.parse(JSON.stringify(currentData || {}));
+        const isFull = Boolean(incoming.schemaVersion || (incoming.project && Array.isArray(incoming.members) && Array.isArray(incoming.contacts)));
+        let added = 0;
+        let updated = 0;
+        if (isFull) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          const next = JSON.parse(JSON.stringify(incoming));
+          next.project = next.project || {};
+          if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
+          next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+          return { nextData: next, summary: `Full update (${(next.members || []).length} members)` };
+        }
+        if (incoming.project) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          cur.project = Object.assign({}, cur.project || {}, incoming.project);
+          if (!incoming.project.ui && Object.keys(prevUi).length) cur.project.ui = prevUi;
+        }
+        for (const key of ["members", "contacts", "guardrails"]) {
+          if (Array.isArray(incoming[key])) {
+            const res = mergeById(cur[key], incoming[key]);
+            cur[key] = res.list;
+            added += res.added;
+            updated += res.updated;
+          }
+        }
+        cur.project = cur.project || {};
+        cur.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        return { nextData: cur, summary: `+${added} added, ${updated} updated` };
+      }
+
+      function saveBrowserDraft() {
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), data: state.data }));
+          state.hasDraft = true;
+          $("draft-pill").style.display = "inline-flex";
+        } catch {}
+      }
+      function clearBrowserDraft() {
+        try { localStorage.removeItem(DRAFT_KEY); } catch {}
+        state.hasDraft = false;
+        $("draft-pill").style.display = "none";
+      }
+      function serializeSlateJs(data) {
+        return `(window.__AGENT_SLATES__ ||= {})[${JSON.stringify(SLATE_ID)}] = ${JSON.stringify(data, null, 2)};\n`;
+      }
+      function markDirty(on) {
+        state.dirty = !!on;
+        $("dirty-dot").classList.toggle("on", state.dirty);
+        if (on) saveBrowserDraft();
+        updateSettingsStatus();
+      }
+
+      function updateSettingsStatus() {
+        const lbl = $("settings-status-lbl");
+        if (!lbl) return;
+        const src = state.fileHandle ? `Connected to ${state.fileHandle.name}` : state.isDemo ? "Sample Household" : "Loaded from family-care.js";
+        lbl.textContent = `${src}${state.hasDraft ? " · Unsaved browser draft" : ""}`;
+      }
+
+      async function saveSlateJs() {
+        state.data.project = state.data.project || {};
+        state.data.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        const content = serializeSlateJs(state.data);
+        const fileName = `${SLATE_ID}.js`;
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          try {
+            const w = await state.fileHandle.createWritable();
+            await w.write(content);
+            await w.close();
+            markDirty(false);
+            clearBrowserDraft();
+            updateSettingsStatus();
+            toast(`Saved directly to ${state.fileHandle.name || fileName}`);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        if (typeof window.showSaveFilePicker === "function") {
+          try {
+            const h = await window.showSaveFilePicker({
+              suggestedName: fileName,
+              types: [{ description: "Agent Slate Data (.js)", accept: { "application/javascript": [".js"] } }]
+            });
+            const w = await h.createWritable();
+            await w.write(content);
+            await w.close();
+            state.fileHandle = h;
+            markDirty(false);
+            clearBrowserDraft();
+            updateSettingsStatus();
+            toast(`Saved directly to ${h.name || fileName}`);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        const blob = new Blob([content], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+        markDirty(false);
+        toast(`Downloaded ${fileName}`);
+      }
+
+      async function openSlateFile() {
+        if (typeof window.showOpenFilePicker === "function") {
+          try {
+            const [h] = await window.showOpenFilePicker({
+              types: [{ description: "Slate Data (.js / .json)", accept: { "application/javascript": [".js"], "application/json": [".json"] } }],
+              multiple: false
+            });
+            const f = await h.getFile();
+            loadFileText(await f.text(), f.name, /\.js$/i.test(f.name) ? h : null);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        $("file-import").click();
+      }
+
+      function loadFileText(text, fileName, handle) {
+        try {
+          state.data = JSON.parse(stripEnvelope(text));
+          state.isDemo = false;
+          state.fileHandle = handle || null;
+          markDirty(false);
+          clearBrowserDraft();
+          renderAll();
+          toast(handle ? `Connected ${fileName}` : `Loaded ${fileName}`);
+        } catch (err) {
+          toast("Invalid file: " + err.message);
+        }
+      }
+
+      function loadInitialData() {
+        const live = (window.__AGENT_SLATES__ || {})[SLATE_ID];
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch {}
+        if (live && typeof live === "object") {
+          const diskTime = Date.parse((live.project && live.project.updatedAt) || 0) || 0;
+          if (draft && draft.data && draft.savedAt > diskTime) {
+            state.data = draft.data;
+            state.isDemo = false;
+            state.hasDraft = true;
+          } else {
+            state.data = live;
+            state.isDemo = false;
+            if (draft) clearBrowserDraft();
+          }
+        } else if (draft && draft.data) {
+          state.data = draft.data;
+          state.isDemo = true;
+          state.hasDraft = true;
+        } else {
+          state.data = JSON.parse(JSON.stringify(DEMO_DATA));
+          state.isDemo = true;
+          state.hasDraft = false;
+        }
+        $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
+      }
+
+      function hexToRgb(hex) {
+        const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || "").trim());
+        return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
+      }
+
+      function updateFavicon(text, bg) {
+        const label = (text || "FC").slice(0, 3).toUpperCase();
+        const fs = label.length === 1 ? 34 : label.length === 2 ? 26 : 20;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${bg || "#2563eb"}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-weight="900" font-size="${fs}">${esc(label)}</text></svg>`;
+        let link = document.querySelector("link[rel='icon']");
+        if (!link) {
+          link = document.createElement("link");
+          link.rel = "icon";
+          document.head.appendChild(link);
+        }
+        link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+
+      function mergedUi() {
+        const wsUi = (window.__AGENT_SLATES__ && window.__AGENT_SLATES__.workspace && window.__AGENT_SLATES__.workspace.ui) || {};
+        const proj = (state.data && state.data.project) || {};
+        return Object.assign({}, wsUi, proj.ui || {});
+      }
+
+      function applyBranding(overrideMode) {
+        const proj = (state.data && state.data.project) || {};
+        const ui = mergedUi();
+        const root = document.documentElement;
+        let savedMode = null;
+        try { savedMode = localStorage.getItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        const mode = overrideMode || savedMode || ui.defaultMode || "light";
+        const isDark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.toggle("dark", isDark);
+        root.setAttribute("data-tint", ["neutral", "warm", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "cool");
+        root.setAttribute("data-density", ui.density === "compact" ? "compact" : "comfortable");
+
+        const accent = ui.accentColor || ui.headerAccent || "#2563eb";
+        const rgb = hexToRgb(accent);
+        if (rgb) {
+          root.style.setProperty("--accent", accent);
+          root.style.setProperty("--accent-soft", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.16 : 0.10})`);
+          root.style.setProperty("--accent-border", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.36 : 0.28})`);
+        } else {
+          root.style.removeProperty("--accent");
+          root.style.removeProperty("--accent-soft");
+          root.style.removeProperty("--accent-border");
+        }
+
+        const badge = (ui.badgeText || "FC").slice(0, 3).toUpperCase();
+        $("hdr-title").textContent = ui.title || proj.name || "Household Care Binder";
+        $("hdr-sub").textContent = proj.subtitle || MANIFEST.description;
+        document.title = ui.browserTabTitle || `${ui.title || proj.name || "Household Care Binder"} · Family & Pets`;
+        updateFavicon(badge, ui.faviconColor || accent || "#2563eb");
+      }
+
+      function computeCareMetrics() {
+        const members = (state.data && state.data.members) || [];
+        let people = 0;
+        let pets = 0;
+        let allergyCount = 0;
+        const refillMeds = [];
+        const dueCheckups = [];
+        const allEvents = [];
+        for (const m of members) {
+          if (m.kind === "pet") pets++; else people++;
+          allergyCount += (m.allergies || []).length;
+          for (const med of m.meds || []) {
+            if (med.needsRefill) refillMeds.push({ member: m, med });
+            if (med.refillDue || med.needsRefill) {
+              allEvents.push({
+                kind: "refill",
+                date: med.refillDue || "9999-12-31",
+                urgent: !!med.needsRefill,
+                title: `Refill: ${med.name}`,
+                sub: `${med.dosage || ""}${med.schedule ? " · " + med.schedule : ""}`,
+                member: m,
+                med
+              });
+            }
+          }
+          for (const chk of m.checkups || []) {
+            if (chk.status === "overdue" || chk.status === "due-soon") dueCheckups.push({ member: m, checkup: chk });
+            allEvents.push({
+              kind: "checkup",
+              date: chk.dueDate || "9999-12-31",
+              urgent: chk.status === "overdue" || chk.status === "due-soon",
+              status: chk.status,
+              title: chk.title,
+              sub: m.provider || "Provider not set",
+              member: m,
+              checkup: chk
+            });
+          }
+        }
+        allEvents.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+        return {
+          totalMembers: members.length,
+          people,
+          pets,
+          allergyCount,
+          refillMeds,
+          dueCheckups,
+          urgentTotal: refillMeds.length + dueCheckups.length,
+          allEvents
+        };
+      }
+
+      function initialsFor(name) {
+        const parts = String(name || "?").trim().split(/\s+/).filter(Boolean);
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      }
+
+      function statusPillClass(status) {
+        if (status === "overdue") return "pill-coral";
+        if (status === "due-soon") return "pill-amber";
+        if (status === "done") return "pill-green";
+        return "pill-accent";
+      }
+
+      function statusLabel(status) {
+        if (status === "overdue") return "Overdue";
+        if (status === "due-soon") return "Due soon";
+        if (status === "done") return "Done ✓";
+        return "Scheduled";
+      }
+
+      function renderCounts() {
+        const m = computeCareMetrics();
+        $("cnt-members").textContent = String(m.totalMembers);
+        const calEl = $("cnt-calendar");
+        calEl.textContent = m.urgentTotal ? `${m.urgentTotal} due` : String(m.allEvents.length);
+        calEl.classList.toggle("alert", m.urgentTotal > 0);
+        document.querySelectorAll(".tab-pill[data-tab]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === state.tab);
+        });
+      }
+
+      function setTab(tab) {
+        if (!VALID_TABS.includes(tab)) tab = "members";
+        state.tab = tab;
+        renderCounts();
+        renderMain();
+      }
+
+      function buildPlainTextSitterSheet() {
+        const d = state.data;
+        const proj = d.project || {};
+        const lines = [
+          "==================================================",
+          `${(proj.name || "HOUSEHOLD CARE BINDER").toUpperCase()} — 1-PAGE SITTER SHEET`,
+          "==================================================",
+          `Caregivers: ${proj.ownerName || "—"}`,
+          `Home / Entry: ${proj.homeAddressHint || "—"}`,
+          `Updated: ${proj.updatedAt || "—"}`,
+          ""
+        ];
+        if ((d.guardrails || []).length) {
+          lines.push("CRITICAL HOUSEHOLD SAFETY RULES:");
+          for (const g of d.guardrails) lines.push(`- [${g.area}] ${g.rule}`);
+          lines.push("");
+        }
+        if ((d.contacts || []).length) {
+          lines.push("EMERGENCY & CARE CONTACTS:");
+          for (const c of d.contacts) lines.push(`- ${c.label}: ${c.name} — ${c.phone} (${c.availability || c.role || ""})`);
+          lines.push("");
+        }
+        lines.push("FAMILY MEMBERS & PETS:");
+        for (const m of d.members || []) {
+          lines.push("");
+          lines.push(`* ${m.name} (${m.kind === "pet" ? "Pet" : "Person"} · ${m.roleOrBreed || ""} · ${m.ageOrDob || ""})`);
+          lines.push(`  Allergies: ${(m.allergies || []).length ? m.allergies.join(", ") : "None known"}`);
+          lines.push(`  Provider: ${m.provider || "—"} ${m.providerPhone ? "(" + m.providerPhone + ")" : ""}`);
+          lines.push(`  Routine: ${m.routineSummary || "—"}`);
+          if ((m.meds || []).length) {
+            lines.push("  Medications:");
+            for (const med of m.meds) {
+              lines.push(`    - ${med.name} (${med.dosage}): ${med.schedule}${med.needsRefill ? " [REFILL NEEDED]" : ""}`);
+            }
+          } else {
+            lines.push("  Medications: None");
+          }
+          if (m.humanNote) lines.push(`  Extra Note: ${m.humanNote}`);
+        }
+        return lines.join("\n");
+      }
+
+      function renderMembersTab(host, metrics) {
+        const members = (state.data && state.data.members) || [];
+        const filtered = members.filter((m) => {
+          if (state.memberFilter === "person") return m.kind === "person";
+          if (state.memberFilter === "pet") return m.kind === "pet";
+          if (state.memberFilter === "attention") {
+            const hasRefill = (m.meds || []).some((x) => x.needsRefill);
+            const hasDue = (m.checkups || []).some((x) => x.status === "overdue" || x.status === "due-soon");
+            return hasRefill || hasDue;
+          }
+          return true;
+        });
+
+        host.innerHTML = `
+          <section class="care-hero" id="care-hero" aria-label="Household care summary">
+            <div class="hero-stat">
+              <div class="hero-lbl">Family &amp; Pets Covered</div>
+              <div class="hero-val">${metrics.totalMembers}</div>
+              <div class="hero-sub">${metrics.people} people · ${metrics.pets} pets</div>
+            </div>
+            <div class="hero-stat ${metrics.allergyCount ? "alert-coral" : ""}">
+              <div class="hero-lbl">High-Visibility Allergies</div>
+              <div class="hero-val" style="color:${metrics.allergyCount ? "var(--coral)" : "var(--green)"};">${metrics.allergyCount}</div>
+              <div class="hero-sub">Pinned across profile &amp; sitter sheets</div>
+            </div>
+            <div class="hero-stat ${metrics.refillMeds.length ? "alert-coral" : ""}">
+              <div class="hero-lbl">Meds Needing Refill</div>
+              <div class="hero-val" style="color:${metrics.refillMeds.length ? "var(--coral)" : "var(--green)"};">${metrics.refillMeds.length}</div>
+              <div class="hero-sub">Tap pill on any card to mark stocked</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-lbl">Upcoming / Overdue Checkups</div>
+              <div class="hero-val" style="color:${metrics.dueCheckups.length ? "var(--amber)" : "var(--green)"};">${metrics.dueCheckups.length}</div>
+              <div class="hero-sub">Across doctors &amp; veterinarians</div>
+            </div>
+          </section>
+
+          <div class="toolbar-row">
+            <div class="filter-pills" id="member-filters">
+              ${[
+                ["all", `Everyone (${members.length})`],
+                ["person", `Family (${metrics.people})`],
+                ["pet", `Pets (${metrics.pets})`],
+                ["attention", `Needs Attention (${members.filter((m) => (m.meds || []).some((x) => x.needsRefill) || (m.checkups || []).some((c) => c.status === "overdue" || c.status === "due-soon")).length})`]
+              ].map(([k, lbl]) => `
+                <button type="button" class="seg-pill ${state.memberFilter === k ? "active" : ""}" data-mem-filter="${k}">${lbl}</button>
+              `).join("")}
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="btn-go-sitter">📋 Open 1-Page Sitter Sheet →</button>
+            </div>
+          </div>
+
+          <section class="members-grid" id="members-grid">
+            ${filtered.length ? filtered.map((m) => {
+              const allergies = m.allergies || [];
+              const meds = m.meds || [];
+              const checkups = m.checkups || [];
+              const badgeEmoji = m.kind === "pet" ? "🐾" : "👧";
+              return `
+                <article class="member-card ${allergies.length ? "has-allergy" : ""}" data-member-card="${esc(m.id)}">
+                  <div class="member-head">
+                    <div class="member-id-block">
+                      <div class="avatar-circle ${m.kind === "pet" ? "pet" : ""}">
+                        <span>${esc(initialsFor(m.name))}</span>
+                        <span class="avatar-badge" aria-hidden="true">${badgeEmoji}</span>
+                      </div>
+                      <div style="min-width:0;">
+                        <div class="member-name">${esc(m.name)}</div>
+                        <div class="member-meta">${esc(m.roleOrBreed || "")} · ${esc(m.ageOrDob || "")}</div>
+                        <div class="provider-line">
+                          <span>${esc(m.provider || "Provider not set")}</span>
+                          ${m.providerPhone ? `<span>· <code>${esc(m.providerPhone)}</code></span>` : ""}
+                        </div>
+                      </div>
+                    </div>
+                    <button type="button" class="btn btn-sm" data-ask-member="${esc(m.id)}" title="Ask AI about ${esc(m.name)}">✦ Ask AI</button>
+                  </div>
+
+                  <div class="allergy-strip ${allergies.length ? "" : "clear"}">
+                    <div>
+                      <div class="allergy-title">${allergies.length ? `⚠ Allergy Alert (${allergies.length})` : "✓ No Known Allergies"}</div>
+                      <div class="allergy-items">${allergies.length ? allergies.map((a) => esc(a)).join(" · ") : "No documented food, medication, or environmental allergies."}</div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="section-lbl">
+                      <span>Daily Routine Summary</span>
+                    </div>
+                    <textarea class="card-textarea" data-edit-routine="${esc(m.id)}" placeholder="Feeding, bedtime, school/walk routine…">${esc(m.routineSummary || "")}</textarea>
+                  </div>
+
+                  <div>
+                    <div class="section-lbl">
+                      <span>Medications &amp; Refills (${meds.length})</span>
+                    </div>
+                    <div class="med-list">
+                      ${meds.length ? meds.map((med) => `
+                        <div class="med-row ${med.needsRefill ? "needs-refill" : ""}">
+                          <div style="min-width:0;">
+                            <div style="font-weight:700;font-size:13.5px;">
+                              ${esc(med.name)}
+                              <span class="pill pill-mono" style="margin-left:4px;">${esc(med.dosage || "")}</span>
+                            </div>
+                            <div style="font-size:12px;color:var(--muted);margin-top:2px;">${esc(med.schedule || "")}</div>
+                            <div style="font-size:11.5px;color:var(--faint);margin-top:2px;">Refill due: <code>${esc(med.refillDue || "—")}</code></div>
+                          </div>
+                          <button type="button" class="refill-toggle ${med.needsRefill ? "needs-refill" : ""}" data-toggle-refill="${esc(m.id)}:${esc(med.id)}">
+                            ${med.needsRefill ? "⚠ Refill Needed" : "✓ Stocked"}
+                          </button>
+                        </div>
+                      `).join("") : `<div style="font-size:12.5px;color:var(--faint);">No active medications recorded.</div>`}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="section-lbl">
+                      <span>Checkups &amp; Vaccines (${checkups.length})</span>
+                    </div>
+                    <div class="checkup-list">
+                      ${checkups.length ? checkups.map((chk) => `
+                        <div class="checkup-row ${chk.status === "overdue" ? "overdue" : ""}">
+                          <div style="min-width:0;">
+                            <div style="font-weight:650;font-size:13px;">${esc(chk.title)}</div>
+                            <div style="font-size:11.5px;color:var(--faint);">Due: <code>${esc(chk.dueDate || "—")}</code></div>
+                          </div>
+                          <select class="select" data-checkup-status="${esc(m.id)}:${esc(chk.id)}" style="padding:4px 9px;font-size:12px;font-weight:600;">
+                            ${["scheduled", "due-soon", "overdue", "done"].map((st) => `<option value="${st}" ${chk.status === st ? "selected" : ""}>${statusLabel(st)}</option>`).join("")}
+                          </select>
+                        </div>
+                      `).join("") : `<div style="font-size:12.5px;color:var(--faint);">No checkups scheduled yet.</div>`}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="section-lbl">
+                      <span>Care &amp; Sitter Note</span>
+                    </div>
+                    <textarea class="card-textarea" style="min-height:48px;" data-edit-note="${esc(m.id)}" placeholder="Add reminders, vet follow-ups, or sitter tips…">${esc(m.humanNote || "")}</textarea>
+                  </div>
+                </article>
+              `;
+            }).join("") : `<div class="card card-pad" style="grid-column:1/-1;color:var(--muted);">All family members &amp; pets are stocked and up to date!</div>`}
+          </section>
+        `;
+
+        $("member-filters").onclick = (e) => {
+          const b = e.target.closest("[data-mem-filter]");
+          if (!b) return;
+          state.memberFilter = b.dataset.memFilter;
+          renderMain();
+        };
+        $("btn-go-sitter").onclick = () => setTab("sitter");
+      }
+
+      function renderSitterTab(host) {
+        const d = state.data;
+        const proj = d.project || {};
+        const members = d.members || [];
+        const contacts = d.contacts || [];
+        const guardrails = d.guardrails || [];
+
+        host.innerHTML = `
+          <div class="sitter-sheet" id="sitter-sheet">
+            <div class="card card-pad sitter-banner">
+              <div>
+                <h2 style="margin:0;font-size:18px;letter-spacing:-0.02em;">${esc(proj.name || "Household Care Binder")} — 1-Page Sitter Handoff</h2>
+                <div style="font-size:13px;color:var(--muted);margin-top:3px;">
+                  Caregivers: <strong>${esc(proj.ownerName || "—")}</strong> · Home: ${esc(proj.homeAddressHint || "—")}
+                </div>
+              </div>
+              <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-sm" id="btn-print-sitter" type="button">🖨 Print Fridge Sheet</button>
+                <button class="btn btn-sm" id="btn-sitter-ai" type="button">✦ Tailor Brief with AI</button>
+                <button class="btn btn-accent btn-sm" id="btn-copy-sitter-sheet" type="button">📋 Copy Plain-Text Sitter Sheet</button>
+              </div>
+            </div>
+
+            ${guardrails.length ? `
+              <div class="card card-pad" style="border-left:4px solid var(--coral);">
+                <div style="font-size:14px;font-weight:750;color:var(--coral);margin-bottom:8px;">Critical House Safety Rules</div>
+                <div style="display:grid;gap:8px;">
+                  ${guardrails.map((g) => `
+                    <div style="font-size:13px;">
+                      <span class="pill pill-coral" style="margin-right:6px;">${esc(g.area)}</span>
+                      <strong>${esc(g.rule)}</strong>
+                      ${g.why ? `<span style="color:var(--muted);"> — ${esc(g.why)}</span>` : ""}
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            ` : ""}
+
+            <div class="card card-pad">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+                <strong style="font-size:15px;">Emergency, Pediatrician, Vet &amp; Neighbor Contacts</strong>
+                <button class="btn btn-sm no-print" id="btn-edit-contacts-shortcut" type="button">Edit in Settings</button>
+              </div>
+              <div class="contacts-grid">
+                ${contacts.map((c) => `
+                  <div class="contact-tile">
+                    <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--accent);">${esc(c.label)}</div>
+                    <div style="font-weight:700;font-size:14px;">${esc(c.name)}</div>
+                    <div style="font-family:var(--font-mono);font-size:13.5px;font-weight:700;">${esc(c.phone)}</div>
+                    <div style="font-size:12px;color:var(--muted);">${esc(c.role || "")}${c.availability ? ` · ${esc(c.availability)}` : ""}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="sitter-cards">
+              ${members.map((m) => `
+                <div class="card card-pad" style="display:grid;gap:10px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <strong style="font-size:16px;">${m.kind === "pet" ? "🐾" : "👧"} ${esc(m.name)}</strong>
+                    <span class="pill ${m.kind === "pet" ? "pill-amber" : "pill-accent"}">${esc(m.roleOrBreed || "")} · ${esc(m.ageOrDob || "")}</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--muted);">Provider: ${esc(m.provider || "—")} ${m.providerPhone ? `(${esc(m.providerPhone)})` : ""}</div>
+                  <div class="allergy-strip ${(m.allergies || []).length ? "" : "clear"}" style="padding:8px 11px;">
+                    <strong style="font-size:12.5px;">Allergies: ${(m.allergies || []).length ? esc(m.allergies.join(", ")) : "None known"}</strong>
+                  </div>
+                  <div style="font-size:13px;"><strong>Routine:</strong> ${esc(m.routineSummary || "—")}</div>
+                  <div style="font-size:13px;">
+                    <strong>Medications:</strong>
+                    ${(m.meds || []).length ? `<ul style="margin:4px 0 0 18px;padding:0;display:grid;gap:4px;">${m.meds.map((med) => `<li><strong>${esc(med.name)}</strong> (${esc(med.dosage)}): ${esc(med.schedule)}${med.needsRefill ? ` <span class="pill pill-coral">Refill Needed</span>` : ""}</li>`).join("")}</ul>` : " None"}
+                  </div>
+                  ${m.humanNote ? `<div style="font-size:12.5px;color:var(--muted);padding-top:8px;border-top:1px solid var(--border);"><strong>Extra Note:</strong> ${esc(m.humanNote)}</div>` : ""}
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+
+        $("btn-copy-sitter-sheet").onclick = () => copyText(buildPlainTextSitterSheet(), "Plain-text Sitter Sheet copied!");
+        $("btn-sitter-ai").onclick = () => { state.promptMode = "sitter-brief"; openAiModal(true); };
+        $("btn-print-sitter").onclick = () => window.print();
+        $("btn-edit-contacts-shortcut").onclick = () => openSettings(true);
+      }
+
+      function renderCalendarTab(host, metrics) {
+        const filtered = metrics.allEvents.filter((ev) => {
+          if (state.calFilter === "urgent") return ev.urgent;
+          if (state.calFilter === "refills") return ev.kind === "refill";
+          if (state.calFilter === "checkups") return ev.kind === "checkup";
+          return true;
+        });
+
+        host.innerHTML = `
+          <div class="toolbar-row">
+            <div class="filter-pills" id="cal-filters">
+              ${[
+                ["all", `All Reminders (${metrics.allEvents.length})`],
+                ["urgent", `Needs Attention (${metrics.urgentTotal})`],
+                ["checkups", "Checkups & Vaccines"],
+                ["refills", "Medication Refills"]
+              ].map(([k, lbl]) => `
+                <button type="button" class="seg-pill ${state.calFilter === k ? "active" : ""}" data-cal-filter="${k}">${lbl}</button>
+              `).join("")}
+            </div>
+            <button class="btn btn-accent btn-sm" id="btn-cal-ai" type="button">🩺 Draft Doctor / Vet Questions</button>
+          </div>
+
+          <div class="timeline-card" id="upcoming-list">
+            ${filtered.length ? filtered.map((ev) => `
+              <div class="timeline-row ${ev.urgent ? "urgent" : ""}">
+                <div>
+                  <code style="font-weight:700;font-size:13px;">${esc(ev.date)}</code>
+                  <div style="margin-top:4px;">
+                    <span class="pill ${ev.kind === "refill" ? (ev.med.needsRefill ? "pill-coral" : "pill-green") : statusPillClass(ev.status)}">
+                      ${ev.kind === "refill" ? (ev.med.needsRefill ? "Refill Needed" : "Stocked") : statusLabel(ev.status)}
+                    </span>
+                  </div>
+                </div>
+                <div style="min-width:0;">
+                  <div style="font-weight:700;font-size:14px;">${ev.member.kind === "pet" ? "🐾" : "👧"} ${esc(ev.member.name)} · ${esc(ev.title)}</div>
+                  <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">${esc(ev.sub)}</div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  ${ev.kind === "refill" ? `
+                    <button type="button" class="refill-toggle ${ev.med.needsRefill ? "needs-refill" : ""}" data-toggle-refill="${esc(ev.member.id)}:${esc(ev.med.id)}">
+                      ${ev.med.needsRefill ? "⚠ Refill Needed" : "✓ Stocked"}
+                    </button>
+                  ` : `
+                    <select class="select" data-checkup-status="${esc(ev.member.id)}:${esc(ev.checkup.id)}" style="padding:4px 9px;font-size:12px;font-weight:600;">
+                      ${["scheduled", "due-soon", "overdue", "done"].map((st) => `<option value="${st}" ${ev.checkup.status === st ? "selected" : ""}>${statusLabel(st)}</option>`).join("")}
+                    </select>
+                  `}
+                </div>
+              </div>
+            `).join("") : `<div class="card-pad" style="color:var(--muted);">No reminders match this filter.</div>`}
+          </div>
+        `;
+
+        $("cal-filters").onclick = (e) => {
+          const b = e.target.closest("[data-cal-filter]");
+          if (!b) return;
+          state.calFilter = b.dataset.calFilter;
+          renderMain();
+        };
+        $("btn-cal-ai").onclick = () => { state.promptMode = "vet-doctor-qs"; openAiModal(true); };
+      }
+
+      function renderMain() {
+        const host = $("main-host");
+        const metrics = computeCareMetrics();
+        if (state.tab === "members") renderMembersTab(host, metrics);
+        else if (state.tab === "sitter") renderSitterTab(host);
+        else renderCalendarTab(host, metrics);
+      }
+
+      function buildInstallPrompt() {
+        return `Read \`family-care.html\` (\`<script id="llm-install-instructions">\`) and follow \`## INSTALL\`: populate \`family-care.js\` with real family members, pets, medications, allergies, and contacts, validate JSON, and return a clickable \`file://\` link.`;
+      }
+
+      function compilePrompt() {
+        const d = state.data;
+        const metrics = computeCareMetrics();
+        const members = d.members || [];
+        const lines = [];
+        const mode = state.codingAgentMode ? "single" : state.promptMode;
+
+        if (mode === "sitter-brief") {
+          lines.push(`# Write a Friendly 1-Page Sitter Brief — ${(d.project && d.project.name) || "Household"}`, "");
+          lines.push("Write a warm, scannable babysitter & pet-sitter instruction sheet I can text or stick on the fridge.");
+          lines.push("Put allergy alerts and emergency phone numbers at the very top, followed by exact meal, medication, and bedtime/walk routines.");
+          lines.push("If any routine or care note should be updated in the binder, end with ONE fenced `json` block containing `{ \"members\": [...] }` preserving matching `id`s.");
+          if (state.extraNote.trim()) lines.push("", "## Sitter Dates / Extra Context", state.extraNote.trim());
+          lines.push("", "## Care Data (JSON)", "```json", JSON.stringify({ project: { name: d.project.name, ownerName: d.project.ownerName, homeAddressHint: d.project.homeAddressHint }, members }, null, 2), "```");
+        } else if (mode === "vet-doctor-qs") {
+          lines.push(`# Prepare Pediatrician & Vet Visit Questions — ${(d.project && d.project.name) || "Household"}`, "");
+          lines.push("Based on the allergies, active medications, checkups, and notes below, give me a concise 5–7 question checklist for our upcoming doctor or vet visits (including form renewals, dosage checks, and vaccine/lab timing).");
+          lines.push("If any checkup statuses or notes should be updated, end with ONE fenced `json` block containing `{ \"members\": [...] }` preserving matching `id`s.");
+          if (state.extraNote.trim()) lines.push("", "## Symptoms or Specific Concerns", state.extraNote.trim());
+          lines.push("", "## Due & Overdue Checkups");
+          if (metrics.dueCheckups.length) metrics.dueCheckups.forEach((x) => lines.push(`- **${x.member.name}**: ${x.checkup.title} (${x.checkup.status}, due ${x.checkup.dueDate})`));
+          else lines.push("- No overdue checkups flagged; focus on preventive visit prep.");
+          lines.push("", "## Family & Pet Records (JSON)", "```json", JSON.stringify({ members }, null, 2), "```");
+        } else if (mode === "refill-check") {
+          lines.push(`# Audit Expiring Refills & Checkups — ${(d.project && d.project.name) || "Household"}`, "");
+          lines.push("Review the prescriptions flagged as needing refill or coming due soon. Summarize what to call into the pediatrician vs. vet pharmacy, note expiration checks (like EpiPen auto-injectors), and draft a short refill message.");
+          lines.push("End with ONE fenced `json` block if any `refillDue` dates or `needsRefill` flags should be updated.");
+          if (state.extraNote.trim()) lines.push("", "## Pharmacy / Refill Note", state.extraNote.trim());
+          lines.push("", "## Flagged Refills");
+          if (metrics.refillMeds.length) metrics.refillMeds.forEach((x) => lines.push(`- **${x.member.name}**: ${x.med.name} (${x.med.dosage}) — due ${x.med.refillDue || "soon"}`));
+          else lines.push("- No medications currently flagged `needsRefill: true`; verify upcoming dates below.");
+          lines.push("", "## Medications & Checkups (JSON)", "```json", JSON.stringify({ members }, null, 2), "```");
+        } else if (mode === "single") {
+          lines.push("# Coding Agent Update — `family-care.js`", "", `Caregivers: ${(d.project && d.project.ownerName) || "Owner"}`, "");
+          lines.push("Update `family-care.js` with the requested member, medication, checkup, or contact edits while preserving existing IDs and `humanNote`s, then validate JSON syntax.");
+          if (state.extraNote.trim()) lines.push("", "## Requested Edits", state.extraNote.trim());
+          lines.push("", "## Current Members", ...members.map((m) => `- **${m.id}: ${m.name}** (${m.kind}, ${m.roleOrBreed}) — ${(m.allergies || []).length} allergies, ${(m.meds || []).length} meds`));
+        } else {
+          lines.push(`# ${(d.project && d.project.name) || "Household Care Binder"} — ChatGPT / Claude Update`, "");
+          lines.push("Help me review and update our family & pet care binder data below.");
+          lines.push("1. Answer my question clearly in plain English (keeping allergy and medication safety front and center).");
+          lines.push("2. End your reply with ONE fenced `json` code block containing updated `members` (or `contacts` / `guardrails`, preserving matching `id`s) so I can click **Paste AI Reply** in my browser.");
+          if (state.extraNote.trim()) lines.push("", "## My Question / Update", state.extraNote.trim());
+          lines.push("", "## Family & Pets (JSON)", "```json", JSON.stringify({ members }, null, 2), "```");
+        }
+
+        if (state.includeGuardrails) {
+          if ((d.guardrails || []).length) {
+            lines.push("", "## House Safety Rules");
+            d.guardrails.forEach((g) => lines.push(`- **${g.area}:** ${g.rule}`));
+          }
+          if ((d.contacts || []).length) {
+            lines.push("", "## Emergency & Care Contacts");
+            d.contacts.forEach((c) => lines.push(`- **${c.label}:** ${c.name} (${c.phone})`));
+          }
+        }
+        return lines.join("\n");
+      }
+
+      function syncPromptOutput() {
+        const text = compilePrompt();
+        $("prompt-output").value = text;
+        const n = ((state.data && state.data.members) || []).length;
+        $("prompt-stats").textContent = `${n} profiles · ${text.length.toLocaleString()} chars`;
+      }
+
+      function openAiModal(open) {
+        state.aiOpen = !!open;
+        $("ai-modal").classList.toggle("open", state.aiOpen);
+        if (state.aiOpen) {
+          $("ai-goals").querySelectorAll("[data-mode]").forEach((b) => {
+            b.classList.toggle("active", b.dataset.mode === state.promptMode);
+          });
+          syncPromptOutput();
+        }
+      }
+
+      function openPasteModal() {
+        $("paste-input").value = "";
+        state.parsedPaste = null;
+        $("paste-preview").textContent = "Waiting for JSON…";
+        $("paste-preview").className = "pill";
+        $("btn-apply-paste").disabled = true;
+        $("paste-modal").classList.add("open");
+        setTimeout(() => $("paste-input").focus(), 20);
+      }
+
+      function renderSettingsDrawer() {
+        const d = state.data || {};
+        const proj = d.project || {};
+        const ui = mergedUi();
+        const contacts = d.contacts || [];
+        const guardrails = d.guardrails || [];
+
+        updateSettingsStatus();
+        $("set-owner").value = proj.ownerName || "";
+        $("set-address").value = proj.homeAddressHint || "";
+        $("set-subtitle").value = proj.subtitle || "";
+
+        $("contact-count").textContent = `${contacts.length} contacts`;
+        $("settings-contacts-list").innerHTML = contacts.length ? contacts.map((c) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);">
+            <div style="min-width:0;">
+              <div style="font-weight:650;font-size:12.5px;">${esc(c.label)} · <code>${esc(c.phone)}</code></div>
+              <div style="font-size:11.5px;color:var(--muted);">${esc(c.name)} — ${esc(c.availability || c.role || "")}</div>
+            </div>
+            <button type="button" class="btn btn-sm" data-del-contact="${esc(c.id)}" title="Remove contact">✕</button>
+          </div>
+        `).join("") : `<div style="font-size:12px;color:var(--faint);">No contacts added yet.</div>`;
+
+        $("guardrail-count").textContent = `${guardrails.length} rules`;
+        $("settings-guardrails-list").innerHTML = guardrails.length ? guardrails.map((g) => `
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px 10px;border:1px solid var(--border);border-left:3px solid var(--coral);border-radius:10px;background:var(--surface-2);">
+            <div style="min-width:0;">
+              <div style="font-weight:650;font-size:12.5px;"><span class="pill pill-coral">${esc(g.area)}</span> ${esc(g.rule)}</div>
+              ${g.why ? `<div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${esc(g.why)}</div>` : ""}
+            </div>
+            <button type="button" class="btn btn-sm" data-del-guard="${esc(g.id)}" title="Remove rule">✕</button>
+          </div>
+        `).join("") : `<div style="font-size:12px;color:var(--faint);">No safety rules added yet.</div>`;
+
+        $("ui-presets").innerHTML = UI_PRESETS.map((p, idx) => `
+          <button class="btn btn-sm" data-ui-preset="${idx}" type="button">${esc(p.name)}</button>
+        `).join("");
+
+        $("ui-title").value = ui.title || proj.name || "";
+        $("ui-tab").value = ui.browserTabTitle || "";
+        $("ui-tint").value = ["neutral", "warm", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "cool";
+        $("ui-mode").value = ["system", "light", "dark"].includes(ui.defaultMode) ? ui.defaultMode : "light";
+        $("ui-density").value = ui.density === "compact" ? "compact" : "comfortable";
+        $("ui-accent").value = /^#[0-9a-f]{6}$/i.test(ui.accentColor || "") ? ui.accentColor : "#2563eb";
+        $("ui-json-preview").textContent = JSON.stringify({ ui: (proj.ui || {}) }, null, 2);
+      }
+
+      function openSettings(open) {
+        state.settingsOpen = !!open;
+        $("settings-backdrop").classList.toggle("open", state.settingsOpen);
+        if (state.settingsOpen) renderSettingsDrawer();
+      }
+
+      function renderCmdResults(q) {
+        const d = state.data || {};
+        const term = String(q || "").trim().toLowerCase();
+        const entries = [
+          { label: "Action: Open 1-Page Sitter Sheet", kind: "action", act: "sitter" },
+          { label: "Action: Open Upcoming Checkups & Refills", kind: "action", act: "calendar" },
+          { label: "Action: Ask AI Care Helper", kind: "action", act: "ai" },
+          { label: "Action: Paste AI Reply (ChatGPT / Claude)", kind: "action", act: "paste" },
+          { label: "Action: Open Settings, Contacts & Save", kind: "action", act: "settings" },
+          { label: "Action: Save family-care.js", kind: "action", act: "save" },
+          { label: "Action: Toggle Light / Dark Theme", kind: "action", act: "theme" },
+          { label: "Action: Start Guided Tour (?)", kind: "action", act: "tour" }
+        ];
+        (d.members || []).forEach((m) => entries.push({ label: `${m.name} (${m.roleOrBreed})`, kind: m.kind, id: m.id }));
+        (d.contacts || []).forEach((c) => entries.push({ label: `${c.label}: ${c.name} (${c.phone})`, kind: "contact", id: c.id }));
+        const list = term ? entries.filter((x) => x.label.toLowerCase().includes(term)) : entries.slice(0, 10);
+        $("cmd-results").innerHTML = list.slice(0, 12).map((x) => `
+          <div class="cmd-item" data-cmd-kind="${esc(x.kind)}" data-cmd-id="${esc(x.id || "")}" data-cmd-act="${esc(x.act || "")}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.label)}</span>
+            <span class="pill">${esc(x.kind)}</span>
+          </div>
+        `).join("") || `<div style="padding:14px;color:var(--faint);">No matches</div>`;
+      }
+
+      function openCmd() {
+        renderCmdResults("");
+        $("cmd-modal").classList.add("open");
+        $("cmd-input").value = "";
+        setTimeout(() => $("cmd-input").focus(), 20);
+      }
+
+      function renderAll() {
+        $("demo-banner").classList.toggle("visible", state.isDemo);
+        applyBranding();
+        renderCounts();
+        renderMain();
+        if (state.aiOpen) syncPromptOutput();
+        if (state.settingsOpen) renderSettingsDrawer();
+        updateSettingsStatus();
+      }
+
+      // Event Delegation for Direct Manipulation
+      document.addEventListener("input", (e) => {
+        const rout = e.target.closest("[data-edit-routine]");
+        if (rout) {
+          const mid = rout.getAttribute("data-edit-routine");
+          const mem = (state.data.members || []).find((m) => m.id === mid);
+          if (mem) {
+            mem.routineSummary = rout.value;
+            markDirty(true);
+            if (state.aiOpen) syncPromptOutput();
+          }
+          return;
+        }
+        const note = e.target.closest("[data-edit-note]");
+        if (note) {
+          const mid = note.getAttribute("data-edit-note");
+          const mem = (state.data.members || []).find((m) => m.id === mid);
+          if (mem) {
+            mem.humanNote = note.value;
+            markDirty(true);
+            if (state.aiOpen) syncPromptOutput();
+          }
+        }
+      });
+
+      document.addEventListener("change", (e) => {
+        const chkSel = e.target.closest("[data-checkup-status]");
+        if (chkSel) {
+          const [mid, cid] = chkSel.getAttribute("data-checkup-status").split(":");
+          const mem = (state.data.members || []).find((m) => m.id === mid);
+          const chk = mem && (mem.checkups || []).find((c) => c.id === cid);
+          if (chk) {
+            chk.status = e.target.value;
+            markDirty(true);
+            renderCounts();
+            renderMain();
+            if (state.aiOpen) syncPromptOutput();
+            toast(`${mem.name}: ${chk.title} → ${statusLabel(chk.status)}`);
+          }
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        const tabBtn = e.target.closest(".tab-pill[data-tab]");
+        if (tabBtn) {
+          setTab(tabBtn.dataset.tab);
+          return;
+        }
+        const refBtn = e.target.closest("[data-toggle-refill]");
+        if (refBtn) {
+          const [mid, medId] = refBtn.getAttribute("data-toggle-refill").split(":");
+          const mem = (state.data.members || []).find((m) => m.id === mid);
+          const med = mem && (mem.meds || []).find((x) => x.id === medId);
+          if (med) {
+            med.needsRefill = !med.needsRefill;
+            markDirty(true);
+            renderCounts();
+            renderMain();
+            if (state.aiOpen) syncPromptOutput();
+            toast(`${med.name}: ${med.needsRefill ? "Refill Needed" : "Marked Stocked"}`);
+          }
+          return;
+        }
+        const askMem = e.target.closest("[data-ask-member]");
+        if (askMem) {
+          const mid = askMem.getAttribute("data-ask-member");
+          const mem = (state.data.members || []).find((m) => m.id === mid);
+          state.promptMode = "vet-doctor-qs";
+          if (mem) {
+            state.extraNote = `Focus on ${mem.name} (${mem.roleOrBreed}).`;
+            $("prompt-extra").value = state.extraNote;
+          }
+          openAiModal(true);
+          return;
+        }
+        const delCon = e.target.closest("[data-del-contact]");
+        if (delCon) {
+          const id = delCon.getAttribute("data-del-contact");
+          state.data.contacts = (state.data.contacts || []).filter((c) => c.id !== id);
+          markDirty(true);
+          renderAll();
+          toast("Contact removed");
+          return;
+        }
+        const delGr = e.target.closest("[data-del-guard]");
+        if (delGr) {
+          const id = delGr.getAttribute("data-del-guard");
+          state.data.guardrails = (state.data.guardrails || []).filter((g) => g.id !== id);
+          markDirty(true);
+          renderAll();
+          toast("Safety rule removed");
+          return;
+        }
+        const presetBtn = e.target.closest("[data-ui-preset]");
+        if (presetBtn) {
+          const p = UI_PRESETS[Number(presetBtn.dataset.uiPreset)];
+          if (!p) return;
+          state.data.project = state.data.project || {};
+          state.data.project.ui = state.data.project.ui || {};
+          Object.assign(state.data.project.ui, {
+            accentColor: p.accentColor,
+            faviconColor: p.accentColor,
+            surfaceTint: p.surfaceTint,
+            defaultMode: p.defaultMode
+          });
+          try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, p.defaultMode); } catch {}
+          markDirty(true);
+          applyBranding(p.defaultMode);
+          renderSettingsDrawer();
+          toast(`Applied ${p.name} theme`);
+          return;
+        }
+        const cmd = e.target.closest(".cmd-item");
+        if (cmd) {
+          $("cmd-modal").classList.remove("open");
+          const kind = cmd.dataset.cmdKind;
+          if (kind === "action") {
+            const act = cmd.dataset.cmdAct;
+            if (act === "sitter") setTab("sitter");
+            else if (act === "calendar") setTab("calendar");
+            else if (act === "ai") openAiModal(true);
+            else if (act === "paste") openPasteModal();
+            else if (act === "settings") openSettings(true);
+            else if (act === "save") saveSlateJs();
+            else if (act === "theme") $("btn-theme").click();
+            else if (act === "tour") startTour();
+          } else if (kind === "person" || kind === "pet") {
+            setTab("members");
+            const card = document.querySelector(`[data-member-card="${cmd.dataset.cmdId}"]`);
+            if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+          } else if (kind === "contact") {
+            setTab("sitter");
+          }
+        }
+      });
+
+      // Topbar & Modals Wiring
+      $("btn-ask-ai").onclick = () => openAiModal(true);
+      $("btn-close-ai").onclick = () => openAiModal(false);
+      $("ai-modal").onclick = (e) => { if (e.target === $("ai-modal")) openAiModal(false); };
+      $("ai-goals").onclick = (e) => {
+        const b = e.target.closest("[data-mode]");
+        if (!b) return;
+        state.promptMode = b.dataset.mode;
+        $("ai-goals").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x === b));
+        syncPromptOutput();
+      };
+      $("chk-include-guardrails").onchange = (e) => { state.includeGuardrails = e.target.checked; syncPromptOutput(); };
+      $("chk-coding-agent").onchange = (e) => { state.codingAgentMode = e.target.checked; syncPromptOutput(); };
+      $("prompt-extra").oninput = (e) => { state.extraNote = e.target.value; syncPromptOutput(); };
+      $("btn-select-prompt").onclick = () => $("prompt-output").select();
+      $("btn-copy-prompt").onclick = () => copyText($("prompt-output").value, "Prompt copied — paste into ChatGPT or Claude");
+
+      $("btn-paste-reply").onclick = openPasteModal;
+      $("btn-close-paste").onclick = $("btn-cancel-paste").onclick = () => $("paste-modal").classList.remove("open");
+      $("paste-modal").onclick = (e) => { if (e.target === $("paste-modal")) $("paste-modal").classList.remove("open"); };
+      $("paste-input").oninput = (e) => {
+        const obj = extractJsonFromReply(e.target.value);
+        if (!obj) {
+          state.parsedPaste = null;
+          $("paste-preview").textContent = "No valid JSON object found yet…";
+          $("paste-preview").className = "pill pill-amber";
+          $("btn-apply-paste").disabled = true;
+          return;
+        }
+        const merged = mergeIncomingPatch(state.data, obj);
+        state.parsedPaste = merged;
+        $("paste-preview").textContent = `Ready to apply · ${merged.summary}`;
+        $("paste-preview").className = "pill pill-green";
+        $("btn-apply-paste").disabled = false;
+      };
+      $("btn-apply-paste").onclick = () => {
+        if (!state.parsedPaste) return;
+        state.data = state.parsedPaste.nextData;
+        markDirty(true);
+        $("paste-modal").classList.remove("open");
+        openAiModal(false);
+        renderAll();
+        toast(`Applied update (${state.parsedPaste.summary})`);
+      };
+
+      // Settings Drawer
+      $("btn-open-settings").onclick = () => openSettings(true);
+      $("btn-close-settings").onclick = () => openSettings(false);
+      $("settings-backdrop").onclick = (e) => { if (e.target === $("settings-backdrop")) openSettings(false); };
+
+      $("btn-save-js").onclick = saveSlateJs;
+      $("btn-open-file").onclick = openSlateFile;
+      $("btn-reload").onclick = () => {
+        const s = document.createElement("script");
+        s.src = `./family-care.js?t=${Date.now()}`;
+        s.onload = () => { loadInitialData(); renderAll(); toast("Reloaded from family-care.js"); };
+        s.onerror = () => toast("No ./family-care.js found yet (Sample Mode)");
+        document.body.appendChild(s);
+      };
+      $("btn-export").onclick = () => {
+        const blob = new Blob([JSON.stringify(state.data, null, 2) + "\n"], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "family-care.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      };
+      $("file-import").onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => loadFileText(r.result, f.name, null);
+        r.readAsText(f);
+        e.target.value = "";
+      };
+      $("btn-theme").onclick = () => {
+        const dark = document.documentElement.classList.toggle("dark");
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, dark ? "dark" : "light"); } catch {}
+        applyBranding(dark ? "dark" : "light");
+      };
+      $("btn-reset-draft").onclick = $("btn-settings-reset").onclick = () => {
+        clearBrowserDraft();
+        loadInitialData();
+        markDirty(false);
+        renderAll();
+        toast("Draft reset");
+      };
+      $("btn-copy-install").onclick = $("btn-settings-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      $("btn-copy-ui-json").onclick = () => copyText($("ui-json-preview").textContent, "Theme JSON copied");
+
+      $("set-owner").oninput = (e) => { state.data.project.ownerName = e.target.value; markDirty(true); if (state.tab === "sitter") renderMain(); };
+      $("set-address").oninput = (e) => { state.data.project.homeAddressHint = e.target.value; markDirty(true); if (state.tab === "sitter") renderMain(); };
+      $("set-subtitle").oninput = (e) => { state.data.project.subtitle = e.target.value; markDirty(true); applyBranding(); };
+
+      $("contact-add-form").onsubmit = (e) => {
+        e.preventDefault();
+        const label = $("new-con-label").value.trim();
+        const phone = $("new-con-phone").value.trim();
+        if (!label || !phone) { toast("Enter at least a label and phone"); return; }
+        state.data.contacts = state.data.contacts || [];
+        state.data.contacts.push({
+          id: "CON-" + Date.now().toString(36).toUpperCase(),
+          label,
+          name: $("new-con-name").value.trim() || label,
+          phone,
+          role: $("new-con-role").value.trim() || "Emergency / backup contact",
+          availability: "As needed"
+        });
+        $("new-con-label").value = "";
+        $("new-con-phone").value = "";
+        $("new-con-name").value = "";
+        $("new-con-role").value = "";
+        markDirty(true);
+        renderAll();
+        toast("Contact added");
+      };
+
+      $("guardrail-add-form").onsubmit = (e) => {
+        e.preventDefault();
+        const area = $("new-gr-area").value.trim();
+        const rule = $("new-gr-rule").value.trim();
+        if (!area || !rule) { toast("Enter a topic and safety rule"); return; }
+        state.data.guardrails = state.data.guardrails || [];
+        state.data.guardrails.push({
+          id: "GR-" + Date.now().toString(36).toUpperCase(),
+          area,
+          rule,
+          why: $("new-gr-why").value.trim() || "Household safety rule"
+        });
+        $("new-gr-area").value = "";
+        $("new-gr-rule").value = "";
+        $("new-gr-why").value = "";
+        markDirty(true);
+        renderAll();
+        toast("Safety rule added");
+      };
+
+      const setUiKey = (key, val, overrideMode) => {
+        state.data.project = state.data.project || {};
+        state.data.project.ui = state.data.project.ui || {};
+        state.data.project.ui[key] = val;
+        if (key === "accentColor") state.data.project.ui.faviconColor = val;
+        markDirty(true);
+        applyBranding(overrideMode);
+        $("ui-json-preview").textContent = JSON.stringify({ ui: state.data.project.ui }, null, 2);
+      };
+      $("ui-title").oninput = (e) => setUiKey("title", e.target.value);
+      $("ui-tab").oninput = (e) => setUiKey("browserTabTitle", e.target.value);
+      $("ui-tint").onchange = (e) => setUiKey("surfaceTint", e.target.value);
+      $("ui-mode").onchange = (e) => {
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, e.target.value); } catch {}
+        setUiKey("defaultMode", e.target.value, e.target.value);
+      };
+      $("ui-density").onchange = (e) => setUiKey("density", e.target.value);
+      $("ui-accent").oninput = (e) => setUiKey("accentColor", e.target.value);
+
+      $("cmd-modal").onclick = (e) => { if (e.target === $("cmd-modal")) $("cmd-modal").classList.remove("open"); };
+      $("cmd-input").oninput = (e) => renderCmdResults(e.target.value);
+
+      // Guided 6-Step Tour
+      const TOUR_STEPS = [
+        {
+          title: "Welcome to Care Binder",
+          body: "Your calm, fridge-ready binder for family medical info, pet routines, allergies, and emergency contacts — works 100% offline with ChatGPT, Claude, or coding agents.",
+          tip: "Replay anytime via ? Tour or pressing ?.",
+          target: null,
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Care & Refill Summary",
+          body: "See everyone covered, high-visibility allergy counts, prescriptions needing refill, and upcoming or overdue checkups at a single glance.",
+          tip: "Numbers update live as you toggle refills or checkups.",
+          tab: "members",
+          target: "#care-hero",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Family & Pet Profile Cards",
+          body: "High-contrast coral allergy strips stay pinned at the top. Edit daily routines, toggle Refill Needed pills, and update checkup statuses directly on each card.",
+          tip: "Every edit auto-saves locally in your browser.",
+          tab: "members",
+          target: "#members-grid",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Ready-to-Share Sitter Sheet",
+          body: "Switch to Sitter Sheet for a 1-page fridge handoff combining house safety rules, emergency numbers, allergies, and med schedules — with 1-click Copy & Print.",
+          tip: "Great for weekend babysitters, grandparents, or pet sitters.",
+          tab: "sitter",
+          target: "#sitter-sheet",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Ask AI for Sitter Briefs & Visit Questions",
+          body: "Click Ask AI to generate a warm sitter brief, draft pediatrician or vet questions, or audit expiring refills — then paste the AI reply straight back in.",
+          tip: "Zero terminal required with ChatGPT or Claude Desktop.",
+          target: "#btn-ask-ai",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Themes, Contacts & Save",
+          body: "Customize paper tint and colors, add emergency contacts or house safety rules, and save straight to family-care.js on disk.",
+          tip: "Press Done or Esc to finish this tour.",
+          settings: true,
+          target: "#ui-presets",
+          ai: false
+        }
+      ];
+
+      function initTourBadge() {
+        let seen = false;
+        try { seen = localStorage.getItem(TOUR_KEY) === "1"; } catch {}
+        const dot = $("tour-dot");
+        if (dot) dot.classList.toggle("seen", seen);
+      }
+
+      function positionTourCard(rect, hasSpot) {
+        const card = $("tour-card");
+        const cw = card.offsetWidth || 355;
+        const ch = card.offsetHeight || 190;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let top;
+        let left;
+        if (hasSpot) {
+          const pad = 12;
+          const below = vh - (rect.bottom + pad);
+          const above = rect.top - pad;
+          top = below >= ch || below >= above ? rect.bottom + pad : rect.top - ch - pad;
+          left = rect.left;
+        } else {
+          top = Math.round((vh - ch) / 2);
+          left = Math.round((vw - cw) / 2);
+        }
+        top = Math.max(12, Math.min(vh - ch - 12, top));
+        left = Math.max(12, Math.min(vw - cw - 12, left));
+        card.style.top = `${top}px`;
+        card.style.left = `${left}px`;
+      }
+
+      function renderTourStep() {
+        if (!state.tourOpen) return;
+        const step = TOUR_STEPS[state.tourIdx] || TOUR_STEPS[0];
+        if (step.tab && state.tab !== step.tab) setTab(step.tab);
+        openSettings(!!step.settings);
+        openAiModal(!!step.ai);
+
+        const targetEl = step.target ? document.querySelector(step.target) : null;
+        if (targetEl && typeof targetEl.scrollIntoView === "function") {
+          targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+        const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+        const hasSpot = !!(rect && rect.width > 0 && rect.height > 0);
+
+        const backdrop = $("tour-backdrop");
+        const spot = $("tour-spotlight");
+        const card = $("tour-card");
+        backdrop.classList.add("open");
+        backdrop.classList.toggle("has-spot", hasSpot);
+
+        if (hasSpot) {
+          const pad = 5;
+          spot.style.top = `${Math.max(2, rect.top - pad)}px`;
+          spot.style.left = `${Math.max(2, rect.left - pad)}px`;
+          spot.style.width = `${rect.width + pad * 2}px`;
+          spot.style.height = `${rect.height + pad * 2}px`;
+          spot.classList.add("open");
+        } else {
+          spot.classList.remove("open");
+        }
+
+        $("tour-step-lbl").textContent = `Step ${state.tourIdx + 1} of ${TOUR_STEPS.length}`;
+        $("tour-title").textContent = step.title;
+        $("tour-body").textContent = step.body;
+        $("tour-tip").textContent = step.tip || "";
+        $("tour-tip").style.display = step.tip ? "block" : "none";
+        $("tour-dots").innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-pip ${i === state.tourIdx ? "active" : ""}"></span>`).join("");
+        $("tour-prev").disabled = state.tourIdx === 0;
+        $("tour-next").textContent = state.tourIdx === TOUR_STEPS.length - 1 ? "Done" : "Next";
+
+        card.classList.add("open");
+        positionTourCard(rect, hasSpot);
+      }
+
+      function startTour() {
+        $("cmd-modal").classList.remove("open");
+        $("paste-modal").classList.remove("open");
+        openAiModal(false);
+        openSettings(false);
+        state.tourOpen = true;
+        state.tourIdx = 0;
+        renderTourStep();
+      }
+
+      function endTour(markSeen) {
+        state.tourOpen = false;
+        openSettings(false);
+        openAiModal(false);
+        $("tour-backdrop").classList.remove("open", "has-spot");
+        $("tour-spotlight").classList.remove("open");
+        $("tour-card").classList.remove("open");
+        if (markSeen) {
+          try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+          initTourBadge();
+        }
+      }
+
+      $("btn-start-tour").onclick = startTour;
+      $("btn-banner-tour").onclick = startTour;
+      $("tour-close").onclick = () => endTour(true);
+      $("tour-skip").onclick = () => endTour(true);
+      $("tour-backdrop").onclick = () => endTour(true);
+      $("tour-prev").onclick = () => { if (state.tourIdx > 0) { state.tourIdx -= 1; renderTourStep(); } };
+      $("tour-next").onclick = () => {
+        if (state.tourIdx < TOUR_STEPS.length - 1) { state.tourIdx += 1; renderTourStep(); }
+        else { endTour(true); toast("Tour complete — press ? anytime to replay"); }
+      };
+      window.addEventListener("resize", () => { if (state.tourOpen) renderTourStep(); });
+
+      document.addEventListener("keydown", (e) => {
+        const inField = /INPUT|TEXTAREA|SELECT/.test((document.activeElement && document.activeElement.tagName) || "");
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          endTour(false);
+          openCmd();
+          return;
+        }
+        if (state.tourOpen) {
+          if (e.key === "Escape") { e.preventDefault(); endTour(true); return; }
+          if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("tour-next").click(); return; }
+          if (e.key === "ArrowLeft") { e.preventDefault(); $("tour-prev").click(); return; }
+        }
+        if (e.key === "/" && !inField) { e.preventDefault(); openCmd(); }
+        else if (e.key === "?" && !inField) { e.preventDefault(); startTour(); }
+        else if (e.key === "Escape") {
+          $("cmd-modal").classList.remove("open");
+          $("paste-modal").classList.remove("open");
+          openAiModal(false);
+          openSettings(false);
+        }
+      });
+
+      loadInitialData();
+      initTourBadge();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

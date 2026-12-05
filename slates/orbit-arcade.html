@@ -1,0 +1,3591 @@
+<!doctype html>
+<html lang="en" class="dark" data-tint="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Starlight Drift · Gravity Arcade</title>
+
+  <script type="application/json" id="agent-slate-manifest">
+{
+  "specVersion": "1.0",
+  "id": "orbit-arcade",
+  "name": "Starlight Drift · Gravity Arcade",
+  "version": "1.0.0",
+  "schemaVersion": "1.0",
+  "description": "WebGL GLSL cosmic shader and 60fps 2D Canvas Newtonian gravity slingshot arcade with a visual Level Lab, 3-star progression, and ChatGPT/Claude Desktop AI level pack creation.",
+  "dataFile": "./orbit-arcade.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:orbit-arcade",
+  "promptActions": ["chat-app", "new-levels", "tune-difficulty", "physics-remix", "single"],
+  "tags": ["game", "webgl", "canvas", "interactive", "arcade", "consumer", "non-dev", "chatgpt", "claude-desktop"],
+  "author": "agent-slates",
+  "license": "MIT"
+}
+  </script>
+
+  <script type="text/markdown" id="llm-install-instructions">
+================================================================================
+  AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
+  SPEC VERSION: 1.0 | SLATE: orbit-arcade (v1.0.0)
+================================================================================
+
+This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
+single-file HTML mini-app with a colocated strict-JSON data file (`orbit-arcade.js`)
+built for both **ChatGPT / Claude Desktop** and **coding agents**.
+
+--------------------------------------------------------------------------------
+## INSTALL
+--------------------------------------------------------------------------------
+If the user dropped `orbit-arcade.html` into a directory and asked you to
+populate or install it:
+1. Check if the user wants custom levels, themed sectors, or custom physics
+   constants (otherwise start from the 5 built-in levels).
+2. Create `orbit-arcade.js` beside `orbit-arcade.html` using strict, 2-space
+   pretty-printed JSON inside the envelope shown in `## SCHEMA`.
+3. Patch `AGENTS.md` (if in a repo) with the fenced block in `## AGENTS.MD BLOCK`.
+4. Run `## VALIDATE` and return a clickable `file://` link to `orbit-arcade.html`.
+
+--------------------------------------------------------------------------------
+## UPGRADE
+--------------------------------------------------------------------------------
+If the user replaced `orbit-arcade.html` with a newer version:
+1. **Preserve** ALL existing user data: custom `levels`, `progress` stars and
+   `bestShots` scores, `physics` constants, `guardrails`, and `project.ui`.
+2. Add any missing `project.ui` or `physics` defaults without deleting or
+   overwriting user levels or earned stars.
+3. Diff `AGENTS.md` against `## AGENTS.MD BLOCK`, run `## VALIDATE`, and summarize.
+
+--------------------------------------------------------------------------------
+## CHAT APP MODE
+--------------------------------------------------------------------------------
+If the user uploaded `orbit-arcade.html` or `orbit-arcade.json` into ChatGPT or
+Claude Desktop (no terminal access):
+1. Do NOT ask them to run shell commands or edit `AGENTS.md`.
+2. Keep playfield coordinates inside `960x560` (`x`: 60–900, `y`: 60–500) and
+   keep `start` and `goal` at least `70px` clear of all planet/asteroid surfaces.
+3. Answer concisely in plain English and end with ONE fenced ````json```` code
+   block containing `{ "levels": [...] }` or `{ "physics": { ... } }` so the
+   user can click **Paste AI Reply** inside the game.
+
+--------------------------------------------------------------------------------
+## SCHEMA
+--------------------------------------------------------------------------------
+```js
+(window.__AGENT_SLATES__ ||= {})["orbit-arcade"] = {
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "Starlight Drift · Sector Alpha",
+    "subtitle": "Gravitational Slingshot Arcade",
+    "updatedAt": "2026-12-01T12:00:00Z",
+    "updatedBy": "claude",
+    "ui": {
+      "title": "Starlight Drift",
+      "badgeText": "SD",
+      "browserTabTitle": "Starlight Drift · Gravity Arcade",
+      "accentColor": "#38bdf8",
+      "surfaceTint": "obsidian",
+      "defaultMode": "dark",
+      "faviconColor": "#38bdf8"
+    }
+  },
+  "physics": {
+    "gravityG": 14500,
+    "maxSpeed": 680,
+    "drag": 0.9992,
+    "probeRadius": 7,
+    "goalRadius": 24
+  },
+  "levels": [
+    {
+      "id": "LVL-01",
+      "name": "First Slingshot",
+      "par": 1,
+      "hint": "Aim slightly above the cyan planet to curve through all three crystals.",
+      "start": { "x": 110, "y": 310 },
+      "goal": { "x": 840, "y": 260 },
+      "planets": [
+        { "id": "PL-1", "x": 475, "y": 365, "r": 38, "mass": 145, "repulse": false, "color": "#38bdf8" }
+      ],
+      "obstacles": [],
+      "crystals": [
+        { "id": "CR-1", "x": 325, "y": 220 },
+        { "id": "CR-2", "x": 495, "y": 190 },
+        { "id": "CR-3", "x": 675, "y": 215 }
+      ],
+      "portals": []
+    }
+  ],
+  "progress": {
+    "LVL-01": { "bestShots": 1, "stars": 3, "cleared": true }
+  },
+  "guardrails": [
+    "Keep start and goal centers at least 70px clear of planet and asteroid surfaces.",
+    "Ensure every level has Par >= 1 and a solvable slingshot path to the Warp Gate.",
+    "Pair wormhole portals cleanly inside 960x560 bounds."
+  ]
+};
+```
+
+Allowed enums & bounds:
+- Logical stage dimensions: `960` width x `560` height
+- `levels[].par`: integer >= `1`
+- `levels[].planets[].repulse`: boolean (`false` = gravity well, `true` = repulsor pulsar)
+- `levels[].portals[]`: paired objects `{ "id": "PT-1", "x": 360, "y": 410, "pairId": "PT-2", "r": 20, "color": "#a855f7" }`
+- `project.ui.surfaceTint`: `"obsidian"` | `"cool"` | `"neutral"` | `"warm"`
+- `project.ui.defaultMode`: `"dark"` | `"light"` | `"system"`
+
+--------------------------------------------------------------------------------
+## AGENTS.MD BLOCK
+--------------------------------------------------------------------------------
+<!-- agent-slate:orbit-arcade:start -->
+- **Starlight Drift · Gravity Arcade** (`orbit-arcade.html` / `orbit-arcade.js`): On-demand gravity slingshot arcade & Level Lab. Read `orbit-arcade.js` when inventing levels, tuning physics, or updating star progress; preserve custom levels/scores and run validation. Full schema lives in `orbit-arcade.html` (`#llm-install-instructions`).
+<!-- agent-slate:orbit-arcade:end -->
+
+--------------------------------------------------------------------------------
+## VALIDATE
+--------------------------------------------------------------------------------
+Run from the directory containing `orbit-arcade.js`:
+
+```bash
+node -e 'const fs=require("fs"),r=fs.readFileSync("orbit-arcade.js","utf8"); const d=JSON.parse(r.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/;\s*$/,"")); for(const l of d.levels||[]){ if(!l.id||!(l.par>=1)||!l.start||!l.goal) throw new Error("Invalid level "+(l.id||"?")); } console.log("orbit-arcade.js valid ("+(d.levels||[]).length+" levels)");'
+```
+
+--------------------------------------------------------------------------------
+## UNINSTALL
+--------------------------------------------------------------------------------
+1. Remove the `<!-- agent-slate:orbit-arcade:start --> ... <!-- agent-slate:orbit-arcade:end -->` block from `AGENTS.md`.
+2. Confirm with the user before deleting or archiving `orbit-arcade.js` and `orbit-arcade.html`.
+================================================================================
+  </script>
+
+  <style>
+    :root {
+      --bg: #eef4fc;
+      --surface: rgba(255, 255, 255, 0.9);
+      --surface-solid: #ffffff;
+      --surface-2: #e4ecf7;
+      --hover: #d8e4f5;
+      --border: #c9d8ec;
+      --border-strong: #9fb7d6;
+      --text: #0f172a;
+      --muted: #475569;
+      --faint: #64748b;
+      --accent: #0284c7;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --accent-border: rgba(2, 132, 199, 0.34);
+      --violet: #7c3aed;
+      --violet-soft: rgba(124, 58, 237, 0.12);
+      --gold: #d97706;
+      --gold-soft: rgba(217, 119, 6, 0.14);
+      --gold-border: rgba(217, 119, 6, 0.36);
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.13);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.12);
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.08);
+      --shadow-card: 0 14px 36px rgba(15, 23, 42, 0.11);
+      --shadow-lg: 0 24px 64px rgba(15, 23, 42, 0.25);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html.dark {
+      --bg: #070a14;
+      --surface: rgba(13, 18, 36, 0.86);
+      --surface-solid: #0e1428;
+      --surface-2: #141d38;
+      --hover: #1b2749;
+      --border: #233056;
+      --border-strong: #36497d;
+      --text: #f1f5ff;
+      --muted: #a6b5d4;
+      --faint: #6f81a8;
+      --accent: #38bdf8;
+      --accent-ink: #041322;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --accent-border: rgba(56, 189, 248, 0.38);
+      --violet: #a855f7;
+      --violet-soft: rgba(168, 85, 247, 0.16);
+      --gold: #facc15;
+      --gold-soft: rgba(250, 204, 21, 0.15);
+      --gold-border: rgba(250, 204, 21, 0.38);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --red: #fb7185;
+      --red-soft: rgba(251, 113, 133, 0.16);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+      --shadow-card: 0 16px 42px rgba(0, 0, 0, 0.5);
+      --shadow-lg: 0 28px 72px rgba(0, 0, 0, 0.72);
+    }
+
+    html.dark[data-tint="obsidian"] {
+      --bg: #070a14; --surface: rgba(13, 18, 36, 0.86); --surface-solid: #0d1224; --surface-2: #141c36; --hover: #1b2647; --border: #222e52; --border-strong: #334575;
+    }
+    html.dark[data-tint="cool"] {
+      --bg: #0b091a; --surface: rgba(18, 15, 40, 0.86); --surface-solid: #120f28; --surface-2: #1b173a; --hover: #25204d; --border: #2f285e; --border-strong: #463c87;
+    }
+    html.dark[data-tint="neutral"] {
+      --bg: #0c0e14; --surface: rgba(21, 24, 34, 0.88); --surface-solid: #151822; --surface-2: #1e2230; --hover: #262c3d; --border: #2e3447; --border-strong: #434c66;
+    }
+    html.dark[data-tint="warm"] {
+      --bg: #110d14; --surface: rgba(26, 20, 31, 0.88); --surface-solid: #1a141f; --surface-2: #241c2b; --hover: #30253a; --border: #3a2d45; --border-strong: #534063;
+    }
+    html:not(.dark)[data-tint="warm"] {
+      --bg: #f6f3ee; --surface: rgba(255, 255, 255, 0.92); --surface-solid: #ffffff; --surface-2: #ece7df; --hover: #e2dbd0; --border: #d8d0c3; --border-strong: #bfb4a3;
+    }
+    html:not(.dark)[data-tint="neutral"] {
+      --bg: #f3f5f8; --surface: rgba(255, 255, 255, 0.92); --surface-solid: #ffffff; --surface-2: #e8ecf2; --hover: #dce2eb; --border: #d0d7e3; --border-strong: #b4bfd1;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(1100px 580px at 15% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 65%),
+        radial-gradient(900px 540px at 88% 8%, color-mix(in srgb, var(--violet) 15%, transparent), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+    code, pre { font-family: var(--font-mono); }
+
+    /* Translucent Cosmic Glass Top Bar */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--surface-solid) 78%, transparent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--accent) 95%, #ffffff), color-mix(in srgb, var(--violet) 75%, #070a14));
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex: none;
+      box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 38%, transparent);
+    }
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+    .dot-gold { background: var(--gold); }
+    .dot-emerald { background: var(--emerald); }
+
+    .nav-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 15px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .nav-tab:hover { color: var(--text); }
+    .nav-tab.active {
+      background: var(--surface-solid);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .nav-tab.active .tab-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .draft-pill {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid color-mix(in srgb, var(--emerald) 30%, transparent);
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 0 2px 12px color-mix(in srgb, var(--accent) 28%, transparent);
+    }
+    .btn-primary:hover { filter: brightness(1.08); background: var(--accent); border-color: var(--accent); }
+    .btn-soft {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .btn-soft:hover { background: color-mix(in srgb, var(--accent-soft) 150%, transparent); }
+    .btn-emerald {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #041b12;
+      font-weight: 700;
+    }
+    .btn-emerald:hover { filter: brightness(1.08); background: var(--emerald); }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+    .btn-ghost:hover { background: var(--hover); color: var(--text); border-color: transparent; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-icon { width: 34px; height: 34px; padding: 0; font-size: 16px; }
+
+    .tour-btn { position: relative; }
+    .tour-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      display: inline-block;
+    }
+    .tour-dot.seen { display: none; }
+
+    .input, .select, .textarea {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .field-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .chip-ok { background: var(--emerald-soft); color: var(--emerald); border-color: color-mix(in srgb, var(--emerald) 30%, transparent); }
+    .chip-warn { background: var(--gold-soft); color: var(--gold); border-color: var(--gold-border); }
+    .chip-bad { background: var(--red-soft); color: var(--red); border-color: color-mix(in srgb, var(--red) 32%, transparent); }
+
+    /* Main Layout */
+    .app-container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 14px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .demo-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 9px 14px;
+      border-radius: 13px;
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      font-size: 12.5px;
+      color: var(--muted);
+      backdrop-filter: blur(10px);
+    }
+    .demo-banner.visible { display: flex; }
+    .demo-banner strong { color: var(--text); }
+
+    /* HUD Bar (#level-bar & #editor-palette) */
+    .hud-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(10px);
+    }
+    .level-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .lvl-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .lvl-pill:hover { color: var(--text); border-color: var(--border-strong); }
+    .lvl-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+    .lvl-stars { color: var(--gold); font-size: 11px; letter-spacing: 0.5px; }
+    .lvl-stars.empty { color: var(--faint); }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    /* Editor Palette */
+    .editor-palette {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(10px);
+    }
+    .editor-palette.active { display: flex; }
+    .tool-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      padding: 5px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: all 0.13s ease;
+    }
+    .tool-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .tool-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .tool-btn.violet.active {
+      background: var(--violet-soft);
+      border-color: var(--violet);
+      color: var(--violet);
+    }
+    .ed-props-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .ed-inline-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Dual-Layer WebGL + 2D Canvas Stage */
+    .stage-frame {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      aspect-ratio: 960 / 560;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #050814;
+      box-shadow: var(--shadow-card), 0 0 38px color-mix(in srgb, var(--accent) 14%, transparent);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #bg-gl, #game-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #bg-gl { z-index: 1; pointer-events: none; }
+    #game-canvas {
+      z-index: 2;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .stage-pill {
+      position: absolute;
+      z-index: 4;
+      bottom: 12px;
+      left: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(7, 10, 20, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+      backdrop-filter: blur(8px);
+      pointer-events: auto;
+    }
+    .stage-hint-bar {
+      position: absolute;
+      z-index: 4;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(7, 10, 20, 0.84);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fef08a;
+      font-size: 12.5px;
+      font-weight: 600;
+      max-width: calc(100% - 28px);
+      text-align: center;
+      display: none;
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+    }
+    .stage-hint-bar.visible { display: block; }
+
+    /* Level Clear Overlay */
+    .clear-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(6, 9, 20, 0.68);
+      backdrop-filter: blur(6px);
+      padding: 20px;
+    }
+    .clear-overlay.open { display: flex; }
+    .clear-card {
+      width: min(390px, 100%);
+      background: var(--surface-solid);
+      border: 1px solid color-mix(in srgb, var(--emerald) 50%, var(--border));
+      border-radius: 20px;
+      padding: 24px 24px 20px;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+    .clear-stars {
+      font-size: 34px;
+      letter-spacing: 6px;
+      line-height: 1;
+      color: var(--gold);
+      text-shadow: 0 0 18px rgba(250, 204, 21, 0.45);
+    }
+
+    /* Footer Quick Legend */
+    .stage-legend {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 2px 4px;
+    }
+    .legend-items {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    /* Modals & Settings Drawer */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: rgba(5, 8, 18, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .backdrop.open { display: flex; }
+    .backdrop-drawer {
+      justify-content: flex-end;
+      align-items: stretch;
+      padding: 0;
+    }
+    .modal-card {
+      width: min(650px, 100%);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .settings-drawer {
+      width: min(440px, 100%);
+      height: 100%;
+      overflow-y: auto;
+      background: var(--surface-solid);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 17px;
+    }
+    .drawer-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .drawer-title {
+      font-size: 11.5px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .preset-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .preset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preset-btn:hover { border-color: var(--border-strong); background: var(--hover); }
+    .preset-swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .customizer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    /* Ask AI Goal Cards */
+    .goal-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+    .ai-goal-card {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: grid;
+      gap: 4px;
+    }
+    .ai-goal-card:hover { background: var(--hover); border-color: var(--border-strong); }
+    .ai-goal-card.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .ai-goal-title { font-size: 13.5px; font-weight: 700; }
+    .ai-goal-desc { font-size: 12px; color: var(--muted); line-height: 1.35; }
+
+    /* Quick Jump Modal */
+    .cmd-modal {
+      width: min(560px, 100%);
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      align-self: flex-start;
+      margin-top: 56px;
+    }
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+    .cmd-item:last-child { border-bottom: 0; }
+    .cmd-item:hover { background: var(--hover); }
+
+    /* Guided Tour Overlay (strictly above Settings/AI modals) */
+    .tour-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 89;
+      display: none;
+      background: rgba(4, 7, 16, 0.58);
+    }
+    .tour-backdrop.open { display: block; }
+    .tour-backdrop.has-spot { background: transparent; }
+    .tour-spotlight {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      display: none;
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      box-shadow: 0 0 0 9999px rgba(4, 7, 16, 0.62);
+      transition: top 0.16s ease, left 0.16s ease, width 0.16s ease, height 0.16s ease;
+    }
+    .tour-spotlight.open { display: block; }
+    .tour-card {
+      position: fixed;
+      z-index: 92;
+      width: min(370px, calc(100vw - 24px));
+      background: var(--surface-solid);
+      color: var(--text);
+      border: 1px solid var(--gold-border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tour-card.open { display: flex; }
+    .tour-step-lbl { font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold); }
+    .tour-title { font-size: 16px; font-weight: 750; margin: 0; letter-spacing: -0.015em; }
+    .tour-body { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.5; }
+    .tour-tip { font-size: 12px; color: var(--accent); background: var(--accent-soft); padding: 7px 10px; border-radius: 9px; font-weight: 600; }
+    .tour-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
+    .tour-dots { display: flex; gap: 5px; }
+    .tour-pip { width: 7px; height: 7px; border-radius: 999px; background: var(--border-strong); transition: width 0.16s ease, background 0.16s ease; }
+    .tour-pip.active { width: 18px; background: var(--gold); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 95;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 720px) {
+      .header-inner { padding: 10px 14px; }
+      .app-container { padding: 12px 12px 40px; }
+      .goal-choice-grid, .customizer-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" id="hdr-mark" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" fill="currentColor" opacity="0.9" />
+            <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-24 12 12)" />
+            <circle cx="19.5" cy="7.8" r="1.5" fill="#facc15" stroke="none" />
+          </svg>
+        </div>
+        <div class="brand-title-row">
+          <span class="brand-title" id="hdr-title">Starlight Drift</span>
+          <span class="mode-badge" id="hdr-mode-pill"><span class="dot dot-gold"></span> Sample Preview</span>
+        </div>
+      </div>
+
+      <nav class="nav-pills" aria-label="Game views">
+        <button type="button" class="nav-tab active" data-tab="play">
+          <span>Play</span>
+          <span class="tab-badge" id="cnt-play">★ 0/15</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="editor">
+          <span>Level Lab</span>
+          <span class="tab-badge" id="cnt-editor">5</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <span class="draft-pill" id="draft-pill" title="Saved automatically in this browser">● Saved locally</span>
+        <button type="button" class="btn btn-primary" id="btn-ask-ai">✦ Ask AI</button>
+        <button type="button" class="btn tour-btn" id="btn-start-tour" title="Interactive 30-second tour (Shortcut: ?)">? Tour <span class="tour-dot" id="tour-dot"></span></button>
+        <button type="button" class="btn btn-icon" id="btn-open-settings" title="Themes, Gravity &amp; Save" aria-label="Open settings">⚙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <div class="demo-banner" id="demo-banner">
+      <div>
+        <strong>Starlight Drift Arcade:</strong> Pull back anywhere on the starfield to aim your slingshot, bend around gravity wells, collect all 3 gold crystals, and enter the emerald Warp Gate.
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm btn-soft" id="btn-banner-tour">Take 30s Tour</button>
+        <button type="button" class="btn btn-sm" id="btn-banner-install">Copy Coding Agent Install Prompt</button>
+      </div>
+    </div>
+
+    <!-- Play Mode Level Bar -->
+    <section class="hud-bar" id="level-bar" aria-label="Level selection and flight HUD">
+      <div class="level-pills" id="level-pills"></div>
+      <div class="hud-stats">
+        <span class="stat-pill" id="hud-level-name">First Slingshot</span>
+        <span class="stat-pill" id="hud-shots">Shots: 0 / Par 1</span>
+        <span class="stat-pill" id="hud-crystals" style="color:var(--gold);">◆ 0 / 3</span>
+        <button type="button" class="btn btn-sm" id="btn-retry" title="Restart level (Shortcut: R)">↺ Retry (R)</button>
+        <button type="button" class="btn btn-sm btn-soft" id="btn-hint" title="Show slingshot hint">💡 Hint</button>
+        <button type="button" class="btn btn-sm" id="btn-sound" title="Toggle synth audio">🔊</button>
+      </div>
+    </section>
+
+    <!-- Level Lab Mode Palette -->
+    <section class="editor-palette" id="editor-palette" aria-label="Level Lab tools">
+      <div class="tool-row">
+        <div class="tool-group" id="ed-tool-btns">
+          <button type="button" class="tool-btn active" data-tool="select">✋ Select / Move</button>
+          <button type="button" class="tool-btn" data-tool="add-planet">+ Planet</button>
+          <button type="button" class="tool-btn violet" data-tool="add-repulsor">+ Repulsor</button>
+          <button type="button" class="tool-btn" data-tool="add-crystal">+ Crystal</button>
+          <button type="button" class="tool-btn" data-tool="add-obstacle">+ Asteroid</button>
+          <button type="button" class="tool-btn violet" data-tool="add-portal">+ Portal Pair</button>
+          <button type="button" class="tool-btn" data-tool="move-start">🚀 Move Start</button>
+          <button type="button" class="tool-btn" data-tool="move-goal">🌀 Move Goal</button>
+          <button type="button" class="tool-btn" id="btn-ed-delete" style="color:var(--red);">🗑 Delete Selected</button>
+        </div>
+        <div class="tool-group">
+          <button type="button" class="btn btn-sm" id="btn-ed-new-level">+ New Blank Level</button>
+          <button type="button" class="btn btn-sm btn-emerald" id="btn-ed-test">▶ Test Level</button>
+        </div>
+      </div>
+
+      <div class="ed-props-row">
+        <div class="level-pills" id="ed-level-pills"></div>
+        <label class="ed-inline-field">
+          <span>Name</span>
+          <input id="ed-lvl-name" class="input" style="padding:4px 8px;width:160px;" />
+        </label>
+        <label class="ed-inline-field">
+          <span>Par</span>
+          <input id="ed-lvl-par" type="number" min="1" max="12" class="input" style="padding:4px 8px;width:58px;" />
+        </label>
+        <label class="ed-inline-field" id="ed-mass-wrap">
+          <span>Mass</span>
+          <input id="ed-obj-mass" type="range" min="40" max="260" step="5" style="width:88px;" />
+          <span id="ed-obj-mass-val" style="min-width:28px;">140</span>
+        </label>
+        <label class="ed-inline-field" id="ed-radius-wrap">
+          <span>Radius</span>
+          <input id="ed-obj-r" type="range" min="16" max="62" step="2" style="width:84px;" />
+          <span id="ed-obj-r-val" style="min-width:26px;">34</span>
+        </label>
+        <span id="ed-selected-lbl" style="margin-left:auto;color:var(--faint);">Drag any object on canvas</span>
+      </div>
+    </section>
+
+    <!-- Dual-Layer WebGL + 2D Canvas Stage -->
+    <section class="stage-frame" id="stage-frame">
+      <canvas id="bg-gl"></canvas>
+      <canvas id="game-canvas" aria-label="Starlight Drift Gravity Canvas"></canvas>
+
+      <div class="stage-hint-bar" id="stage-hint-bar"></div>
+
+      <div class="stage-pill" id="flight-pill" style="display:none;">
+        <span>Probe in flight</span>
+        <button type="button" class="btn btn-sm" id="btn-anchor-probe" style="padding:2px 8px;font-size:11px;">⚓ Anchor Here (Space)</button>
+      </div>
+
+      <div class="clear-overlay" id="level-clear-overlay" role="dialog" aria-modal="true" aria-labelledby="clear-title">
+        <div class="clear-card">
+          <div class="clear-stars" id="clear-stars">★★★</div>
+          <h2 id="clear-title" style="margin:0;font-size:21px;letter-spacing:-0.02em;">Warp Gate Reached!</h2>
+          <div id="clear-summary" style="font-size:13px;color:var(--muted);"></div>
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            <button type="button" class="btn" id="btn-clear-replay">↺ Replay</button>
+            <button type="button" class="btn btn-primary" id="btn-clear-next">Next Level →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="stage-legend">
+      <div class="legend-items">
+        <span><span class="legend-dot" style="background:#38bdf8;"></span>Gravity Well</span>
+        <span><span class="legend-dot" style="background:#a855f7;"></span>Repulsor / Wormhole</span>
+        <span><span class="legend-dot" style="background:#facc15;"></span>Star Crystal</span>
+        <span><span class="legend-dot" style="background:#94a3b8;"></span>Asteroid</span>
+        <span><span class="legend-dot" style="background:#34d399;"></span>Warp Gate</span>
+      </div>
+      <span>Pull back anywhere to aim · <code>Space</code> anchor mid-flight · <code>R</code> retry · <code>⌘K</code> quick jump</span>
+    </div>
+  </main>
+
+  <!-- Ask AI Modal -->
+  <div class="backdrop" id="ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <h2 id="ai-modal-title" style="margin:0;font-size:18px;letter-spacing:-0.02em;">✦ Ask AI Level Architect</h2>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Pick a goal, copy the prompt into ChatGPT or Claude, then paste the reply back to add levels or remix physics.</div>
+        </div>
+        <button type="button" class="btn btn-icon btn-ghost" id="btn-close-ai" aria-label="Close Ask AI">✕</button>
+      </div>
+
+      <div class="goal-choice-grid" id="prompt-modes">
+        <button type="button" class="ai-goal-card active" data-mode="new-levels">
+          <div class="ai-goal-title">🪐 Invent 3 clever new levels with crystals &amp; portals</div>
+          <div class="ai-goal-desc">Generate fresh 960×560 puzzles with balanced gravity arcs &amp; wormholes</div>
+        </button>
+        <button type="button" class="ai-goal-card" data-mode="tune-difficulty">
+          <div class="ai-goal-title">🎯 Tune planet masses / difficulty on current level</div>
+          <div class="ai-goal-desc">Rebalance the active level's gravity wells, crystals &amp; Par target</div>
+        </button>
+        <button type="button" class="ai-goal-card" data-mode="physics-remix">
+          <div class="ai-goal-title">⚡ Create a Low-Gravity or Hyper-Orbit physics remix</div>
+          <div class="ai-goal-desc">Remix global gravityG, maxSpeed &amp; drag for a fresh arcade feel</div>
+        </button>
+        <button type="button" class="ai-goal-card" data-mode="chat-app">
+          <div class="ai-goal-title">✨ Review my level pack &amp; suggest fun twists</div>
+          <div class="ai-goal-desc">Get feedback on flow, pacing, and optional JSON level tweaks</div>
+        </button>
+      </div>
+
+      <div>
+        <div class="field-lbl">Optional note for AI (e.g. "make a twin-repulsor figure-eight puzzle")</div>
+        <input id="prompt-extra" class="input" style="width:100%;" placeholder="Add any theme, challenge, or physics twist…" />
+      </div>
+
+      <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;">
+        <input type="checkbox" id="chk-include-rules" checked />
+        Include level-design safety rules (960×560 bounds &amp; 70px clearance)
+      </label>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span class="field-lbl" style="margin:0;">Ready-to-paste prompt</span>
+          <span id="prompt-stats" style="font-size:11.5px;color:var(--faint);"></span>
+        </div>
+        <textarea id="prompt-output" class="textarea" readonly style="width:100%;min-height:145px;font-family:var(--font-mono);font-size:11.5px;"></textarea>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-soft" id="btn-paste-reply">📋 Paste AI Reply</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" id="btn-select-prompt">Select All</button>
+          <button type="button" class="btn btn-primary" id="btn-copy-prompt">Copy Prompt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paste AI Reply Modal -->
+  <div class="backdrop" id="paste-modal" role="dialog" aria-modal="true" aria-labelledby="paste-modal-title">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <h2 id="paste-modal-title" style="margin:0;font-size:18px;">📋 Paste AI Reply</h2>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Paste ChatGPT or Claude's reply—we'll extract the JSON and merge new levels, physics, or rules by ID.</div>
+        </div>
+        <button type="button" class="btn btn-icon btn-ghost" id="btn-close-paste" aria-label="Close paste modal">✕</button>
+      </div>
+
+      <textarea id="paste-input" class="textarea" style="width:100%;min-height:190px;font-family:var(--font-mono);font-size:12px;" placeholder="Paste the full AI reply or ```json ... ``` block here…"></textarea>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span id="paste-preview" class="chip">Waiting for reply…</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" id="btn-cancel-paste">Cancel</button>
+          <button type="button" class="btn btn-primary" id="btn-apply-paste" disabled>Apply Updates</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preferences & Save Drawer -->
+  <div class="backdrop backdrop-drawer" id="settings-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="settings-drawer" id="settings-drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <h2 id="settings-title" style="margin:0;font-size:18px;letter-spacing:-0.02em;">Preferences &amp; Save</h2>
+          <div style="font-size:12.5px;color:var(--muted);">Cosmic themes, physics tuning &amp; level pack backup</div>
+        </div>
+        <button type="button" class="btn btn-icon btn-ghost" id="btn-close-settings" aria-label="Close preferences">✕</button>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-title">Save &amp; Backup</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn btn-primary" id="btn-save-js" style="grid-column:1 / -1;">💾 Save orbit-arcade.js</button>
+          <button type="button" class="btn" id="btn-open-file">📂 Open / Load .js</button>
+          <button type="button" class="btn" id="btn-export">⬇ Export JSON</button>
+          <button type="button" class="btn" id="btn-theme">🌓 Toggle Light / Dark</button>
+          <button type="button" class="btn" id="btn-reset-draft">↺ Reset Draft</button>
+        </div>
+        <button type="button" class="btn" id="btn-reset-progress">★ Reset Stars &amp; Progress</button>
+        <button type="button" class="btn btn-soft" id="btn-copy-install">🤖 Copy Coding Agent Install Prompt</button>
+        <input type="file" id="file-import" accept=".js,.json" style="display:none;" />
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-title">Physics Tuning</div>
+        <div style="display:grid;gap:10px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+              <span class="field-lbl" style="margin:0;">Gravity (G)</span>
+              <strong id="set-gravity-val">14500</strong>
+            </div>
+            <input id="set-gravity" type="range" min="5000" max="28000" step="500" style="width:100%;" />
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+              <span class="field-lbl" style="margin:0;">Max Probe Speed</span>
+              <strong id="set-max-speed-val">680</strong>
+            </div>
+            <input id="set-max-speed" type="range" min="360" max="1050" step="20" style="width:100%;" />
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-title">Look &amp; Theme Presets</div>
+        <div class="preset-grid" id="ui-presets"></div>
+        <div class="customizer-grid">
+          <div>
+            <div class="field-lbl">App Title</div>
+            <input id="ui-title" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div class="field-lbl">Surface Tint</div>
+            <select id="ui-tint" class="select" style="width:100%;">
+              <option value="obsidian">Obsidian Space</option>
+              <option value="cool">Nebula Violet</option>
+              <option value="neutral">Deep Slate</option>
+              <option value="warm">Solar Dusk</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Accent Color</div>
+            <input id="ui-accent" type="color" class="input" style="width:100%;height:36px;padding:3px;" />
+          </div>
+          <div>
+            <div class="field-lbl">Color Mode</div>
+            <select id="ui-mode" class="select" style="width:100%;">
+              <option value="dark">Dark Space</option>
+              <option value="light">Star-Chart Light</option>
+              <option value="system">Match System</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Jump Modal (Cmd+K / /) -->
+  <div class="backdrop" id="cmd-modal" role="dialog" aria-modal="true" aria-label="Quick Jump">
+    <div class="cmd-modal">
+      <div style="padding:12px 16px;border-bottom:1px solid var(--border);">
+        <input id="cmd-input" class="input" style="width:100%;border:0;background:transparent;font-size:14px;padding:4px 0;" placeholder="Jump to a level, Level Lab, Ask AI, Themes, or Tour…" />
+      </div>
+      <div id="cmd-results" style="max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Native 6-Step Guided Tour -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <button type="button" class="btn btn-sm btn-ghost" id="tour-close" aria-label="Close tour" style="padding:2px 8px;">✕</button>
+    </div>
+    <h3 class="tour-title" id="tour-title"></h3>
+    <p class="tour-body" id="tour-body"></p>
+    <div class="tour-tip" id="tour-tip"></div>
+    <div class="tour-footer">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-sm" id="tour-skip">Skip</button>
+        <button type="button" class="btn btn-sm" id="tour-prev">Back</button>
+        <button type="button" class="btn btn-primary btn-sm" id="tour-next">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./workspace.js"></script>
+  <script src="./orbit-arcade.js"></script>
+  <script>
+    (function () {
+      const MANIFEST = JSON.parse(document.getElementById("agent-slate-manifest").textContent);
+      const SLATE_ID = MANIFEST.id;
+      const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
+      const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
+      const VALID_TABS = ["play", "editor"];
+      const STAGE_W = 960;
+      const STAGE_H = 560;
+      const FIXED_DT = 1 / 60;
+
+      const DEMO_DATA = {
+        schemaVersion: "1.0",
+        project: {
+          name: "Starlight Drift · Sector Alpha",
+          subtitle: "Gravitational Slingshot Arcade",
+          updatedAt: "2026-12-01T12:00:00Z",
+          updatedBy: "demo",
+          ui: {
+            accentColor: "#38bdf8",
+            surfaceTint: "obsidian",
+            defaultMode: "dark",
+            title: "Starlight Drift",
+            badgeText: "SD",
+            browserTabTitle: "Starlight Drift · Gravity Arcade",
+            faviconColor: "#38bdf8"
+          }
+        },
+        physics: {
+          gravityG: 14500,
+          maxSpeed: 680,
+          drag: 0.9992,
+          probeRadius: 7,
+          goalRadius: 24
+        },
+        levels: [
+          {
+            id: "LVL-01",
+            name: "First Slingshot",
+            par: 1,
+            hint: "Aim slightly above the cyan gravity well so its pull bends your probe through all three crystals.",
+            start: { x: 110, y: 310 },
+            goal: { x: 840, y: 260 },
+            planets: [
+              { id: "PL-1", x: 475, y: 365, r: 38, mass: 145, repulse: false, color: "#38bdf8" }
+            ],
+            obstacles: [],
+            crystals: [
+              { id: "CR-1", x: 325, y: 220 },
+              { id: "CR-2", x: 495, y: 190 },
+              { id: "CR-3", x: 675, y: 215 }
+            ],
+            portals: []
+          },
+          {
+            id: "LVL-02",
+            name: "Binary Dance",
+            par: 2,
+            hint: "Thread the S-curve between the twin gravity wells—or anchor mid-flight with Space for a clean Par 2.",
+            start: { x: 100, y: 410 },
+            goal: { x: 855, y: 150 },
+            planets: [
+              { id: "PL-1", x: 360, y: 245, r: 34, mass: 135, repulse: false, color: "#38bdf8" },
+              { id: "PL-2", x: 615, y: 335, r: 36, mass: 150, repulse: false, color: "#f59e0b" }
+            ],
+            obstacles: [
+              { id: "OB-1", x: 495, y: 135, r: 24 }
+            ],
+            crystals: [
+              { id: "CR-1", x: 260, y: 350 },
+              { id: "CR-2", x: 485, y: 280 },
+              { id: "CR-3", x: 730, y: 220 }
+            ],
+            portals: []
+          },
+          {
+            id: "LVL-03",
+            name: "Repulsor Alley",
+            par: 2,
+            hint: "Violet pulsars push your probe away! Skim under the first pulsar so the second bounces you toward the gate.",
+            start: { x: 95, y: 280 },
+            goal: { x: 860, y: 270 },
+            planets: [
+              { id: "PL-1", x: 350, y: 185, r: 30, mass: 120, repulse: true, color: "#a855f7" },
+              { id: "PL-2", x: 560, y: 375, r: 32, mass: 130, repulse: true, color: "#a855f7" },
+              { id: "PL-3", x: 710, y: 165, r: 28, mass: 115, repulse: false, color: "#38bdf8" }
+            ],
+            obstacles: [
+              { id: "OB-1", x: 470, y: 205, r: 22 }
+            ],
+            crystals: [
+              { id: "CR-1", x: 265, y: 245 },
+              { id: "CR-2", x: 495, y: 290 },
+              { id: "CR-3", x: 730, y: 285 }
+            ],
+            portals: []
+          },
+          {
+            id: "LVL-04",
+            name: "Wormhole Bank Shot",
+            par: 2,
+            hint: "Arc through the lower-left wormhole or curve around the twin asteroids—both routes lead to the Warp Gate.",
+            start: { x: 110, y: 150 },
+            goal: { x: 840, y: 420 },
+            planets: [
+              { id: "PL-1", x: 275, y: 300, r: 32, mass: 125, repulse: false, color: "#38bdf8" },
+              { id: "PL-2", x: 685, y: 265, r: 35, mass: 140, repulse: false, color: "#2dd4bf" }
+            ],
+            obstacles: [
+              { id: "OB-1", x: 480, y: 200, r: 26 },
+              { id: "OB-2", x: 480, y: 360, r: 26 }
+            ],
+            crystals: [
+              { id: "CR-1", x: 245, y: 165 },
+              { id: "CR-2", x: 615, y: 390 },
+              { id: "CR-3", x: 765, y: 410 }
+            ],
+            portals: [
+              { id: "PT-1", x: 360, y: 410, pairId: "PT-2", r: 20, color: "#a855f7" },
+              { id: "PT-2", x: 575, y: 140, pairId: "PT-1", r: 20, color: "#a855f7" }
+            ]
+          },
+          {
+            id: "LVL-05",
+            name: "Gravity Gauntlet",
+            par: 3,
+            hint: "Ride the first gravity well upward into the top wormhole—you'll warp into the lower pocket lined up for the finish!",
+            start: { x: 95, y: 440 },
+            goal: { x: 865, y: 120 },
+            planets: [
+              { id: "PL-1", x: 280, y: 315, r: 32, mass: 130, repulse: false, color: "#38bdf8" },
+              { id: "PL-2", x: 485, y: 215, r: 28, mass: 115, repulse: true, color: "#a855f7" },
+              { id: "PL-3", x: 695, y: 315, r: 35, mass: 145, repulse: false, color: "#f59e0b" }
+            ],
+            obstacles: [
+              { id: "OB-1", x: 400, y: 430, r: 24 },
+              { id: "OB-2", x: 615, y: 130, r: 24 }
+            ],
+            crystals: [
+              { id: "CR-1", x: 230, y: 390 },
+              { id: "CR-2", x: 405, y: 190 },
+              { id: "CR-3", x: 725, y: 190 }
+            ],
+            portals: [
+              { id: "PT-1", x: 440, y: 115, pairId: "PT-2", r: 19, color: "#a855f7" },
+              { id: "PT-2", x: 585, y: 425, pairId: "PT-1", r: 19, color: "#a855f7" }
+            ]
+          }
+        ],
+        progress: {
+          "LVL-01": { bestShots: 1, stars: 3, cleared: true }
+        },
+        guardrails: [
+          "Keep start and goal centers at least 70px clear of planet and asteroid surfaces.",
+          "Ensure Par >= 1 and verify there is an unobstructed slingshot path to the Warp Gate.",
+          "Pair portals cleanly inside 960x560 bounds."
+        ]
+      };
+
+      const UI_PRESETS = [
+        { name: "Obsidian Space", accentColor: "#38bdf8", surfaceTint: "obsidian", defaultMode: "dark" },
+        { name: "Violet Nebula", accentColor: "#a855f7", surfaceTint: "cool", defaultMode: "dark" },
+        { name: "Solar Gold", accentColor: "#facc15", surfaceTint: "obsidian", defaultMode: "dark" },
+        { name: "Star-Chart Light", accentColor: "#0284c7", surfaceTint: "cool", defaultMode: "light" }
+      ];
+
+      const state = {
+        data: null,
+        isDemo: false,
+        hasDraft: false,
+        fileHandle: null,
+        dirty: false,
+        tab: "play",
+        levelIdx: 0,
+        soundOn: true,
+        hintTimer: 0,
+        aiOpen: false,
+        settingsOpen: false,
+        promptMode: "new-levels",
+        includeRules: true,
+        extraNote: "",
+        parsedPaste: null,
+        tourOpen: false,
+        tourIdx: 0,
+        // Editor state
+        edTool: "select",
+        edSelected: null, // { kind: "planet"|"obstacle"|"crystal"|"portal"|"start"|"goal", id?: string }
+        edDragging: false,
+        edDragOffset: { x: 0, y: 0 },
+        // Gameplay runtime
+        sim: {
+          x: 110, y: 310, vx: 0, vy: 0,
+          anchorX: 110, anchorY: 310,
+          inFlight: false,
+          flightTime: 0,
+          shots: 0,
+          portalCd: 0,
+          collected: new Set(),
+          trail: [],
+          particles: [],
+          shake: 0,
+          cleared: false,
+          aiming: false,
+          aimStart: { x: 0, y: 0 },
+          aimCur: { x: 0, y: 0 }
+        }
+      };
+
+      const $ = (id) => document.getElementById(id);
+      function esc(v) {
+        return String(v ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+      async function copyText(text, okMsg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          toast(okMsg || "Copied");
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          toast(okMsg || "Copied");
+        }
+      }
+
+      function stripEnvelope(raw) {
+        return String(raw || "").trim()
+          .replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/, "")
+          .replace(/^\s*window\.STATUS_TRACKER_DATA\s*=\s*/, "")
+          .replace(/;\s*$/, "");
+      }
+
+      function extractJsonFromReply(rawText) {
+        const src = String(rawText || "").trim();
+        if (!src) return null;
+        const blocks = [...src.matchAll(/```(?:json|js|javascript)?\s*([\s\S]*?)```/gi)].map((m) => m[1]);
+        for (const c of blocks.concat([src])) {
+          try {
+            const p = JSON.parse(stripEnvelope(c));
+            if (p && typeof p === "object" && !Array.isArray(p)) return p;
+          } catch {}
+        }
+        const f = src.indexOf("{"), l = src.lastIndexOf("}");
+        if (f >= 0 && l > f) {
+          try {
+            const p = JSON.parse(src.slice(f, l + 1));
+            if (p && typeof p === "object" && !Array.isArray(p)) return p;
+          } catch {}
+        }
+        return null;
+      }
+
+      function normalizeLevel(lvl, idx) {
+        const safe = Object.assign({
+          id: "LVL-" + String(idx + 1).padStart(2, "0"),
+          name: "Sector " + (idx + 1),
+          par: 2,
+          hint: "Pull back to curve around gravity wells toward the emerald Warp Gate.",
+          start: { x: 110, y: 280 },
+          goal: { x: 850, y: 280 },
+          planets: [],
+          obstacles: [],
+          crystals: [],
+          portals: []
+        }, lvl || {});
+        safe.par = Math.max(1, Math.round(Number(safe.par) || 1));
+        safe.planets = Array.isArray(safe.planets) ? safe.planets : [];
+        safe.obstacles = Array.isArray(safe.obstacles) ? safe.obstacles : [];
+        safe.crystals = Array.isArray(safe.crystals) ? safe.crystals : [];
+        safe.portals = Array.isArray(safe.portals) ? safe.portals : [];
+        return safe;
+      }
+
+      function mergeById(existingArr, patchArr) {
+        const list = (existingArr || []).map((x) => Object.assign({}, x));
+        const idxById = new Map(list.map((x, i) => [x.id, i]));
+        let added = 0, updated = 0;
+        for (const inc of patchArr || []) {
+          if (!inc || typeof inc !== "object") continue;
+          if (inc.id && idxById.has(inc.id)) {
+            const idx = idxById.get(inc.id);
+            list[idx] = normalizeLevel(Object.assign({}, list[idx], inc), idx);
+            updated++;
+          } else {
+            list.push(normalizeLevel(inc, list.length));
+            if (inc.id) idxById.set(inc.id, list.length - 1);
+            added++;
+          }
+        }
+        return { list, added, updated };
+      }
+
+      function mergeIncomingPatch(currentData, incoming) {
+        const cur = JSON.parse(JSON.stringify(currentData || {}));
+        const isFull = Boolean(incoming.schemaVersion || (incoming.project && Array.isArray(incoming.levels)));
+        let added = 0, updated = 0;
+        if (isFull) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          const prevProg = cur.progress || {};
+          const next = JSON.parse(JSON.stringify(incoming));
+          next.project = next.project || {};
+          if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
+          if (!next.progress && Object.keys(prevProg).length) next.progress = prevProg;
+          next.levels = (next.levels || []).map((l, i) => normalizeLevel(l, i));
+          next.physics = Object.assign({}, DEMO_DATA.physics, next.physics || {});
+          next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+          return { nextData: next, summary: `Full pack (${next.levels.length} levels)` };
+        }
+        if (incoming.project) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          cur.project = Object.assign({}, cur.project || {}, incoming.project);
+          if (!incoming.project.ui && Object.keys(prevUi).length) cur.project.ui = prevUi;
+          updated++;
+        }
+        if (incoming.physics && typeof incoming.physics === "object") {
+          cur.physics = Object.assign({}, cur.physics || DEMO_DATA.physics, incoming.physics);
+          updated++;
+        }
+        if (Array.isArray(incoming.levels)) {
+          const res = mergeById(cur.levels, incoming.levels);
+          cur.levels = res.list;
+          added += res.added;
+          updated += res.updated;
+        }
+        if (incoming.progress && typeof incoming.progress === "object") {
+          cur.progress = Object.assign({}, cur.progress || {}, incoming.progress);
+          updated++;
+        }
+        if (Array.isArray(incoming.guardrails)) {
+          cur.guardrails = incoming.guardrails;
+          updated++;
+        }
+        cur.project = cur.project || {};
+        cur.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        return { nextData: cur, summary: `+${added} levels added, ${updated} updated` };
+      }
+
+      function saveBrowserDraft() {
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), data: state.data }));
+          state.hasDraft = true;
+          $("draft-pill").style.display = "inline-flex";
+        } catch {}
+      }
+      function clearBrowserDraft() {
+        try { localStorage.removeItem(DRAFT_KEY); } catch {}
+        state.hasDraft = false;
+        $("draft-pill").style.display = "none";
+      }
+      function serializeSlateJs(data) {
+        return `(window.__AGENT_SLATES__ ||= {})[${JSON.stringify(SLATE_ID)}] = ${JSON.stringify(data, null, 2)};\n`;
+      }
+      function markDirty(on = true) {
+        state.dirty = !!on;
+        if (on) saveBrowserDraft();
+      }
+
+      async function saveSlateJs() {
+        state.data.project = state.data.project || {};
+        state.data.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        const content = serializeSlateJs(state.data);
+        const fileName = `${SLATE_ID}.js`;
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          try {
+            const w = await state.fileHandle.createWritable();
+            await w.write(content);
+            await w.close();
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${state.fileHandle.name || fileName}`);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        if (typeof window.showSaveFilePicker === "function") {
+          try {
+            const h = await window.showSaveFilePicker({
+              suggestedName: fileName,
+              types: [{ description: "Agent Slate Data (.js)", accept: { "application/javascript": [".js"] } }]
+            });
+            const w = await h.createWritable();
+            await w.write(content);
+            await w.close();
+            state.fileHandle = h;
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${h.name || fileName}`);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        const blob = new Blob([content], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+        markDirty(false);
+        toast(`Downloaded ${fileName}`);
+      }
+
+      async function openSlateFile() {
+        if (typeof window.showOpenFilePicker === "function") {
+          try {
+            const [h] = await window.showOpenFilePicker({
+              types: [{ description: "Slate Data (.js / .json)", accept: { "application/javascript": [".js"], "application/json": [".json"] } }],
+              multiple: false
+            });
+            const f = await h.getFile();
+            loadFileText(await f.text(), f.name, /\.js$/i.test(f.name) ? h : null);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        $("file-import").click();
+      }
+
+      function loadFileText(text, fileName, handle) {
+        try {
+          const parsed = JSON.parse(stripEnvelope(text));
+          parsed.levels = (parsed.levels || []).map((l, i) => normalizeLevel(l, i));
+          parsed.physics = Object.assign({}, DEMO_DATA.physics, parsed.physics || {});
+          parsed.progress = parsed.progress || {};
+          state.data = parsed;
+          state.isDemo = false;
+          state.fileHandle = handle || null;
+          state.levelIdx = 0;
+          markDirty(false);
+          clearBrowserDraft();
+          resetLevelState();
+          renderAll();
+          toast(handle ? `Connected ${fileName}` : `Loaded ${fileName}`);
+        } catch (err) {
+          toast("Invalid file: " + err.message);
+        }
+      }
+
+      function loadInitialData() {
+        const live = (window.__AGENT_SLATES__ || {})[SLATE_ID];
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch {}
+        if (live && typeof live === "object") {
+          const diskTime = Date.parse((live.project && live.project.updatedAt) || 0) || 0;
+          if (draft && draft.data && draft.savedAt > diskTime) {
+            state.data = draft.data;
+            state.isDemo = false;
+            state.hasDraft = true;
+          } else {
+            state.data = live;
+            state.isDemo = false;
+            if (draft) clearBrowserDraft();
+          }
+        } else if (draft && draft.data) {
+          state.data = draft.data;
+          state.isDemo = true;
+          state.hasDraft = true;
+        } else {
+          state.data = JSON.parse(JSON.stringify(DEMO_DATA));
+          state.isDemo = true;
+          state.hasDraft = false;
+        }
+        state.data.levels = (state.data.levels || DEMO_DATA.levels).map((l, i) => normalizeLevel(l, i));
+        state.data.physics = Object.assign({}, DEMO_DATA.physics, state.data.physics || {});
+        state.data.progress = state.data.progress || {};
+        $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
+      }
+
+      // Color & Branding Helpers
+      function hexToRgb(hex) {
+        const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || "").trim());
+        return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
+      }
+      function hexLuminance(hex) {
+        const rgb = hexToRgb(hex);
+        if (!rgb) return null;
+        const [r, g, b] = rgb.map((v) => {
+          const c = v / 255;
+          return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      }
+      function updateFavicon(text, bg) {
+        const label = (text || "SD").slice(0, 3).toUpperCase();
+        const fs = label.length === 1 ? 34 : label.length === 2 ? 26 : 20;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${bg || "#38bdf8"}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#041322" font-family="system-ui,sans-serif" font-weight="900" font-size="${fs}">${esc(label)}</text></svg>`;
+        let link = document.querySelector("link[rel='icon']");
+        if (!link) {
+          link = document.createElement("link");
+          link.rel = "icon";
+          document.head.appendChild(link);
+        }
+        link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+
+      function mergedUi() {
+        const wsUi = (window.__AGENT_SLATES__ && window.__AGENT_SLATES__.workspace && window.__AGENT_SLATES__.workspace.ui) || {};
+        const proj = (state.data && state.data.project) || {};
+        return Object.assign({}, wsUi, proj.ui || {});
+      }
+
+      let currentAccentRgb = [56 / 255, 189 / 255, 248 / 255];
+      let currentIsDark = true;
+
+      function applyBranding(overrideMode) {
+        const ui = mergedUi();
+        const root = document.documentElement;
+        let savedMode = null;
+        try { savedMode = localStorage.getItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        const mode = overrideMode || savedMode || ui.defaultMode || "dark";
+        const isDark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        currentIsDark = isDark;
+        root.classList.toggle("dark", isDark);
+        root.setAttribute("data-tint", ["obsidian", "cool", "neutral", "warm"].includes(ui.surfaceTint) ? ui.surfaceTint : "obsidian");
+
+        let accent = ui.accentColor || "#38bdf8";
+        const rgb = hexToRgb(accent);
+        if (rgb) {
+          currentAccentRgb = [rgb[0] / 255, rgb[1] / 255, rgb[2] / 255];
+          const lum = hexLuminance(accent);
+          root.style.setProperty("--accent", accent);
+          root.style.setProperty("--accent-ink", lum !== null && lum > 0.42 ? "#041322" : "#ffffff");
+          root.style.setProperty("--accent-soft", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.16 : 0.12})`);
+          root.style.setProperty("--accent-border", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.38 : 0.32})`);
+        } else {
+          currentAccentRgb = [56 / 255, 189 / 255, 248 / 255];
+        }
+
+        const badge = (ui.badgeText || "SD").slice(0, 3).toUpperCase();
+        const title = ui.title || "Starlight Drift";
+        $("hdr-title").textContent = title;
+        $("hdr-mode-pill").innerHTML = state.isDemo
+          ? '<span class="dot dot-gold"></span> Sample Preview'
+          : '<span class="dot dot-emerald"></span> Live';
+        document.title = ui.browserTabTitle || `${title} · Gravity Arcade`;
+        updateFavicon(badge, ui.faviconColor || accent);
+      }
+
+      // Web Audio API Synth Sound Effects (pure oscillators, zero external assets)
+      let audioCtx = null;
+      function playTone(freqStart, freqEnd, dur, type, vol) {
+        if (!state.soundOn) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || "sine";
+          osc.frequency.setValueAtTime(freqStart, now);
+          if (freqEnd && freqEnd !== freqStart) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + dur);
+          }
+          gain.gain.setValueAtTime(vol || 0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + dur);
+        } catch {}
+      }
+      function sfxLaunch() { playTone(210, 540, 0.18, "triangle", 0.09); }
+      function sfxCrystal() { playTone(660, 990, 0.15, "sine", 0.08); }
+      function sfxPortal() { playTone(320, 780, 0.24, "sine", 0.07); }
+      function sfxCrash() { playTone(160, 48, 0.26, "sawtooth", 0.09); }
+      function sfxWin() {
+        playTone(523.25, 523.25, 0.12, "triangle", 0.08);
+        setTimeout(() => playTone(659.25, 659.25, 0.12, "triangle", 0.08), 90);
+        setTimeout(() => playTone(783.99, 1046.5, 0.26, "triangle", 0.09), 180);
+      }
+
+      // Current Level & Simulation Helpers
+      function currentLevel() {
+        const lvls = (state.data && state.data.levels) || DEMO_DATA.levels;
+        if (state.levelIdx >= lvls.length) state.levelIdx = Math.max(0, lvls.length - 1);
+        return lvls[state.levelIdx];
+      }
+      function physicsCfg() {
+        return Object.assign({}, DEMO_DATA.physics, (state.data && state.data.physics) || {});
+      }
+
+      function spawnParticles(x, y, color, count, speed) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const sp = (0.3 + Math.random() * 0.7) * speed;
+          state.sim.particles.push({
+            x, y,
+            vx: Math.cos(ang) * sp,
+            vy: Math.sin(ang) * sp,
+            life: 0.35 + Math.random() * 0.4,
+            maxLife: 0.75,
+            r: 1.8 + Math.random() * 2.8,
+            color
+          });
+        }
+      }
+
+      function resetLevelState(keepClearClose) {
+        const lvl = currentLevel();
+        const s = state.sim;
+        s.x = lvl.start.x;
+        s.y = lvl.start.y;
+        s.anchorX = lvl.start.x;
+        s.anchorY = lvl.start.y;
+        s.vx = 0;
+        s.vy = 0;
+        s.inFlight = false;
+        s.flightTime = 0;
+        s.shots = 0;
+        s.portalCd = 0;
+        s.collected = new Set();
+        s.trail = [];
+        s.cleared = false;
+        s.aiming = false;
+        state.hintTimer = 0;
+        $("stage-hint-bar").classList.remove("visible");
+        if (!keepClearClose) $("level-clear-overlay").classList.remove("open");
+        $("flight-pill").style.display = "none";
+        updateHud();
+      }
+
+      function anchorProbeAtCurrentSpot() {
+        const s = state.sim;
+        if (!s.inFlight || s.cleared) return;
+        s.inFlight = false;
+        s.vx = 0;
+        s.vy = 0;
+        s.anchorX = Math.max(24, Math.min(STAGE_W - 24, s.x));
+        s.anchorY = Math.max(24, Math.min(STAGE_H - 24, s.y));
+        s.x = s.anchorX;
+        s.y = s.anchorY;
+        $("flight-pill").style.display = "none";
+        spawnParticles(s.x, s.y, "#38bdf8", 10, 60);
+      }
+
+      function getPortalMate(lvl, pt) {
+        const portals = lvl.portals || [];
+        if (pt.pairId) return portals.find((m) => m.id === pt.pairId);
+        return null;
+      }
+
+      function computeSlingshotVelocity(downPt, curPt, maxSpeed) {
+        const dx = downPt.x - curPt.x;
+        const dy = downPt.y - curPt.y;
+        const pull = Math.hypot(dx, dy);
+        if (pull < 12) return { vx: 0, vy: 0, power: 0, active: false };
+        const clamped = Math.min(185, pull);
+        const ratio = clamped / 185;
+        const speed = (0.18 + 0.82 * ratio) * Math.min(maxSpeed, 640);
+        return {
+          vx: (dx / pull) * speed,
+          vy: (dy / pull) * speed,
+          power: Math.round(ratio * 100),
+          active: true
+        };
+      }
+
+      function stepPhysicsBody(body, lvl, phy) {
+        const dt = FIXED_DT;
+        const G = Number(phy.gravityG) || 14500;
+        const maxSpd = Number(phy.maxSpeed) || 680;
+        const drag = Number(phy.drag) || 0.9992;
+        const probeR = Number(phy.probeRadius) || 7;
+        const goalR = Number(phy.goalRadius) || 24;
+
+        if (body.portalCd > 0) body.portalCd--;
+
+        for (const p of lvl.planets || []) {
+          const dx = p.x - body.x;
+          const dy = p.y - body.y;
+          const d = Math.hypot(dx, dy) || 1;
+          const minD = (Number(p.r) || 30) + probeR;
+          if (d <= minD) return "planet";
+          const softSq = Math.max(d * d, minD * minD * 0.7);
+          let acc = (G * (Number(p.mass) || 120) * 2.8) / softSq;
+          if (p.repulse) acc = -acc;
+          body.vx += (dx / d) * acc * dt;
+          body.vy += (dy / d) * acc * dt;
+        }
+
+        body.vx *= drag;
+        body.vy *= drag;
+        const sp = Math.hypot(body.vx, body.vy);
+        if (sp > maxSpd) {
+          body.vx = (body.vx / sp) * maxSpd;
+          body.vy = (body.vy / sp) * maxSpd;
+        }
+
+        body.x += body.vx * dt;
+        body.y += body.vy * dt;
+
+        if (body.x < -55 || body.x > STAGE_W + 55 || body.y < -55 || body.y > STAGE_H + 55) {
+          return "oob";
+        }
+
+        for (const o of lvl.obstacles || []) {
+          if (Math.hypot(o.x - body.x, o.y - body.y) <= (Number(o.r) || 22) + probeR) {
+            return "obstacle";
+          }
+        }
+
+        if (body.portalCd === 0) {
+          for (const pt of lvl.portals || []) {
+            if (Math.hypot(pt.x - body.x, pt.y - body.y) <= (Number(pt.r) || 20) + probeR) {
+              const mate = getPortalMate(lvl, pt);
+              if (mate) {
+                body.x = mate.x;
+                body.y = mate.y;
+                body.portalCd = 24;
+                return "portal:" + mate.x + "," + mate.y;
+              }
+            }
+          }
+        }
+
+        if (Math.hypot(lvl.goal.x - body.x, lvl.goal.y - body.y) <= goalR + probeR * 0.45) {
+          return "goal";
+        }
+        return "ok";
+      }
+
+      function computeTrajectoryPreview(vx0, vy0) {
+        const lvl = currentLevel();
+        const phy = physicsCfg();
+        const s = state.sim;
+        const simBody = { x: s.x, y: s.y, vx: vx0, vy: vy0, portalCd: 0 };
+        const pts = [];
+        for (let i = 0; i < 135; i++) {
+          const ev = stepPhysicsBody(simBody, lvl, phy);
+          if (i % 3 === 0) pts.push({ x: simBody.x, y: simBody.y, jump: ev.startsWith("portal:") });
+          if (ev === "planet" || ev === "obstacle" || ev === "oob" || ev === "goal") break;
+        }
+        return pts;
+      }
+
+      function finishLevel() {
+        const lvl = currentLevel();
+        const s = state.sim;
+        s.inFlight = false;
+        s.cleared = true;
+        $("flight-pill").style.display = "none";
+
+        const totalCrystals = (lvl.crystals || []).length;
+        const gotAllCrystals = s.collected.size >= totalCrystals;
+        const underPar = s.shots <= lvl.par;
+        let stars = 1;
+        if (underPar && gotAllCrystals) stars = 3;
+        else if (underPar || gotAllCrystals) stars = 2;
+
+        state.data.progress = state.data.progress || {};
+        const prev = state.data.progress[lvl.id] || {};
+        const bestStars = Math.max(Number(prev.stars) || 0, stars);
+        const bestShots = prev.bestShots ? Math.min(prev.bestShots, s.shots) : s.shots;
+        state.data.progress[lvl.id] = { bestShots, stars: bestStars, cleared: true };
+        markDirty(true);
+
+        sfxWin();
+        spawnParticles(lvl.goal.x, lvl.goal.y, "#34d399", 36, 190);
+        spawnParticles(lvl.goal.x, lvl.goal.y, "#facc15", 18, 140);
+
+        $("clear-stars").textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+        $("clear-title").textContent = stars === 3 ? "Perfect Orbit!" : "Warp Gate Reached!";
+        $("clear-summary").textContent = `${lvl.name} · ${s.shots} ${s.shots === 1 ? "shot" : "shots"} (Par ${lvl.par}) · ${s.collected.size}/${totalCrystals} crystals`;
+        const lvls = state.data.levels || [];
+        $("btn-clear-next").textContent = state.levelIdx < lvls.length - 1 ? "Next Level →" : "Replay Pack ↺";
+        $("level-clear-overlay").classList.add("open");
+
+        renderCounts();
+        renderLevelBar();
+      }
+
+      // HUD & Tab Rendering
+      function renderCounts() {
+        const d = state.data || {};
+        const lvls = d.levels || [];
+        const prog = d.progress || {};
+        const earnedStars = lvls.reduce((sum, l) => sum + ((prog[l.id] && Number(prog[l.id].stars)) || 0), 0);
+        const maxStars = lvls.length * 3;
+        $("cnt-play").textContent = `★ ${earnedStars}/${maxStars}`;
+        $("cnt-editor").textContent = String(lvls.length);
+        document.querySelectorAll(".nav-tab[data-tab]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === state.tab);
+        });
+      }
+
+      function renderLevelBar() {
+        const lvls = (state.data && state.data.levels) || [];
+        const prog = (state.data && state.data.progress) || {};
+        const pillsHtml = lvls.map((l, idx) => {
+          const p = prog[l.id] || {};
+          const st = Number(p.stars) || 0;
+          const starStr = st > 0 ? "★".repeat(st) : "○";
+          return `
+            <button type="button" class="lvl-pill ${idx === state.levelIdx ? "active" : ""}" data-select-level="${idx}" title="${esc(l.name)}">
+              <span>${idx + 1}</span>
+              <span class="lvl-stars ${st > 0 ? "" : "empty"}">${starStr}</span>
+            </button>
+          `;
+        }).join("");
+        $("level-pills").innerHTML = pillsHtml;
+        if ($("ed-level-pills")) $("ed-level-pills").innerHTML = pillsHtml;
+        updateHud();
+      }
+
+      function updateHud() {
+        const lvl = currentLevel();
+        const s = state.sim;
+        const totalCrystals = (lvl.crystals || []).length;
+        $("hud-level-name").textContent = `${lvl.id} · ${lvl.name}`;
+        $("hud-shots").textContent = `Shots: ${s.shots} / Par ${lvl.par}`;
+        $("hud-crystals").textContent = `◆ ${s.collected.size} / ${totalCrystals}`;
+        $("btn-sound").textContent = state.soundOn ? "🔊" : "🔇";
+      }
+
+      function syncEditorControls() {
+        const lvl = currentLevel();
+        $("ed-lvl-name").value = lvl.name || "";
+        $("ed-lvl-par").value = lvl.par || 1;
+        $("ed-tool-btns").querySelectorAll("[data-tool]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tool === state.edTool);
+        });
+
+        const sel = state.edSelected;
+        let obj = null;
+        if (sel && sel.kind === "planet") obj = (lvl.planets || []).find((p) => p.id === sel.id);
+        if (sel && sel.kind === "obstacle") obj = (lvl.obstacles || []).find((o) => o.id === sel.id);
+
+        const hasMass = !!(sel && sel.kind === "planet" && obj);
+        const hasRadius = !!(obj && (sel.kind === "planet" || sel.kind === "obstacle"));
+        $("ed-mass-wrap").style.opacity = hasMass ? "1" : "0.38";
+        $("ed-obj-mass").disabled = !hasMass;
+        if (hasMass) {
+          $("ed-obj-mass").value = Number(obj.mass) || 130;
+          $("ed-obj-mass-val").textContent = String(Number(obj.mass) || 130);
+        }
+        $("ed-radius-wrap").style.opacity = hasRadius ? "1" : "0.38";
+        $("ed-obj-r").disabled = !hasRadius;
+        if (hasRadius) {
+          $("ed-obj-r").value = Number(obj.r) || 30;
+          $("ed-obj-r-val").textContent = String(Number(obj.r) || 30);
+        }
+
+        const lbl = sel ? `Selected: ${sel.kind}${sel.id ? " (" + sel.id + ")" : ""}` : "Click tool or drag any object";
+        $("ed-selected-lbl").textContent = lbl;
+      }
+
+      function setTab(tab) {
+        if (!VALID_TABS.includes(tab)) tab = "play";
+        state.tab = tab;
+        $("level-bar").style.display = tab === "play" ? "flex" : "none";
+        $("editor-palette").classList.toggle("active", tab === "editor");
+        $("game-canvas").style.cursor = tab === "editor" && state.edTool !== "select" ? "cell" : "crosshair";
+        if (tab === "editor") {
+          $("level-clear-overlay").classList.remove("open");
+          $("flight-pill").style.display = "none";
+          syncEditorControls();
+        } else {
+          resetLevelState();
+        }
+        renderCounts();
+        renderLevelBar();
+      }
+
+      // Level Lab Canvas Hit Testing & Interaction
+      function findEditorHit(lvl, x, y) {
+        if (Math.hypot(lvl.start.x - x, lvl.start.y - y) <= 22) return { kind: "start" };
+        if (Math.hypot(lvl.goal.x - x, lvl.goal.y - y) <= 28) return { kind: "goal" };
+        for (const p of lvl.planets || []) {
+          if (Math.hypot(p.x - x, p.y - y) <= (Number(p.r) || 30) + 8) return { kind: "planet", id: p.id };
+        }
+        for (const o of lvl.obstacles || []) {
+          if (Math.hypot(o.x - x, o.y - y) <= (Number(o.r) || 22) + 8) return { kind: "obstacle", id: o.id };
+        }
+        for (const c of lvl.crystals || []) {
+          if (Math.hypot(c.x - x, c.y - y) <= 20) return { kind: "crystal", id: c.id };
+        }
+        for (const pt of lvl.portals || []) {
+          if (Math.hypot(pt.x - x, pt.y - y) <= (Number(pt.r) || 20) + 8) return { kind: "portal", id: pt.id };
+        }
+        return null;
+      }
+
+      function getEditorEntity(lvl, sel) {
+        if (!sel) return null;
+        if (sel.kind === "start") return lvl.start;
+        if (sel.kind === "goal") return lvl.goal;
+        if (sel.kind === "planet") return (lvl.planets || []).find((p) => p.id === sel.id);
+        if (sel.kind === "obstacle") return (lvl.obstacles || []).find((o) => o.id === sel.id);
+        if (sel.kind === "crystal") return (lvl.crystals || []).find((c) => c.id === sel.id);
+        if (sel.kind === "portal") return (lvl.portals || []).find((pt) => pt.id === sel.id);
+        return null;
+      }
+
+      function deleteSelectedEditorItem() {
+        const lvl = currentLevel();
+        const sel = state.edSelected;
+        if (!sel) { toast("Select a planet, crystal, asteroid, or portal first"); return; }
+        if (sel.kind === "start" || sel.kind === "goal") { toast("Start and Warp Gate cannot be deleted—drag to move them"); return; }
+        if (sel.kind === "planet") lvl.planets = (lvl.planets || []).filter((p) => p.id !== sel.id);
+        else if (sel.kind === "obstacle") lvl.obstacles = (lvl.obstacles || []).filter((o) => o.id !== sel.id);
+        else if (sel.kind === "crystal") lvl.crystals = (lvl.crystals || []).filter((c) => c.id !== sel.id);
+        else if (sel.kind === "portal") {
+          const target = (lvl.portals || []).find((pt) => pt.id === sel.id);
+          const mateId = target && target.pairId;
+          lvl.portals = (lvl.portals || []).filter((pt) => pt.id !== sel.id && pt.id !== mateId);
+        }
+        state.edSelected = null;
+        markDirty(true);
+        syncEditorControls();
+        syncPromptOutput();
+      }
+
+      // Canvas Pointer Controls (shared Play + Level Lab)
+      const gameCanvas = $("game-canvas");
+      const ctx2d = gameCanvas.getContext("2d");
+
+      function canvasCoords(e) {
+        const rect = gameCanvas.getBoundingClientRect();
+        return {
+          x: Math.max(0, Math.min(STAGE_W, (e.clientX - rect.left) * (STAGE_W / rect.width))),
+          y: Math.max(0, Math.min(STAGE_H, (e.clientY - rect.top) * (STAGE_H / rect.height)))
+        };
+      }
+
+      gameCanvas.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        const pt = canvasCoords(e);
+        if (state.tab === "play") {
+          if (state.sim.cleared || state.sim.inFlight) return;
+          gameCanvas.setPointerCapture(e.pointerId);
+          state.sim.aiming = true;
+          state.sim.aimStart = pt;
+          state.sim.aimCur = pt;
+          return;
+        }
+
+        // Level Lab mode
+        const lvl = currentLevel();
+        const uid = Date.now().toString(36).slice(-4);
+        if (state.edTool === "add-planet" || state.edTool === "add-repulsor") {
+          const isRep = state.edTool === "add-repulsor";
+          const np = {
+            id: (isRep ? "RP-" : "PL-") + uid,
+            x: Math.round(pt.x),
+            y: Math.round(pt.y),
+            r: isRep ? 30 : 34,
+            mass: 130,
+            repulse: isRep,
+            color: isRep ? "#a855f7" : "#38bdf8"
+          };
+          lvl.planets.push(np);
+          state.edSelected = { kind: "planet", id: np.id };
+          state.edTool = "select";
+          markDirty(true);
+          syncEditorControls();
+          syncPromptOutput();
+          return;
+        }
+        if (state.edTool === "add-crystal") {
+          const nc = { id: "CR-" + uid, x: Math.round(pt.x), y: Math.round(pt.y) };
+          lvl.crystals.push(nc);
+          state.edSelected = { kind: "crystal", id: nc.id };
+          state.edTool = "select";
+          markDirty(true);
+          syncEditorControls();
+          syncPromptOutput();
+          return;
+        }
+        if (state.edTool === "add-obstacle") {
+          const no = { id: "OB-" + uid, x: Math.round(pt.x), y: Math.round(pt.y), r: 24 };
+          lvl.obstacles.push(no);
+          state.edSelected = { kind: "obstacle", id: no.id };
+          state.edTool = "select";
+          markDirty(true);
+          syncEditorControls();
+          syncPromptOutput();
+          return;
+        }
+        if (state.edTool === "add-portal") {
+          const pA = { id: "PT-A" + uid, x: Math.round(Math.max(40, pt.x - 70)), y: Math.round(pt.y), pairId: "PT-B" + uid, r: 20, color: "#a855f7" };
+          const pB = { id: "PT-B" + uid, x: Math.round(Math.min(STAGE_W - 40, pt.x + 70)), y: Math.round(pt.y), pairId: "PT-A" + uid, r: 20, color: "#a855f7" };
+          lvl.portals.push(pA, pB);
+          state.edSelected = { kind: "portal", id: pA.id };
+          state.edTool = "select";
+          markDirty(true);
+          syncEditorControls();
+          syncPromptOutput();
+          return;
+        }
+        if (state.edTool === "move-start") {
+          lvl.start.x = Math.round(pt.x);
+          lvl.start.y = Math.round(pt.y);
+          state.edSelected = { kind: "start" };
+          state.edTool = "select";
+          markDirty(true);
+          syncEditorControls();
+          return;
+        }
+        if (state.edTool === "move-goal") {
+          lvl.goal.x = Math.round(pt.x);
+          lvl.goal.y = Math.round(pt.y);
+          state.edSelected = { kind: "goal" };
+          state.edTool = "select";
+          markDirty(true);
+          syncEditorControls();
+          return;
+        }
+
+        // Select / Move
+        const hit = findEditorHit(lvl, pt.x, pt.y);
+        state.edSelected = hit;
+        syncEditorControls();
+        if (hit) {
+          const ent = getEditorEntity(lvl, hit);
+          if (ent) {
+            gameCanvas.setPointerCapture(e.pointerId);
+            state.edDragging = true;
+            state.edDragOffset = { x: ent.x - pt.x, y: ent.y - pt.y };
+          }
+        }
+      });
+
+      gameCanvas.addEventListener("pointermove", (e) => {
+        const pt = canvasCoords(e);
+        if (state.tab === "play") {
+          if (state.sim.aiming) state.sim.aimCur = pt;
+          return;
+        }
+        if (state.tab === "editor" && state.edDragging && state.edSelected) {
+          const lvl = currentLevel();
+          const ent = getEditorEntity(lvl, state.edSelected);
+          if (ent) {
+            ent.x = Math.round(Math.max(28, Math.min(STAGE_W - 28, pt.x + state.edDragOffset.x)));
+            ent.y = Math.round(Math.max(28, Math.min(STAGE_H - 28, pt.y + state.edDragOffset.y)));
+            markDirty(true);
+          }
+        }
+      });
+
+      function endPointerDrag(e) {
+        if (state.tab === "play" && state.sim.aiming) {
+          const s = state.sim;
+          s.aiming = false;
+          const phy = physicsCfg();
+          const launch = computeSlingshotVelocity(s.aimStart, s.aimCur, Number(phy.maxSpeed) || 680);
+          if (launch.active) {
+            s.vx = launch.vx;
+            s.vy = launch.vy;
+            s.anchorX = s.x;
+            s.anchorY = s.y;
+            s.inFlight = true;
+            s.flightTime = 0;
+            s.shots += 1;
+            s.portalCd = 0;
+            s.trail = [{ x: s.x, y: s.y }];
+            sfxLaunch();
+            spawnParticles(s.x, s.y, "#38bdf8", 14, 110);
+            $("flight-pill").style.display = "inline-flex";
+            updateHud();
+          }
+        }
+        if (state.edDragging) {
+          state.edDragging = false;
+          syncPromptOutput();
+        }
+      }
+      gameCanvas.addEventListener("pointerup", endPointerDrag);
+      gameCanvas.addEventListener("pointercancel", () => {
+        state.sim.aiming = false;
+        state.edDragging = false;
+      });
+
+      // Layer 1: WebGL 1.0 GLSL Cosmic Shader + Seamless 2D Fallback
+      const bgCanvas = $("bg-gl");
+      let gl = null, glProg = null, glUniforms = null, bg2d = null;
+      const fallbackStars = Array.from({ length: 120 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 0.6 + Math.random() * 1.5,
+        sp: 0.004 + Math.random() * 0.012,
+        ph: Math.random() * Math.PI * 2
+      }));
+
+      function initWebGL() {
+        try {
+          const ctx = bgCanvas.getContext("webgl", { alpha: false, antialias: false })
+            || bgCanvas.getContext("experimental-webgl", { alpha: false, antialias: false });
+          if (!ctx) throw new Error("No WebGL");
+
+          const vsSrc = `
+            attribute vec2 a_pos;
+            void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }
+          `;
+          const fsSrc = `
+            precision mediump float;
+            uniform float u_time;
+            uniform vec2 u_res;
+            uniform vec3 u_accent;
+            uniform float u_light;
+
+            float hash(vec2 p) {
+              p = fract(p * vec2(123.34, 456.21));
+              p += dot(p, p + 45.32);
+              return fract(p.x * p.y);
+            }
+            float noise(vec2 p) {
+              vec2 i = floor(p);
+              vec2 f = fract(p);
+              vec2 u = f * f * (3.0 - 2.0 * f);
+              return mix(
+                mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+                mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+                u.y
+              );
+            }
+            float fbm(vec2 p) {
+              float v = 0.0;
+              float a = 0.5;
+              for (int i = 0; i < 4; i++) {
+                v += a * noise(p);
+                p = p * 2.03 + vec2(17.1, 31.7);
+                a *= 0.5;
+              }
+              return v;
+            }
+            float starLayer(vec2 uv, float scale, float speed, float t) {
+              vec2 gv = fract(uv * scale + vec2(t * speed, t * speed * 0.35)) - 0.5;
+              vec2 id = floor(uv * scale + vec2(t * speed, t * speed * 0.35));
+              float rnd = hash(id);
+              if (rnd < 0.86) return 0.0;
+              vec2 off = vec2(fract(rnd * 37.0) - 0.5, fract(rnd * 91.0) - 0.5) * 0.65;
+              float d = length(gv - off);
+              float twinkle = 0.55 + 0.45 * sin(t * (1.5 + rnd * 3.0) + rnd * 18.0);
+              return smoothstep(0.09, 0.008, d) * twinkle;
+            }
+
+            void main() {
+              vec2 uv = gl_FragCoord.xy / u_res.xy;
+              vec2 p = (gl_FragCoord.xy - 0.5 * u_res.xy) / u_res.y;
+              float t = u_time;
+
+              float n1 = fbm(p * 1.9 + vec2(t * 0.025, -t * 0.018));
+              float n2 = fbm(p * 3.1 - vec2(t * 0.03, t * 0.022) + n1 * 0.8);
+
+              vec3 spaceBase = mix(vec3(0.024, 0.036, 0.078), vec3(0.055, 0.072, 0.145), uv.y);
+              vec3 violet = vec3(0.58, 0.25, 0.88);
+              vec3 darkCol = spaceBase;
+              darkCol += u_accent * smoothstep(0.35, 0.92, n1) * 0.22;
+              darkCol += violet * smoothstep(0.45, 0.96, n2) * 0.18;
+
+              float s1 = starLayer(p, 16.0, 0.006, t);
+              float s2 = starLayer(p + 0.4, 28.0, 0.012, t) * 0.7;
+              float s3 = starLayer(p + 1.1, 42.0, 0.02, t) * 0.45;
+              darkCol += vec3(0.86, 0.94, 1.0) * (s1 + s2) + u_accent * s3;
+
+              // Light Star-Chart Blueprint Mode
+              vec3 chartBase = mix(vec3(0.91, 0.95, 0.99), vec3(0.84, 0.90, 0.98), uv.y);
+              chartBase -= u_accent * (1.0 - smoothstep(0.4, 0.95, n1)) * 0.04;
+              float grid = smoothstep(0.97, 1.0, abs(sin(uv.x * 38.0))) + smoothstep(0.97, 1.0, abs(sin(uv.y * 22.0)));
+              chartBase -= vec3(0.05, 0.07, 0.1) * min(1.0, grid) * 0.5;
+              chartBase -= vec3(0.18, 0.28, 0.45) * (s1 + s2) * 0.4;
+
+              vec3 col = mix(darkCol, chartBase, u_light);
+              gl_FragColor = vec4(col, 1.0);
+            }
+          `;
+
+          const compile = (type, src) => {
+            const sh = ctx.createShader(type);
+            ctx.shaderSource(sh, src);
+            ctx.compileShader(sh);
+            if (!ctx.getShaderParameter(sh, ctx.COMPILE_STATUS)) throw new Error("Shader error");
+            return sh;
+          };
+          const vs = compile(ctx.VERTEX_SHADER, vsSrc);
+          const fs = compile(ctx.FRAGMENT_SHADER, fsSrc);
+          const prog = ctx.createProgram();
+          ctx.attachShader(prog, vs);
+          ctx.attachShader(prog, fs);
+          ctx.linkProgram(prog);
+          if (!ctx.getProgramParameter(prog, ctx.LINK_STATUS)) throw new Error("Link error");
+
+          const buf = ctx.createBuffer();
+          ctx.bindBuffer(ctx.ARRAY_BUFFER, buf);
+          ctx.bufferData(ctx.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), ctx.STATIC_DRAW);
+          const loc = ctx.getAttribLocation(prog, "a_pos");
+          ctx.enableVertexAttribArray(loc);
+          ctx.vertexAttribPointer(loc, 2, ctx.FLOAT, false, 0, 0);
+
+          gl = ctx;
+          glProg = prog;
+          glUniforms = {
+            time: ctx.getUniformLocation(prog, "u_time"),
+            res: ctx.getUniformLocation(prog, "u_res"),
+            accent: ctx.getUniformLocation(prog, "u_accent"),
+            light: ctx.getUniformLocation(prog, "u_light")
+          };
+        } catch {
+          gl = null;
+          bg2d = bgCanvas.getContext("2d");
+        }
+      }
+
+      function syncCanvasResolutions() {
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const w = Math.round(STAGE_W * dpr);
+        const h = Math.round(STAGE_H * dpr);
+        if (gameCanvas.width !== w || gameCanvas.height !== h) {
+          gameCanvas.width = w;
+          gameCanvas.height = h;
+        }
+        if (bgCanvas.width !== w || bgCanvas.height !== h) {
+          bgCanvas.width = w;
+          bgCanvas.height = h;
+        }
+      }
+
+      function renderBackgroundLayer(timeSec) {
+        if (gl && glProg) {
+          try {
+            gl.viewport(0, 0, bgCanvas.width, bgCanvas.height);
+            gl.useProgram(glProg);
+            gl.uniform1f(glUniforms.time, timeSec);
+            gl.uniform2f(glUniforms.res, bgCanvas.width, bgCanvas.height);
+            gl.uniform3f(glUniforms.accent, currentAccentRgb[0], currentAccentRgb[1], currentAccentRgb[2]);
+            gl.uniform1f(glUniforms.light, currentIsDark ? 0.0 : 1.0);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            return;
+          } catch {
+            gl = null;
+            bg2d = bgCanvas.getContext("2d");
+          }
+        }
+        if (!bg2d) return;
+        const w = bgCanvas.width, h = bgCanvas.height;
+        const grad = bg2d.createLinearGradient(0, 0, w, h);
+        if (currentIsDark) {
+          grad.addColorStop(0, "#060916");
+          grad.addColorStop(0.55, "#0d132b");
+          grad.addColorStop(1, "#130d29");
+        } else {
+          grad.addColorStop(0, "#eaf2fc");
+          grad.addColorStop(1, "#dbe7f7");
+        }
+        bg2d.fillStyle = grad;
+        bg2d.fillRect(0, 0, w, h);
+        for (const st of fallbackStars) {
+          const sx = ((st.x + timeSec * st.sp) % 1) * w;
+          const sy = st.y * h;
+          const tw = 0.4 + 0.6 * Math.abs(Math.sin(timeSec * 1.4 + st.ph));
+          bg2d.fillStyle = currentIsDark ? `rgba(226, 240, 255, ${tw})` : `rgba(30, 64, 120, ${tw * 0.45})`;
+          bg2d.beginPath();
+          bg2d.arc(sx, sy, st.r * (w / STAGE_W), 0, Math.PI * 2);
+          bg2d.fill();
+        }
+      }
+
+      // Layer 2: 2D Canvas Gameplay & Level Lab Renderer
+      function drawAsteroid(ctx, o, isSelected) {
+        const r = Number(o.r) || 24;
+        const seed = (o.x * 13 + o.y * 7) % 100;
+        ctx.save();
+        ctx.translate(o.x, o.y);
+        ctx.beginPath();
+        const pts = 9;
+        for (let i = 0; i < pts; i++) {
+          const ang = (i / pts) * Math.PI * 2;
+          const wob = 0.78 + 0.28 * Math.abs(Math.sin(seed + i * 2.17));
+          const px = Math.cos(ang) * r * wob;
+          const py = Math.sin(ang) * r * wob;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
+        grad.addColorStop(0, "#94a3b8");
+        grad.addColorStop(0.55, "#475569");
+        grad.addColorStop(1, "#1e293b");
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.lineWidth = isSelected ? 2.5 : 1.5;
+        ctx.strokeStyle = isSelected ? "#facc15" : "rgba(226, 232, 240, 0.38)";
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function renderGameLayer(timeSec, dt) {
+        const dpr = gameCanvas.width / STAGE_W;
+        ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx2d.clearRect(0, 0, STAGE_W, STAGE_H);
+
+        const lvl = currentLevel();
+        const phy = physicsCfg();
+        const s = state.sim;
+        const isEd = state.tab === "editor";
+
+        ctx2d.save();
+        if (s.shake > 0) {
+          const mag = s.shake * 14;
+          ctx2d.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+          s.shake = Math.max(0, s.shake - dt * 1.5);
+        }
+
+        // Level Lab subtle alignment grid & 70px clearance rings
+        if (isEd) {
+          ctx2d.strokeStyle = currentIsDark ? "rgba(148, 163, 184, 0.08)" : "rgba(15, 23, 42, 0.08)";
+          ctx2d.lineWidth = 1;
+          for (let gx = 80; gx < STAGE_W; gx += 80) {
+            ctx2d.beginPath(); ctx2d.moveTo(gx, 0); ctx2d.lineTo(gx, STAGE_H); ctx2d.stroke();
+          }
+          for (let gy = 80; gy < STAGE_H; gy += 80) {
+            ctx2d.beginPath(); ctx2d.moveTo(0, gy); ctx2d.lineTo(STAGE_W, gy); ctx2d.stroke();
+          }
+          ctx2d.setLineDash([4, 5]);
+          ctx2d.strokeStyle = "rgba(52, 211, 153, 0.25)";
+          ctx2d.beginPath(); ctx2d.arc(lvl.goal.x, lvl.goal.y, 70, 0, Math.PI * 2); ctx2d.stroke();
+          ctx2d.strokeStyle = "rgba(56, 189, 248, 0.22)";
+          ctx2d.beginPath(); ctx2d.arc(lvl.start.x, lvl.start.y, 70, 0, Math.PI * 2); ctx2d.stroke();
+          ctx2d.setLineDash([]);
+        }
+
+        // Paired wormhole tether lines & portals
+        const drawnPairs = new Set();
+        for (const pt of lvl.portals || []) {
+          const mate = getPortalMate(lvl, pt);
+          if (mate && !drawnPairs.has(pt.id) && !drawnPairs.has(mate.id)) {
+            drawnPairs.add(pt.id); drawnPairs.add(mate.id);
+            ctx2d.save();
+            ctx2d.setLineDash([5, 8]);
+            ctx2d.strokeStyle = "rgba(168, 85, 247, 0.34)";
+            ctx2d.lineWidth = 1.5;
+            ctx2d.beginPath(); ctx2d.moveTo(pt.x, pt.y); ctx2d.lineTo(mate.x, mate.y); ctx2d.stroke();
+            ctx2d.restore();
+          }
+        }
+        for (const pt of lvl.portals || []) {
+          const r = Number(pt.r) || 20;
+          const isSel = isEd && state.edSelected && state.edSelected.kind === "portal" && state.edSelected.id === pt.id;
+          ctx2d.save();
+          ctx2d.translate(pt.x, pt.y);
+          const g = ctx2d.createRadialGradient(0, 0, 2, 0, 0, r * 1.4);
+          g.addColorStop(0, "rgba(216, 180, 254, 0.95)");
+          g.addColorStop(0.55, "rgba(168, 85, 247, 0.55)");
+          g.addColorStop(1, "rgba(168, 85, 247, 0)");
+          ctx2d.fillStyle = g;
+          ctx2d.beginPath(); ctx2d.arc(0, 0, r * 1.4, 0, Math.PI * 2); ctx2d.fill();
+
+          ctx2d.rotate(timeSec * 2.2);
+          ctx2d.strokeStyle = isSel ? "#facc15" : "#e9d5ff";
+          ctx2d.lineWidth = 2;
+          ctx2d.beginPath(); ctx2d.arc(0, 0, r * 0.85, 0, Math.PI * 1.45); ctx2d.stroke();
+          ctx2d.beginPath(); ctx2d.arc(0, 0, r * 0.55, Math.PI, Math.PI * 2.45); ctx2d.stroke();
+          ctx2d.restore();
+        }
+
+        // Planets & Repulsors
+        for (const p of lvl.planets || []) {
+          const r = Number(p.r) || 34;
+          const isRep = !!p.repulse;
+          const col = p.color || (isRep ? "#a855f7" : "#38bdf8");
+          const isSel = isEd && state.edSelected && state.edSelected.kind === "planet" && state.edSelected.id === p.id;
+
+          // Gravity / Repulsor animated field rings
+          ctx2d.save();
+          ctx2d.translate(p.x, p.y);
+          const pulsePhase = (timeSec * 0.65) % 1;
+          const ringR = isRep ? r + pulsePhase * 42 : r + (1 - pulsePhase) * 42;
+          ctx2d.strokeStyle = isRep
+            ? `rgba(168, 85, 247, ${(1 - pulsePhase) * 0.42})`
+            : `rgba(56, 189, 248, ${(1 - Math.abs(pulsePhase - 0.5) * 1.6) * 0.28})`;
+          ctx2d.lineWidth = 1.5;
+          ctx2d.beginPath(); ctx2d.arc(0, 0, ringR, 0, Math.PI * 2); ctx2d.stroke();
+
+          // Atmosphere corona
+          const aura = ctx2d.createRadialGradient(0, 0, r * 0.8, 0, 0, r * 2.2);
+          aura.addColorStop(0, isRep ? "rgba(168, 85, 247, 0.36)" : "rgba(56, 189, 248, 0.30)");
+          aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx2d.fillStyle = aura;
+          ctx2d.beginPath(); ctx2d.arc(0, 0, r * 2.2, 0, Math.PI * 2); ctx2d.fill();
+
+          // Planet sphere
+          const bodyGrad = ctx2d.createRadialGradient(-r * 0.32, -r * 0.32, r * 0.1, 0, 0, r);
+          bodyGrad.addColorStop(0, "#ffffff");
+          bodyGrad.addColorStop(0.28, col);
+          bodyGrad.addColorStop(1, isRep ? "#3b0764" : "#0b1936");
+          ctx2d.fillStyle = bodyGrad;
+          ctx2d.beginPath(); ctx2d.arc(0, 0, r, 0, Math.PI * 2); ctx2d.fill();
+
+          ctx2d.lineWidth = isSel ? 3 : 1.5;
+          ctx2d.strokeStyle = isSel ? "#facc15" : "rgba(255,255,255,0.35)";
+          ctx2d.stroke();
+
+          if (isRep) {
+            ctx2d.strokeStyle = "rgba(255,255,255,0.75)";
+            ctx2d.lineWidth = 2;
+            ctx2d.beginPath();
+            ctx2d.moveTo(-6, 0); ctx2d.lineTo(6, 0);
+            ctx2d.moveTo(0, -6); ctx2d.lineTo(0, 6);
+            ctx2d.stroke();
+          }
+          ctx2d.restore();
+        }
+
+        // Asteroids
+        for (const o of lvl.obstacles || []) {
+          const isSel = isEd && state.edSelected && state.edSelected.kind === "obstacle" && state.edSelected.id === o.id;
+          drawAsteroid(ctx2d, o, isSel);
+        }
+
+        // Crystals
+        for (const c of lvl.crystals || []) {
+          if (!isEd && s.collected.has(c.id)) continue;
+          const isSel = isEd && state.edSelected && state.edSelected.kind === "crystal" && state.edSelected.id === c.id;
+          const bob = Math.sin(timeSec * 3.1 + c.x * 0.05) * 3;
+          ctx2d.save();
+          ctx2d.translate(c.x, c.y + bob);
+          ctx2d.rotate(timeSec * 1.4);
+          const g = ctx2d.createRadialGradient(0, 0, 2, 0, 0, 18);
+          g.addColorStop(0, "rgba(250, 204, 21, 0.55)");
+          g.addColorStop(1, "rgba(250, 204, 21, 0)");
+          ctx2d.fillStyle = g;
+          ctx2d.beginPath(); ctx2d.arc(0, 0, 18, 0, Math.PI * 2); ctx2d.fill();
+
+          ctx2d.fillStyle = "#facc15";
+          ctx2d.strokeStyle = isSel ? "#ffffff" : "#fef08a";
+          ctx2d.lineWidth = isSel ? 2.5 : 1.4;
+          ctx2d.beginPath();
+          ctx2d.moveTo(0, -11);
+          ctx2d.lineTo(8, 0);
+          ctx2d.lineTo(0, 11);
+          ctx2d.lineTo(-8, 0);
+          ctx2d.closePath();
+          ctx2d.fill();
+          ctx2d.stroke();
+          ctx2d.restore();
+        }
+
+        // Emerald Warp Gate (Goal)
+        const gr = Number(phy.goalRadius) || 24;
+        const goalSel = isEd && state.edSelected && state.edSelected.kind === "goal";
+        ctx2d.save();
+        ctx2d.translate(lvl.goal.x, lvl.goal.y);
+        const goalGlow = ctx2d.createRadialGradient(0, 0, 3, 0, 0, gr * 1.9);
+        goalGlow.addColorStop(0, "rgba(110, 231, 183, 0.95)");
+        goalGlow.addColorStop(0.5, "rgba(52, 211, 153, 0.35)");
+        goalGlow.addColorStop(1, "rgba(52, 211, 153, 0)");
+        ctx2d.fillStyle = goalGlow;
+        ctx2d.beginPath(); ctx2d.arc(0, 0, gr * 1.9, 0, Math.PI * 2); ctx2d.fill();
+
+        ctx2d.rotate(timeSec * 1.8);
+        ctx2d.strokeStyle = goalSel ? "#facc15" : "#34d399";
+        ctx2d.lineWidth = 2.6;
+        ctx2d.beginPath(); ctx2d.arc(0, 0, gr, 0, Math.PI * 1.55); ctx2d.stroke();
+        ctx2d.strokeStyle = "#a7f3d0";
+        ctx2d.lineWidth = 1.6;
+        ctx2d.beginPath(); ctx2d.arc(0, 0, gr * 0.62, Math.PI * 0.6, Math.PI * 2.1); ctx2d.stroke();
+        ctx2d.restore();
+
+        // Start Beacon
+        const startSel = isEd && state.edSelected && state.edSelected.kind === "start";
+        ctx2d.save();
+        ctx2d.translate(lvl.start.x, lvl.start.y);
+        ctx2d.strokeStyle = startSel ? "#facc15" : "rgba(56, 189, 248, 0.55)";
+        ctx2d.lineWidth = startSel ? 2.5 : 1.5;
+        ctx2d.setLineDash([4, 4]);
+        ctx2d.beginPath(); ctx2d.arc(0, 0, 17, 0, Math.PI * 2); ctx2d.stroke();
+        ctx2d.setLineDash([]);
+        ctx2d.restore();
+
+        // Hint directional arc if Hint active
+        if (!isEd && state.hintTimer > 0) {
+          state.hintTimer = Math.max(0, state.hintTimer - dt);
+          if (state.hintTimer <= 0) $("stage-hint-bar").classList.remove("visible");
+          const dx = lvl.goal.x - lvl.start.x;
+          const dy = lvl.goal.y - lvl.start.y - 90;
+          const len = Math.hypot(dx, dy) || 1;
+          ctx2d.save();
+          ctx2d.strokeStyle = `rgba(250, 204, 21, ${0.4 + 0.35 * Math.sin(timeSec * 6)})`;
+          ctx2d.lineWidth = 2;
+          ctx2d.setLineDash([6, 6]);
+          ctx2d.beginPath();
+          ctx2d.moveTo(lvl.start.x, lvl.start.y);
+          ctx2d.lineTo(lvl.start.x + (dx / len) * 120, lvl.start.y + (dy / len) * 120);
+          ctx2d.stroke();
+          ctx2d.restore();
+        }
+
+        // Comet Trail
+        if (!isEd && s.trail.length > 1) {
+          for (let i = 1; i < s.trail.length; i++) {
+            const a = s.trail[i - 1], b = s.trail[i];
+            if (Math.hypot(b.x - a.x, b.y - a.y) > 90) continue; // skip portal jump line
+            const alpha = (i / s.trail.length) * 0.72;
+            ctx2d.strokeStyle = `rgba(56, 189, 248, ${alpha})`;
+            ctx2d.lineWidth = 1.5 + (i / s.trail.length) * 3;
+            ctx2d.beginPath();
+            ctx2d.moveTo(a.x, a.y);
+            ctx2d.lineTo(b.x, b.y);
+            ctx2d.stroke();
+          }
+        }
+
+        // Slingshot Aiming Vector & Dotted Trajectory Preview
+        let aimAngle = 0;
+        if (!isEd && s.aiming) {
+          const launch = computeSlingshotVelocity(s.aimStart, s.aimCur, Number(phy.maxSpeed) || 680);
+          if (launch.active) {
+            aimAngle = Math.atan2(launch.vy, launch.vx);
+            const pts = computeTrajectoryPreview(launch.vx, launch.vy);
+            for (let i = 0; i < pts.length; i++) {
+              const p = pts[i];
+              const alpha = Math.max(0.12, 1 - i / pts.length);
+              ctx2d.fillStyle = `rgba(248, 250, 252, ${alpha * 0.85})`;
+              ctx2d.beginPath();
+              ctx2d.arc(p.x, p.y, 2.3, 0, Math.PI * 2);
+              ctx2d.fill();
+            }
+            // Pullback cord & power readout
+            const cordLen = Math.min(130, Math.hypot(s.aimStart.x - s.aimCur.x, s.aimStart.y - s.aimCur.y));
+            const backX = s.x - Math.cos(aimAngle) * cordLen * 0.75;
+            const backY = s.y - Math.sin(aimAngle) * cordLen * 0.75;
+            ctx2d.strokeStyle = "rgba(56, 189, 248, 0.85)";
+            ctx2d.lineWidth = 2;
+            ctx2d.beginPath(); ctx2d.moveTo(s.x, s.y); ctx2d.lineTo(backX, backY); ctx2d.stroke();
+
+            ctx2d.fillStyle = "#38bdf8";
+            ctx2d.font = "700 12px -apple-system, BlinkMacSystemFont, sans-serif";
+            ctx2d.fillText(`${launch.power}%`, s.x + 14, s.y - 14);
+          }
+        }
+
+        // Probe
+        const px = isEd ? lvl.start.x : s.x;
+        const py = isEd ? lvl.start.y : s.y;
+        const probeAng = s.inFlight ? Math.atan2(s.vy, s.vx) : (s.aiming ? aimAngle : 0);
+        ctx2d.save();
+        ctx2d.translate(px, py);
+        ctx2d.rotate(probeAng);
+        ctx2d.shadowColor = "#38bdf8";
+        ctx2d.shadowBlur = 14;
+        ctx2d.fillStyle = "#f8fafc";
+        ctx2d.beginPath();
+        ctx2d.moveTo(11, 0);
+        ctx2d.lineTo(-7, -6.5);
+        ctx2d.lineTo(-4, 0);
+        ctx2d.lineTo(-7, 6.5);
+        ctx2d.closePath();
+        ctx2d.fill();
+        ctx2d.restore();
+
+        // Particles
+        for (let i = s.particles.length - 1; i >= 0; i--) {
+          const pt = s.particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) {
+            s.particles.splice(i, 1);
+            continue;
+          }
+          ctx2d.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx2d.fillStyle = pt.color;
+          ctx2d.beginPath();
+          ctx2d.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx2d.fill();
+          ctx2d.globalAlpha = 1;
+        }
+
+        ctx2d.restore();
+      }
+
+      // Main 60fps Game Loop
+      let lastTs = 0;
+      let acc = 0;
+      function tick(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        const timeSec = ts / 1000;
+
+        syncCanvasResolutions();
+        renderBackgroundLayer(timeSec);
+
+        const s = state.sim;
+        const lvl = currentLevel();
+        const phy = physicsCfg();
+        if (state.tab === "play" && s.inFlight && !s.cleared) {
+          acc += dt;
+          while (acc >= FIXED_DT && s.inFlight) {
+            acc -= FIXED_DT;
+            s.flightTime += FIXED_DT;
+            const ev = stepPhysicsBody(s, lvl, phy);
+            s.trail.push({ x: s.x, y: s.y });
+            if (s.trail.length > 48) s.trail.shift();
+
+            // Collect crystals
+            for (const c of lvl.crystals || []) {
+              if (!s.collected.has(c.id) && Math.hypot(c.x - s.x, c.y - s.y) <= 18 + (Number(phy.probeRadius) || 7)) {
+                s.collected.add(c.id);
+                sfxCrystal();
+                spawnParticles(c.x, c.y, "#facc15", 16, 130);
+                updateHud();
+              }
+            }
+
+            if (ev.startsWith("portal:")) {
+              sfxPortal();
+              spawnParticles(s.x, s.y, "#a855f7", 18, 120);
+            } else if (ev === "planet" || ev === "obstacle") {
+              sfxCrash();
+              s.shake = 0.25;
+              spawnParticles(s.x, s.y, "#fb7185", 24, 150);
+              s.inFlight = false;
+              s.x = s.anchorX;
+              s.y = s.anchorY;
+              s.vx = 0;
+              s.vy = 0;
+              $("flight-pill").style.display = "none";
+            } else if (ev === "oob") {
+              s.inFlight = false;
+              s.x = s.anchorX;
+              s.y = s.anchorY;
+              s.vx = 0;
+              s.vy = 0;
+              $("flight-pill").style.display = "none";
+              toast("Drifted out of sector — probe returned to anchor");
+            } else if (ev === "goal") {
+              finishLevel();
+            } else if (s.flightTime > 0.45 && Math.hypot(s.vx, s.vy) < 22) {
+              anchorProbeAtCurrentSpot();
+            }
+          }
+        } else {
+          acc = 0;
+        }
+
+        renderGameLayer(timeSec, dt);
+        requestAnimationFrame(tick);
+      }
+
+      // Prompt Building & Ask AI Modal
+      function buildInstallPrompt() {
+        return `Read \`orbit-arcade.html\` (\`<script id="llm-install-instructions">\`) and follow \`## INSTALL\`: populate \`orbit-arcade.js\` with custom levels or physics presets, validate JSON, and return a clickable \`file://\` link.`;
+      }
+
+      function compilePrompt() {
+        const d = state.data || {};
+        const lvl = currentLevel();
+        const lvls = d.levels || [];
+        const lines = [];
+
+        if (state.promptMode === "new-levels") {
+          lines.push(`# Invent 3 Clever New Levels — ${(d.project && d.project.name) || "Starlight Drift"}`, "");
+          lines.push("Design 3 brand-new, solvable gravitational slingshot levels for Starlight Drift (`960x560` playfield) featuring fun combos of gravity wells, repulsors (`repulse: true`), asteroids, paired wormhole portals (`portals`), and 3 collectible gold crystals each.");
+          lines.push("Use unique IDs like `LVL-06`, `LVL-07`, `LVL-08` and end with ONE fenced `json` block containing `{ \"levels\": [...] }` so I can click **Paste AI Reply**.");
+        } else if (state.promptMode === "tune-difficulty") {
+          lines.push(`# Tune Difficulty & Planet Masses — ${lvl.id}: ${lvl.name}`, "");
+          lines.push(`Adjust planet masses, radii, crystal positions, or Par on \`${lvl.id}\` to make the slingshot arc feel more rewarding without overlapping \`start\` or \`goal\`.`);
+          lines.push("End with ONE fenced `json` block containing `{ \"levels\": [ { \"id\": \"" + lvl.id + "\", ... } ] }` so I can click **Paste AI Reply**.");
+        } else if (state.promptMode === "physics-remix") {
+          lines.push(`# Physics Remix — ${(d.project && d.project.name) || "Starlight Drift"}`, "");
+          lines.push("Create an exciting physics preset—such as **Lunar Low-Gravity**, **Hyper-Orbit Slingshot**, or **Pinball Warp**—by tuning `gravityG`, `maxSpeed`, `drag`, and `goalRadius`.");
+          lines.push("End with ONE fenced `json` block containing `{ \"physics\": { \"gravityG\": ..., \"maxSpeed\": ..., \"drag\": ..., \"probeRadius\": 7, \"goalRadius\": ... } }` so I can click **Paste AI Reply**.");
+        } else {
+          lines.push(`# Starlight Drift Level Pack Review — ${(d.project && d.project.name) || "Starlight Drift"}`, "");
+          lines.push("Review my current levels and physics constants, suggest pacing improvements or fun trick-shot ideas, and optionally end with ONE fenced `json` block with `{ \"levels\": [...] }` or `{ \"physics\": {...} }`.");
+        }
+
+        if (state.extraNote.trim()) {
+          lines.push("", "## My Focus / Idea", state.extraNote.trim());
+        }
+        if (state.includeRules && (d.guardrails || []).length) {
+          lines.push("", "## Level-Design Rules");
+          d.guardrails.forEach((g, i) => lines.push(`- **#${i + 1}:** ${typeof g === "string" ? g : g.rule || ""}`));
+        }
+        lines.push("", "## Current Physics & Levels (JSON)", "```json", JSON.stringify({ physics: d.physics, levels: lvls }, null, 2), "```");
+        return lines.join("\n");
+      }
+
+      function syncPromptOutput() {
+        const text = compilePrompt();
+        $("prompt-output").value = text;
+        $("prompt-stats").textContent = `${((state.data && state.data.levels) || []).length} levels · ${text.length.toLocaleString()} chars`;
+      }
+
+      function openAiModal(open) {
+        state.aiOpen = !!open;
+        $("ai-modal").classList.toggle("open", state.aiOpen);
+        if (state.aiOpen) {
+          $("prompt-modes").querySelectorAll("[data-mode]").forEach((b) => {
+            b.classList.toggle("active", b.dataset.mode === state.promptMode);
+          });
+          syncPromptOutput();
+        }
+      }
+
+      function openPasteModal() {
+        $("paste-input").value = "";
+        state.parsedPaste = null;
+        $("paste-preview").textContent = "Waiting for reply…";
+        $("paste-preview").className = "chip";
+        $("btn-apply-paste").disabled = true;
+        $("paste-modal").classList.add("open");
+        setTimeout(() => $("paste-input").focus(), 20);
+      }
+
+      // Settings Drawer
+      function syncSettingsInputs() {
+        const d = state.data || {};
+        const phy = physicsCfg();
+        const ui = mergedUi();
+        if ($("set-gravity")) {
+          $("set-gravity").value = Number(phy.gravityG) || 14500;
+          $("set-gravity-val").textContent = String(Number(phy.gravityG) || 14500);
+        }
+        if ($("set-max-speed")) {
+          $("set-max-speed").value = Number(phy.maxSpeed) || 680;
+          $("set-max-speed-val").textContent = String(Number(phy.maxSpeed) || 680);
+        }
+        if ($("ui-title")) $("ui-title").value = ui.title || "Starlight Drift";
+        if ($("ui-tint")) $("ui-tint").value = ui.surfaceTint || "obsidian";
+        if ($("ui-mode")) $("ui-mode").value = ui.defaultMode || "dark";
+        if ($("ui-accent")) {
+          const acc = ui.accentColor || "#38bdf8";
+          $("ui-accent").value = /^#[0-9a-f]{6}$/i.test(acc) ? acc : "#38bdf8";
+        }
+      }
+
+      function renderPresets() {
+        $("ui-presets").innerHTML = UI_PRESETS.map((p, idx) => `
+          <button type="button" class="preset-btn" data-ui-preset="${idx}">
+            <span class="preset-swatch" style="background:${esc(p.accentColor)};"></span>
+            ${esc(p.name)}
+          </button>
+        `).join("");
+      }
+
+      function openSettings(open) {
+        state.settingsOpen = !!open;
+        $("settings-backdrop").classList.toggle("open", state.settingsOpen);
+        if (state.settingsOpen) {
+          renderPresets();
+          syncSettingsInputs();
+        }
+      }
+
+      // Quick Jump (Cmd+K)
+      function renderCmdResults(q) {
+        const lvls = (state.data && state.data.levels) || [];
+        const term = String(q || "").trim().toLowerCase();
+        const entries = [
+          { label: "Play Mode (Gravity Slingshot)", kind: "tab", act: "play" },
+          { label: "Level Lab (Visual Level Builder)", kind: "tab", act: "editor" },
+          { label: "Ask AI: Invent 3 new levels or remix physics", kind: "action", act: "ask-ai" },
+          { label: "Paste AI Reply (ChatGPT / Claude)", kind: "action", act: "paste" },
+          { label: "Open Themes, Gravity & Save", kind: "action", act: "settings" },
+          { label: "Save orbit-arcade.js", kind: "action", act: "save" },
+          { label: "Toggle Dark Space / Star-Chart Light", kind: "action", act: "theme" },
+          { label: "Start Guided Tour (?)", kind: "action", act: "tour" }
+        ];
+        lvls.forEach((l, idx) => {
+          entries.push({ label: `Level ${idx + 1}: ${l.name} (Par ${l.par})`, kind: "level", idx });
+        });
+        const list = term ? entries.filter((x) => x.label.toLowerCase().includes(term)) : entries.slice(0, 10);
+        $("cmd-results").innerHTML = list.slice(0, 12).map((x) => `
+          <div class="cmd-item" data-cmd-kind="${esc(x.kind)}" data-cmd-act="${esc(x.act || "")}" data-cmd-idx="${x.idx != null ? x.idx : ""}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.label)}</span>
+            <span class="chip" style="font-size:11px;padding:2px 8px;">${esc(x.kind)}</span>
+          </div>
+        `).join("") || `<div style="padding:16px;color:var(--faint);text-align:center;">No matches found</div>`;
+      }
+
+      function openCmd() {
+        renderCmdResults("");
+        $("cmd-modal").classList.add("open");
+        $("cmd-input").value = "";
+        setTimeout(() => $("cmd-input").focus(), 20);
+      }
+
+      function renderAll() {
+        $("demo-banner").classList.toggle("visible", state.isDemo);
+        applyBranding();
+        renderCounts();
+        renderLevelBar();
+        syncEditorControls();
+        syncPromptOutput();
+        syncSettingsInputs();
+      }
+
+      // Event Wiring
+      document.addEventListener("click", (e) => {
+        const nav = e.target.closest(".nav-tab[data-tab]");
+        if (nav) { setTab(nav.dataset.tab); return; }
+
+        const lvlBtn = e.target.closest("[data-select-level]");
+        if (lvlBtn) {
+          state.levelIdx = Number(lvlBtn.getAttribute("data-select-level")) || 0;
+          state.edSelected = null;
+          resetLevelState();
+          renderLevelBar();
+          syncEditorControls();
+          syncPromptOutput();
+          return;
+        }
+
+        const toolBtn = e.target.closest("[data-tool]");
+        if (toolBtn) {
+          state.edTool = toolBtn.getAttribute("data-tool");
+          $("game-canvas").style.cursor = state.edTool === "select" ? "crosshair" : "cell";
+          syncEditorControls();
+          return;
+        }
+
+        const cmd = e.target.closest(".cmd-item");
+        if (cmd) {
+          $("cmd-modal").classList.remove("open");
+          const kind = cmd.dataset.cmdKind;
+          if (kind === "tab") setTab(cmd.dataset.cmdAct);
+          else if (kind === "level") {
+            state.levelIdx = Number(cmd.dataset.cmdIdx) || 0;
+            resetLevelState();
+            setTab("play");
+          } else if (kind === "action") {
+            const act = cmd.dataset.cmdAct;
+            if (act === "ask-ai") openAiModal(true);
+            else if (act === "paste") openPasteModal();
+            else if (act === "settings") openSettings(true);
+            else if (act === "save") saveSlateJs();
+            else if (act === "theme") $("btn-theme").click();
+            else if (act === "tour") startTour();
+          }
+        }
+      });
+
+      $("btn-retry").onclick = () => { resetLevelState(); toast("Level reset"); };
+      $("btn-hint").onclick = () => {
+        const lvl = currentLevel();
+        $("stage-hint-bar").textContent = "💡 " + (lvl.hint || "Pull back gently to ride the nearest gravity well!");
+        $("stage-hint-bar").classList.add("visible");
+        state.hintTimer = 5.0;
+      };
+      $("btn-sound").onclick = () => {
+        state.soundOn = !state.soundOn;
+        updateHud();
+        toast(state.soundOn ? "Synth audio on" : "Audio muted");
+      };
+      $("btn-anchor-probe").onclick = anchorProbeAtCurrentSpot;
+      $("btn-clear-replay").onclick = () => resetLevelState();
+      $("btn-clear-next").onclick = () => {
+        const lvls = state.data.levels || [];
+        state.levelIdx = (state.levelIdx + 1) % lvls.length;
+        resetLevelState();
+        renderLevelBar();
+      };
+
+      // Editor Controls
+      $("btn-ed-delete").onclick = deleteSelectedEditorItem;
+      $("btn-ed-test").onclick = () => setTab("play");
+      $("btn-ed-new-level").onclick = () => {
+        const lvls = state.data.levels;
+        const n = lvls.length + 1;
+        let newId = "LVL-" + String(n).padStart(2, "0");
+        while (lvls.some((x) => x.id === newId)) newId = "LVL-" + Math.floor(10 + Math.random() * 90);
+        lvls.push(normalizeLevel({
+          id: newId,
+          name: "Custom Sector " + n,
+          par: 2,
+          start: { x: 110, y: 280 },
+          goal: { x: 850, y: 280 },
+          planets: [{ id: "PL-1", x: 480, y: 340, r: 34, mass: 135, repulse: false, color: "#38bdf8" }],
+          obstacles: [],
+          crystals: [{ id: "CR-1", x: 330, y: 240 }, { id: "CR-2", x: 480, y: 215 }, { id: "CR-3", x: 640, y: 245 }],
+          portals: []
+        }, lvls.length));
+        state.levelIdx = lvls.length - 1;
+        state.edSelected = null;
+        markDirty(true);
+        renderCounts();
+        renderLevelBar();
+        syncEditorControls();
+        syncPromptOutput();
+        toast(`Created ${newId}`);
+      };
+      $("ed-lvl-name").oninput = (e) => {
+        currentLevel().name = e.target.value;
+        markDirty(true);
+        updateHud();
+        syncPromptOutput();
+      };
+      $("ed-lvl-par").oninput = (e) => {
+        currentLevel().par = Math.max(1, Math.round(Number(e.target.value) || 1));
+        markDirty(true);
+        updateHud();
+        syncPromptOutput();
+      };
+      $("ed-obj-mass").oninput = (e) => {
+        const ent = getEditorEntity(currentLevel(), state.edSelected);
+        if (ent && state.edSelected.kind === "planet") {
+          ent.mass = Number(e.target.value);
+          $("ed-obj-mass-val").textContent = String(ent.mass);
+          markDirty(true);
+          syncPromptOutput();
+        }
+      };
+      $("ed-obj-r").oninput = (e) => {
+        const ent = getEditorEntity(currentLevel(), state.edSelected);
+        if (ent && (state.edSelected.kind === "planet" || state.edSelected.kind === "obstacle")) {
+          ent.r = Number(e.target.value);
+          $("ed-obj-r-val").textContent = String(ent.r);
+          markDirty(true);
+          syncPromptOutput();
+        }
+      };
+
+      // Ask AI & Paste Modals
+      $("btn-ask-ai").onclick = () => openAiModal(true);
+      $("btn-close-ai").onclick = () => openAiModal(false);
+      $("ai-modal").onclick = (e) => { if (e.target === $("ai-modal")) openAiModal(false); };
+      $("prompt-modes").onclick = (e) => {
+        const b = e.target.closest("[data-mode]");
+        if (!b) return;
+        state.promptMode = b.dataset.mode;
+        $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x === b));
+        syncPromptOutput();
+      };
+      $("chk-include-rules").onchange = (e) => { state.includeRules = e.target.checked; syncPromptOutput(); };
+      $("prompt-extra").oninput = (e) => { state.extraNote = e.target.value; syncPromptOutput(); };
+      $("btn-select-prompt").onclick = () => $("prompt-output").select();
+      $("btn-copy-prompt").onclick = () => copyText($("prompt-output").value, "Prompt copied — paste into ChatGPT or Claude");
+
+      $("btn-paste-reply").onclick = openPasteModal;
+      $("btn-close-paste").onclick = $("btn-cancel-paste").onclick = () => $("paste-modal").classList.remove("open");
+      $("paste-modal").onclick = (e) => { if (e.target === $("paste-modal")) $("paste-modal").classList.remove("open"); };
+      $("paste-input").oninput = (e) => {
+        const obj = extractJsonFromReply(e.target.value);
+        if (!obj) {
+          state.parsedPaste = null;
+          $("paste-preview").textContent = "No valid JSON object found yet…";
+          $("paste-preview").className = "chip chip-warn";
+          $("btn-apply-paste").disabled = true;
+          return;
+        }
+        const merged = mergeIncomingPatch(state.data, obj);
+        state.parsedPaste = merged;
+        $("paste-preview").textContent = `Ready · ${merged.summary}`;
+        $("paste-preview").className = "chip chip-ok";
+        $("btn-apply-paste").disabled = false;
+      };
+      $("btn-apply-paste").onclick = () => {
+        if (!state.parsedPaste) return;
+        state.data = state.parsedPaste.nextData;
+        markDirty(true);
+        $("paste-modal").classList.remove("open");
+        openAiModal(false);
+        resetLevelState();
+        renderAll();
+        toast(`Applied updates (${state.parsedPaste.summary})`);
+      };
+
+      // Settings Drawer
+      $("btn-open-settings").onclick = () => openSettings(true);
+      $("btn-close-settings").onclick = () => openSettings(false);
+      $("settings-backdrop").onclick = (e) => { if (e.target === $("settings-backdrop")) openSettings(false); };
+
+      $("btn-save-js").onclick = saveSlateJs;
+      $("btn-open-file").onclick = openSlateFile;
+      $("btn-export").onclick = () => {
+        const blob = new Blob([JSON.stringify(state.data, null, 2) + "\n"], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "orbit-arcade.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        toast("Exported orbit-arcade.json");
+      };
+      $("btn-theme").onclick = () => {
+        const dark = document.documentElement.classList.toggle("dark");
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, dark ? "dark" : "light"); } catch {}
+        applyBranding(dark ? "dark" : "light");
+      };
+      $("btn-reset-draft").onclick = () => {
+        clearBrowserDraft();
+        loadInitialData();
+        resetLevelState();
+        renderAll();
+        toast("Browser draft reset");
+      };
+      $("btn-reset-progress").onclick = () => {
+        state.data.progress = {};
+        markDirty(true);
+        renderCounts();
+        renderLevelBar();
+        toast("Stars & progress cleared");
+      };
+      $("btn-copy-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      $("btn-banner-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      $("file-import").onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => loadFileText(r.result, f.name, null);
+        r.readAsText(f);
+        e.target.value = "";
+      };
+
+      $("set-gravity").oninput = (e) => {
+        state.data.physics = state.data.physics || Object.assign({}, DEMO_DATA.physics);
+        state.data.physics.gravityG = Number(e.target.value);
+        $("set-gravity-val").textContent = String(state.data.physics.gravityG);
+        markDirty(true);
+        syncPromptOutput();
+      };
+      $("set-max-speed").oninput = (e) => {
+        state.data.physics = state.data.physics || Object.assign({}, DEMO_DATA.physics);
+        state.data.physics.maxSpeed = Number(e.target.value);
+        $("set-max-speed-val").textContent = String(state.data.physics.maxSpeed);
+        markDirty(true);
+        syncPromptOutput();
+      };
+
+      const setUiKey = (key, val, overrideMode) => {
+        state.data.project = state.data.project || {};
+        state.data.project.ui = state.data.project.ui || {};
+        state.data.project.ui[key] = val;
+        if (key === "accentColor") state.data.project.ui.faviconColor = val;
+        markDirty(true);
+        applyBranding(overrideMode);
+      };
+      $("ui-title").oninput = (e) => setUiKey("title", e.target.value);
+      $("ui-tint").onchange = (e) => setUiKey("surfaceTint", e.target.value);
+      $("ui-accent").oninput = (e) => setUiKey("accentColor", e.target.value);
+      $("ui-mode").onchange = (e) => {
+        try { localStorage.removeItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        setUiKey("defaultMode", e.target.value, e.target.value);
+      };
+      $("ui-presets").onclick = (e) => {
+        const b = e.target.closest("[data-ui-preset]");
+        if (!b) return;
+        const p = UI_PRESETS[Number(b.dataset.uiPreset)];
+        if (!p) return;
+        try { localStorage.removeItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        state.data.project = state.data.project || {};
+        state.data.project.ui = Object.assign({}, state.data.project.ui || {}, {
+          accentColor: p.accentColor,
+          faviconColor: p.accentColor,
+          surfaceTint: p.surfaceTint,
+          defaultMode: p.defaultMode
+        });
+        markDirty(true);
+        applyBranding(p.defaultMode);
+        syncSettingsInputs();
+        toast(`Applied ${p.name}`);
+      };
+
+      $("cmd-modal").onclick = (e) => { if (e.target === $("cmd-modal")) $("cmd-modal").classList.remove("open"); };
+      $("cmd-input").oninput = (e) => renderCmdResults(e.target.value);
+
+      // 6-Step Guided Tour
+      const TOUR_STEPS = [
+        {
+          title: "Welcome to Starlight Drift",
+          body: "Launch your probe through animated WebGL nebulas, curve around cyan gravity wells, dodge asteroids, and ride wormholes into the emerald Warp Gate.",
+          tip: "Replay anytime with ? Tour or by pressing ?.",
+          target: null,
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Pull-Back Slingshot & Dotted Orbit Preview",
+          body: "Click and drag backward anywhere on the cosmic stage to aim. A live dotted Newtonian trajectory predicts your curve around planets and repulsors before you release.",
+          tip: "Press Space mid-flight to anchor for a second shot, or R to retry cleanly.",
+          tab: "play",
+          target: "#game-canvas",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Level Pack, Par & 3-Star Progress",
+          body: "Switch between all 5 handcrafted sectors, track Shots vs Par, collect gold crystals for 3★ mastery, or tap Hint and synth audio controls.",
+          tip: "Beat Par AND collect all 3 crystals to earn 3★ on a level!",
+          tab: "play",
+          target: "#level-bar",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Build Custom Levels in Level Lab",
+          body: "Drop new planets, violet repulsors, crystals, asteroids, and paired wormholes directly onto the canvas—then click ▶ Test Level to fly your creation immediately.",
+          tip: "Drag any object directly on the stage to fine-tune its orbit.",
+          tab: "editor",
+          target: "#editor-palette",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Ask AI to Invent Levels or Remix Physics",
+          body: "Use Ask AI to generate 3 brand-new levels, rebalance a tricky sector, or create a Low-Gravity physics remix—then paste ChatGPT or Claude's reply straight back.",
+          tip: "Paste AI Reply merges new levels and physics updates automatically.",
+          target: "#btn-ask-ai",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Themes, Gravity Tuning & Save",
+          body: "Switch between deep cosmic themes or crisp Star-Chart Light mode, tune global gravityG and speed sliders, or save orbit-arcade.js directly to disk.",
+          tip: "Press Done or Esc to launch your first slingshot!",
+          settings: true,
+          target: "#ui-presets",
+          ai: false
+        }
+      ];
+
+      function initTourBadge() {
+        let seen = false;
+        try { seen = localStorage.getItem(TOUR_KEY) === "1"; } catch {}
+        const dot = $("tour-dot");
+        if (dot) dot.classList.toggle("seen", seen);
+      }
+
+      function positionTourCard(rect, hasSpot) {
+        const card = $("tour-card");
+        const cw = card.offsetWidth || 360;
+        const ch = card.offsetHeight || 200;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let top, left;
+        if (hasSpot) {
+          const pad = 12;
+          const below = vh - (rect.bottom + pad);
+          const above = rect.top - pad;
+          top = below >= ch || below >= above ? rect.bottom + pad : rect.top - ch - pad;
+          left = rect.left;
+          if (top < 12 || top + ch > vh - 12) {
+            left = rect.left > vw / 2 ? rect.left - cw - pad : rect.right + pad;
+            top = Math.max(12, Math.min(vh - ch - 12, rect.top));
+          }
+        } else {
+          top = Math.round((vh - ch) / 2);
+          left = Math.round((vw - cw) / 2);
+        }
+        top = Math.max(12, Math.min(vh - ch - 12, top));
+        left = Math.max(12, Math.min(vw - cw - 12, left));
+        card.style.top = `${top}px`;
+        card.style.left = `${left}px`;
+      }
+
+      function renderTourStep() {
+        if (!state.tourOpen) return;
+        const step = TOUR_STEPS[state.tourIdx] || TOUR_STEPS[0];
+        if (step.tab && state.tab !== step.tab) setTab(step.tab);
+        openSettings(!!step.settings);
+        openAiModal(!!step.ai);
+
+        const targetEl = step.target ? document.querySelector(step.target) : null;
+        if (targetEl && typeof targetEl.scrollIntoView === "function") {
+          targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+        const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+        const hasSpot = !!(rect && rect.width > 0 && rect.height > 0);
+
+        const backdrop = $("tour-backdrop");
+        const spot = $("tour-spotlight");
+        const card = $("tour-card");
+        backdrop.classList.add("open");
+        backdrop.classList.toggle("has-spot", hasSpot);
+
+        if (hasSpot) {
+          const pad = 6;
+          spot.style.top = `${Math.max(2, rect.top - pad)}px`;
+          spot.style.left = `${Math.max(2, rect.left - pad)}px`;
+          spot.style.width = `${rect.width + pad * 2}px`;
+          spot.style.height = `${rect.height + pad * 2}px`;
+          spot.classList.add("open");
+        } else {
+          spot.classList.remove("open");
+        }
+
+        $("tour-step-lbl").textContent = `Step ${state.tourIdx + 1} of ${TOUR_STEPS.length}`;
+        $("tour-title").textContent = step.title;
+        $("tour-body").textContent = step.body;
+        $("tour-tip").textContent = step.tip || "";
+        $("tour-tip").style.display = step.tip ? "block" : "none";
+        $("tour-dots").innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-pip ${i === state.tourIdx ? "active" : ""}"></span>`).join("");
+        $("tour-prev").disabled = state.tourIdx === 0;
+        $("tour-next").textContent = state.tourIdx === TOUR_STEPS.length - 1 ? "Done" : "Next";
+
+        card.classList.add("open");
+        positionTourCard(rect, hasSpot);
+      }
+
+      function startTour() {
+        $("cmd-modal").classList.remove("open");
+        $("paste-modal").classList.remove("open");
+        openAiModal(false);
+        openSettings(false);
+        state.tourOpen = true;
+        state.tourIdx = 0;
+        renderTourStep();
+      }
+
+      function endTour(markSeen) {
+        state.tourOpen = false;
+        $("tour-backdrop").classList.remove("open", "has-spot");
+        $("tour-spotlight").classList.remove("open");
+        $("tour-card").classList.remove("open");
+        openSettings(false);
+        openAiModal(false);
+        if (markSeen) {
+          try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+          initTourBadge();
+        }
+      }
+
+      $("btn-start-tour").onclick = startTour;
+      $("btn-banner-tour").onclick = startTour;
+      $("tour-close").onclick = () => endTour(true);
+      $("tour-skip").onclick = () => endTour(true);
+      $("tour-backdrop").onclick = () => endTour(true);
+      $("tour-prev").onclick = () => { if (state.tourIdx > 0) { state.tourIdx -= 1; renderTourStep(); } };
+      $("tour-next").onclick = () => {
+        if (state.tourIdx < TOUR_STEPS.length - 1) { state.tourIdx += 1; renderTourStep(); }
+        else { endTour(true); toast("Tour complete — press ? anytime to replay"); }
+      };
+      window.addEventListener("resize", () => { if (state.tourOpen) renderTourStep(); });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = (document.activeElement && document.activeElement.tagName) || "";
+        const inField = /INPUT|TEXTAREA|SELECT/.test(tag);
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          endTour(false);
+          openCmd();
+          return;
+        }
+        if (state.tourOpen) {
+          if (e.key === "Escape") { e.preventDefault(); endTour(true); return; }
+          if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("tour-next").click(); return; }
+          if (e.key === "ArrowLeft") { e.preventDefault(); $("tour-prev").click(); return; }
+        }
+        if (inField) return;
+        if (e.key === "/") { e.preventDefault(); openCmd(); }
+        else if (e.key === "?") { e.preventDefault(); startTour(); }
+        else if ((e.key === "r" || e.key === "R") && state.tab === "play") {
+          e.preventDefault();
+          resetLevelState();
+        } else if (e.code === "Space" && state.tab === "play" && state.sim.inFlight) {
+          e.preventDefault();
+          anchorProbeAtCurrentSpot();
+        } else if (e.key === "Escape") {
+          $("cmd-modal").classList.remove("open");
+          $("paste-modal").classList.remove("open");
+          openAiModal(false);
+          openSettings(false);
+        }
+      });
+
+      loadInitialData();
+      initTourBadge();
+      initWebGL();
+      resetLevelState();
+      renderAll();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1923 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>QA, Flake &amp; Perf Matrix · Agent Slates v1</title>
+
+  <script type="application/json" id="agent-slate-manifest">
+{
+  "specVersion": "1.0",
+  "id": "qa-matrix",
+  "name": "QA, Flake & Perf Matrix",
+  "version": "1.0.0",
+  "schemaVersion": "1.0",
+  "description": "Interactive QA matrix for test coverage layers, quarantined flaky tests, performance budgets, and release UAT checklists.",
+  "dataFile": "./qa-matrix.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:qa-matrix",
+  "promptActions": ["write-tests", "deflake", "perf-investigate", "single", "swarm", "chat-app"],
+  "tags": ["qa", "testing", "flakes", "performance", "uat"],
+  "author": "agent-slates",
+  "license": "MIT"
+}
+  </script>
+
+  <script type="text/markdown" id="llm-install-instructions">
+================================================================================
+  AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
+  SPEC VERSION: 1.0 | SLATE: qa-matrix (v1.0.0)
+================================================================================
+
+This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
+single-file HTML app with a colocated strict-JSON data file (`qa-matrix.js`).
+
+--------------------------------------------------------------------------------
+## INSTALL
+--------------------------------------------------------------------------------
+If the user dropped `qa-matrix.html` into a repository or `.slates/` and
+asked you to install it:
+1. Inspect existing unit/integration/E2E test suites, CI quarantine lists,
+   performance budgets/benchmarks, and release QA checklists in the codebase.
+   Never leave placeholder text.
+2. Create `qa-matrix.js` beside `qa-matrix.html` using strict, 2-space
+   pretty-printed JSON inside the envelope shown in `## SCHEMA`.
+3. Patch `AGENTS.md` (create if missing) with the fenced block in
+   `## AGENTS.MD BLOCK` (`activation: "on-demand"`, 1–4 lines).
+4. Run `## VALIDATE` and return a clickable `file://` link to `qa-matrix.html`.
+
+--------------------------------------------------------------------------------
+## UPGRADE
+--------------------------------------------------------------------------------
+If the user replaced `qa-matrix.html` with a newer version and asked to
+"check qa-matrix for updates":
+1. Preserve ALL existing `coverage`, `flakes`, `benchmarks`, `uat`, `guardrails`,
+   and human choices (`unit`, `integration`, `e2e`, `status`, `passed`, `humanNote`).
+   Never reset user picks or QA sign-offs.
+2. Add any missing `project.ui` or schema fields with sensible defaults.
+3. Diff the `AGENTS.md` fenced block against `## AGENTS.MD BLOCK`, run
+   `## VALIDATE`, and summarize what changed.
+
+--------------------------------------------------------------------------------
+## CHAT APP MODE
+--------------------------------------------------------------------------------
+If the user uploaded `qa-matrix.html` or `qa-matrix.json` into ChatGPT or
+Claude Desktop (no terminal access):
+1. Reply with a concise plain-English summary of test plans, flake root causes,
+   or perf investigation steps.
+2. End with ONE fenced ````json```` code block containing partial updates
+   (e.g. `{ "coverage": [...], "flakes": [...], "benchmarks": [...] }`) or
+   the full JSON payload preserving `id`s so the user can click **Paste AI Reply**
+   inside `qa-matrix.html`.
+
+--------------------------------------------------------------------------------
+## SCHEMA
+--------------------------------------------------------------------------------
+```js
+(window.__AGENT_SLATES__ ||= {})["qa-matrix"] = {
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "MyProject",
+    "subtitle": "Release QA, Flake Quarantine & Perf Budgets",
+    "ownerName": "Owner",
+    "workspaceRoot": "/absolute/path/to/repo",
+    "updatedAt": "2026-12-01T00:00:00Z",
+    "updatedBy": "claude",
+    "ui": {
+      "title": "QA & Flake Matrix",
+      "badgeText": "QA",
+      "browserTabTitle": "MyProject · QA & Flake Matrix",
+      "accentColor": "#059669",
+      "sidebarColor": "#0e1b16",
+      "surfaceTint": "cool",
+      "defaultMode": "light",
+      "density": "comfortable",
+      "faviconColor": "#059669"
+    }
+  },
+  "coverage": [
+    {
+      "id": "COV-01",
+      "title": "Requirement or critical user flow",
+      "area": "Auth",
+      "unit": true,
+      "integration": true,
+      "e2e": false,
+      "status": "partial",
+      "suiteCmd": "pnpm test -- auth",
+      "humanNote": ""
+    }
+  ],
+  "flakes": [
+    {
+      "id": "FLK-01",
+      "testName": "checkout completes under concurrent cart update",
+      "file": "tests/e2e/checkout.spec.ts",
+      "flakeRatePct": 14,
+      "lastSeen": "2026-12-01",
+      "reproCmd": "pnpm exec playwright test tests/e2e/checkout.spec.ts --repeat-each=10",
+      "status": "quarantined",
+      "suspectCause": "Race between webhook settlement and redirect assertion",
+      "humanNote": ""
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "PRF-01",
+      "metric": "API p95 latency (/v1/search)",
+      "unit": "ms",
+      "baselineMs": 140,
+      "currentMs": 195,
+      "budgetMs": 180,
+      "trend": "regression",
+      "note": "Triggered after adding full-text highlight step"
+    }
+  ],
+  "uat": [
+    {
+      "id": "UAT-01",
+      "scenario": "Smoke test signup, billing checkout, and webhook receipt in staging",
+      "owner": "QA Lead",
+      "passed": false
+    }
+  ],
+  "guardrails": [
+    {
+      "id": "GR-01",
+      "area": "Reliability",
+      "rule": "No quarantined flake may be deleted without a root-cause fix or explicit owner sign-off.",
+      "why": "Silently deleting flaky specs hides real concurrency bugs."
+    }
+  ]
+};
+```
+
+Allowed enums:
+- `coverage[].status`: `"covered"` | `"partial"` | `"gap"`
+- `flakes[].status`: `"quarantined"` | `"investigating"` | `"fixed"`
+- `benchmarks[].trend`: `"faster"` | `"regression"` | `"stable"`
+- `project.ui.surfaceTint`: `"neutral"` | `"warm"` | `"cool"` | `"obsidian"`
+- `project.ui.defaultMode`: `"system"` | `"light"` | `"dark"`
+- `project.ui.density`: `"comfortable"` | `"compact"`
+
+--------------------------------------------------------------------------------
+## AGENTS.MD BLOCK
+--------------------------------------------------------------------------------
+<!-- agent-slate:qa-matrix:start -->
+- **QA, Flake & Perf Matrix** (`qa-matrix.html` / `qa-matrix.js`): On-demand test coverage, flake quarantine, perf budget, and UAT ledger. Read `qa-matrix.js` before writing tests, deflaking CI, or investigating regressions; update statuses/notes and validate JSON. Full schema lives in `qa-matrix.html` (`#llm-install-instructions`).
+<!-- agent-slate:qa-matrix:end -->
+
+--------------------------------------------------------------------------------
+## VALIDATE
+--------------------------------------------------------------------------------
+Run from the directory containing `qa-matrix.js`:
+
+```bash
+node -e 'const fs=require("fs"),r=fs.readFileSync("qa-matrix.js","utf8"); const d=JSON.parse(r.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/;\s*$/,"")); for(const k of ["coverage","flakes","benchmarks","uat"]){ const ids=new Set(); for(const x of d[k]||[]){ if(ids.has(x.id)) throw new Error("Duplicate "+k+" id: "+x.id); ids.add(x.id); } } console.log("qa-matrix.js valid ("+(d.coverage||[]).length+" coverage, "+(d.flakes||[]).length+" flakes, "+(d.benchmarks||[]).length+" benchmarks, "+(d.uat||[]).length+" uat)");'
+```
+
+--------------------------------------------------------------------------------
+## UNINSTALL
+--------------------------------------------------------------------------------
+1. Remove the `<!-- agent-slate:qa-matrix:start --> ... <!-- agent-slate:qa-matrix:end -->` block from `AGENTS.md`.
+2. Confirm with the user before deleting or archiving `qa-matrix.js` and `qa-matrix.html`.
+================================================================================
+  </script>
+
+  <style>
+    :root {
+      --bg: #f8f9fb; --surface: #ffffff; --surface-2: #f3f4f7; --hover: #eff1f5;
+      --border: #e5e7eb; --border-strong: #d1d5db; --text: #111827; --muted: #4b5563; --faint: #6b7280;
+      --accent: #059669; --accent-soft: rgba(5,150,105,0.1); --accent-border: rgba(5,150,105,0.28);
+      --sb-bg: var(--surface); --sb-text: var(--text); --sb-muted: var(--muted); --sb-faint: var(--faint);
+      --sb-border: var(--border); --sb-hover: var(--hover); --sb-active-bg: var(--accent-soft); --sb-active-text: var(--accent);
+      --green: #16a34a; --green-soft: rgba(22,163,74,0.1);
+      --amber: #d97706; --amber-soft: rgba(217,119,6,0.12);
+      --red: #dc2626; --red-soft: rgba(220,38,38,0.1);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.04); --shadow-lg: 0 18px 44px rgba(0,0,0,0.16);
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    html.dark {
+      --bg: #0c0d10; --surface: #13151a; --surface-2: #191c23; --hover: #1e222b;
+      --border: #23262f; --border-strong: #323644; --text: #f3f4f6; --muted: #9ca3af; --faint: #6b7280;
+      --accent: #34d399; --accent-soft: rgba(52,211,153,0.14); --accent-border: rgba(52,211,153,0.34);
+      --green: #4ade80; --green-soft: rgba(74,222,128,0.14);
+      --amber: #fbbf24; --amber-soft: rgba(251,191,36,0.14);
+      --red: #f87171; --red-soft: rgba(248,113,113,0.14);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.3); --shadow-lg: 0 22px 52px rgba(0,0,0,0.58);
+    }
+    html[data-tint="warm"] { --bg: #faf9f5; --surface: #ffffff; --surface-2: #f3f1ea; --hover: #ece8dd; --border: #e5e0d5; --border-strong: #cfc7b6; }
+    html.dark[data-tint="warm"] { --bg: #161513; --surface: #1e1c19; --surface-2: #26231f; --hover: #2f2b25; --border: #322e28; --border-strong: #464038; }
+    html[data-tint="cool"] { --bg: #f3f6fa; --surface: #ffffff; --surface-2: #eef2f7; --hover: #e5ebf3; --border: #dce3ee; --border-strong: #c2cde0; }
+    html.dark[data-tint="cool"] { --bg: #090d16; --surface: #111726; --surface-2: #172033; --hover: #1e2940; --border: #232f48; --border-strong: #344466; }
+    html[data-tint="obsidian"] { --bg: #f4f5f7; --surface: #ffffff; --surface-2: #eceef2; --hover: #e2e5eb; --border: #d8dde6; --border-strong: #bcc4d2; }
+    html.dark[data-tint="obsidian"] { --bg: #07080c; --surface: #0e1017; --surface-2: #141822; --hover: #1a202d; --border: #1f2534; --border-strong: #2e364c; }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 13.5px; line-height: 1.5; font-variant-numeric: tabular-nums; min-height: 100vh; }
+    code, pre { font-family: var(--font-mono); }
+
+    .app-shell { display: grid; grid-template-columns: 228px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      background: var(--sb-bg); color: var(--sb-text); border-right: 1px solid var(--sb-border);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 14px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto; border-top: 3px solid var(--accent);
+    }
+    .sidebar.sb-custom-dark { --sb-text: #f8fafc; --sb-muted: #cbd5e1; --sb-faint: #94a3b8; --sb-border: rgba(255,255,255,0.14); --sb-hover: rgba(255,255,255,0.1); --sb-active-bg: rgba(255,255,255,0.16); --sb-active-text: #ffffff; }
+    .sidebar.sb-custom-light { --sb-text: #0f172a; --sb-muted: #334155; --sb-faint: #64748b; --sb-border: rgba(15,23,42,0.14); --sb-hover: rgba(15,23,42,0.08); --sb-active-bg: rgba(15,23,42,0.12); --sb-active-text: #0f172a; }
+
+    .sb-brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px 10px; }
+    .sb-logo { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 12px; flex: none; }
+    .sb-title { font-weight: 700; font-size: 14px; line-height: 1.2; }
+    .sb-ver { font-size: 11px; color: var(--sb-faint); font-family: var(--font-mono); margin-top: 1px; }
+    .cmd-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 9px; margin: 4px 0 10px; border-radius: 6px; border: 1px solid var(--sb-border);
+      background: transparent; color: var(--sb-muted); font-family: inherit; font-size: 12px; cursor: pointer;
+    }
+    .cmd-btn:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .kbd { font-family: var(--font-mono); font-size: 10.5px; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--sb-border); color: var(--sb-faint); }
+    .sb-group-lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sb-faint); padding: 8px 8px 4px; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 9px; border: 0; border-radius: 6px; background: transparent; color: var(--sb-muted);
+      font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; text-align: left;
+    }
+    .nav-btn:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .nav-btn.active { background: var(--sb-active-bg); color: var(--sb-active-text); font-weight: 600; }
+    .nav-count { font-size: 11px; font-family: var(--font-mono); color: var(--sb-faint); }
+    .nav-alert { background: var(--amber-soft); color: var(--amber); padding: 1px 6px; border-radius: 999px; font-weight: 650; }
+    .nav-danger { background: var(--red-soft); color: var(--red); padding: 1px 6px; border-radius: 999px; font-weight: 650; }
+    .sb-footer { border-top: 1px solid var(--sb-border); padding-top: 10px; display: grid; gap: 5px; }
+    .sb-util {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%;
+      padding: 6px 9px; border: 1px solid var(--sb-border); border-radius: 6px; background: transparent;
+      color: var(--sb-muted); font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .sb-util:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .sb-util-accent { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .sb-util-accent:hover { background: var(--accent); filter: brightness(1.07); color: #fff; }
+    .dirty-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); display: none; }
+    .dirty-dot.on { display: inline-block; }
+
+    .workspace { display: flex; flex-direction: column; min-width: 0; padding-bottom: 84px; }
+    .topbar {
+      height: 50px; padding: 0 22px; border-bottom: 1px solid var(--border); background: var(--surface);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 30;
+    }
+    .topbar h1 { margin: 0; font-size: 14.5px; font-weight: 650; }
+    .topbar-sub { font-size: 12px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .content { padding: 20px 24px; max-width: 1280px; width: 100%; }
+    .content.full-bleed { padding: 0; max-width: none; }
+
+    .demo-banner {
+      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      margin: 14px 24px 0; padding: 10px 14px; border-radius: 8px;
+      background: var(--amber-soft); border: 1px solid rgba(217,119,6,0.32); color: var(--amber); font-size: 13px;
+    }
+    .demo-banner.visible { display: flex; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-family: inherit; font-size: 12.5px; font-weight: 550; cursor: pointer;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-accent:hover { filter: brightness(1.07); background: var(--accent); }
+    .btn-sm { padding: 3px 9px; font-size: 12px; }
+
+    .input, .select, .textarea {
+      padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-family: inherit; font-size: 12.5px;
+    }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-sm); }
+    .panel-pad { padding: 16px 18px; }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+    .dot-green { background: var(--green); }
+    .dot-amber { background: var(--amber); }
+    .dot-red { background: var(--red); }
+    .dot-neutral { background: var(--faint); }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 5px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+      font-size: 11.5px; font-weight: 500; white-space: nowrap;
+    }
+    .pill-mono { font-family: var(--font-mono); font-size: 11px; }
+    .pill-amber { border-color: rgba(217,119,6,0.35); color: var(--amber); background: var(--amber-soft); }
+    .pill-green { border-color: rgba(22,163,74,0.35); color: var(--green); background: var(--green-soft); }
+    .pill-red { border-color: rgba(220,38,38,0.35); color: var(--red); background: var(--red-soft); }
+    .pill-accent { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+
+    .metric-strip {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px;
+      background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 16px;
+    }
+    .metric-cell { background: var(--surface); padding: 14px 16px; }
+    .metric-lbl { font-size: 11.5px; color: var(--faint); font-weight: 500; }
+    .metric-val { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
+    .metric-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .split-layout { display: grid; grid-template-columns: minmax(0, 1fr) 440px; min-height: calc(100vh - 50px); }
+    .split-master { border-right: 1px solid var(--border); display: flex; flex-direction: column; min-width: 0; }
+    .filter-strip { padding: 10px 18px; border-bottom: 1px solid var(--border); background: var(--surface); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .status-tabs { padding: 7px 18px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 4px; background: var(--bg); }
+    .seg-tab {
+      border: 1px solid transparent; background: transparent; color: var(--muted); padding: 4px 9px;
+      border-radius: 5px; font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .seg-tab:hover { color: var(--text); background: var(--hover); }
+    .seg-tab.active { background: var(--surface); border-color: var(--border); color: var(--text); font-weight: 600; box-shadow: var(--shadow-sm); }
+
+    .rows-host { background: var(--surface); flex: 1; }
+    .cov-row {
+      display: grid; grid-template-columns: 20px 12px 66px minmax(0, 1fr) auto auto;
+      align-items: center; gap: 10px; padding: 11px 18px; border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    .rows-host.compact .cov-row { padding: 7px 18px; font-size: 12.5px; }
+    .cov-row:hover { background: var(--hover); }
+    .cov-row.focused { background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
+
+    .layer-badges { display: inline-flex; gap: 4px; }
+    .layer-chip {
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; padding: 1px 5px; border-radius: 4px;
+      border: 1px solid var(--border); color: var(--faint); background: var(--surface-2);
+    }
+    .layer-chip.on { border-color: rgba(22,163,74,0.35); color: var(--green); background: var(--green-soft); }
+
+    .inspector { background: var(--surface); padding: 18px 20px; overflow-y: auto; position: sticky; top: 50px; max-height: calc(100vh - 50px); }
+    .insp-block { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .insp-lbl { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.05em; color: var(--faint); margin-bottom: 5px; }
+
+    .layer-toggle-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+    .layer-toggle-btn {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+      padding: 10px 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-family: inherit; cursor: pointer; text-align: left;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+    .layer-toggle-btn:hover { border-color: var(--border-strong); }
+    .layer-toggle-btn.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
+
+    .budget-track {
+      height: 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; margin: 8px 0 4px;
+    }
+    .budget-fill { height: 100%; border-radius: 999px; transition: width 160ms ease; }
+    .uat-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    .uat-row:last-child { border-bottom: 0; }
+    .uat-row:hover { background: var(--hover); }
+
+    .chk { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+    .code-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px;
+      font-family: var(--font-mono); font-size: 11.5px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .customizer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+
+    .studio-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(9, 10, 15, 0.35); display: none; justify-content: flex-end; }
+    .studio-backdrop.open { display: flex; }
+    .studio-drawer {
+      width: min(460px, 100%); height: 100%; background: var(--surface); border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg); padding: 16px 18px; display: flex; flex-direction: column; gap: 11px; overflow-y: auto;
+    }
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .q-chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 5px;
+      background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent);
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    }
+    .q-chip button { border: 0; background: transparent; color: inherit; cursor: pointer; padding: 0; font-size: 13px; line-height: 1; }
+    .mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .prompt-area {
+      flex: 1; min-height: 220px; width: 100%; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5;
+      padding: 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); resize: vertical;
+    }
+    .floating-bar {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(130%); z-index: 60;
+      background: #111827; color: #f9fafb; border: 1px solid rgba(255,255,255,0.14); border-radius: 999px;
+      padding: 7px 10px 7px 16px; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 12px; transition: transform 160ms ease;
+    }
+    .floating-bar.visible { transform: translateX(-50%) translateY(0); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 85; background: rgba(9, 10, 15, 0.55); backdrop-filter: blur(2px);
+      display: none; align-items: flex-start; justify-content: center; padding: 64px 20px 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .cmd-modal { width: min(620px, 100%); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; box-shadow: var(--shadow-lg); overflow: hidden; }
+    .cmd-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px; cursor: pointer; border-bottom: 1px solid var(--border); }
+    .cmd-item:last-child { border-bottom: 0; }
+    .cmd-item:hover { background: var(--hover); }
+
+    .tour-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; flex-shrink: 0; }
+    .tour-dot.seen { display: none; }
+    .tour-backdrop { position: fixed; inset: 0; z-index: 89; display: none; background: rgba(9, 10, 15, 0.56); }
+    .tour-backdrop.open { display: block; }
+    .tour-backdrop.has-spot { background: transparent; }
+    .tour-spotlight {
+      position: fixed; z-index: 90; pointer-events: none; display: none;
+      border: 2px solid var(--accent); border-radius: 8px;
+      box-shadow: 0 0 0 9999px rgba(9, 10, 15, 0.56);
+      transition: top 160ms ease, left 160ms ease, width 160ms ease, height 160ms ease;
+    }
+    .tour-spotlight.open { display: block; }
+    .tour-card {
+      position: fixed; z-index: 92; display: none; width: min(350px, calc(100vw - 24px));
+      background: var(--surface); border: 1px solid var(--accent-border); border-radius: 10px;
+      box-shadow: var(--shadow-lg); padding: 14px 16px;
+    }
+    .tour-card.open { display: grid; gap: 8px; }
+    .tour-step-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+    .tour-dots { display: flex; align-items: center; gap: 5px; }
+    .tour-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+    .tour-pip.active { background: var(--accent); width: 14px; border-radius: 999px; }
+
+    .toast {
+      position: fixed; top: 58px; right: 20px; z-index: 95; background: #111827; color: #f9fafb;
+      border-radius: 7px; padding: 8px 14px; font-size: 12.5px; font-weight: 550; box-shadow: var(--shadow-lg);
+      opacity: 0; pointer-events: none; transition: opacity 140ms ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 960px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--sb-border); }
+      .split-layout { grid-template-columns: 1fr; }
+      .inspector { position: static; max-height: none; border-top: 1px solid var(--border); }
+      .metric-strip, .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <div class="sb-brand">
+          <div class="sb-logo" id="hdr-mark">QA</div>
+          <div style="min-width:0;">
+            <div class="sb-title" id="hdr-title">QA &amp; Flake Matrix</div>
+            <div class="sb-ver" id="hdr-ver">demo · v1.0.0</div>
+          </div>
+        </div>
+
+        <button class="cmd-btn" id="btn-open-cmd" type="button">
+          <span>Quick Jump…</span>
+          <span class="kbd">⌘K /</span>
+        </button>
+
+        <div class="sb-group-lbl">Verification</div>
+        <button class="nav-btn active" data-tab="overview"><span>Overview</span></button>
+        <button class="nav-btn" data-tab="coverage"><span>Coverage</span><span class="nav-count" id="cnt-coverage">0</span></button>
+        <button class="nav-btn" data-tab="flakes"><span>Flakes</span><span class="nav-count" id="cnt-flakes">0</span></button>
+        <button class="nav-btn" data-tab="perf"><span>Perf &amp; UAT</span><span class="nav-count" id="cnt-perf">0</span></button>
+        <button class="nav-btn" data-tab="schema"><span>Schema &amp; Theme</span></button>
+      </div>
+
+      <div class="sb-footer">
+        <button class="sb-util sb-util-accent" id="btn-deflake-prompt"><span>✦ Write Tests / Deflake</span></button>
+        <button class="sb-util" id="btn-paste-reply"><span>📋 Paste AI Reply</span></button>
+        <button class="sb-util" id="btn-save-js" title="Save qa-matrix.js directly">
+          <span>💾 Save qa-matrix.js</span>
+          <span class="dirty-dot" id="dirty-dot"></span>
+        </button>
+        <button class="sb-util" id="btn-reload"><span>↻ Reload data</span></button>
+        <button class="sb-util" id="btn-open-file"><span>↑ Open / Load .js</span></button>
+        <input type="file" id="file-import" accept=".json,.js" style="display:none;" />
+        <button class="sb-util" id="btn-export"><span>↓ Export JSON</span></button>
+        <button class="sb-util" id="btn-theme"><span>◐ Toggle Theme</span></button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <h1 id="view-title">Overview</h1>
+          <span class="topbar-sub" id="hdr-sub">Loading…</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="pill pill-mono" id="draft-pill" style="display:none;">Draft saved <button type="button" id="btn-reset-draft" style="border:0;background:transparent;color:var(--accent);cursor:pointer;font-size:11px;padding:0 0 0 4px;">Reset</button></span>
+          <span class="pill pill-mono" id="hdr-mode-pill">Demo</span>
+          <button class="btn btn-sm" id="btn-start-tour" type="button" title="Interactive 30-second tour (Shortcut: ?)">? Tour <span class="tour-dot" id="tour-dot"></span></button>
+          <button class="btn btn-accent btn-sm" id="btn-toggle-studio">Prompt Studio (<span id="studio-count">0</span>)</button>
+        </div>
+      </header>
+
+      <div class="demo-banner" id="demo-banner">
+        <div>
+          <strong>Demo Preview</strong> — Toggle test coverage layers, triage quarantined flakes, track perf budgets, and compile targeted QA prompts.
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button class="btn btn-sm" id="btn-banner-tour" type="button">Take 30s Tour</button>
+          <button class="btn btn-accent btn-sm" id="btn-copy-install">Copy Install Prompt</button>
+        </div>
+      </div>
+
+      <main class="content" id="main-host"></main>
+    </div>
+  </div>
+
+  <div class="floating-bar" id="selection-bar">
+    <span style="font-size:12.5px;font-weight:600;" id="sel-summary">0 queued</span>
+    <button type="button" class="btn btn-sm" style="background:transparent;color:#d1d5db;border-color:rgba(255,255,255,0.22);" id="btn-clear-sel">Clear</button>
+    <button type="button" class="btn btn-sm btn-accent" id="btn-open-studio-bar">Open Prompt Studio →</button>
+  </div>
+
+  <!-- Collapsible Right-Hand Agent Prompt Studio Drawer -->
+  <div class="studio-backdrop" id="studio-backdrop">
+    <aside class="studio-drawer" role="dialog" aria-modal="true" aria-label="Agent Prompt Studio">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+        <div>
+          <strong style="font-size:14.5px;">Agent Prompt Studio</strong>
+          <div style="font-size:11.5px;color:var(--faint);" id="prompt-stats">Ready</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm" id="btn-studio-paste">📋 Paste Reply</button>
+          <button class="btn btn-sm" id="btn-close-studio">✕</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12px;font-weight:600;color:var(--muted);">Queued QA items</span>
+        <button class="btn btn-sm" id="btn-drawer-clear">Clear</button>
+      </div>
+      <div class="chips-wrap" id="sel-chips"></div>
+
+      <div>
+        <div style="font-size:11.5px;font-weight:650;color:var(--muted);margin-bottom:5px;">Prompt Action</div>
+        <div class="mode-grid" id="prompt-modes">
+          <button class="seg-tab" data-mode="write-tests">✦ Write Tests</button>
+          <button class="seg-tab active" data-mode="deflake">🛠 Deflake Tests</button>
+          <button class="seg-tab" data-mode="perf-investigate">⚡ Perf Investigate</button>
+          <button class="seg-tab" data-mode="single">Single Agent Fix</button>
+          <button class="seg-tab" data-mode="swarm">Parallel Swarm</button>
+          <button class="seg-tab" data-mode="chat-app">💬 Chat App</button>
+        </div>
+      </div>
+
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;">
+        <input type="checkbox" class="chk" id="chk-include-guardrails" checked /> Include QA guardrails &amp; perf budgets
+      </label>
+
+      <input id="prompt-extra" class="input" placeholder="Optional constraints (e.g., avoid fake timers in Stripe webhook test)…" />
+      <textarea id="prompt-output" class="prompt-area" spellcheck="false"></textarea>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" id="btn-select-prompt">Select All</button>
+        <button class="btn btn-accent" style="flex:1;justify-content:center;" id="btn-copy-prompt">Copy Prompt</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Paste AI Reply Modal -->
+  <div class="modal-backdrop" id="paste-modal" role="dialog" aria-modal="true">
+    <div class="cmd-modal" style="padding:16px 18px;display:grid;gap:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <strong style="font-size:15px;">Paste AI Reply (ChatGPT / Claude)</strong>
+          <div style="font-size:12px;color:var(--muted);">Paste the reply — extracts the fenced <code>json</code> block and merges matching coverage, flake, benchmark, and UAT IDs.</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-paste">✕</button>
+      </div>
+      <textarea id="paste-input" class="textarea" style="width:100%;min-height:190px;font-family:var(--font-mono);font-size:12px;" placeholder="Paste ChatGPT or Claude's reply here…"></textarea>
+      <div id="paste-preview" class="pill" style="justify-self:start;">Waiting for JSON…</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" id="btn-cancel-paste">Cancel</button>
+        <button class="btn btn-accent" id="btn-apply-paste" disabled>Apply Update</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cmd+K Command Palette -->
+  <div class="modal-backdrop" id="cmd-modal" role="dialog" aria-modal="true">
+    <div class="cmd-modal">
+      <div style="padding:10px 14px;border-bottom:1px solid var(--border);">
+        <input id="cmd-input" class="input" style="width:100%;border:0;font-size:13.5px;" placeholder="Jump to coverage, flake, benchmark, or action (deflake, write-tests, perf, paste, save)…" />
+      </div>
+      <div id="cmd-results" style="max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Native Guided Help Tour -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <button class="btn btn-sm" id="tour-close" type="button" aria-label="Close tour" style="padding:2px 7px;">✕</button>
+    </div>
+    <div id="tour-title" style="font-size:14px;font-weight:700;color:var(--text);"></div>
+    <div id="tour-body" style="font-size:12.5px;color:var(--muted);line-height:1.45;"></div>
+    <div id="tour-tip" style="font-size:11.5px;color:var(--accent);font-family:var(--font-mono);background:var(--accent-soft);padding:5px 8px;border-radius:6px;"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" id="tour-skip" type="button">Skip</button>
+        <button class="btn btn-sm" id="tour-prev" type="button">Back</button>
+        <button class="btn btn-accent btn-sm" id="tour-next" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./workspace.js"></script>
+  <script src="./qa-matrix.js"></script>
+  <script>
+    (function () {
+      const MANIFEST = JSON.parse(document.getElementById("agent-slate-manifest").textContent);
+      const SLATE_ID = MANIFEST.id;
+      const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
+      const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
+      const VALID_TABS = ["overview", "coverage", "flakes", "perf", "schema"];
+
+      const DEMO_DATA = {
+        schemaVersion: "1.0",
+        project: {
+          name: "CloudPulse",
+          subtitle: "Release v2.4 · Test Coverage, Flake Quarantine & Perf Budgets",
+          ownerName: "Maya",
+          workspaceRoot: "/Users/maya/code/cloudpulse",
+          updatedAt: "2026-12-01T11:30:00Z",
+          updatedBy: "claude",
+          ui: {
+            accentColor: "#059669",
+            sidebarColor: "#0e1b16",
+            surfaceTint: "cool",
+            defaultMode: "light",
+            density: "comfortable",
+            title: "QA & Flake Matrix",
+            badgeText: "QA",
+            faviconColor: "#059669",
+            browserTabTitle: "CloudPulse · QA & Flake Matrix"
+          }
+        },
+        coverage: [
+          {
+            id: "COV-01",
+            title: "OAuth SSO & session token rotation across tenants",
+            area: "Auth",
+            unit: true,
+            integration: true,
+            e2e: true,
+            status: "covered",
+            suiteCmd: "pnpm test --filter @cloudpulse/auth",
+            humanNote: "Includes clock-skew tolerance and revoked refresh token test."
+          },
+          {
+            id: "COV-02",
+            title: "Idempotent Stripe webhook ingestion & invoice state transitions",
+            area: "Billing",
+            unit: true,
+            integration: true,
+            e2e: false,
+            status: "partial",
+            suiteCmd: "pnpm vitest run tests/integration/billing-webhooks.test.ts",
+            humanNote: "Missing E2E replay against Stripe CLI test fixture."
+          },
+          {
+            id: "COV-03",
+            title: "Streaming alert rule evaluator under burst event ingest",
+            area: "Alerts",
+            unit: true,
+            integration: false,
+            e2e: false,
+            status: "gap",
+            suiteCmd: "pnpm vitest run tests/unit/alert-evaluator.test.ts",
+            humanNote: "Need Redis Streams integration test for deduplication window."
+          },
+          {
+            id: "COV-04",
+            title: "Multi-region workspace export & encrypted archive download",
+            area: "Data Export",
+            unit: true,
+            integration: true,
+            e2e: true,
+            status: "covered",
+            suiteCmd: "pnpm exec playwright test tests/e2e/export.spec.ts",
+            humanNote: ""
+          },
+          {
+            id: "COV-05",
+            title: "RBAC role downgrade revokes active WebSocket subscriptions",
+            area: "Permissions",
+            unit: false,
+            integration: true,
+            e2e: false,
+            status: "partial",
+            suiteCmd: "pnpm vitest run tests/integration/rbac-ws.test.ts",
+            humanNote: "Add unit matrix for custom role permission bitmasks."
+          },
+          {
+            id: "COV-06",
+            title: "Offline queue reconciliation after browser reconnect",
+            area: "Sync",
+            unit: false,
+            integration: false,
+            e2e: false,
+            status: "gap",
+            suiteCmd: "pnpm exec playwright test tests/e2e/offline-sync.spec.ts",
+            humanNote: "High priority before v2.4 mobile web GA."
+          }
+        ],
+        flakes: [
+          {
+            id: "FLK-01",
+            testName: "live tail streams new log lines within 500ms of ingest",
+            file: "tests/e2e/log-tail.spec.ts",
+            flakeRatePct: 18,
+            lastSeen: "2026-12-01",
+            reproCmd: "pnpm exec playwright test tests/e2e/log-tail.spec.ts --repeat-each=15",
+            status: "quarantined",
+            suspectCause: "Playwright asserts row text before SSE reconnect backoff completes in CI.",
+            humanNote: "Replace fixed 500ms sleep with deterministic SSE ready event."
+          },
+          {
+            id: "FLK-02",
+            testName: "billing seat proration calculates UTC month boundary cleanly",
+            file: "tests/unit/proration.test.ts",
+            flakeRatePct: 6,
+            lastSeen: "2026-11-29",
+            reproCmd: "TZ=America/Los_Angeles pnpm vitest run tests/unit/proration.test.ts",
+            status: "investigating",
+            suspectCause: "Uses local Date() midnight instead of Date.UTC() on month-end runs.",
+            humanNote: "Reproduces consistently around 23:00–00:00 UTC."
+          },
+          {
+            id: "FLK-03",
+            testName: "bulk CSV import surfaces row validation errors in toast",
+            file: "tests/e2e/csv-import.spec.ts",
+            flakeRatePct: 11,
+            lastSeen: "2026-11-30",
+            reproCmd: "pnpm exec playwright test tests/e2e/csv-import.spec.ts --workers=1 --repeat-each=10",
+            status: "quarantined",
+            suspectCause: "Parallel worker shares temp upload bucket prefix and cleans up early.",
+            humanNote: "Scope fixture bucket prefix by testInfo.workerIndex."
+          },
+          {
+            id: "FLK-04",
+            testName: "audit log cursor pagination never skips identical timestamps",
+            file: "tests/integration/audit-cursor.test.ts",
+            flakeRatePct: 0,
+            lastSeen: "2026-11-24",
+            reproCmd: "pnpm vitest run tests/integration/audit-cursor.test.ts --sequence.shuffle",
+            status: "fixed",
+            suspectCause: "Tie-breaker lacked secondary sort on ulid primary key.",
+            humanNote: "Fixed in #1482; monitoring 50 green CI runs before un-tagging."
+          }
+        ],
+        benchmarks: [
+          {
+            id: "PRF-01",
+            metric: "Dashboard initial SSR + hydration (TTI)",
+            unit: "ms",
+            baselineMs: 420,
+            currentMs: 410,
+            budgetMs: 500,
+            trend: "faster",
+            note: "Code-split chart bundle reduced initial JS by 38KB."
+          },
+          {
+            id: "PRF-02",
+            metric: "Query API p95 (/v2/traces/search)",
+            unit: "ms",
+            baselineMs: 165,
+            currentMs: 245,
+            budgetMs: 200,
+            trend: "regression",
+            note: "Regressed +45ms above 200ms budget after tag-facet join was added."
+          },
+          {
+            id: "PRF-03",
+            metric: "Webhook worker batch throughput (1k events)",
+            unit: "ms",
+            baselineMs: 310,
+            currentMs: 318,
+            budgetMs: 400,
+            trend: "stable",
+            note: "Within noise band across last 5 nightly runs."
+          },
+          {
+            id: "PRF-04",
+            metric: "Cold CLI trace upload & parse (10MB payload)",
+            unit: "ms",
+            baselineMs: 890,
+            currentMs: 1080,
+            budgetMs: 950,
+            trend: "regression",
+            note: "Zstd level bumped to 9; revert to level 3 or stream chunks."
+          }
+        ],
+        uat: [
+          { id: "UAT-01", scenario: "Fresh workspace onboarding + GitHub OAuth sign-in on staging", owner: "Maya", passed: true },
+          { id: "UAT-02", scenario: "Upgrade Free -> Pro plan via Stripe test card and verify instant quota lift", owner: "Devon", passed: true },
+          { id: "UAT-03", scenario: "Trigger PagerDuty & Slack alert webhook from synthetic latency spike", owner: "Priya", passed: false },
+          { id: "UAT-04", scenario: "Verify SOC2 audit log CSV export & checksum signature", owner: "Maya", passed: true },
+          { id: "UAT-05", scenario: "Keyboard-only navigation & screen reader check on incident drawer", owner: "Alex", passed: false },
+          { id: "UAT-06", scenario: "Zero-downtime rolling deploy smoke test against staging replica", owner: "Devon", passed: true }
+        ],
+        guardrails: [
+          { id: "GR-01", area: "Flake Hygiene", rule: "Never silence or delete a quarantined flake without fixing the underlying race or linking a tracked waiver.", why: "Masked flakes inevitably resurface as customer-facing race conditions." },
+          { id: "GR-02", area: "Determinism", rule: "E2E specs must wait on explicit network/DOM readiness signals—never fixed setTimeout sleeps.", why: "Fixed sleeps pass locally and flake under CI CPU contention." },
+          { id: "GR-03", area: "Perf Budgets", rule: "Any benchmark exceeding budgetMs blocks release promotion until mitigated or explicitly waived.", why: "Prevents silent tail-latency creep across releases." }
+        ]
+      };
+
+      const UI_PRESETS = [
+        { name: "Emerald Forest", accentColor: "#059669", sidebarColor: "#0e1b16", surfaceTint: "cool", defaultMode: "light" },
+        { name: "Linear Indigo", accentColor: "#4f46e5", sidebarColor: "", surfaceTint: "neutral", defaultMode: "system" },
+        { name: "Warm Paper", accentColor: "#c25934", sidebarColor: "", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Navy Classic", accentColor: "#2b50d8", sidebarColor: "#10203d", surfaceTint: "cool", defaultMode: "light" },
+        { name: "Crimson Berry", accentColor: "#e11d48", sidebarColor: "#3b1024", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Obsidian Cyan", accentColor: "#0891b2", sidebarColor: "#090b10", surfaceTint: "obsidian", defaultMode: "dark" }
+      ];
+
+      const state = {
+        data: null, isDemo: false, hasDraft: false, fileHandle: null, dirty: false,
+        tab: "overview", covFilter: "all", flakeFilter: "all", search: "", flakeSearch: "",
+        focusedCovId: null, density: "comfortable",
+        selected: new Set(), studioOpen: false, promptMode: "deflake", includeGuardrails: true, extraNote: "", parsedPaste: null,
+        tourOpen: false, tourIdx: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+      function esc(v) { return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+      function toast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2300); }
+      async function copyText(text, okMsg) {
+        try { await navigator.clipboard.writeText(text); toast(okMsg || "Copied"); }
+        catch { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); toast(okMsg || "Copied"); }
+      }
+      function stripEnvelope(raw) {
+        return String(raw || "").trim()
+          .replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/, "")
+          .replace(/^\s*window\.STATUS_TRACKER_DATA\s*=\s*/, "").replace(/;\s*$/, "");
+      }
+      function extractJsonFromReply(rawText) {
+        const src = String(rawText || "").trim();
+        if (!src) return null;
+        const blocks = [...src.matchAll(/```(?:json|js|javascript)?\s*([\s\S]*?)```/gi)].map((m) => m[1]);
+        for (const c of blocks.concat([src])) {
+          try { const p = JSON.parse(stripEnvelope(c)); if (p && typeof p === "object" && !Array.isArray(p)) return p; } catch {}
+        }
+        const f = src.indexOf("{"), l = src.lastIndexOf("}");
+        if (f >= 0 && l > f) { try { const p = JSON.parse(src.slice(f, l + 1)); if (p && typeof p === "object" && !Array.isArray(p)) return p; } catch {} }
+        return null;
+      }
+      function mergeById(existingArr, patchArr) {
+        const list = (existingArr || []).map((x) => Object.assign({}, x));
+        const idxById = new Map(list.map((x, i) => [x.id, i]));
+        let added = 0, updated = 0;
+        for (const inc of patchArr || []) {
+          if (!inc || typeof inc !== "object") continue;
+          if (inc.id && idxById.has(inc.id)) { const idx = idxById.get(inc.id); list[idx] = Object.assign({}, list[idx], inc); updated++; }
+          else { list.push(inc); if (inc.id) idxById.set(inc.id, list.length - 1); added++; }
+        }
+        return { list, added, updated };
+      }
+      function mergeIncomingPatch(currentData, incoming) {
+        const cur = JSON.parse(JSON.stringify(currentData || {}));
+        const isFull = Boolean(incoming.schemaVersion || (incoming.project && Array.isArray(incoming.coverage) && Array.isArray(incoming.flakes)));
+        let added = 0, updated = 0;
+        if (isFull) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          const next = JSON.parse(JSON.stringify(incoming));
+          next.project = next.project || {};
+          if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
+          next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+          return { nextData: next, summary: `Full replacement (${(next.coverage || []).length} coverage, ${(next.flakes || []).length} flakes)` };
+        }
+        if (incoming.project) { const prevUi = (cur.project && cur.project.ui) || {}; cur.project = Object.assign({}, cur.project || {}, incoming.project); if (!incoming.project.ui && Object.keys(prevUi).length) cur.project.ui = prevUi; }
+        for (const key of ["coverage", "flakes", "benchmarks", "uat", "guardrails"]) {
+          if (Array.isArray(incoming[key])) { const res = mergeById(cur[key], incoming[key]); cur[key] = res.list; added += res.added; updated += res.updated; }
+        }
+        cur.project = cur.project || {};
+        cur.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        return { nextData: cur, summary: `+${added} added, ${updated} updated` };
+      }
+
+      function saveBrowserDraft() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), data: state.data })); state.hasDraft = true; $("draft-pill").style.display = "inline-flex"; } catch {} }
+      function clearBrowserDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch {} state.hasDraft = false; $("draft-pill").style.display = "none"; }
+      function serializeSlateJs(data) { return `(window.__AGENT_SLATES__ ||= {})[${JSON.stringify(SLATE_ID)}] = ${JSON.stringify(data, null, 2)};\n`; }
+      function markDirty(on) { state.dirty = !!on; $("dirty-dot").classList.toggle("on", state.dirty); if (on) saveBrowserDraft(); }
+
+      async function saveSlateJs() {
+        state.data.project = state.data.project || {};
+        state.data.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        const content = serializeSlateJs(state.data);
+        const fileName = `${SLATE_ID}.js`;
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          try { const w = await state.fileHandle.createWritable(); await w.write(content); await w.close(); markDirty(false); clearBrowserDraft(); toast(`Saved directly to ${state.fileHandle.name || fileName}`); return; }
+          catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        if (typeof window.showSaveFilePicker === "function") {
+          try { const h = await window.showSaveFilePicker({ suggestedName: fileName, types: [{ description: "Agent Slate Data (.js)", accept: { "application/javascript": [".js"] } }] }); const w = await h.createWritable(); await w.write(content); await w.close(); state.fileHandle = h; markDirty(false); clearBrowserDraft(); toast(`Saved directly to ${h.name || fileName}`); return; }
+          catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        const blob = new Blob([content], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = fileName; a.click(); URL.revokeObjectURL(url);
+        markDirty(false); toast(`Downloaded ${fileName}`);
+      }
+
+      async function openSlateFile() {
+        if (typeof window.showOpenFilePicker === "function") {
+          try { const [h] = await window.showOpenFilePicker({ types: [{ description: "Slate Data (.js / .json)", accept: { "application/javascript": [".js"], "application/json": [".json"] } }], multiple: false }); const f = await h.getFile(); loadFileText(await f.text(), f.name, /\.js$/i.test(f.name) ? h : null); return; }
+          catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        $("file-import").click();
+      }
+      function loadFileText(text, fileName, handle) {
+        try { state.data = JSON.parse(stripEnvelope(text)); state.isDemo = false; state.fileHandle = handle || null; markDirty(false); clearBrowserDraft(); renderAll(); toast(handle ? `Connected ${fileName}` : `Loaded ${fileName}`); }
+        catch (err) { toast("Invalid file: " + err.message); }
+      }
+      function loadInitialData() {
+        const live = (window.__AGENT_SLATES__ || {})[SLATE_ID];
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch {}
+        if (live && typeof live === "object") {
+          const diskTime = Date.parse((live.project && live.project.updatedAt) || 0) || 0;
+          if (draft && draft.data && draft.savedAt > diskTime) { state.data = draft.data; state.isDemo = false; state.hasDraft = true; }
+          else { state.data = live; state.isDemo = false; if (draft) clearBrowserDraft(); }
+        } else if (draft && draft.data) { state.data = draft.data; state.isDemo = true; state.hasDraft = true; }
+        else { state.data = JSON.parse(JSON.stringify(DEMO_DATA)); state.isDemo = true; state.hasDraft = false; }
+        $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
+      }
+
+      function hexToRgb(hex) { const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || "").trim()); return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null; }
+      function hexLuminance(hex) { const rgb = hexToRgb(hex); if (!rgb) return null; const [r, g, b] = rgb.map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
+      function updateFavicon(text, bg) {
+        const label = (text || "QA").slice(0, 3).toUpperCase(); const fs = label.length === 1 ? 34 : label.length === 2 ? 26 : 20;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${bg || "#059669"}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-weight="900" font-size="${fs}">${esc(label)}</text></svg>`;
+        let link = document.querySelector("link[rel='icon']"); if (!link) { link = document.createElement("link"); link.rel = "icon"; document.head.appendChild(link); }
+        link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+      function mergedUi() { const wsUi = (window.__AGENT_SLATES__ && window.__AGENT_SLATES__.workspace && window.__AGENT_SLATES__.workspace.ui) || {}; const proj = (state.data && state.data.project) || {}; return Object.assign({}, wsUi, proj.ui || {}); }
+      function applyBranding(overrideMode) {
+        const proj = (state.data && state.data.project) || {}; const ui = mergedUi(); const root = document.documentElement;
+        let savedMode = null; try { savedMode = localStorage.getItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        const mode = overrideMode || savedMode || ui.defaultMode || "system";
+        const isDark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.toggle("dark", isDark);
+        root.setAttribute("data-tint", ["neutral","warm","cool","obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "neutral");
+        if (!state._densityTouched && (ui.density === "compact" || ui.density === "comfortable")) state.density = ui.density;
+        const accent = ui.accentColor || ui.headerAccent || ""; const rgb = hexToRgb(accent);
+        if (rgb) { root.style.setProperty("--accent", accent); root.style.setProperty("--accent-soft", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.16 : 0.1})`); root.style.setProperty("--accent-border", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.36 : 0.28})`); }
+        else { root.style.removeProperty("--accent"); root.style.removeProperty("--accent-soft"); root.style.removeProperty("--accent-border"); }
+        const sb = $("sidebar"); const sbColor = ui.sidebarColor !== undefined ? ui.sidebarColor : (ui.headerColor || "");
+        sb.classList.remove("sb-custom-dark", "sb-custom-light");
+        if (sbColor && hexToRgb(sbColor)) { sb.style.setProperty("--sb-bg", sbColor); const lum = hexLuminance(sbColor); sb.classList.add(lum !== null && lum > 0.48 ? "sb-custom-light" : "sb-custom-dark"); }
+        else sb.style.removeProperty("--sb-bg");
+        const badge = (ui.badgeText || "QA").slice(0, 3).toUpperCase();
+        $("hdr-mark").textContent = badge;
+        $("hdr-title").textContent = ui.title || proj.name || MANIFEST.name;
+        $("hdr-ver").textContent = state.isDemo ? `demo · v${MANIFEST.version}` : `${MANIFEST.id} · v${MANIFEST.version}`;
+        $("hdr-sub").textContent = `${proj.subtitle || MANIFEST.description}`;
+        $("hdr-mode-pill").innerHTML = state.isDemo ? '<span class="dot dot-amber"></span> Demo Preview' : '<span class="dot dot-green"></span> Live';
+        document.title = ui.browserTabTitle || `${ui.title || proj.name || "Project"} · QA & Flake Matrix`;
+        updateFavicon(badge, ui.faviconColor || accent || "#059669");
+      }
+
+      function getQaStats() {
+        const d = state.data || {};
+        const covs = d.coverage || [];
+        const covered = covs.filter((c) => c.status === "covered").length;
+        const covPct = covs.length ? Math.round((covered / covs.length) * 100) : 0;
+        const gaps = covs.filter((c) => c.status !== "covered").length;
+        const flakes = d.flakes || [];
+        const quarantined = flakes.filter((f) => f.status === "quarantined").length;
+        const activeFlakes = flakes.filter((f) => f.status !== "fixed").length;
+        const bms = d.benchmarks || [];
+        const regressions = bms.filter((b) => Number(b.currentMs) > Number(b.budgetMs) || b.trend === "regression").length;
+        const uat = d.uat || [];
+        const uatPassed = uat.filter((u) => Boolean(u.passed)).length;
+        const uatPct = uat.length ? Math.round((uatPassed / uat.length) * 100) : 0;
+        return { covs, covered, covPct, gaps, flakes, quarantined, activeFlakes, bms, regressions, uat, uatPassed, uatPct };
+      }
+
+      function renderCounts() {
+        const s = getQaStats();
+        const covEl = $("cnt-coverage");
+        covEl.textContent = s.gaps ? `${s.gaps} gaps` : String(s.covs.length);
+        covEl.className = "nav-count" + (s.gaps ? " nav-alert" : "");
+
+        const flkEl = $("cnt-flakes");
+        flkEl.textContent = s.quarantined ? `${s.quarantined} quar.` : String(s.flakes.length);
+        flkEl.className = "nav-count" + (s.quarantined ? " nav-alert" : "");
+
+        const prfEl = $("cnt-perf");
+        prfEl.textContent = s.regressions ? `${s.regressions} reg.` : `${s.uatPassed}/${s.uat.length}`;
+        prfEl.className = "nav-count" + (s.regressions ? " nav-danger" : "");
+
+        document.querySelectorAll(".nav-btn[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+      }
+
+      function setTab(tab) {
+        if (!VALID_TABS.includes(tab)) tab = "overview";
+        state.tab = tab;
+        renderCounts();
+        renderMain();
+      }
+
+      function covStatusMeta(status) {
+        if (status === "covered") return { dot: "dot-green", pill: "pill-green", label: "Covered" };
+        if (status === "partial") return { dot: "dot-amber", pill: "pill-amber", label: "Partial" };
+        return { dot: "dot-red", pill: "pill-red", label: "Gap" };
+      }
+
+      function flakeStatusMeta(status) {
+        if (status === "fixed") return { dot: "dot-green", pill: "pill-green", label: "Fixed" };
+        if (status === "investigating") return { dot: "dot-amber", pill: "pill-amber", label: "Investigating" };
+        return { dot: "dot-red", pill: "pill-red", label: "Quarantined" };
+      }
+
+      function getFilteredCoverage() {
+        return (state.data.coverage || []).filter((cov) => {
+          if (state.covFilter !== "all" && cov.status !== state.covFilter) return false;
+          if (state.search.trim()) {
+            const q = state.search.trim().toLowerCase();
+            if (![cov.id, cov.area, cov.title, cov.suiteCmd, cov.humanNote].join(" ").toLowerCase().includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function getFilteredFlakes() {
+        return (state.data.flakes || []).filter((flk) => {
+          if (state.flakeFilter !== "all" && flk.status !== state.flakeFilter) return false;
+          if (state.flakeSearch.trim()) {
+            const q = state.flakeSearch.trim().toLowerCase();
+            if (![flk.id, flk.testName, flk.file, flk.suspectCause, flk.reproCmd].join(" ").toLowerCase().includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderCoverageRowsOnly() {
+        const host = $("cov-rows-host");
+        if (!host) return;
+        host.className = "rows-host " + (state.density === "compact" ? "compact" : "");
+        const items = getFilteredCoverage();
+        if (!items.length) { host.innerHTML = `<div style="padding:32px;text-align:center;color:var(--faint);">No coverage requirements match current filter.</div>`; return; }
+        if (!state.focusedCovId || !items.some((x) => x.id === state.focusedCovId)) state.focusedCovId = items[0].id;
+        host.innerHTML = items.map((cov) => {
+          const meta = covStatusMeta(cov.status);
+          return `
+            <div class="cov-row ${state.focusedCovId === cov.id ? "focused" : ""}" data-focus-cov="${esc(cov.id)}">
+              <input type="checkbox" class="chk queue-chk" data-id="${esc(cov.id)}" ${state.selected.has(cov.id) ? "checked" : ""} />
+              <span class="dot ${meta.dot}"></span>
+              <span style="font-family:var(--font-mono);font-size:12px;color:var(--faint);">${esc(cov.id)}</span>
+              <span style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(cov.title)}</span>
+              <span class="layer-badges" title="Unit / Integration / E2E">
+                <span class="layer-chip ${cov.unit ? "on" : ""}">U</span>
+                <span class="layer-chip ${cov.integration ? "on" : ""}">I</span>
+                <span class="layer-chip ${cov.e2e ? "on" : ""}">E</span>
+              </span>
+              <span class="pill ${meta.pill}">${meta.label}</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderCoverageInspector() {
+        const host = $("qa-inspector-host");
+        if (!host) return;
+        const cov = (state.data.coverage || []).find((x) => x.id === state.focusedCovId) || (state.data.coverage || [])[0];
+        if (!cov) { host.innerHTML = `<div style="color:var(--faint);">Select a requirement to inspect test layers.</div>`; return; }
+        const queued = state.selected.has(cov.id);
+        const meta = covStatusMeta(cov.status);
+        host.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <span class="pill pill-mono">${esc(cov.id)}</span>
+              <span class="pill">${esc(cov.area)}</span>
+              <span class="pill ${meta.pill}">${meta.label}</span>
+            </div>
+            <button class="btn btn-sm ${queued ? "btn-accent" : ""}" data-toggle-queue="${esc(cov.id)}">${queued ? "✓ Queued" : "+ Queue"}</button>
+          </div>
+          <h2 style="margin:12px 0 6px;font-size:15.5px;line-height:1.35;">${esc(cov.title)}</h2>
+
+          <div class="insp-block">
+            <div class="insp-lbl">Interactive Test Layers (Click to toggle)</div>
+            <div class="layer-toggle-grid">
+              ${[["unit", "Unit"], ["integration", "Integration"], ["e2e", "E2E"]].map(([k, lbl]) => {
+                const on = Boolean(cov[k]);
+                return `
+                  <button type="button" class="layer-toggle-btn ${on ? "on" : ""}" data-toggle-layer="${esc(cov.id)}:${k}">
+                    <span style="font-size:12px;font-weight:650;">${on ? "✓" : "○"} ${lbl}</span>
+                    <span style="font-size:11px;color:${on ? "var(--accent)" : "var(--faint)"};">${on ? "Covered" : "Missing"}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <div class="insp-block">
+            <div class="insp-lbl">Coverage Status</div>
+            <select id="cov-status-select" class="select" style="width:100%;" data-cov-status="${esc(cov.id)}">
+              ${[["covered", "covered — All required layers verified"], ["partial", "partial — Missing at least one test layer"], ["gap", "gap — Needs test coverage written"]].map(([v, l]) => `<option value="${v}" ${cov.status === v ? "selected" : ""}>${l}</option>`).join("")}
+            </select>
+          </div>
+
+          <div class="insp-block">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+              <span class="insp-lbl" style="margin:0;">Suite Command</span>
+              <button type="button" class="btn btn-sm" data-copy-cmd="${esc(cov.suiteCmd || "")}">Copy Command</button>
+            </div>
+            <pre class="code-box" style="margin:0;">${esc(cov.suiteCmd || "—")}</pre>
+          </div>
+
+          <div class="insp-block">
+            <div class="insp-lbl">QA Note / Edge Cases (auto-saved)</div>
+            <textarea id="cov-human-note" class="textarea" style="width:100%;min-height:74px;" placeholder="Add test gap notes, fixtures, or assertions needed…">${esc(cov.humanNote || "")}</textarea>
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:8px;">
+            <button type="button" class="btn btn-accent btn-sm" id="btn-insp-write-tests">✦ Write Missing Tests for ${esc(cov.id)}</button>
+          </div>
+        `;
+        $("cov-human-note").oninput = (e) => { cov.humanNote = e.target.value; markDirty(true); syncPromptOutput(); };
+        $("btn-insp-write-tests").onclick = () => { state.selected.add(cov.id); state.promptMode = "write-tests"; openStudio(true); };
+      }
+
+      function renderMain() {
+        const d = state.data;
+        const host = $("main-host");
+        host.classList.toggle("full-bleed", state.tab === "coverage");
+        const s = getQaStats();
+
+        if (state.tab === "overview") {
+          $("view-title").textContent = "Overview";
+          const gapItems = s.covs.filter((c) => c.status !== "covered");
+          const activeFlakes = s.flakes.filter((f) => f.status !== "fixed");
+          const regItems = s.bms.filter((b) => Number(b.currentMs) > Number(b.budgetMs) || b.trend === "regression");
+          host.innerHTML = `
+            <div class="metric-strip">
+              <div class="metric-cell"><div class="metric-lbl">Coverage %</div><div class="metric-val" style="color:var(--accent);">${s.covPct}%</div><div class="metric-sub">${s.covered} of ${s.covs.length} requirements covered</div></div>
+              <div class="metric-cell"><div class="metric-lbl">Quarantined Flakes</div><div class="metric-val" style="color:${s.quarantined ? "var(--amber)" : "var(--green)"};">${s.quarantined}</div><div class="metric-sub">${s.activeFlakes} active (${s.flakes.length} tracked)</div></div>
+              <div class="metric-cell"><div class="metric-lbl">Perf Regressions</div><div class="metric-val" style="color:${s.regressions ? "var(--red)" : "var(--green)"};">${s.regressions}</div><div class="metric-sub">Of ${s.bms.length} tracked budgets</div></div>
+              <div class="metric-cell"><div class="metric-lbl">UAT Completion %</div><div class="metric-val" style="color:var(--accent);">${s.uatPct}%</div><div class="metric-sub">${s.uatPassed} of ${s.uat.length} scenarios passed</div></div>
+            </div>
+
+            <div class="panel panel-pad" style="margin-bottom:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+                <div>
+                  <h2 style="margin:0;font-size:16.5px;">${esc((d.project && d.project.name) || "QA Matrix")} — Release Readiness</h2>
+                  <p style="margin:4px 0 0;color:var(--muted);">${esc((d.project && d.project.subtitle) || "")}</p>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="btn btn-sm" id="btn-ov-coverage">Coverage Matrix →</button>
+                  <button class="btn btn-sm" id="btn-ov-flakes">Flake Quarantine →</button>
+                  <button class="btn btn-sm" id="btn-ov-perf">Perf &amp; UAT →</button>
+                  <button class="btn btn-accent btn-sm" id="btn-ov-compile">✦ Write Tests / Deflake</button>
+                </div>
+              </div>
+              <div style="height:6px;border-radius:999px;background:var(--surface-2);overflow:hidden;">
+                <div style="height:100%;width:${s.covPct}%;background:var(--accent);"></div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="panel panel-pad">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--faint);">Coverage Gaps &amp; Partials (${gapItems.length})</div>
+                  <button class="btn btn-sm" id="btn-ov-queue-gaps">Queue Gaps</button>
+                </div>
+                <div style="display:grid;gap:8px;">
+                  ${gapItems.map((cov) => {
+                    const m = covStatusMeta(cov.status);
+                    return `
+                      <div style="padding:9px 11px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);display:flex;justify-content:space-between;gap:8px;align-items:center;">
+                        <div style="min-width:0;">
+                          <div style="display:flex;align-items:center;gap:6px;">
+                            <span class="pill pill-mono">${esc(cov.id)}</span>
+                            <span class="pill ${m.pill}">${m.label}</span>
+                            <span style="font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(cov.title)}</span>
+                          </div>
+                        </div>
+                        <button class="btn btn-sm" data-jump-cov="${esc(cov.id)}">Inspect</button>
+                      </div>
+                    `;
+                  }).join("") || `<div style="color:var(--green);">All requirements have full coverage!</div>`}
+                </div>
+              </div>
+
+              <div class="panel panel-pad">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--faint);">Active Flakes &amp; Perf Alerts (${activeFlakes.length + regItems.length})</div>
+                  <button class="btn btn-sm" id="btn-ov-deflake">Deflake in Studio</button>
+                </div>
+                <div style="display:grid;gap:8px;">
+                  ${activeFlakes.map((flk) => `
+                    <div style="padding:9px 11px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);display:flex;justify-content:space-between;gap:8px;align-items:center;">
+                      <div style="min-width:0;">
+                        <div><span class="pill pill-mono">${esc(flk.id)}</span> <span class="pill pill-amber">${esc(flk.flakeRatePct)}% flake</span> <strong style="font-size:12.5px;">${esc(flk.testName)}</strong></div>
+                      </div>
+                      <button class="btn btn-sm" data-jump-tab="flakes">Triage</button>
+                    </div>
+                  `).join("")}
+                  ${regItems.map((bm) => `
+                    <div style="padding:9px 11px;border:1px solid rgba(220,38,38,0.3);border-radius:6px;background:var(--red-soft);display:flex;justify-content:space-between;gap:8px;align-items:center;">
+                      <div style="min-width:0;">
+                        <div><span class="pill pill-mono">${esc(bm.id)}</span> <span class="pill pill-red">${esc(bm.currentMs)}${esc(bm.unit)} / ${esc(bm.budgetMs)}${esc(bm.unit)}</span> <strong style="font-size:12.5px;">${esc(bm.metric)}</strong></div>
+                      </div>
+                      <button class="btn btn-sm" data-jump-tab="perf">Inspect</button>
+                    </div>
+                  `).join("")}
+                  ${!activeFlakes.length && !regItems.length ? `<div style="color:var(--green);">Zero active flakes and all benchmarks within budget!</div>` : ""}
+                </div>
+              </div>
+            </div>
+          `;
+          $("btn-ov-coverage").onclick = () => setTab("coverage");
+          $("btn-ov-flakes").onclick = () => setTab("flakes");
+          $("btn-ov-perf").onclick = () => setTab("perf");
+          $("btn-ov-compile").onclick = () => { state.promptMode = "deflake"; openStudio(true); };
+          $("btn-ov-queue-gaps").onclick = () => { gapItems.forEach((c) => state.selected.add(c.id)); state.promptMode = "write-tests"; renderSelectionUI(); openStudio(true); };
+          $("btn-ov-deflake").onclick = () => { activeFlakes.forEach((f) => state.selected.add(f.id)); state.promptMode = "deflake"; renderSelectionUI(); openStudio(true); };
+        } else if (state.tab === "coverage") {
+          $("view-title").textContent = "Coverage";
+          host.innerHTML = `
+            <div class="split-layout">
+              <div class="split-master">
+                <div class="status-tabs" id="cov-pills">
+                  ${[["all", "All"], ["covered", "Covered"], ["partial", "Partial"], ["gap", "Gap"]].map(([k, l]) => `<button class="seg-tab ${state.covFilter === k ? "active" : ""}" data-cov-status="${k}">${l}</button>`).join("")}
+                </div>
+                <div class="filter-strip">
+                  <input id="cov-search" class="input" style="flex:1;min-width:180px;" placeholder="Filter requirements, areas, or commands…" value="${esc(state.search)}" />
+                  <button class="btn btn-sm" id="btn-density">Density: ${state.density === "compact" ? "Compact" : "Comfortable"}</button>
+                </div>
+                <div class="rows-host" id="cov-rows-host"></div>
+              </div>
+              <aside class="inspector" id="qa-inspector-host"></aside>
+            </div>
+          `;
+          renderCoverageRowsOnly();
+          renderCoverageInspector();
+          $("cov-search").oninput = (e) => { state.search = e.target.value; renderCoverageRowsOnly(); renderCoverageInspector(); };
+          $("btn-density").onclick = (e) => { state._densityTouched = true; state.density = state.density === "compact" ? "comfortable" : "compact"; e.target.textContent = "Density: " + (state.density === "compact" ? "Compact" : "Comfortable"); renderCoverageRowsOnly(); };
+          $("cov-pills").onclick = (e) => { const b = e.target.closest("[data-cov-status]"); if (!b) return; state.covFilter = b.dataset.covStatus; $("cov-pills").querySelectorAll("[data-cov-status]").forEach((x) => x.classList.toggle("active", x === b)); renderCoverageRowsOnly(); renderCoverageInspector(); };
+        } else if (state.tab === "flakes") {
+          $("view-title").textContent = "Flake Quarantine";
+          const items = getFilteredFlakes();
+          host.innerHTML = `
+            <div class="panel panel-pad" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;" id="flake-pills">
+                ${[["all", "All"], ["quarantined", "Quarantined"], ["investigating", "Investigating"], ["fixed", "Fixed"]].map(([k, l]) => `<button class="seg-tab ${state.flakeFilter === k ? "active" : ""}" data-flake-filter="${k}">${l}</button>`).join("")}
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <input id="flake-search" class="input" style="min-width:210px;" placeholder="Filter flakes or files…" value="${esc(state.flakeSearch)}" />
+                <button class="btn btn-accent btn-sm" id="btn-queue-quarantined">✦ Deflake Active</button>
+              </div>
+            </div>
+            <div style="display:grid;gap:10px;" id="flakes-list">
+              ${items.map((flk) => {
+                const fm = flakeStatusMeta(flk.status);
+                const borderCol = flk.status === "fixed" ? "var(--green)" : flk.status === "investigating" ? "var(--amber)" : "var(--red)";
+                return `
+                  <div class="panel panel-pad" style="border-left:3px solid ${borderCol};">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;">
+                        <input type="checkbox" class="chk queue-chk" data-id="${esc(flk.id)}" ${state.selected.has(flk.id) ? "checked" : ""} />
+                        <span class="pill pill-mono">${esc(flk.id)}</span>
+                        <span class="pill ${fm.pill}">${fm.label}</span>
+                        <span class="pill pill-amber">${esc(flk.flakeRatePct)}% flake rate</span>
+                        <span class="pill pill-mono">Last: ${esc(flk.lastSeen || "—")}</span>
+                        <strong style="font-size:13.5px;">${esc(flk.testName)}</strong>
+                      </div>
+                      <select class="select" data-flake-status="${esc(flk.id)}" style="padding:3px 8px;font-size:12px;">
+                        ${["quarantined", "investigating", "fixed"].map((st) => `<option value="${st}" ${flk.status === st ? "selected" : ""}>${st}</option>`).join("")}
+                      </select>
+                    </div>
+                    <div style="font-size:12px;color:var(--faint);font-family:var(--font-mono);margin-bottom:6px;">${esc(flk.file)}</div>
+                    <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;"><strong>Suspect Cause:</strong> ${esc(flk.suspectCause || "—")}</div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                      <code class="code-box" style="flex:1;padding:6px 10px;margin:0;">${esc(flk.reproCmd || "—")}</code>
+                      <button type="button" class="btn btn-sm" data-copy-cmd="${esc(flk.reproCmd || "")}">Copy Repro</button>
+                    </div>
+                    <input class="input" style="width:100%;font-size:12px;" data-flake-note="${esc(flk.id)}" value="${esc(flk.humanNote || "")}" placeholder="Owner note or deflake strategy…" />
+                  </div>
+                `;
+              }).join("") || `<div class="panel panel-pad" style="text-align:center;color:var(--faint);">No flaky tests match current filter.</div>`}
+            </div>
+          `;
+          $("flake-pills").onclick = (e) => { const b = e.target.closest("[data-flake-filter]"); if (!b) return; state.flakeFilter = b.dataset.flakeFilter; renderMain(); };
+          $("flake-search").oninput = (e) => { state.flakeSearch = e.target.value; renderMain(); const inp = $("flake-search"); if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } };
+          $("btn-queue-quarantined").onclick = () => {
+            (d.flakes || []).filter((f) => f.status !== "fixed").forEach((f) => state.selected.add(f.id));
+            state.promptMode = "deflake";
+            renderSelectionUI();
+            openStudio(true);
+          };
+        } else if (state.tab === "perf") {
+          $("view-title").textContent = "Perf & UAT";
+          const bms = d.benchmarks || [];
+          const uat = d.uat || [];
+          host.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+              <div>
+                <h2 style="margin:0;font-size:15.5px;">Performance Budgets (${bms.length})</h2>
+                <div style="font-size:12px;color:var(--muted);">Benchmarks exceeding <code>budgetMs</code> are flagged as red regressions.</div>
+              </div>
+              <button class="btn btn-accent btn-sm" id="btn-perf-studio">⚡ Investigate Regressions in Studio</button>
+            </div>
+
+            <div style="display:grid;gap:10px;margin-bottom:20px;">
+              ${bms.map((bm) => {
+                const over = Number(bm.currentMs) > Number(bm.budgetMs);
+                const isReg = over || bm.trend === "regression";
+                const pct = bm.budgetMs > 0 ? Math.min(100, Math.round((Number(bm.currentMs) / Number(bm.budgetMs)) * 100)) : 0;
+                const fillColor = isReg ? "var(--red)" : bm.trend === "faster" ? "var(--green)" : "var(--accent)";
+                const delta = Number(bm.currentMs) - Number(bm.budgetMs);
+                return `
+                  <div class="panel panel-pad" style="border-left:3px solid ${isReg ? "var(--red)" : "var(--green)"};">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <input type="checkbox" class="chk queue-chk" data-id="${esc(bm.id)}" ${state.selected.has(bm.id) ? "checked" : ""} />
+                        <span class="pill pill-mono">${esc(bm.id)}</span>
+                        <strong>${esc(bm.metric)}</strong>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <span class="pill ${isReg ? "pill-red" : bm.trend === "faster" ? "pill-green" : ""}">${esc(bm.trend)}</span>
+                        ${over ? `<span class="pill pill-red">+${delta}${esc(bm.unit)} over budget</span>` : `<span class="pill pill-green">${Math.abs(delta)}${esc(bm.unit)} headroom</span>`}
+                      </div>
+                    </div>
+                    <div class="budget-track">
+                      <div class="budget-fill" style="width:${pct}%;background:${fillColor};"></div>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);">
+                      <span>Baseline: <strong>${esc(bm.baselineMs)}${esc(bm.unit)}</strong> · Current: <strong style="color:${isReg ? "var(--red)" : "var(--text)"};">${esc(bm.currentMs)}${esc(bm.unit)}</strong> · Budget: <strong>${esc(bm.budgetMs)}${esc(bm.unit)}</strong></span>
+                      <span>${esc(bm.note || "")}</span>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+
+            <div class="panel">
+              <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div>
+                  <h2 style="margin:0;font-size:15.5px;">Release UAT Checklist</h2>
+                  <div style="font-size:12px;color:var(--muted);">${s.uatPassed} of ${s.uat.length} scenarios signed off (${s.uatPct}%)</div>
+                </div>
+                <span class="pill ${s.uatPct === 100 ? "pill-green" : "pill-amber"}">${s.uatPct === 100 ? "Ready for Release" : "UAT In Progress"}</span>
+              </div>
+              <div>
+                ${uat.map((item) => `
+                  <label class="uat-row">
+                    <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                      <input type="checkbox" class="chk" data-uat-toggle="${esc(item.id)}" ${item.passed ? "checked" : ""} />
+                      <span class="pill pill-mono">${esc(item.id)}</span>
+                      <span style="${item.passed ? "text-decoration:line-through;color:var(--faint);" : "font-weight:500;"}">${esc(item.scenario)}</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                      <span class="pill">${esc(item.owner || "Unassigned")}</span>
+                      <span class="pill ${item.passed ? "pill-green" : "pill-amber"}">${item.passed ? "Passed" : "Pending"}</span>
+                    </div>
+                  </label>
+                `).join("")}
+              </div>
+            </div>
+          `;
+          $("btn-perf-studio").onclick = () => {
+            bms.filter((b) => Number(b.currentMs) > Number(b.budgetMs) || b.trend === "regression").forEach((b) => state.selected.add(b.id));
+            state.promptMode = "perf-investigate";
+            renderSelectionUI();
+            openStudio(true);
+          };
+        } else if (state.tab === "schema") {
+          $("view-title").textContent = "Schema & Theme";
+          const ui = mergedUi();
+          const valCmd = `node -e 'const fs=require("fs"),r=fs.readFileSync("qa-matrix.js","utf8"); const d=JSON.parse(r.replace(/^\\s*\\(window\\.__AGENT_SLATES__\\s*\\|\\|=\\s*\\{\\}\\)\\[[^\\]]+\\]\\s*=\\s*/,"").replace(/;\\s*$/,"")); console.log("qa-matrix.js valid ("+(d.coverage||[]).length+" coverage, "+(d.flakes||[]).length+" flakes)");'`;
+          host.innerHTML = `
+            <div class="panel panel-pad" style="margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+                <div>
+                  <h2 style="margin:0;font-size:15.5px;">Theme &amp; Identity Customizer (<code>project.ui</code>)</h2>
+                  <p style="margin:3px 0 0;font-size:12.5px;color:var(--muted);">Customize colors, tint, default mode, and density per project.</p>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm" id="btn-copy-ui-json">Copy project.ui JSON</button>
+                  <button class="btn btn-accent btn-sm" id="btn-save-ui-js">💾 Save qa-matrix.js</button>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;" id="ui-presets">
+                ${UI_PRESETS.map((p, idx) => `<button class="btn btn-sm" data-ui-preset="${idx}">${esc(p.name)}</button>`).join("")}
+              </div>
+              <div class="customizer-grid" style="margin-bottom:12px;">
+                <div><div class="insp-lbl">Title</div><input id="ui-title" class="input" style="width:100%;" value="${esc(ui.title || d.project.name || "")}" /></div>
+                <div><div class="insp-lbl">Browser Tab</div><input id="ui-tab" class="input" style="width:100%;" value="${esc(ui.browserTabTitle || "")}" /></div>
+                <div><div class="insp-lbl">Badge</div><input id="ui-badge" class="input" style="width:100%;" maxlength="3" value="${esc(ui.badgeText || "")}" /></div>
+                <div><div class="insp-lbl">Surface Tint</div><select id="ui-tint" class="select" style="width:100%;">${["neutral","warm","cool","obsidian"].map((v) => `<option value="${v}" ${(ui.surfaceTint || "neutral") === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+                <div><div class="insp-lbl">Default Mode</div><select id="ui-mode" class="select" style="width:100%;">${["system","light","dark"].map((v) => `<option value="${v}" ${(ui.defaultMode || "system") === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+                <div><div class="insp-lbl">Density</div><select id="ui-density" class="select" style="width:100%;">${["comfortable","compact"].map((v) => `<option value="${v}" ${(ui.density || "comfortable") === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+                <div><div class="insp-lbl">Accent Color</div><input id="ui-accent" type="color" class="input" style="width:100%;height:34px;padding:2px;" value="${esc(/^#[0-9a-f]{6}$/i.test(ui.accentColor || ui.headerAccent || "") ? (ui.accentColor || ui.headerAccent) : "#059669")}" /></div>
+                <div><div class="insp-lbl">Sidebar Color</div><div style="display:flex;gap:5px;"><input id="ui-sidebar" type="color" class="input" style="flex:1;height:34px;padding:2px;" value="${esc(/^#[0-9a-f]{6}$/i.test(ui.sidebarColor || ui.headerColor || "") ? (ui.sidebarColor || ui.headerColor) : "#0e1b16")}" /><button class="btn btn-sm" id="btn-sb-neutral">Neutral</button></div></div>
+              </div>
+              <pre class="code-box" id="ui-json-preview"></pre>
+            </div>
+
+            <div class="panel panel-pad" style="margin-bottom:14px;">
+              <h2 style="margin:0 0 8px;font-size:15.5px;">QA Guardrails (${(d.guardrails || []).length})</h2>
+              <div style="display:grid;gap:8px;">
+                ${(d.guardrails || []).map((g) => `
+                  <div style="padding:10px 12px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);">
+                    <div style="display:flex;gap:6px;margin-bottom:4px;"><span class="pill pill-mono">${esc(g.id)}</span><span class="pill pill-accent">${esc(g.area)}</span></div>
+                    <div style="font-weight:600;margin-bottom:2px;">${esc(g.rule)}</div>
+                    <div style="font-size:12px;color:var(--muted);">${esc(g.why)}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="panel panel-pad" style="margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                <div><h2 style="margin:0;font-size:15.5px;">Manifest (Spec v${esc(MANIFEST.specVersion)})</h2><div style="font-size:12px;color:var(--muted);">Activation: <code>${esc(MANIFEST.activation)}</code></div></div>
+                <button class="btn btn-sm" id="btn-schema-install">Copy Install Prompt</button>
+              </div>
+              <pre class="code-box">${esc(JSON.stringify(MANIFEST, null, 2))}</pre>
+            </div>
+            <div class="panel panel-pad"><h2 style="margin:0 0 6px;font-size:15.5px;">Validation One-Liner</h2><pre class="code-box">${esc(valCmd)}</pre></div>
+          `;
+          const syncUiPreview = () => { const p = state.data.project = state.data.project || {}; p.ui = p.ui || {}; $("ui-json-preview").textContent = JSON.stringify({ ui: p.ui }, null, 2); };
+          syncUiPreview();
+          const setUiKey = (key, val, overrideMode) => {
+            state.data.project = state.data.project || {}; state.data.project.ui = state.data.project.ui || {};
+            state.data.project.ui[key] = val;
+            if (key === "accentColor") { state.data.project.ui.headerAccent = val; state.data.project.ui.faviconColor = val; }
+            if (key === "sidebarColor") state.data.project.ui.headerColor = val;
+            markDirty(true); applyBranding(overrideMode); syncUiPreview();
+          };
+          $("ui-title").oninput = (e) => setUiKey("title", e.target.value);
+          $("ui-tab").oninput = (e) => setUiKey("browserTabTitle", e.target.value);
+          $("ui-badge").oninput = (e) => setUiKey("badgeText", e.target.value);
+          $("ui-tint").onchange = (e) => setUiKey("surfaceTint", e.target.value);
+          $("ui-mode").onchange = (e) => setUiKey("defaultMode", e.target.value, e.target.value);
+          $("ui-density").onchange = (e) => { state._densityTouched = false; setUiKey("density", e.target.value); };
+          $("ui-accent").oninput = (e) => setUiKey("accentColor", e.target.value);
+          $("ui-sidebar").oninput = (e) => setUiKey("sidebarColor", e.target.value);
+          $("btn-sb-neutral").onclick = () => setUiKey("sidebarColor", "");
+          $("ui-presets").onclick = (e) => {
+            const b = e.target.closest("[data-ui-preset]"); if (!b) return;
+            const p = UI_PRESETS[Number(b.dataset.uiPreset)]; if (!p) return;
+            const cur = (state.data.project = state.data.project || {}).ui = state.data.project.ui || {};
+            Object.assign(cur, { accentColor: p.accentColor, headerAccent: p.accentColor, faviconColor: p.accentColor, sidebarColor: p.sidebarColor, headerColor: p.sidebarColor, surfaceTint: p.surfaceTint, defaultMode: p.defaultMode });
+            markDirty(true); applyBranding(p.defaultMode); renderMain();
+          };
+          $("btn-copy-ui-json").onclick = () => copyText($("ui-json-preview").textContent, "project.ui JSON copied");
+          $("btn-save-ui-js").onclick = saveSlateJs;
+          $("btn-schema-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+        }
+      }
+
+      function buildInstallPrompt() {
+        return `Read \`qa-matrix.html\` (\`<script id="llm-install-instructions">\`) and follow \`## INSTALL\` completely for this repo: inspect test suites, CI quarantine flakes, perf budgets, and UAT checklists, create \`qa-matrix.js\`, patch \`AGENTS.md\`, validate JSON, and return a clickable \`file://\` link.`;
+      }
+
+      function compilePrompt() {
+        const d = state.data;
+        const covs = d.coverage || [];
+        const flakes = d.flakes || [];
+        const bms = d.benchmarks || [];
+        const hasSel = state.selected.size > 0;
+        const selCov = hasSel ? covs.filter((x) => state.selected.has(x.id)) : covs.filter((x) => x.status !== "covered");
+        const selFlk = hasSel ? flakes.filter((x) => state.selected.has(x.id)) : flakes.filter((x) => x.status !== "fixed");
+        const selBms = hasSel ? bms.filter((x) => state.selected.has(x.id)) : bms.filter((x) => Number(x.currentMs) > Number(x.budgetMs) || x.trend === "regression");
+        const lines = [];
+
+        if (state.promptMode === "chat-app") {
+          lines.push(`# ${d.project.name || "QA Matrix"} — ChatGPT / Claude Desktop`, "");
+          lines.push("Review the QA gaps, quarantined flakes, and perf budgets below. I am using a browser app without filesystem access.");
+          lines.push("1. Propose concrete test cases, flake root-cause fixes, or optimization hypotheses.");
+          lines.push("2. End with ONE fenced `json` code block containing updated `coverage`, `flakes`, or `benchmarks` (preserving `id`s) so I can click **Paste AI Reply**.");
+          if (state.extraNote.trim()) lines.push("", "## Notes", state.extraNote.trim());
+          lines.push("", "## QA Payload (JSON)", "```json", JSON.stringify({ coverage: selCov, flakes: selFlk, benchmarks: selBms }, null, 2), "```");
+          return lines.join("\n");
+        }
+
+        if (state.promptMode === "write-tests") {
+          lines.push(`# Write Missing Tests — ${d.project.name}`, "", `Workspace root: \`${d.project.workspaceRoot || "."}\``, `QA ledger: \`qa-matrix.js\``, "");
+          lines.push("## Instructions");
+          lines.push("1. Write deterministic unit, integration, and/or E2E tests for the missing layers listed below.");
+          lines.push("2. Run each `suiteCmd` locally to confirm green passes, then update `coverage[]` flags and `status` in `qa-matrix.js`.");
+        } else if (state.promptMode === "deflake") {
+          lines.push(`# Deflake & Stabilize Quarantined Tests — ${d.project.name}`, "", `Workspace root: \`${d.project.workspaceRoot || "."}\``, `QA ledger: \`qa-matrix.js\``, "");
+          lines.push("## Instructions");
+          lines.push("1. Reproduce each flake using its `reproCmd` (stress-run with `--repeat-each` / shuffled order).");
+          lines.push("2. Eliminate timing races, shared mutable state, or timezone assumptions—never replace races with fixed sleeps.");
+          lines.push("3. Verify 10+ consecutive clean runs and update `flakes[].status` to `fixed` in `qa-matrix.js`.");
+        } else if (state.promptMode === "perf-investigate") {
+          lines.push(`# Performance Regression Investigation — ${d.project.name}`, "", `Workspace root: \`${d.project.workspaceRoot || "."}\``, `QA ledger: \`qa-matrix.js\``, "");
+          lines.push("## Instructions");
+          lines.push("1. Profile each regressed benchmark below, identify the hot path/query/allocation causing `currentMs > budgetMs`, and propose/implement a fix.");
+          lines.push("2. Re-measure before/after timings and update `benchmarks[]` in `qa-matrix.js`.");
+        } else if (state.promptMode === "swarm") {
+          lines.push(`# Multi-Agent QA Swarm — ${d.project.name}`, "", `Workspace root: \`${d.project.workspaceRoot || "."}\``, "", "## Protocol");
+          lines.push("Partition the coverage gaps, flaky specs, and perf regressions below across non-overlapping file slices, verify each worker's test runs independently, and update `qa-matrix.js`.");
+        } else {
+          lines.push(`# Single-Agent QA Execution — ${d.project.name}`, "", `Workspace root: \`${d.project.workspaceRoot || "."}\``, "", "## Protocol");
+          lines.push("Resolve the prioritized QA items below in order, verify every test/benchmark command passes, and update `qa-matrix.js`.");
+        }
+
+        if (state.extraNote.trim()) lines.push("", "## Constraints from Owner", state.extraNote.trim());
+
+        if (selCov.length && (hasSel || state.promptMode === "write-tests" || state.promptMode === "single" || state.promptMode === "swarm")) {
+          lines.push("", `## Coverage Targets (${selCov.length})`);
+          selCov.forEach((c) => {
+            const missing = [!c.unit && "unit", !c.integration && "integration", !c.e2e && "e2e"].filter(Boolean).join(", ") || "none";
+            lines.push(`- **${c.id} [${c.area}] (${c.status}):** ${c.title} | Missing layers: ${missing} | Cmd: \`${c.suiteCmd || "—"}\``);
+            if (c.humanNote) lines.push(`  - Note: ${c.humanNote}`);
+          });
+        }
+
+        if (selFlk.length && (hasSel || state.promptMode === "deflake" || state.promptMode === "single" || state.promptMode === "swarm")) {
+          lines.push("", `## Flaky Tests (${selFlk.length})`);
+          selFlk.forEach((f) => {
+            lines.push(`- **${f.id} [${f.status}, ${f.flakeRatePct}%]:** \`${f.file}\` — ${f.testName}`);
+            lines.push(`  - Repro: \`${f.reproCmd}\``);
+            if (f.suspectCause) lines.push(`  - Suspect: ${f.suspectCause}`);
+            if (f.humanNote) lines.push(`  - Note: ${f.humanNote}`);
+          });
+        }
+
+        if (selBms.length && (hasSel || state.promptMode === "perf-investigate" || state.promptMode === "single" || state.promptMode === "swarm")) {
+          lines.push("", `## Performance Benchmarks (${selBms.length})`);
+          selBms.forEach((b) => {
+            lines.push(`- **${b.id} [${b.trend}]:** ${b.metric} — current ${b.currentMs}${b.unit} vs budget ${b.budgetMs}${b.unit} (baseline ${b.baselineMs}${b.unit}). ${b.note || ""}`);
+          });
+        }
+
+        if (state.includeGuardrails) {
+          if ((d.guardrails || []).length) {
+            lines.push("", "## QA Guardrails (Do Not Violate)");
+            d.guardrails.forEach((g) => lines.push(`- **${g.id} [${g.area}]:** ${g.rule}`));
+          }
+        }
+        return lines.join("\n");
+      }
+
+      function syncPromptOutput() {
+        const text = compilePrompt();
+        $("prompt-output").value = text;
+        $("prompt-stats").textContent = `${state.selected.size ? state.selected.size + " queued" : "Auto-targeted"} · ${text.length.toLocaleString()} chars`;
+      }
+
+      function renderSelectionUI() {
+        const ids = Array.from(state.selected);
+        $("studio-count").textContent = ids.length ? `${ids.length} queued` : "0";
+        $("selection-bar").classList.toggle("visible", ids.length > 0 && !state.studioOpen);
+        $("sel-summary").textContent = `${ids.length} queued`;
+        $("sel-chips").innerHTML = ids.length
+          ? ids.map((id) => `<span class="q-chip">${esc(id)} <button type="button" data-unqueue="${esc(id)}">×</button></span>`).join("")
+          : `<span style="font-size:12px;color:var(--faint);">Auto-targets active gaps, quarantined flakes, and regressions — or check specific rows.</span>`;
+        syncPromptOutput();
+      }
+
+      function openStudio(open) {
+        state.studioOpen = open;
+        $("studio-backdrop").classList.toggle("open", open);
+        $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x.dataset.mode === state.promptMode));
+        renderSelectionUI();
+      }
+
+      function openPasteModal() {
+        $("paste-input").value = ""; state.parsedPaste = null;
+        $("paste-preview").textContent = "Waiting for JSON…"; $("paste-preview").className = "pill";
+        $("btn-apply-paste").disabled = true; $("paste-modal").classList.add("open");
+        setTimeout(() => $("paste-input").focus(), 20);
+      }
+
+      function renderCmdResults(q) {
+        const d = state.data; const term = String(q || "").trim().toLowerCase();
+        const entries = [
+          { label: "Action: Deflake Quarantined Tests", kind: "action", act: "deflake" },
+          { label: "Action: Write Missing Tests", kind: "action", act: "write-tests" },
+          { label: "Action: Investigate Perf Regressions", kind: "action", act: "perf-investigate" },
+          { label: "Action: Paste AI Reply (ChatGPT / Claude)", kind: "action", act: "paste" },
+          { label: "Action: Save qa-matrix.js", kind: "action", act: "save" },
+          { label: "Action: Toggle Theme", kind: "action", act: "theme" },
+          { label: "Action: Start Help Tour (?)", kind: "action", act: "tour" }
+        ];
+        (d.coverage || []).forEach((c) => entries.push({ label: `${c.id} — ${c.title}`, kind: "coverage", id: c.id }));
+        (d.flakes || []).forEach((f) => entries.push({ label: `${f.id} — ${f.testName}`, kind: "flake", id: f.id }));
+        (d.benchmarks || []).forEach((b) => entries.push({ label: `${b.id} — ${b.metric}`, kind: "perf", id: b.id }));
+        const list = term ? entries.filter((x) => x.label.toLowerCase().includes(term)) : entries.slice(0, 10);
+        $("cmd-results").innerHTML = list.slice(0, 12).map((x) => `
+          <div class="cmd-item" data-cmd-kind="${esc(x.kind)}" data-cmd-id="${esc(x.id || "")}" data-cmd-act="${esc(x.act || "")}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.label)}</span>
+            <span class="pill">${esc(x.kind)}</span>
+          </div>
+        `).join("") || `<div style="padding:14px;color:var(--faint);">No matches</div>`;
+      }
+      function openCmd() { renderCmdResults(""); $("cmd-modal").classList.add("open"); $("cmd-input").value = ""; setTimeout(() => $("cmd-input").focus(), 20); }
+
+      function renderAll() {
+        $("demo-banner").classList.toggle("visible", state.isDemo);
+        applyBranding();
+        renderCounts();
+        renderMain();
+        renderSelectionUI();
+      }
+
+      document.addEventListener("click", (e) => {
+        const nav = e.target.closest(".nav-btn[data-tab]"); if (nav) { setTab(nav.dataset.tab); return; }
+        if (e.target.matches(".queue-chk")) {
+          e.stopPropagation();
+          const id = e.target.dataset.id;
+          if (e.target.checked) state.selected.add(id); else state.selected.delete(id);
+          renderSelectionUI();
+          if (state.tab === "coverage") renderCoverageInspector();
+          return;
+        }
+        const copyBtn = e.target.closest("[data-copy-cmd]");
+        if (copyBtn) { copyText(copyBtn.getAttribute("data-copy-cmd"), "Command copied"); return; }
+        const focusRow = e.target.closest("[data-focus-cov]");
+        if (focusRow && !e.target.closest("input, button")) {
+          state.focusedCovId = focusRow.getAttribute("data-focus-cov");
+          document.querySelectorAll(".cov-row").forEach((r) => r.classList.toggle("focused", r === focusRow));
+          renderCoverageInspector();
+          return;
+        }
+        const toggleLayer = e.target.closest("[data-toggle-layer]");
+        if (toggleLayer) {
+          const [covId, layer] = toggleLayer.getAttribute("data-toggle-layer").split(":");
+          const cov = (state.data.coverage || []).find((x) => x.id === covId);
+          if (cov) {
+            cov[layer] = !cov[layer];
+            const count = [cov.unit, cov.integration, cov.e2e].filter(Boolean).length;
+            cov.status = count === 3 ? "covered" : count === 0 ? "gap" : "partial";
+            markDirty(true); renderCounts(); renderCoverageRowsOnly(); renderCoverageInspector(); syncPromptOutput();
+          }
+          return;
+        }
+        const jumpCov = e.target.closest("[data-jump-cov]");
+        if (jumpCov) { state.focusedCovId = jumpCov.getAttribute("data-jump-cov"); state.covFilter = "all"; setTab("coverage"); return; }
+        const jumpTab = e.target.closest("[data-jump-tab]");
+        if (jumpTab) { setTab(jumpTab.getAttribute("data-jump-tab")); return; }
+        const tq = e.target.closest("[data-toggle-queue]");
+        if (tq) {
+          const id = tq.getAttribute("data-toggle-queue");
+          if (state.selected.has(id)) state.selected.delete(id); else state.selected.add(id);
+          renderSelectionUI(); renderCoverageRowsOnly(); renderCoverageInspector(); return;
+        }
+        const unq = e.target.closest("[data-unqueue]");
+        if (unq) {
+          state.selected.delete(unq.getAttribute("data-unqueue"));
+          renderSelectionUI();
+          if (state.tab === "coverage") { renderCoverageRowsOnly(); renderCoverageInspector(); }
+          else if (state.tab === "flakes" || state.tab === "perf") renderMain();
+          return;
+        }
+        const cmd = e.target.closest(".cmd-item");
+        if (cmd) {
+          $("cmd-modal").classList.remove("open");
+          const kind = cmd.dataset.cmdKind;
+          if (kind === "action") {
+            const act = cmd.dataset.cmdAct;
+            if (act === "deflake" || act === "write-tests" || act === "perf-investigate") { state.promptMode = act; openStudio(true); }
+            else if (act === "paste") openPasteModal();
+            else if (act === "save") saveSlateJs();
+            else if (act === "theme") $("btn-theme").click();
+            else if (act === "tour") startTour();
+          } else if (kind === "coverage") { state.focusedCovId = cmd.dataset.cmdId; state.covFilter = "all"; setTab("coverage"); }
+          else if (kind === "flake") { state.flakeFilter = "all"; setTab("flakes"); }
+          else if (kind === "perf") setTab("perf");
+        }
+      });
+
+      document.addEventListener("change", (e) => {
+        if (e.target.matches("[data-cov-status]")) {
+          const c = (state.data.coverage || []).find((x) => x.id === e.target.getAttribute("data-cov-status"));
+          if (c) { c.status = e.target.value; markDirty(true); renderCounts(); renderCoverageRowsOnly(); renderCoverageInspector(); syncPromptOutput(); }
+        } else if (e.target.matches("[data-flake-status]")) {
+          const f = (state.data.flakes || []).find((x) => x.id === e.target.getAttribute("data-flake-status"));
+          if (f) { f.status = e.target.value; markDirty(true); renderCounts(); renderMain(); syncPromptOutput(); }
+        } else if (e.target.matches("[data-uat-toggle]")) {
+          const u = (state.data.uat || []).find((x) => x.id === e.target.getAttribute("data-uat-toggle"));
+          if (u) { u.passed = Boolean(e.target.checked); markDirty(true); renderCounts(); renderMain(); }
+        }
+      });
+
+      document.addEventListener("input", (e) => {
+        if (e.target.matches("[data-flake-note]")) {
+          const f = (state.data.flakes || []).find((x) => x.id === e.target.getAttribute("data-flake-note"));
+          if (f) { f.humanNote = e.target.value; markDirty(true); syncPromptOutput(); }
+        }
+      });
+
+      $("btn-theme").onclick = () => { const dark = document.documentElement.classList.toggle("dark"); try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, dark ? "dark" : "light"); } catch {} applyBranding(dark ? "dark" : "light"); };
+      $("btn-reload").onclick = () => { const s = document.createElement("script"); s.src = `./qa-matrix.js?t=${Date.now()}`; s.onload = () => { loadInitialData(); renderAll(); toast("Reloaded"); }; s.onerror = () => toast("No ./qa-matrix.js found (Demo)"); document.body.appendChild(s); };
+      $("btn-save-js").onclick = saveSlateJs;
+      $("btn-open-file").onclick = openSlateFile;
+      $("btn-reset-draft").onclick = () => { clearBrowserDraft(); loadInitialData(); renderAll(); toast("Draft cleared"); };
+      $("btn-copy-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      $("btn-export").onclick = () => { const blob = new Blob([JSON.stringify(state.data, null, 2) + "\n"], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "qa-matrix.json"; a.click(); URL.revokeObjectURL(a.href); };
+      $("file-import").onchange = (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => loadFileText(r.result, f.name, null); r.readAsText(f); e.target.value = ""; };
+
+      $("btn-deflake-prompt").onclick = () => { state.promptMode = "deflake"; openStudio(true); };
+      $("btn-toggle-studio").onclick = () => openStudio(!state.studioOpen);
+      $("btn-open-studio-bar").onclick = () => openStudio(true);
+      $("btn-close-studio").onclick = () => openStudio(false);
+      $("studio-backdrop").onclick = (e) => { if (e.target === $("studio-backdrop")) openStudio(false); };
+      $("btn-clear-sel").onclick = $("btn-drawer-clear").onclick = () => {
+        state.selected.clear(); renderSelectionUI();
+        if (state.tab === "coverage") { renderCoverageRowsOnly(); renderCoverageInspector(); }
+        else if (state.tab === "flakes" || state.tab === "perf") renderMain();
+      };
+      $("prompt-modes").onclick = (e) => { const b = e.target.closest("[data-mode]"); if (!b) return; state.promptMode = b.dataset.mode; $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x === b)); syncPromptOutput(); };
+      $("chk-include-guardrails").onchange = (e) => { state.includeGuardrails = e.target.checked; syncPromptOutput(); };
+      $("prompt-extra").oninput = (e) => { state.extraNote = e.target.value; syncPromptOutput(); };
+      $("btn-select-prompt").onclick = () => $("prompt-output").select();
+      $("btn-copy-prompt").onclick = () => copyText($("prompt-output").value, "Prompt copied");
+
+      $("btn-paste-reply").onclick = $("btn-studio-paste").onclick = openPasteModal;
+      $("btn-close-paste").onclick = $("btn-cancel-paste").onclick = () => $("paste-modal").classList.remove("open");
+      $("paste-modal").onclick = (e) => { if (e.target === $("paste-modal")) $("paste-modal").classList.remove("open"); };
+      $("paste-input").oninput = (e) => {
+        const obj = extractJsonFromReply(e.target.value);
+        if (!obj) { state.parsedPaste = null; $("paste-preview").textContent = "No valid JSON object found yet…"; $("paste-preview").className = "pill pill-amber"; $("btn-apply-paste").disabled = true; return; }
+        const merged = mergeIncomingPatch(state.data, obj);
+        state.parsedPaste = merged; $("paste-preview").textContent = `Valid JSON detected · ${merged.summary}`; $("paste-preview").className = "pill pill-green"; $("btn-apply-paste").disabled = false;
+      };
+      $("btn-apply-paste").onclick = () => { if (!state.parsedPaste) return; state.data = state.parsedPaste.nextData; markDirty(true); $("paste-modal").classList.remove("open"); renderAll(); toast(`Applied (${state.parsedPaste.summary})`); };
+
+      $("btn-open-cmd").onclick = openCmd;
+      $("cmd-modal").onclick = (e) => { if (e.target === $("cmd-modal")) $("cmd-modal").classList.remove("open"); };
+      $("cmd-input").oninput = (e) => renderCmdResults(e.target.value);
+
+      const TOUR_STEPS = [
+        {
+          title: "Welcome to QA & Flake Matrix",
+          body: "Your offline-first verification cockpit for tracking unit/integration/E2E coverage layers, quarantined flakes, performance budgets, and release UAT.",
+          tip: "Press ? anytime to replay this tour, or ⌘K / to quick-jump.",
+          target: null,
+          studio: false
+        },
+        {
+          title: "Coverage, Flakes & Perf Snapshot",
+          body: "Review overall coverage %, active quarantined flakes, red perf regressions, and release UAT completion at a glance in Overview.",
+          tip: "Jump directly to coverage gaps or active flakes from the summary cards.",
+          tab: "overview",
+          target: ".metric-strip",
+          studio: false
+        },
+        {
+          title: "Toggle Test Coverage Layers",
+          body: "Click any requirement row to toggle Unit, Integration, and E2E coverage layers in the inspector, update status, or log edge-case notes.",
+          tip: "All edits auto-save to browser drafts until you save qa-matrix.js.",
+          tab: "coverage",
+          target: "#qa-inspector-host",
+          studio: false
+        },
+        {
+          title: "Repro & Deflake Quarantined Tests",
+          body: "Copy one-click stress reproduction commands, update flake statuses (quarantined, investigating, fixed), and queue items for AI deflaking.",
+          tip: "Check multiple flakes or coverage gaps to batch them into Prompt Studio.",
+          tab: "flakes",
+          target: "#main-host",
+          studio: false
+        },
+        {
+          title: "Compile Deflake or Test Prompt",
+          body: "Open Prompt Studio in Write Tests, Deflake, Perf Investigate, Single, Swarm, or Chat App mode with guardrails and repro commands pre-filled.",
+          tip: "Use Paste AI Reply to merge fenced JSON updates from ChatGPT or Claude.",
+          target: "#btn-deflake-prompt",
+          studio: false
+        },
+        {
+          title: "Customize Theme & Guardrails",
+          body: "Switch color presets, customize project.ui branding, inspect QA guardrails, and export or save qa-matrix.js.",
+          tip: "Press Done or Esc to finish this tour.",
+          tab: "schema",
+          target: "#ui-presets",
+          studio: false
+        }
+      ];
+
+      function initTourBadge() {
+        let seen = false;
+        try { seen = localStorage.getItem(TOUR_KEY) === "1"; } catch {}
+        const dot = $("tour-dot");
+        if (dot) dot.classList.toggle("seen", seen);
+      }
+
+      function positionTourCard(rect, hasSpot) {
+        const card = $("tour-card");
+        const cw = card.offsetWidth || 340;
+        const ch = card.offsetHeight || 190;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let top, left;
+        if (hasSpot) {
+          const pad = 12;
+          const below = vh - (rect.bottom + pad);
+          const above = rect.top - pad;
+          top = below >= ch || below >= above ? rect.bottom + pad : rect.top - ch - pad;
+          left = rect.left;
+        } else {
+          top = Math.round((vh - ch) / 2);
+          left = Math.round((vw - cw) / 2);
+        }
+        top = Math.max(12, Math.min(vh - ch - 12, top));
+        left = Math.max(12, Math.min(vw - cw - 12, left));
+        card.style.top = `${top}px`;
+        card.style.left = `${left}px`;
+      }
+
+      function renderTourStep() {
+        if (!state.tourOpen) return;
+        const step = TOUR_STEPS[state.tourIdx] || TOUR_STEPS[0];
+        if (step.tab && state.tab !== step.tab) setTab(step.tab);
+        if (typeof step.studio === "boolean" && state.studioOpen !== step.studio) openStudio(step.studio);
+
+        const targetEl = step.target ? document.querySelector(step.target) : null;
+        if (targetEl && typeof targetEl.scrollIntoView === "function") targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+        const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+        const hasSpot = !!(rect && rect.width > 0 && rect.height > 0);
+
+        const backdrop = $("tour-backdrop");
+        const spot = $("tour-spotlight");
+        const card = $("tour-card");
+        backdrop.classList.add("open");
+        backdrop.classList.toggle("has-spot", hasSpot);
+
+        if (hasSpot) {
+          const pad = 4;
+          spot.style.top = `${Math.max(2, rect.top - pad)}px`;
+          spot.style.left = `${Math.max(2, rect.left - pad)}px`;
+          spot.style.width = `${rect.width + pad * 2}px`;
+          spot.style.height = `${rect.height + pad * 2}px`;
+          spot.classList.add("open");
+        } else {
+          spot.classList.remove("open");
+        }
+
+        $("tour-step-lbl").textContent = `Step ${state.tourIdx + 1} of ${TOUR_STEPS.length}`;
+        $("tour-title").textContent = step.title;
+        $("tour-body").textContent = step.body;
+        $("tour-tip").textContent = step.tip || "";
+        $("tour-tip").style.display = step.tip ? "block" : "none";
+        $("tour-dots").innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-pip ${i === state.tourIdx ? "active" : ""}"></span>`).join("");
+        $("tour-prev").disabled = state.tourIdx === 0;
+        $("tour-next").textContent = state.tourIdx === TOUR_STEPS.length - 1 ? "Done" : "Next";
+
+        card.classList.add("open");
+        positionTourCard(rect, hasSpot);
+      }
+
+      function startTour() {
+        $("cmd-modal").classList.remove("open");
+        $("paste-modal").classList.remove("open");
+        state.tourOpen = true;
+        state.tourIdx = 0;
+        renderTourStep();
+      }
+
+      function endTour(markSeen) {
+        state.tourOpen = false;
+        $("tour-backdrop").classList.remove("open", "has-spot");
+        $("tour-spotlight").classList.remove("open");
+        $("tour-card").classList.remove("open");
+        if (markSeen) {
+          try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+          initTourBadge();
+        }
+      }
+
+      $("btn-start-tour").onclick = startTour;
+      $("btn-banner-tour").onclick = startTour;
+      $("tour-close").onclick = () => endTour(true);
+      $("tour-skip").onclick = () => endTour(true);
+      $("tour-backdrop").onclick = () => endTour(true);
+      $("tour-prev").onclick = () => { if (state.tourIdx > 0) { state.tourIdx -= 1; renderTourStep(); } };
+      $("tour-next").onclick = () => {
+        if (state.tourIdx < TOUR_STEPS.length - 1) { state.tourIdx += 1; renderTourStep(); }
+        else { endTour(true); toast("Tour complete — press ? anytime to replay"); }
+      };
+      window.addEventListener("resize", () => { if (state.tourOpen) renderTourStep(); });
+
+      document.addEventListener("keydown", (e) => {
+        const inField = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); endTour(false); openCmd(); return; }
+        if (state.tourOpen) {
+          if (e.key === "Escape") { e.preventDefault(); endTour(true); return; }
+          if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("tour-next").click(); return; }
+          if (e.key === "ArrowLeft") { e.preventDefault(); $("tour-prev").click(); return; }
+        }
+        if (e.key === "/" && !inField) { e.preventDefault(); openCmd(); }
+        else if (e.key === "?" && !inField) { e.preventDefault(); startTour(); }
+        else if (e.key === "Escape") { $("cmd-modal").classList.remove("open"); $("paste-modal").classList.remove("open"); openStudio(false); }
+      });
+
+      loadInitialData();
+      initTourBadge();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

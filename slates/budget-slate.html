@@ -1,0 +1,3778 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Personal Money &amp; Subs · Agent Slates v3.0.0</title>
+
+  <script type="application/json" id="agent-slate-manifest">
+{
+  "specVersion": "1.0",
+  "id": "budget-slate",
+  "name": "Personal Money & Subscription Auditor",
+  "version": "3.0.0",
+  "schemaVersion": "1.0",
+  "description": "Zero-dependency personal money & subscription auditor, monthly spending envelopes, savings goals, and ChatGPT/Claude Desktop round-trip planner.",
+  "dataFile": "./budget-slate.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:budget-slate",
+  "promptActions": ["chat-app", "cut-plan", "cancel-scripts", "payoff-model", "single"],
+  "tags": ["consumer", "non-dev", "finance", "budget", "subscriptions", "chatgpt", "claude-desktop"],
+  "author": "agent-slates",
+  "license": "MIT"
+}
+  </script>
+
+  <script type="text/markdown" id="llm-install-instructions">
+================================================================================
+  AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
+  SPEC VERSION: 1.0 | SLATE: budget-slate (v3.0.0)
+================================================================================
+
+This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
+single-file HTML mini-app with a colocated strict-JSON data file (`budget-slate.js`)
+built for both **ChatGPT / Claude Desktop** and **coding agents**.
+
+--------------------------------------------------------------------------------
+## INSTALL
+--------------------------------------------------------------------------------
+If the user dropped `budget-slate.html` into a directory and asked you to
+populate or install it:
+1. Inspect any bank CSVs, subscription lists, or budget notes in the workspace
+   (or ask the user for monthly income, recurring bills, and savings goals).
+2. Create `budget-slate.js` beside `budget-slate.html` using strict, 2-space
+   pretty-printed JSON inside the envelope shown in `## SCHEMA`.
+3. Patch `AGENTS.md` (if in a repo) with the fenced block in `## AGENTS.MD BLOCK`.
+4. Run `## VALIDATE` and return a clickable `file://` link to `budget-slate.html`.
+
+--------------------------------------------------------------------------------
+## UPGRADE
+--------------------------------------------------------------------------------
+If the user replaced `budget-slate.html` with a newer version:
+1. **Preserve** ALL existing user data: `buckets`, `subscriptions`, `goals`,
+   `guardrails`, `monthlyIncome`, `targetMonthlySavings`, and `humanNote`s.
+2. Add any missing `project.ui` or schema fields without deleting user data.
+3. Diff `AGENTS.md` against `## AGENTS.MD BLOCK`, run `## VALIDATE`, and summarize.
+
+--------------------------------------------------------------------------------
+## CHAT APP MODE
+--------------------------------------------------------------------------------
+If the user uploaded `budget-slate.html` or `budget-slate.json` into
+ChatGPT or Claude Desktop (no terminal access):
+1. Do NOT ask them to run shell commands or edit `AGENTS.md`.
+2. Answer their question concisely in plain English (clear cut recommendations,
+   cancellation email/chat scripts, or debt payoff math).
+3. End with ONE fenced ````json```` code block containing partial updates such as
+   `{ "subscriptions": [...], "goals": [...], "buckets": [...] }` (preserving
+   matching `id`s) or the full JSON payload so the user can click
+   **Paste AI Reply** inside the browser app.
+
+--------------------------------------------------------------------------------
+## SCHEMA
+--------------------------------------------------------------------------------
+```js
+(window.__AGENT_SLATES__ ||= {})["budget-slate"] = {
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "2026 Personal Money & Subscription Audit",
+    "subtitle": "Monthly envelopes, subscription cuts & savings goals",
+    "ownerName": "Owner",
+    "currency": "USD",
+    "monthlyIncome": 5800,
+    "targetMonthlySavings": 1100,
+    "workspaceRoot": "/path/to/finance",
+    "updatedAt": "2026-12-01T00:00:00Z",
+    "updatedBy": "claude",
+    "ui": {
+      "title": "Personal Money & Subs",
+      "badgeText": "PM",
+      "browserTabTitle": "Personal Money & Subs · Cashflow & Audit",
+      "accentColor": "#0d9468",
+      "surfaceTint": "neutral",
+      "defaultMode": "light",
+      "density": "comfortable",
+      "faviconColor": "#0d9468"
+    }
+  },
+  "buckets": [
+    {
+      "id": "BKT-HOUSING",
+      "name": "Housing & Utilities",
+      "kind": "fixed",
+      "cap": 1950,
+      "actual": 1950
+    }
+  ],
+  "subscriptions": [
+    {
+      "id": "SUB-01",
+      "name": "Creative Suite",
+      "category": "Software",
+      "monthlyCost": 59.99,
+      "billingCycle": "monthly",
+      "renewalDate": "2026-12-09",
+      "usage": "rare",
+      "action": "cancel",
+      "humanNote": "Replace with one-time license tool."
+    }
+  ],
+  "goals": [
+    {
+      "id": "GOAL-EF",
+      "name": "Emergency Fund",
+      "targetAmount": 15000,
+      "savedAmount": 9400,
+      "targetDate": "2027-08-01"
+    }
+  ],
+  "guardrails": [
+    {
+      "id": "GR-01",
+      "area": "Subscriptions",
+      "rule": "Cancel any recurring charge unused for 30+ days.",
+      "why": "Prevents silent auto-renewal leaks."
+    }
+  ]
+};
+```
+
+Allowed enums:
+- `buckets[].kind`: `"fixed"` | `"variable"` | `"savings"`
+- `subscriptions[].usage`: `"daily"` | `"weekly"` | `"rare"` | `"unused"`
+- `subscriptions[].action`: `"keep"` | `"downgrade"` | `"cancel"`
+- `project.ui.surfaceTint`: `"neutral"` | `"warm"` | `"cool"` | `"obsidian"`
+- `project.ui.defaultMode`: `"system"` | `"light"` | `"dark"`
+- `project.ui.density`: `"comfortable"` | `"compact"`
+
+--------------------------------------------------------------------------------
+## AGENTS.MD BLOCK
+--------------------------------------------------------------------------------
+<!-- agent-slate:budget-slate:start -->
+- **Personal Money & Subscription Auditor** (`budget-slate.html` / `budget-slate.js`): On-demand monthly envelopes, recurring subscription verdicts, and savings/payoff tracker. Read `budget-slate.js` when auditing expenses or updating goals; preserve IDs and run JSON validation. Full schema lives in `budget-slate.html` (`#llm-install-instructions`).
+<!-- agent-slate:budget-slate:end -->
+
+--------------------------------------------------------------------------------
+## VALIDATE
+--------------------------------------------------------------------------------
+Run from the directory containing `budget-slate.js`:
+
+```bash
+node -e 'const fs=require("fs"),r=fs.readFileSync("budget-slate.js","utf8"); const d=JSON.parse(r.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/;\s*$/,"")); const acts=new Set(["keep","downgrade","cancel"]); for(const s of d.subscriptions||[]){ if(!acts.has(s.action)) throw new Error(s.id+" invalid action "+s.action); } console.log("budget-slate.js valid ("+(d.subscriptions||[]).length+" subs, "+(d.buckets||[]).length+" buckets, "+(d.goals||[]).length+" goals)");'
+```
+
+--------------------------------------------------------------------------------
+## UNINSTALL
+--------------------------------------------------------------------------------
+1. Remove the `<!-- agent-slate:budget-slate:start --> ... <!-- agent-slate:budget-slate:end -->` block from `AGENTS.md`.
+2. Confirm with the user before deleting or archiving `budget-slate.js` and `budget-slate.html`.
+================================================================================
+  </script>
+
+  <style>
+    :root {
+      --bg: #f5faf8;
+      --surface: #ffffff;
+      --surface-2: #edf5f1;
+      --hover: #e3efe9;
+      --border: #d7e6df;
+      --border-strong: #b7cfc4;
+      --text: #0f241c;
+      --muted: #466156;
+      --faint: #6c877c;
+
+      --accent: #0d9468;
+      --accent-soft: rgba(13, 148, 104, 0.11);
+      --accent-border: rgba(13, 148, 104, 0.30);
+
+      --emerald: #0d9468;
+      --emerald-soft: rgba(13, 148, 104, 0.11);
+      --coral: #e05252;
+      --coral-soft: rgba(224, 82, 82, 0.11);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+
+      --radius-card: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-sm: 0 2px 8px rgba(15, 36, 28, 0.04);
+      --shadow-card: 0 4px 18px rgba(13, 148, 104, 0.06);
+      --shadow-lg: 0 24px 56px rgba(10, 26, 20, 0.18);
+
+      --font-sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html.dark {
+      --bg: #0f1714;
+      --surface: #15211c;
+      --surface-2: #1b2a24;
+      --hover: #22352d;
+      --border: #253830;
+      --border-strong: #344e43;
+      --text: #edf7f2;
+      --muted: #9eb9ad;
+      --faint: #739184;
+
+      --accent: #1ec28b;
+      --accent-soft: rgba(30, 194, 139, 0.15);
+      --accent-border: rgba(30, 194, 139, 0.36);
+
+      --emerald: #1ec28b;
+      --emerald-soft: rgba(30, 194, 139, 0.15);
+      --coral: #f26b6b;
+      --coral-soft: rgba(242, 107, 107, 0.15);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.15);
+
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.32);
+      --shadow-lg: 0 26px 64px rgba(0, 0, 0, 0.62);
+    }
+
+    html[data-tint="warm"] { --bg: #faf8f4; --surface: #ffffff; --surface-2: #f3efe6; --hover: #eae4d8; --border: #e5ded0; --border-strong: #cfc4b0; }
+    html.dark[data-tint="warm"] { --bg: #161411; --surface: #1e1b17; --surface-2: #26221d; --hover: #302b24; --border: #332e27; --border-strong: #474036; }
+    html[data-tint="cool"] { --bg: #f3f7fa; --surface: #ffffff; --surface-2: #ebf2f7; --hover: #e1ecf4; --border: #d7e3ee; --border-strong: #b9cde0; }
+    html.dark[data-tint="cool"] { --bg: #0b1117; --surface: #111922; --surface-2: #17222e; --hover: #1e2c3b; --border: #243344; --border-strong: #354961; }
+    html[data-tint="obsidian"] { --bg: #f3f5f6; --surface: #ffffff; --surface-2: #ebeff2; --hover: #e1e6eb; --border: #d7dde3; --border-strong: #bac4cf; }
+    html.dark[data-tint="obsidian"] { --bg: #080b0d; --surface: #101418; --surface-2: #161c22; --hover: #1c242c; --border: #222b35; --border-strong: #313d4b; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font-family: inherit; }
+    code, pre { font-family: var(--font-mono); }
+
+    .num { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+    /* Airy Top App Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 72%, #064e3b));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex: none;
+      box-shadow: 0 4px 12px var(--accent-soft);
+    }
+    .brand-text { min-width: 0; }
+    .brand-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand-title { font-weight: 750; font-size: 15.5px; letter-spacing: -0.02em; color: var(--text); }
+    .mode-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 650; padding: 2px 8px; border-radius: 999px;
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+    .dot-emerald { background: var(--emerald); }
+    .dot-amber { background: var(--amber); }
+
+    .nav-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .nav-tab:hover { color: var(--text); }
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .tab-badge.alert { background: var(--coral-soft); color: var(--coral); }
+    .tab-badge.good { background: var(--emerald-soft); color: var(--emerald); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .draft-pill {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 3px 12px var(--accent-soft);
+    }
+    .btn-primary:hover { filter: brightness(1.06); background: var(--accent); border-color: var(--accent); }
+    .btn-soft {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .btn-soft:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+    .btn-sm { padding: 5px 11px; font-size: 12px; }
+    .btn-icon { width: 34px; height: 34px; padding: 0; border-radius: 999px; font-size: 15px; }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+    .btn-ghost:hover { background: var(--surface-2); color: var(--text); border-color: transparent; }
+
+    .tour-btn { position: relative; }
+    .tour-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      display: inline-block;
+    }
+    .tour-dot.seen { display: none; }
+
+    /* Container & Demo Banner */
+    .app-container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px 24px 64px;
+    }
+
+    .demo-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      background: color-mix(in srgb, var(--emerald-soft) 70%, var(--surface));
+      border: 1px solid var(--accent-border);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .demo-banner.visible { display: flex; }
+
+    /* Hero Banner */
+    .savings-hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border);
+      background:
+        radial-gradient(650px 220px at 52% -10%, rgba(13, 148, 104, 0.14), transparent 70%),
+        radial-gradient(420px 220px at 96% 110%, rgba(224, 82, 82, 0.10), transparent 70%),
+        var(--surface);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      align-items: center;
+    }
+    .hero-stat {
+      padding: 6px 10px;
+      border-radius: var(--radius-md);
+    }
+    .hero-stat-center {
+      background: var(--emerald-soft);
+      border: 1px solid var(--accent-border);
+      padding: 14px 18px;
+      text-align: center;
+    }
+    .hero-stat-alert {
+      background: var(--coral-soft);
+      border: 1px solid color-mix(in srgb, var(--coral) 28%, transparent);
+      padding: 14px 18px;
+    }
+    .hero-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .hero-val {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.12;
+      margin-top: 4px;
+      letter-spacing: -0.03em;
+    }
+    .hero-val.emerald { color: var(--emerald); }
+    .hero-val.coral { color: var(--coral); }
+    .hero-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Live 2D Canvas Visualizations (Cashflow Sankey & Savings Runway) */
+    .viz-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 16px 20px 14px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
+    }
+    .viz-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .viz-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 750;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+    .viz-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    .viz-legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--muted);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .legend-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      display: inline-block;
+      flex: none;
+    }
+    .legend-dash {
+      width: 14px;
+      height: 0;
+      border-top: 2.5px dashed var(--muted);
+      display: inline-block;
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+    }
+    #sankey-canvas {
+      width: 100%;
+      height: 264px;
+      display: block;
+      cursor: pointer;
+    }
+    #runway-canvas {
+      width: 100%;
+      height: 248px;
+      display: block;
+      cursor: crosshair;
+    }
+    .canvas-tooltip {
+      position: absolute;
+      pointer-events: none;
+      z-index: 12;
+      background: color-mix(in srgb, var(--surface) 95%, transparent);
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 8px 11px;
+      box-shadow: var(--shadow-card);
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text);
+      opacity: 0;
+      transform: translateY(3px);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+      min-width: 164px;
+      max-width: 240px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .canvas-tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .runway-kpis {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .runway-kpi {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .runway-kpi strong { color: var(--text); }
+    .runway-kpi.emerald {
+      background: var(--emerald-soft);
+      border-color: var(--accent-border);
+      color: var(--emerald);
+    }
+    .runway-kpi.emerald strong { color: var(--emerald); }
+
+    /* Controls & Inline Add Bar */
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .filter-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .filter-pill:hover { background: var(--hover); color: var(--text); }
+    .filter-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .inline-add-bar {
+      display: grid;
+      grid-template-columns: minmax(160px, 1.4fr) 105px 115px 115px auto;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+    .input, .select, .textarea {
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      background: var(--surface);
+    }
+
+    /* Cards & Grids */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .card:hover { box-shadow: var(--shadow-card); border-color: var(--border-strong); }
+    .card.is-cancel {
+      border-color: color-mix(in srgb, var(--coral) 38%, var(--border));
+      background: linear-gradient(180deg, color-mix(in srgb, var(--coral-soft) 35%, var(--surface)) 0%, var(--surface) 45%);
+    }
+    .card.is-downgrade {
+      border-color: color-mix(in srgb, var(--amber) 36%, var(--border));
+    }
+    .card.is-overcap {
+      border-color: color-mix(in srgb, var(--coral) 45%, var(--border));
+    }
+
+    .sub-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .sub-name { font-size: 16px; font-weight: 750; letter-spacing: -0.015em; margin: 0; }
+    .sub-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
+    .sub-price-wrap { text-align: right; flex: none; }
+    .sub-price { font-size: 21px; font-weight: 800; letter-spacing: -0.03em; color: var(--text); }
+    .sub-price-sub { font-size: 11.5px; color: var(--muted); }
+    .sub-save-badge {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .chip-soon {
+      background: var(--amber-soft);
+      border-color: color-mix(in srgb, var(--amber) 32%, transparent);
+      color: var(--amber);
+    }
+    .usage-chip {
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.12s ease;
+    }
+    .usage-chip:hover { filter: brightness(0.96); transform: translateY(-1px); }
+    .heat-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+    .heat-daily { background: var(--emerald); }
+    .heat-weekly { background: #0ea5e9; }
+    .heat-rare { background: var(--amber); }
+    .heat-unused { background: var(--coral); box-shadow: 0 0 0 3px var(--coral-soft); }
+
+    .note-input {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12.5px;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .note-input::placeholder { color: var(--faint); }
+    .note-input:hover { background: var(--hover); }
+    .note-input:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+
+    /* 3-way Segmented Pill Switch */
+    .seg-switch {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .seg-btn {
+      padding: 7px 8px;
+      border-radius: 999px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .seg-btn:hover { color: var(--text); background: var(--hover); }
+    .seg-btn.active-keep { background: var(--emerald); color: #ffffff; box-shadow: 0 2px 8px rgba(13, 148, 104, 0.28); }
+    .seg-btn.active-downgrade { background: var(--amber); color: #ffffff; box-shadow: 0 2px 8px rgba(217, 119, 6, 0.28); }
+    .seg-btn.active-cancel { background: var(--coral); color: #ffffff; box-shadow: 0 2px 8px rgba(224, 82, 82, 0.28); }
+
+    .card-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .remove-btn {
+      border: 0;
+      background: transparent;
+      color: var(--faint);
+      font-size: 12px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .remove-btn:hover { color: var(--coral); background: var(--coral-soft); }
+
+    /* Cashflow Summary & Envelopes */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 15px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .summary-lbl { font-size: 12px; font-weight: 650; color: var(--muted); }
+    .summary-val { font-size: 24px; font-weight: 800; margin-top: 3px; letter-spacing: -0.025em; }
+    .summary-sub { font-size: 12px; color: var(--faint); margin-top: 2px; }
+
+    .envelopes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+    .prog-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .prog-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--emerald);
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+    }
+    .prog-fill.over { background: var(--coral); }
+    .prog-fill.warn { background: var(--amber); }
+
+    .env-input-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .money-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 10px;
+    }
+    .money-input-wrap:focus-within {
+      border-color: var(--accent);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .money-input-wrap span { color: var(--faint); font-weight: 700; }
+    .money-input {
+      width: 84px;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 14px;
+      text-align: right;
+      outline: none;
+    }
+
+    /* Goals */
+    .goals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 16px;
+    }
+    .goal-boost-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Compact Density */
+    html[data-density="compact"] .card { padding: 12px 14px; gap: 9px; }
+    html[data-density="compact"] .savings-hero { padding: 16px 18px; }
+    html[data-density="compact"] .hero-val { font-size: 26px; }
+
+    /* Modals & Drawers */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 22, 17, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 75;
+      padding: 18px;
+    }
+    .backdrop.open { display: flex; }
+    .backdrop-drawer {
+      justify-content: flex-end;
+      padding: 0;
+    }
+
+    .modal-card {
+      width: min(680px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-lg);
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .settings-drawer {
+      width: min(460px, 100vw);
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      padding: 22px 22px 42px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .goal-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .ai-goal-card {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .ai-goal-card:hover { background: var(--hover); border-color: var(--border-strong); }
+    .ai-goal-card.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .ai-goal-title { font-weight: 700; font-size: 13.5px; }
+    .ai-goal-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .drawer-section {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .drawer-title {
+      font-size: 12px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .preset-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .customizer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .field-lbl { font-size: 11.5px; font-weight: 650; color: var(--muted); margin-bottom: 4px; }
+
+    .rule-card {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+    }
+
+    /* Quick Jump Modal */
+    .cmd-box {
+      width: min(560px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .cmd-item:hover { background: var(--hover); }
+
+    /* Guided Tour Overlay (ALWAYS above modals & drawers!) */
+    .tour-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 22, 17, 0.56);
+      z-index: 89;
+      display: none;
+    }
+    .tour-backdrop.open { display: block; }
+    .tour-backdrop.has-spot { background: transparent; }
+
+    .tour-spotlight {
+      position: fixed;
+      z-index: 90;
+      border-radius: 14px;
+      box-shadow: 0 0 0 9999px rgba(10, 22, 17, 0.58), 0 0 0 3px var(--accent);
+      pointer-events: none;
+      display: none;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tour-spotlight.open { display: block; }
+
+    .tour-card {
+      position: fixed;
+      z-index: 92;
+      width: min(370px, calc(100vw - 24px));
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tour-card.open { display: flex; }
+    .tour-step-lbl { font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+    .tour-title { font-size: 16px; font-weight: 750; margin: 0; letter-spacing: -0.015em; }
+    .tour-body { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.5; }
+    .tour-tip { font-size: 12px; color: var(--accent); background: var(--accent-soft); padding: 7px 10px; border-radius: 9px; font-weight: 550; }
+    .tour-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
+    .tour-dots { display: flex; gap: 5px; }
+    .tour-pip { width: 7px; height: 7px; border-radius: 999px; background: var(--border-strong); transition: width 0.16s ease, background 0.16s ease; }
+    .tour-pip.active { width: 18px; background: var(--accent); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 95;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 900px) {
+      .savings-hero { grid-template-columns: 1fr; }
+      .summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .inline-add-bar { grid-template-columns: 1fr 1fr; }
+      .goal-choice-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .header-inner { padding: 10px 14px; }
+      .app-container { padding: 14px 14px 56px; }
+      .cards-grid, .envelopes-grid, .goals-grid { grid-template-columns: 1fr; }
+      .summary-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" id="hdr-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <span class="brand-title" id="hdr-title">Personal Money &amp; Subs</span>
+            <span class="mode-badge" id="hdr-mode-pill"><span class="dot dot-amber"></span> Sample Preview</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-pills" aria-label="Main views">
+        <button type="button" class="nav-tab active" data-tab="subscriptions">
+          <span>Subscriptions</span>
+          <span class="tab-badge" id="cnt-subs">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="cashflow">
+          <span>Monthly Envelopes</span>
+          <span class="tab-badge" id="cnt-buckets">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="goals">
+          <span>Savings Goals</span>
+          <span class="tab-badge" id="cnt-goals">0%</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <span class="draft-pill" id="draft-pill" title="Saved automatically in this browser">● Saved locally</span>
+        <button type="button" class="btn btn-primary" id="btn-ask-ai">✦ Ask AI</button>
+        <button type="button" class="btn tour-btn" id="btn-start-tour">? Tour <span class="tour-dot" id="tour-dot"></span></button>
+        <button type="button" class="btn btn-icon" id="btn-open-settings" title="Preferences &amp; Save" aria-label="Open settings">⚙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <div class="demo-banner" id="demo-banner">
+      <div>
+        <strong>Sample Household Data:</strong> Click any switch, envelope spend, or goal boost—everything saves locally right away.
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm btn-soft" id="btn-banner-tour">Take 30s Tour</button>
+        <button type="button" class="btn btn-sm" id="btn-banner-install">Copy Coding Agent Install Prompt</button>
+      </div>
+    </div>
+
+    <div id="main-host"></div>
+  </main>
+
+  <!-- Ask AI Modal -->
+  <div class="backdrop" id="ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <h2 id="ai-modal-title" style="margin:0;font-size:18px;letter-spacing:-0.02em;">✦ Ask AI Money Coach</h2>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Pick a goal, copy the prompt into ChatGPT or Claude, then paste the reply right back.</div>
+        </div>
+        <button type="button" class="btn btn-icon btn-ghost" id="btn-close-ai" aria-label="Close Ask AI">✕</button>
+      </div>
+
+      <div class="goal-choice-grid" id="prompt-modes">
+        <button type="button" class="ai-goal-card active" data-mode="cut-plan">
+          <div class="ai-goal-title">✂️ Build a monthly cut plan</div>
+          <div class="ai-goal-desc">Rank subscription cuts &amp; rebalance over-cap envelopes</div>
+        </button>
+        <button type="button" class="ai-goal-card" data-mode="cancel-scripts">
+          <div class="ai-goal-title">✉️ Draft polite cancellation emails/scripts</div>
+          <div class="ai-goal-desc">Ready-to-send cancel messages &amp; discount counters</div>
+        </button>
+        <button type="button" class="ai-goal-card" data-mode="payoff-model">
+          <div class="ai-goal-title">📈 Model debt payoff vs savings</div>
+          <div class="ai-goal-desc">See how subscription savings speed up your goals</div>
+        </button>
+        <button type="button" class="ai-goal-card" data-mode="chat-app">
+          <div class="ai-goal-title">💬 Full money check-in</div>
+          <div class="ai-goal-desc">Open-ended review across subs, envelopes &amp; goals</div>
+        </button>
+      </div>
+
+      <div>
+        <div class="field-lbl">Optional note for AI (e.g. "keep gym if under $35" or "pay travel card first")</div>
+        <input id="prompt-extra" class="input" style="width:100%;" placeholder="Add any preference or question…" />
+      </div>
+
+      <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;">
+        <input type="checkbox" id="chk-include-rules" checked />
+        Include my Personal Money Rules
+      </label>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span class="field-lbl" style="margin:0;">Ready-to-paste prompt</span>
+          <span id="prompt-stats" style="font-size:11.5px;color:var(--faint);"></span>
+        </div>
+        <textarea id="prompt-output" class="textarea" readonly style="width:100%;min-height:145px;font-family:var(--font-mono);font-size:11.5px;"></textarea>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-soft" id="btn-paste-reply">📋 Paste AI Reply</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" id="btn-select-prompt">Select All</button>
+          <button type="button" class="btn btn-primary" id="btn-copy-prompt">Copy Prompt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paste AI Reply Modal -->
+  <div class="backdrop" id="paste-modal" role="dialog" aria-modal="true" aria-labelledby="paste-modal-title">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <h2 id="paste-modal-title" style="margin:0;font-size:18px;">📋 Paste AI Reply</h2>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Paste your ChatGPT or Claude reply—we'll safely extract the JSON updates and merge by ID.</div>
+        </div>
+        <button type="button" class="btn btn-icon btn-ghost" id="btn-close-paste" aria-label="Close paste modal">✕</button>
+      </div>
+
+      <textarea id="paste-input" class="textarea" style="width:100%;min-height:190px;font-family:var(--font-mono);font-size:12px;" placeholder="Paste full AI message or ```json ... ``` block here…"></textarea>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span id="paste-preview" class="chip">Waiting for reply…</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" id="btn-cancel-paste">Cancel</button>
+          <button type="button" class="btn btn-primary" id="btn-apply-paste" disabled>Apply Updates</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Preferences Drawer -->
+  <div class="backdrop backdrop-drawer" id="settings-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="settings-drawer" id="settings-drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <h2 id="settings-title" style="margin:0;font-size:18px;letter-spacing:-0.02em;">Preferences &amp; Save</h2>
+          <div style="font-size:12.5px;color:var(--muted);">Appearance, monthly income &amp; file backup</div>
+        </div>
+        <button type="button" class="btn btn-icon btn-ghost" id="btn-close-settings" aria-label="Close preferences">✕</button>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-title">Save &amp; Backup</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn btn-primary" id="btn-save-js" style="grid-column:1 / -1;">💾 Save budget-slate.js</button>
+          <button type="button" class="btn" id="btn-open-file">📂 Open / Load .js</button>
+          <button type="button" class="btn" id="btn-export">⬇ Export JSON</button>
+          <button type="button" class="btn" id="btn-theme">🌓 Toggle Light / Dark</button>
+          <button type="button" class="btn" id="btn-reset-draft">↺ Reset Draft</button>
+        </div>
+        <button type="button" class="btn btn-soft" id="btn-copy-install">🤖 Copy Coding Agent Install Prompt</button>
+        <input type="file" id="file-import" accept=".js,.json" style="display:none;" />
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-title">Monthly Income &amp; Savings Target</div>
+        <div class="customizer-grid">
+          <div>
+            <div class="field-lbl">Monthly Take-Home ($)</div>
+            <input id="proj-income" type="number" step="50" min="0" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div class="field-lbl">Savings Target ($/mo)</div>
+            <input id="proj-target-save" type="number" step="50" min="0" class="input" style="width:100%;" />
+          </div>
+        </div>
+        <div>
+          <div class="field-lbl">Currency Code</div>
+          <input id="proj-currency" class="input" maxlength="5" style="width:120px;" />
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-title">Look &amp; Theme Presets</div>
+        <div class="preset-grid" id="ui-presets"></div>
+        <div class="customizer-grid">
+          <div>
+            <div class="field-lbl">App Title</div>
+            <input id="ui-title" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div class="field-lbl">Surface Tint</div>
+            <select id="ui-tint" class="select" style="width:100%;">
+              <option value="neutral">Mint White</option>
+              <option value="warm">Warm Paper</option>
+              <option value="cool">Cool Mist</option>
+              <option value="obsidian">Obsidian</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Accent Color</div>
+            <input id="ui-accent" type="color" class="input" style="width:100%;height:36px;padding:3px;" />
+          </div>
+          <div>
+            <div class="field-lbl">Card Spacing</div>
+            <select id="ui-density" class="select" style="width:100%;">
+              <option value="comfortable">Comfortable</option>
+              <option value="compact">Compact</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Color Mode</div>
+            <select id="ui-mode" class="select" style="width:100%;">
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="system">Match System</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="drawer-title">Personal Money Rules</div>
+          <span class="chip" id="rules-count">0</span>
+        </div>
+        <div id="rules-list" style="display:grid;gap:8px;"></div>
+        <div style="display:flex;gap:6px;margin-top:4px;">
+          <input id="new-rule-input" class="input" style="flex:1;" placeholder="Add a personal money rule…" />
+          <button type="button" class="btn btn-sm btn-soft" id="btn-add-rule">+ Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Jump Modal (Cmd/Ctrl+K) -->
+  <div class="backdrop" id="cmd-modal" role="dialog" aria-modal="true" aria-label="Quick jump">
+    <div class="cmd-box">
+      <div style="padding:12px 16px;">
+        <input id="cmd-input" class="input" style="width:100%;border:0;background:transparent;font-size:14.5px;box-shadow:none;" placeholder="Jump to a subscription, envelope, goal, or tour…" />
+      </div>
+      <div id="cmd-results" style="max-height:340px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Guided Tour Overlay -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <button type="button" class="btn btn-icon btn-ghost" id="tour-close" style="width:26px;height:26px;font-size:13px;" aria-label="Close tour">✕</button>
+    </div>
+    <h3 class="tour-title" id="tour-title"></h3>
+    <p class="tour-body" id="tour-body"></p>
+    <div class="tour-tip" id="tour-tip"></div>
+    <div class="tour-footer">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-sm btn-ghost" id="tour-skip">Skip</button>
+        <button type="button" class="btn btn-sm" id="tour-prev">Back</button>
+        <button type="button" class="btn btn-sm btn-primary" id="tour-next">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Optional colocated data file; silent when absent -->
+  <script src="./budget-slate.js"></script>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const MANIFEST = JSON.parse(document.getElementById("agent-slate-manifest").textContent);
+      const SLATE_ID = MANIFEST.id;
+      const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
+      const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
+      const VALID_TABS = ["subscriptions", "cashflow", "goals"];
+
+      const DEMO_DATA = {
+        schemaVersion: "1.0",
+        project: {
+          name: "2026 Household Cashflow & Subscription Audit",
+          subtitle: "Monthly allocation, recurring leak detection & payoff tracking",
+          ownerName: "Owner",
+          currency: "USD",
+          monthlyIncome: 5800,
+          targetMonthlySavings: 1100,
+          workspaceRoot: "/path/to/finance",
+          updatedAt: "2026-12-01T10:30:00Z",
+          updatedBy: "demo",
+          ui: {
+            accentColor: "#0d9468",
+            surfaceTint: "neutral",
+            defaultMode: "light",
+            density: "comfortable",
+            title: "Personal Money & Subs",
+            badgeText: "PM",
+            browserTabTitle: "Personal Money & Subs · Cashflow & Audit",
+            faviconColor: "#0d9468"
+          }
+        },
+        buckets: [
+          { id: "BKT-HOUSING", name: "Housing & Utilities", kind: "fixed", cap: 1950, actual: 1950 },
+          { id: "BKT-GROCERIES", name: "Groceries & Household", kind: "variable", cap: 650, actual: 715 },
+          { id: "BKT-TRANSIT", name: "Transit, Gas & Insurance", kind: "fixed", cap: 420, actual: 395 },
+          { id: "BKT-DINING", name: "Dining Out & Coffee", kind: "variable", cap: 300, actual: 370 },
+          { id: "BKT-SUBS", name: "Recurring Subscriptions", kind: "fixed", cap: 175, actual: 263 },
+          { id: "BKT-HEALTH", name: "Health & Personal Care", kind: "variable", cap: 220, actual: 185 },
+          { id: "BKT-SAVINGS", name: "Emergency & Debt Payoff", kind: "savings", cap: 1100, actual: 950 }
+        ],
+        subscriptions: [
+          {
+            id: "SUB-ICLOUD",
+            name: "iCloud+ 2TB Family",
+            category: "Cloud Storage",
+            monthlyCost: 9.99,
+            billingCycle: "monthly",
+            renewalDate: "2026-12-05",
+            usage: "daily",
+            action: "keep",
+            humanNote: "Shared across phone backups and family photos."
+          },
+          {
+            id: "SUB-SPOTIFY",
+            name: "Spotify Duo",
+            category: "Music",
+            monthlyCost: 16.99,
+            billingCycle: "monthly",
+            renewalDate: "2026-12-08",
+            usage: "daily",
+            action: "keep",
+            humanNote: "Used every day during commute and workouts."
+          },
+          {
+            id: "SUB-ADOBE",
+            name: "Creative Cloud All Apps",
+            category: "Software",
+            monthlyCost: 59.99,
+            billingCycle: "monthly",
+            renewalDate: "2026-12-09",
+            usage: "rare",
+            action: "cancel",
+            humanNote: "Opened twice in 4 months; watch out for early-cancel fee or negotiate retention waiver."
+          },
+          {
+            id: "SUB-GYM",
+            name: "Boutique Athletic Club",
+            category: "Fitness",
+            monthlyCost: 89.00,
+            billingCycle: "monthly",
+            renewalDate: "2026-12-12",
+            usage: "unused",
+            action: "cancel",
+            humanNote: "Zero check-ins since September; switch to neighborhood pass ($25/mo) or home workouts."
+          },
+          {
+            id: "SUB-STREAM",
+            name: "StreamMax 4K Ultra",
+            category: "Streaming",
+            monthlyCost: 22.99,
+            billingCycle: "monthly",
+            renewalDate: "2026-12-14",
+            usage: "weekly",
+            action: "downgrade",
+            humanNote: "Drop from 4K Ultra ($22.99) to Standard plan (~$11.50/mo) on 1080p TV."
+          },
+          {
+            id: "SUB-AI",
+            name: "AI Pro Workspace",
+            category: "Productivity",
+            monthlyCost: 20.00,
+            billingCycle: "monthly",
+            renewalDate: "2026-12-18",
+            usage: "daily",
+            action: "keep",
+            humanNote: "Daily work & planning assistant."
+          },
+          {
+            id: "SUB-NEWS",
+            name: "Metro Daily Digital",
+            category: "News & Media",
+            monthlyCost: 14.00,
+            billingCycle: "monthly",
+            renewalDate: "2026-12-21",
+            usage: "unused",
+            action: "cancel",
+            humanNote: "Unread newsletters; use local library digital access instead."
+          },
+          {
+            id: "SUB-GAME",
+            name: "Cloud Gaming Ultimate",
+            category: "Entertainment",
+            monthlyCost: 19.99,
+            billingCycle: "monthly",
+            renewalDate: "2026-12-24",
+            usage: "rare",
+            action: "downgrade",
+            humanNote: "Downgrade from Ultimate to Core tier until next big release."
+          },
+          {
+            id: "SUB-DELIV",
+            name: "QuickBite Delivery Pass",
+            category: "Food Delivery",
+            monthlyCost: 9.99,
+            billingCycle: "monthly",
+            renewalDate: "2026-12-28",
+            usage: "rare",
+            action: "cancel",
+            humanNote: "Pass encourages impulse takeout orders that blow the Dining Out cap."
+          }
+        ],
+        goals: [
+          { id: "GOAL-EF", name: "6-Month Emergency Fund", targetAmount: 15000, savedAmount: 9400, targetDate: "2027-08-01" },
+          { id: "GOAL-CARD", name: "Pay Off Travel Card (19.9% APR)", targetAmount: 3200, savedAmount: 1850, targetDate: "2027-03-15" },
+          { id: "GOAL-AUTO", name: "Auto Maintenance & Tires Reserve", targetAmount: 1800, savedAmount: 1120, targetDate: "2027-05-01" },
+          { id: "GOAL-TRIP", name: "Autumn Family Trip Sinking Fund", targetAmount: 2600, savedAmount: 650, targetDate: "2027-09-15" }
+        ],
+        guardrails: [
+          {
+            id: "GR-01",
+            area: "Subscriptions",
+            rule: "Any recurring subscription unused for 30+ days is cancelled or downgraded before renewal.",
+            why: "Eliminates silent monthly leaks before auto-billing."
+          },
+          {
+            id: "GR-02",
+            area: "Debt & Savings",
+            rule: "Route 100% of cancelled subscription savings directly to high-APR card payoff until $0 balance.",
+            why: "Turns small monthly cuts into guaranteed 19.9% risk-free return."
+          },
+          {
+            id: "GR-03",
+            area: "Variable Caps",
+            rule: "Keep Dining Out + Food Delivery combined at or under $325/month.",
+            why: "Protects the $1,100/month savings goal without starving discretionary fun."
+          }
+        ]
+      };
+
+      const UI_PRESETS = [
+        { name: "Mint Emerald", accentColor: "#0d9468", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Warm Linen", accentColor: "#c25934", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Cool Slate", accentColor: "#2563eb", surfaceTint: "cool", defaultMode: "light" },
+        { name: "Deep Teal", accentColor: "#0f766e", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Midnight Forest", accentColor: "#1ec28b", surfaceTint: "obsidian", defaultMode: "dark" }
+      ];
+
+      const state = {
+        data: null,
+        isDemo: false,
+        hasDraft: false,
+        fileHandle: null,
+        tab: "subscriptions",
+        subFilter: "all",
+        runwayScope: "all",
+        density: "comfortable",
+        aiOpen: false,
+        settingsOpen: false,
+        promptMode: "cut-plan",
+        includeRules: true,
+        extraNote: "",
+        parsedPaste: null,
+        tourOpen: false,
+        tourIdx: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+      function esc(v) {
+        return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2300);
+      }
+      async function copyText(text, okMsg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          toast(okMsg || "Copied");
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          toast(okMsg || "Copied");
+        }
+      }
+
+      function stripEnvelope(raw) {
+        return String(raw || "").trim()
+          .replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/, "")
+          .replace(/^\s*window\.STATUS_TRACKER_DATA\s*=\s*/, "")
+          .replace(/;\s*$/, "");
+      }
+
+      function extractJsonFromReply(rawText) {
+        const src = String(rawText || "").trim();
+        if (!src) return null;
+        const blocks = [...src.matchAll(/```(?:json|js|javascript)?\s*([\s\S]*?)```/gi)].map((m) => m[1]);
+        for (const c of blocks.concat([src])) {
+          try {
+            const p = JSON.parse(stripEnvelope(c));
+            if (p && typeof p === "object" && !Array.isArray(p)) return p;
+          } catch {}
+        }
+        const f = src.indexOf("{"), l = src.lastIndexOf("}");
+        if (f >= 0 && l > f) {
+          try {
+            const p = JSON.parse(src.slice(f, l + 1));
+            if (p && typeof p === "object" && !Array.isArray(p)) return p;
+          } catch {}
+        }
+        return null;
+      }
+
+      function mergeById(existingArr, patchArr) {
+        const list = (existingArr || []).map((x) => Object.assign({}, x));
+        const idxById = new Map(list.map((x, i) => [x.id, i]));
+        let added = 0, updated = 0;
+        for (const inc of patchArr || []) {
+          if (!inc || typeof inc !== "object") continue;
+          if (inc.id && idxById.has(inc.id)) {
+            const idx = idxById.get(inc.id);
+            list[idx] = Object.assign({}, list[idx], inc);
+            updated++;
+          } else {
+            list.push(inc);
+            if (inc.id) idxById.set(inc.id, list.length - 1);
+            added++;
+          }
+        }
+        return { list, added, updated };
+      }
+
+      function mergeIncomingPatch(currentData, incoming) {
+        const cur = JSON.parse(JSON.stringify(currentData || {}));
+        const isFull = Boolean(incoming.schemaVersion || (incoming.project && Array.isArray(incoming.subscriptions) && Array.isArray(incoming.buckets)));
+        let added = 0, updated = 0;
+        if (isFull) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          const next = JSON.parse(JSON.stringify(incoming));
+          next.project = next.project || {};
+          if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
+          next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+          return { nextData: next, summary: `Full update (${(next.subscriptions || []).length} subs, ${(next.buckets || []).length} envelopes)` };
+        }
+        if (incoming.project) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          cur.project = Object.assign({}, cur.project || {}, incoming.project);
+          if (!incoming.project.ui && Object.keys(prevUi).length) cur.project.ui = prevUi;
+        }
+        for (const key of ["buckets", "subscriptions", "goals", "guardrails"]) {
+          if (Array.isArray(incoming[key])) {
+            const res = mergeById(cur[key], incoming[key]);
+            cur[key] = res.list;
+            added += res.added;
+            updated += res.updated;
+          }
+        }
+        cur.project = cur.project || {};
+        cur.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        return { nextData: cur, summary: `+${added} added, ${updated} updated` };
+      }
+
+      function saveBrowserDraft() {
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), data: state.data }));
+          state.hasDraft = true;
+          $("draft-pill").style.display = "inline-flex";
+        } catch {}
+      }
+      function clearBrowserDraft() {
+        try { localStorage.removeItem(DRAFT_KEY); } catch {}
+        state.hasDraft = false;
+        $("draft-pill").style.display = "none";
+      }
+      function markDirty() { saveBrowserDraft(); }
+      function serializeSlateJs(data) {
+        return `(window.__AGENT_SLATES__ ||= {})[${JSON.stringify(SLATE_ID)}] = ${JSON.stringify(data, null, 2)};\n`;
+      }
+
+      async function saveSlateJs() {
+        state.data.project = state.data.project || {};
+        state.data.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        const content = serializeSlateJs(state.data);
+        const fileName = `${SLATE_ID}.js`;
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          try {
+            const w = await state.fileHandle.createWritable();
+            await w.write(content);
+            await w.close();
+            clearBrowserDraft();
+            toast(`Saved to ${state.fileHandle.name || fileName}`);
+            return;
+          } catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        if (typeof window.showSaveFilePicker === "function") {
+          try {
+            const h = await window.showSaveFilePicker({
+              suggestedName: fileName,
+              types: [{ description: "Agent Slate Data (.js)", accept: { "application/javascript": [".js"] } }]
+            });
+            const w = await h.createWritable();
+            await w.write(content);
+            await w.close();
+            state.fileHandle = h;
+            clearBrowserDraft();
+            toast(`Saved to ${h.name || fileName}`);
+            return;
+          } catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        const blob = new Blob([content], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast(`Downloaded ${fileName}`);
+      }
+
+      async function openSlateFile() {
+        if (typeof window.showOpenFilePicker === "function") {
+          try {
+            const [h] = await window.showOpenFilePicker({
+              types: [{ description: "Slate Data (.js / .json)", accept: { "application/javascript": [".js"], "application/json": [".json"] } }],
+              multiple: false
+            });
+            const f = await h.getFile();
+            loadFileText(await f.text(), f.name, /\.js$/i.test(f.name) ? h : null);
+            return;
+          } catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        $("file-import").click();
+      }
+
+      function loadFileText(text, fileName, handle) {
+        try {
+          state.data = JSON.parse(stripEnvelope(text));
+          state.isDemo = false;
+          state.fileHandle = handle || null;
+          clearBrowserDraft();
+          renderAll();
+          toast(handle ? `Connected ${fileName}` : `Loaded ${fileName}`);
+        } catch (err) {
+          toast("Invalid file: " + err.message);
+        }
+      }
+
+      function loadInitialData() {
+        const live = (window.__AGENT_SLATES__ || {})[SLATE_ID];
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch {}
+        if (live && typeof live === "object") {
+          const diskTime = Date.parse((live.project && live.project.updatedAt) || 0) || 0;
+          if (draft && draft.data && draft.savedAt > diskTime) {
+            state.data = draft.data;
+            state.isDemo = false;
+            state.hasDraft = true;
+          } else {
+            state.data = live;
+            state.isDemo = false;
+            if (draft) clearBrowserDraft();
+          }
+        } else if (draft && draft.data) {
+          state.data = draft.data;
+          state.isDemo = true;
+          state.hasDraft = true;
+        } else {
+          state.data = JSON.parse(JSON.stringify(DEMO_DATA));
+          state.isDemo = true;
+          state.hasDraft = false;
+        }
+        $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
+      }
+
+      function hexToRgb(hex) {
+        const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || "").trim());
+        return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
+      }
+
+      function updateFavicon(bg) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="${bg || "#0d9468"}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-weight="900" font-size="34">$</text></svg>`;
+        let link = document.querySelector("link[rel='icon']");
+        if (!link) { link = document.createElement("link"); link.rel = "icon"; document.head.appendChild(link); }
+        link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+
+      function mergedUi() {
+        const wsUi = (window.__AGENT_SLATES__ && window.__AGENT_SLATES__.workspace && window.__AGENT_SLATES__.workspace.ui) || {};
+        const proj = (state.data && state.data.project) || {};
+        return Object.assign({}, wsUi, proj.ui || {});
+      }
+
+      function applyBranding(overrideMode) {
+        const proj = (state.data && state.data.project) || {};
+        const ui = mergedUi();
+        const root = document.documentElement;
+        let savedMode = null;
+        try { savedMode = localStorage.getItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        const mode = overrideMode || savedMode || ui.defaultMode || "light";
+        const isDark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.toggle("dark", isDark);
+
+        const tint = ["neutral", "warm", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "neutral";
+        root.setAttribute("data-tint", tint);
+
+        if (!state._densityTouched && (ui.density === "compact" || ui.density === "comfortable")) state.density = ui.density;
+        root.setAttribute("data-density", state.density || "comfortable");
+
+        const accent = ui.accentColor || ui.headerAccent || "#0d9468";
+        const rgb = hexToRgb(accent);
+        if (rgb) {
+          root.style.setProperty("--accent", accent);
+          root.style.setProperty("--accent-soft", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.16 : 0.11})`);
+          root.style.setProperty("--accent-border", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.36 : 0.30})`);
+        } else {
+          root.style.removeProperty("--accent");
+          root.style.removeProperty("--accent-soft");
+          root.style.removeProperty("--accent-border");
+        }
+
+        $("hdr-title").textContent = ui.title || "Personal Money & Subs";
+        $("hdr-mode-pill").innerHTML = state.isDemo
+          ? '<span class="dot dot-amber"></span> Sample Preview'
+          : '<span class="dot dot-emerald"></span> Your File';
+        document.title = ui.browserTabTitle || `${ui.title || proj.name || "Personal Money & Subs"} · Cashflow & Audit`;
+        updateFavicon(ui.faviconColor || accent || "#0d9468");
+        if (state.tab === "subscriptions" && $("sankey-canvas")) drawSankeyFrame(performance.now());
+        if (state.tab === "goals" && $("runway-canvas")) drawRunwayChart();
+      }
+
+      // Financial Calculations
+      function fmtMoney(n, decimals) {
+        const cur = (state.data && state.data.project && state.data.project.currency) || "USD";
+        const val = Number(n) || 0;
+        const d = typeof decimals === "number" ? decimals : (Math.abs(val % 1) > 0.004 ? 2 : 0);
+        try {
+          return new Intl.NumberFormat("en-US", { style: "currency", currency: cur, minimumFractionDigits: d, maximumFractionDigits: d }).format(val);
+        } catch {
+          return "$" + val.toFixed(d);
+        }
+      }
+
+      function monthlyEquivalent(sub) {
+        const cost = Number(sub && sub.monthlyCost) || 0;
+        const cyc = String((sub && sub.billingCycle) || "monthly").toLowerCase();
+        if (cyc === "annual" || cyc === "yearly") return cost / 12;
+        if (cyc === "quarterly") return cost / 3;
+        return cost;
+      }
+
+      function monthlySavingsForSub(sub) {
+        const m = monthlyEquivalent(sub);
+        if (!sub || sub.action === "keep") return 0;
+        if (sub.action === "cancel") return m;
+        if (sub.action === "downgrade") {
+          if (typeof sub.downgradeCost === "number") return Math.max(0, m - sub.downgradeCost);
+          return m * 0.5;
+        }
+        return 0;
+      }
+
+      function renewalLabel(dateStr) {
+        if (!dateStr) return { text: "No date", soon: false };
+        const parsed = Date.parse(dateStr + "T00:00:00");
+        if (Number.isNaN(parsed)) return { text: dateStr, soon: false };
+        const ref = Date.parse("2026-12-01T00:00:00");
+        const now = Date.now();
+        const base = Math.abs(now - ref) < 45 * 86400000 ? now : ref;
+        const days = Math.round((parsed - base) / 86400000);
+        const short = new Date(parsed).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+        if (days === 0) return { text: `Today · ${short}`, soon: true };
+        if (days > 0 && days <= 10) return { text: `In ${days}d · ${short}`, soon: true };
+        if (days > 10) return { text: `In ${days}d · ${short}`, soon: false };
+        return { text: short, soon: false };
+      }
+
+      function computeMetrics() {
+        const d = state.data || {};
+        const proj = d.project || {};
+        const subs = d.subscriptions || [];
+        const buckets = d.buckets || [];
+        const goals = d.goals || [];
+
+        const monthlyBurn = subs.reduce((sum, s) => sum + monthlyEquivalent(s), 0);
+        const monthlySavings = subs.reduce((sum, s) => sum + monthlySavingsForSub(s), 0);
+        const annualSavings = monthlySavings * 12;
+        const cancelCount = subs.filter((s) => s.action === "cancel").length;
+        const downgradeCount = subs.filter((s) => s.action === "downgrade").length;
+        const keepCount = subs.filter((s) => s.action === "keep").length;
+        const unusedOrRare = subs.filter((s) => s.usage === "unused" || s.usage === "rare");
+        const unusedSpend = unusedOrRare.reduce((sum, s) => sum + monthlyEquivalent(s), 0);
+
+        const totalCap = buckets.reduce((sum, b) => sum + (Number(b.cap) || 0), 0);
+        const totalActual = buckets.reduce((sum, b) => sum + (Number(b.actual) || 0), 0);
+        const spendingActualExSavings = buckets.filter((b) => b.kind !== "savings").reduce((sum, b) => sum + (Number(b.actual) || 0), 0);
+        const income = Number(proj.monthlyIncome) || 0;
+        const targetSavings = Number(proj.targetMonthlySavings) || 0;
+        const cashflowSurplus = income - spendingActualExSavings;
+        const overCapBuckets = buckets.filter((b) => b.kind !== "savings" && (Number(b.actual) || 0) > (Number(b.cap) || 0));
+
+        const totalGoalTarget = goals.reduce((sum, g) => sum + (Number(g.targetAmount) || 0), 0);
+        const totalGoalSaved = goals.reduce((sum, g) => sum + (Number(g.savedAmount) || 0), 0);
+        const goalPct = totalGoalTarget > 0 ? Math.min(100, Math.round((totalGoalSaved / totalGoalTarget) * 100)) : 0;
+
+        return {
+          monthlyBurn, annualBurn: monthlyBurn * 12,
+          monthlySavings, annualSavings, cancelCount, downgradeCount, keepCount,
+          unusedOrRare, unusedSpend,
+          totalCap, totalActual, spendingActualExSavings,
+          income, targetSavings, cashflowSurplus, overCapBuckets,
+          totalGoalTarget, totalGoalSaved, goalPct
+        };
+      }
+
+      function renderCounts() {
+        const d = state.data || {};
+        const subs = d.subscriptions || [];
+        const m = computeMetrics();
+        const cuts = m.cancelCount + m.downgradeCount;
+        const sEl = $("cnt-subs");
+        sEl.textContent = cuts ? `${cuts} cuts` : String(subs.length);
+        sEl.className = "tab-badge" + (cuts ? " good" : "");
+
+        const bEl = $("cnt-buckets");
+        bEl.textContent = m.overCapBuckets.length ? `${m.overCapBuckets.length} over` : String((d.buckets || []).length);
+        bEl.className = "tab-badge" + (m.overCapBuckets.length ? " alert" : "");
+
+        $("cnt-goals").textContent = `${m.goalPct}%`;
+        $("cnt-goals").className = "tab-badge" + (m.goalPct >= 50 ? " good" : "");
+
+        document.querySelectorAll(".nav-tab[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+      }
+
+      function setTab(tab) {
+        if (!VALID_TABS.includes(tab)) tab = "subscriptions";
+        state.tab = tab;
+        renderCounts();
+        renderMain();
+      }
+
+      // Subscription Tab
+      function getFilteredSubs() {
+        const subs = (state.data && state.data.subscriptions) || [];
+        return subs.filter((s) => {
+          if (state.subFilter === "unused") return s.usage === "unused" || s.usage === "rare";
+          if (state.subFilter === "cutting") return s.action === "cancel" || s.action === "downgrade";
+          if (state.subFilter === "keeping") return s.action === "keep";
+          return true;
+        });
+      }
+
+      function updateHeroLive() {
+        const m = computeMetrics();
+        const subs = (state.data && state.data.subscriptions) || [];
+        if ($("hero-burn")) $("hero-burn").textContent = `${fmtMoney(m.monthlyBurn, 2)}/mo`;
+        if ($("hero-burn-sub")) $("hero-burn-sub").textContent = `${fmtMoney(m.annualBurn, 0)}/yr across ${subs.length} recurring charges`;
+        if ($("hero-save-yr")) $("hero-save-yr").textContent = `${fmtMoney(m.annualSavings, 0)}/yr`;
+        if ($("hero-save-sub")) $("hero-save-sub").textContent = `+${fmtMoney(m.monthlySavings, 2)}/mo saved (${m.cancelCount} cancel, ${m.downgradeCount} downgrade)`;
+        if ($("hero-unused")) $("hero-unused").textContent = `${fmtMoney(m.unusedSpend, 2)}/mo`;
+        if ($("hero-unused-sub")) $("hero-unused-sub").textContent = `${m.unusedOrRare.length} unused or rarely used service${m.unusedOrRare.length === 1 ? "" : "s"}`;
+      }
+
+      function renderSubCards() {
+        const grid = $("subs-grid");
+        if (!grid) return;
+        const filtered = getFilteredSubs();
+        if (!filtered.length) {
+          grid.innerHTML = `<div class="card" style="grid-column:1 / -1;text-align:center;padding:34px;color:var(--muted);">No subscriptions match this filter. Click <strong>All</strong> above or add a new subscription.</div>`;
+          return;
+        }
+        grid.innerHTML = filtered.map((s) => {
+          const mo = monthlyEquivalent(s);
+          const save = monthlySavingsForSub(s);
+          const ren = renewalLabel(s.renewalDate);
+          const usageLabel = (s.usage || "weekly").charAt(0).toUpperCase() + (s.usage || "weekly").slice(1);
+          const cycleLabel = (s.billingCycle || "monthly").charAt(0).toUpperCase() + (s.billingCycle || "monthly").slice(1);
+          return `
+            <article class="card ${s.action === "cancel" ? "is-cancel" : s.action === "downgrade" ? "is-downgrade" : ""}" data-sub-card="${esc(s.id)}">
+              <div class="sub-top">
+                <div style="min-width:0;">
+                  <h3 class="sub-name">${esc(s.name)}</h3>
+                  <div class="sub-meta">
+                    <span class="chip">${esc(s.category || "Subscription")}</span>
+                    <span class="chip">${esc(cycleLabel)}</span>
+                    <span class="chip ${ren.soon ? "chip-soon" : ""}">${esc(ren.text)}</span>
+                    <button type="button" class="chip usage-chip" data-cycle-usage="${esc(s.id)}" title="Click to change how often you use this">
+                      <span class="heat-dot heat-${esc(s.usage || "weekly")}"></span>
+                      ${esc(usageLabel)}
+                    </button>
+                  </div>
+                </div>
+                <div class="sub-price-wrap">
+                  <div class="sub-price num">${fmtMoney(mo, 2)}<span style="font-size:12px;font-weight:600;color:var(--muted);">/mo</span></div>
+                  <div class="sub-price-sub num">${fmtMoney(mo * 12, 0)}/yr</div>
+                  ${save > 0 ? `<div class="sub-save-badge num">Saves ${fmtMoney(save * 12, 0)}/yr</div>` : ""}
+                </div>
+              </div>
+
+              <input type="text" class="note-input" data-sub-note="${esc(s.id)}" value="${esc(s.humanNote || "")}" placeholder="Add a personal note or replacement idea…" aria-label="Note for ${esc(s.name)}" />
+
+              <div class="seg-switch" data-sub-action="${esc(s.id)}" role="group" aria-label="Decision for ${esc(s.name)}">
+                <button type="button" class="seg-btn ${s.action === "keep" ? "active-keep" : ""}" data-set-action="keep" data-sub-id="${esc(s.id)}">✓ Keep</button>
+                <button type="button" class="seg-btn ${s.action === "downgrade" ? "active-downgrade" : ""}" data-set-action="downgrade" data-sub-id="${esc(s.id)}">↘ Downgrade</button>
+                <button type="button" class="seg-btn ${s.action === "cancel" ? "active-cancel" : ""}" data-set-action="cancel" data-sub-id="${esc(s.id)}">✕ Cancel</button>
+              </div>
+
+              <div class="card-footer-row">
+                <span style="font-size:11.5px;color:var(--faint);">${s.action === "keep" ? "Keeping active" : s.action === "downgrade" ? `Frees ~${fmtMoney(save, 2)}/mo` : `Frees ${fmtMoney(save, 2)}/mo`}</span>
+                <button type="button" class="remove-btn" data-remove-sub="${esc(s.id)}" title="Remove subscription">Remove</button>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      // Cashflow Envelopes Tab
+      function updateCashflowLive() {
+        const m = computeMetrics();
+        if ($("cf-actual-total")) $("cf-actual-total").textContent = fmtMoney(m.spendingActualExSavings);
+        if ($("cf-surplus-val")) {
+          $("cf-surplus-val").textContent = `${m.cashflowSurplus >= 0 ? "+" : ""}${fmtMoney(m.cashflowSurplus)}`;
+          $("cf-surplus-val").style.color = m.cashflowSurplus >= m.targetSavings ? "var(--emerald)" : m.cashflowSurplus >= 0 ? "var(--amber)" : "var(--coral)";
+        }
+        if ($("cf-after-cuts")) {
+          const boosted = m.cashflowSurplus + m.monthlySavings;
+          $("cf-after-cuts").textContent = `${boosted >= 0 ? "+" : ""}${fmtMoney(boosted)}/mo`;
+        }
+        for (const b of (state.data.buckets || [])) {
+          const cap = Number(b.cap) || 0;
+          const act = Number(b.actual) || 0;
+          const diff = cap - act;
+          const pct = cap > 0 ? Math.min(100, Math.round((act / cap) * 100)) : 0;
+          const isSav = b.kind === "savings";
+          const over = !isSav && act > cap;
+          const card = document.querySelector(`[data-env-card="${CSS.escape(b.id)}"]`);
+          if (card) card.classList.toggle("is-overcap", over);
+          const bar = $("bkt-bar-" + b.id);
+          if (bar) {
+            bar.style.width = `${pct}%`;
+            bar.className = "prog-fill " + (over ? "over" : (!isSav && pct >= 88 ? "warn" : ""));
+          }
+          const badge = $("bkt-var-" + b.id);
+          if (badge) {
+            if (isSav) {
+              badge.textContent = act >= cap ? `Target met (+${fmtMoney(act - cap)})` : `${fmtMoney(cap - act)} to target`;
+              badge.style.color = act >= cap ? "var(--emerald)" : "var(--amber)";
+              badge.style.background = act >= cap ? "var(--emerald-soft)" : "var(--amber-soft)";
+            } else {
+              badge.textContent = diff >= 0 ? `${fmtMoney(diff)} left` : `${fmtMoney(Math.abs(diff))} over cap`;
+              badge.style.color = diff >= 0 ? "var(--emerald)" : "var(--coral)";
+              badge.style.background = diff >= 0 ? "var(--emerald-soft)" : "var(--coral-soft)";
+            }
+          }
+        }
+      }
+
+      // Goals Tab
+      function updateGoalLive(goal) {
+        const target = Math.max(1, Number(goal.targetAmount) || 0);
+        const saved = Math.max(0, Number(goal.savedAmount) || 0);
+        const pct = Math.min(100, Math.round((saved / target) * 100));
+        const rem = Math.max(0, target - saved);
+        if ($("goal-pct-" + goal.id)) $("goal-pct-" + goal.id).textContent = `${pct}%`;
+        if ($("goal-bar-" + goal.id)) $("goal-bar-" + goal.id).style.width = `${pct}%`;
+        if ($("goal-rem-" + goal.id)) $("goal-rem-" + goal.id).textContent = rem === 0 ? "Goal reached!" : `${fmtMoney(rem)} to go`;
+        const m = computeMetrics();
+        if ($("goals-total-saved")) $("goals-total-saved").textContent = `${fmtMoney(m.totalGoalSaved)} of ${fmtMoney(m.totalGoalTarget)} (${m.goalPct}%)`;
+        if (state.tab === "goals" && $("runway-canvas")) drawRunwayChart();
+      }
+
+      // Theme & Canvas Color Helpers
+      function getThemeTokens() {
+        const cs = getComputedStyle(document.documentElement);
+        const g = (v, fb) => (cs.getPropertyValue(v) || "").trim() || fb;
+        const isDark = document.documentElement.classList.contains("dark");
+        return {
+          isDark,
+          surface: g("--surface", isDark ? "#15211c" : "#ffffff"),
+          surface2: g("--surface-2", isDark ? "#1b2a24" : "#edf5f1"),
+          border: g("--border", isDark ? "#253830" : "#d7e6df"),
+          text: g("--text", isDark ? "#edf7f2" : "#0f241c"),
+          muted: g("--muted", isDark ? "#9eb9ad" : "#466156"),
+          faint: g("--faint", isDark ? "#739184" : "#6c877c"),
+          emerald: g("--emerald", isDark ? "#1ec28b" : "#0d9468"),
+          coral: g("--coral", isDark ? "#f26b6b" : "#e05252"),
+          amber: g("--amber", isDark ? "#fbbf24" : "#d97706"),
+          accent: g("--accent", isDark ? "#1ec28b" : "#0d9468"),
+          fixedBlue: isDark ? "#60a5fa" : "#3b82f6",
+          cutsTeal: isDark ? "#2dd4bf" : "#0f9d8a"
+        };
+      }
+
+      function colorAlpha(col, alpha) {
+        const rgb = hexToRgb(col);
+        if (rgb) return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha})`;
+        const m = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i.exec(col || "");
+        if (m) return `rgba(${m[1]},${m[2]},${m[3]},${alpha})`;
+        return col || `rgba(13,148,104,${alpha})`;
+      }
+
+      function cubicPt(p0, p1, p2, p3, t) {
+        const mt = 1 - t;
+        return mt * mt * mt * p0 + 3 * mt * mt * t * p1 + 3 * mt * t * t * p2 + t * t * t * p3;
+      }
+
+      function roundRectPath(ctx, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.lineTo(x + w - rad, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+        ctx.lineTo(x + w, y + h - rad);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+        ctx.lineTo(x + rad, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+        ctx.lineTo(x, y + rad);
+        ctx.quadraticCurveTo(x, y, x + rad, y);
+        ctx.closePath();
+      }
+
+      // Live Animated 2D Canvas Cashflow Sankey Engine
+      const sankeyState = {
+        cur: null,
+        start: null,
+        target: null,
+        t0: 0,
+        dur: 460,
+        raf: 0,
+        lastTs: 0,
+        burstUntil: 0,
+        hoverId: null,
+        hitItems: [],
+        particles: Array.from({ length: 28 }, (_, i) => ({
+          lane: ["fixed", "var", "keep", "cuts1", "cuts2", "base"][i % 6],
+          t: (i * 0.173) % 1,
+          speed: 0.14 + (i % 5) * 0.025,
+          r: 2.1 + (i % 3) * 0.45
+        }))
+      };
+
+      function getSankeyModel() {
+        const m = computeMetrics();
+        const buckets = (state.data && state.data.buckets) || [];
+        const subs = (state.data && state.data.subscriptions) || [];
+        const hasSubs = subs.length > 0;
+        const isSubBucket = (b) => b.id === "BKT-SUBS" || /subscription/i.test(b.name || "");
+
+        const fixedVal = buckets
+          .filter((b) => b.kind === "fixed" && !(hasSubs && isSubBucket(b)))
+          .reduce((s, b) => s + Math.max(0, Number(b.actual) || 0), 0);
+        const varVal = buckets
+          .filter((b) => b.kind === "variable" && !(hasSubs && isSubBucket(b)))
+          .reduce((s, b) => s + Math.max(0, Number(b.actual) || 0), 0);
+
+        const keepingVal = Math.max(0, m.monthlyBurn - m.monthlySavings);
+        const cutsVal = Math.max(0, m.monthlySavings);
+        const rawIncome = m.income > 0 ? m.income : Math.max(1, fixedVal + varVal + m.monthlyBurn);
+        const netSavingsVal = Math.max(0, rawIncome - fixedVal - varVal - keepingVal);
+        const baseSurplus = Math.max(0, rawIncome - fixedVal - varVal - m.monthlyBurn);
+
+        const wFixed = fixedVal > 0 ? Math.pow(fixedVal, 0.66) : 0;
+        const wVar = varVal > 0 ? Math.pow(varVal, 0.66) : 0;
+        const wBase = baseSurplus > 0 ? Math.pow(baseSurplus, 0.66) : 0;
+        const subTot = keepingVal + cutsVal;
+        const wSubTot = subTot > 0 ? Math.max(28, Math.pow(subTot, 0.66) * 1.4) : 0;
+        const wKeep = subTot > 0 ? wSubTot * (keepingVal / subTot) : 0;
+        const wCuts = subTot > 0 ? wSubTot * (cutsVal / subTot) : 0;
+
+        return {
+          income: rawIncome,
+          fixedVal,
+          varVal,
+          keepingVal,
+          cutsVal,
+          baseSurplus,
+          netSavingsVal,
+          wFixed,
+          wVar,
+          wKeep,
+          wCuts,
+          wBase
+        };
+      }
+
+      function stopSankeyLoop() {
+        if (sankeyState.raf) {
+          cancelAnimationFrame(sankeyState.raf);
+          sankeyState.raf = 0;
+        }
+      }
+
+      function updateSankey(isUserAction) {
+        const next = getSankeyModel();
+        if (!sankeyState.cur) {
+          sankeyState.cur = Object.assign({}, next);
+          sankeyState.start = Object.assign({}, next);
+          sankeyState.target = Object.assign({}, next);
+          sankeyState.t0 = performance.now();
+        } else {
+          if (isUserAction && next.cutsVal > (sankeyState.cur.cutsVal || 0) + 0.01) {
+            sankeyState.burstUntil = performance.now() + 950;
+          }
+          sankeyState.start = Object.assign({}, sankeyState.cur);
+          sankeyState.target = Object.assign({}, next);
+          sankeyState.t0 = performance.now();
+        }
+        const pctSaved = next.income > 0 ? Math.round((next.netSavingsVal / next.income) * 100) : 0;
+        if ($("sankey-rate-pill")) {
+          $("sankey-rate-pill").textContent = `${pctSaved}% Net Savings Rate (${fmtMoney(next.netSavingsVal, 0)}/mo)`;
+        }
+        if ($("sankey-sub-meta")) {
+          $("sankey-sub-meta").textContent = `${fmtMoney(next.income, 0)}/mo income → Envelopes, Subscriptions & Net Savings`;
+        }
+        ensureSankeyLoop();
+      }
+
+      function ensureSankeyLoop() {
+        if (sankeyState.raf) return;
+        const tick = (now) => {
+          const canvas = $("sankey-canvas");
+          if (!canvas || state.tab !== "subscriptions" || !document.body.contains(canvas)) {
+            sankeyState.raf = 0;
+            return;
+          }
+          drawSankeyFrame(now);
+          sankeyState.raf = requestAnimationFrame(tick);
+        };
+        sankeyState.raf = requestAnimationFrame(tick);
+      }
+
+      function drawSankeyFrame(now) {
+        const canvas = $("sankey-canvas");
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+
+        const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+        const pw = Math.round(rect.width * dpr);
+        const ph = Math.round(rect.height * dpr);
+        if (canvas.width !== pw || canvas.height !== ph) {
+          canvas.width = pw;
+          canvas.height = ph;
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const W = rect.width;
+        const H = rect.height;
+        ctx.clearRect(0, 0, W, H);
+
+        if (!sankeyState.cur) sankeyState.cur = getSankeyModel();
+        if (!sankeyState.target) sankeyState.target = Object.assign({}, sankeyState.cur);
+        if (!sankeyState.start) sankeyState.start = Object.assign({}, sankeyState.cur);
+
+        const elapsed = Math.max(0, now - sankeyState.t0);
+        const rawP = Math.min(1, elapsed / sankeyState.dur);
+        const ease = 1 - Math.pow(1 - rawP, 3);
+        const keys = ["income", "fixedVal", "varVal", "keepingVal", "cutsVal", "baseSurplus", "netSavingsVal", "wFixed", "wVar", "wKeep", "wCuts", "wBase"];
+        for (const k of keys) {
+          sankeyState.cur[k] = sankeyState.start[k] + (sankeyState.target[k] - sankeyState.start[k]) * ease;
+        }
+
+        const dt = sankeyState.lastTs ? Math.min(0.05, (now - sankeyState.lastTs) / 1000) : 0.016;
+        sankeyState.lastTs = now;
+
+        const cur = sankeyState.cur;
+        const T = getThemeTokens();
+        const compact = W < 660;
+        const nodeW = compact ? 11 : 14;
+        const padL = compact ? 14 : 138;
+        const padR = compact ? 14 : 214;
+        const padY = compact ? 24 : 20;
+        const xLeft = padL;
+        const xRight = W - padR - nodeW;
+        const xMid = Math.round(xLeft + (xRight - xLeft) * 0.54);
+
+        const gap = 14;
+        const availH = Math.max(110, H - padY * 2 - gap * 3);
+        const totalW = Math.max(1, cur.wFixed + cur.wVar + cur.wKeep + cur.wCuts + cur.wBase);
+        const scale = availH / totalW;
+
+        const hFixed = cur.wFixed * scale;
+        const hVar = cur.wVar * scale;
+        const hKeep = cur.wKeep * scale;
+        const hCuts = cur.wCuts * scale;
+        const hBase = cur.wBase * scale;
+        const hNet = hCuts + hBase;
+
+        // Left stack (centered in available height)
+        const leftTotH = hFixed + hVar + hKeep + hCuts + hBase;
+        const yLeftTop = padY + (H - padY * 2 - leftTotH) / 2;
+        const lFixed = { y0: yLeftTop, y1: yLeftTop + hFixed };
+        const lVar = { y0: lFixed.y1, y1: lFixed.y1 + hVar };
+        const lKeep = { y0: lVar.y1, y1: lVar.y1 + hKeep };
+        const lCuts = { y0: lKeep.y1, y1: lKeep.y1 + hCuts };
+        const lBase = { y0: lCuts.y1, y1: lCuts.y1 + hBase };
+
+        // Right nodes (Fixed, Variable, Keeping Subs, Net Savings)
+        const nKeepMin = Math.max(4, hKeep);
+        const nFixedMin = Math.max(6, hFixed);
+        const nVarMin = Math.max(6, hVar);
+        const nNetMin = Math.max(8, hNet);
+        const rightTot = nFixedMin + nVarMin + nKeepMin + nNetMin + gap * 3;
+        let ry = Math.max(padY, (H - rightTot) / 2);
+
+        const rFixed = { y0: ry, y1: ry + nFixedMin, h: hFixed };
+        ry = rFixed.y1 + gap;
+        const rVar = { y0: ry, y1: ry + nVarMin, h: hVar };
+        ry = rVar.y1 + gap;
+        const rKeep = { y0: ry, y1: ry + nKeepMin, h: hKeep };
+        ry = rKeep.y1 + gap;
+        const rNet = { y0: ry, y1: ry + nNetMin, h: hNet };
+
+        // Right Net Savings top slice receives Cuts, bottom slice receives Base Surplus
+        const rNetCuts = { y0: rNet.y0, y1: rNet.y0 + hCuts };
+        const rNetBase = { y0: rNetCuts.y1, y1: rNetCuts.y1 + hBase };
+
+        // Middle node: Subscription Cuts (Freed!) positioned cleanly between Keeping & Net Savings
+        const midNodeH = Math.max(4, hCuts);
+        const midIdealY = (lCuts.y0 + rNetCuts.y0) * 0.5 - midNodeH * 0.1;
+        const mCuts = {
+          y0: Math.max(rKeep.y1 + 6, Math.min(rNet.y1 - midNodeH - 4, midIdealY)),
+          y1: 0,
+          h: hCuts
+        };
+        mCuts.y1 = mCuts.y0 + midNodeH;
+
+        const hov = sankeyState.hoverId;
+        const burst = now < sankeyState.burstUntil;
+        const dimAlpha = (id, baseA) => (!hov ? baseA : hov === id || hov === "income" ? Math.min(0.84, baseA + 0.28) : baseA * 0.42);
+
+        function drawRibbon(x0, y0a, y0b, x1, y1a, y1b, c0, c1, alpha) {
+          if (y0b - y0a < 0.35 && y1b - y1a < 0.35) return;
+          const cx = (x0 + x1) * 0.5;
+          const grad = ctx.createLinearGradient(x0, 0, x1, 0);
+          grad.addColorStop(0, colorAlpha(c0, alpha));
+          grad.addColorStop(1, colorAlpha(c1, alpha));
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(x0, y0a);
+          ctx.bezierCurveTo(cx, y0a, cx, y1a, x1, y1a);
+          ctx.lineTo(x1, y1b);
+          ctx.bezierCurveTo(cx, y1b, cx, y0b, x0, y0b);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Draw Ribbons
+        const lx = xLeft + nodeW;
+        drawRibbon(lx, lFixed.y0, lFixed.y1, xRight, rFixed.y0, rFixed.y0 + hFixed, T.accent, T.fixedBlue, dimAlpha("fixed", T.isDark ? 0.34 : 0.25));
+        drawRibbon(lx, lVar.y0, lVar.y1, xRight, rVar.y0, rVar.y0 + hVar, T.accent, T.amber, dimAlpha("var", T.isDark ? 0.36 : 0.26));
+        drawRibbon(lx, lKeep.y0, lKeep.y1, xRight, rKeep.y0, rKeep.y0 + hKeep, T.coral, T.coral, dimAlpha("keep", T.isDark ? 0.54 : 0.44));
+        drawRibbon(lx, lCuts.y0, lCuts.y1, xMid, mCuts.y0, mCuts.y0 + hCuts, T.cutsTeal, T.cutsTeal, dimAlpha("cuts", burst ? 0.68 : (T.isDark ? 0.50 : 0.40)));
+        drawRibbon(xMid + nodeW, mCuts.y0, mCuts.y0 + hCuts, xRight, rNetCuts.y0, rNetCuts.y1, T.cutsTeal, T.emerald, dimAlpha("cuts", burst ? 0.72 : (T.isDark ? 0.52 : 0.42)));
+        drawRibbon(lx, lBase.y0, lBase.y1, xRight, rNetBase.y0, rNetBase.y1, T.emerald, T.emerald, dimAlpha("net", T.isDark ? 0.38 : 0.28));
+
+        // Gentle Animated Flow Particles along Cubic Béziers
+        const laneCfg = {
+          fixed: { active: hFixed > 1, x0: lx, y0: (lFixed.y0 + lFixed.y1) / 2, x1: xRight, y1: rFixed.y0 + hFixed / 2, col: T.fixedBlue },
+          var: { active: hVar > 1, x0: lx, y0: (lVar.y0 + lVar.y1) / 2, x1: xRight, y1: rVar.y0 + hVar / 2, col: T.amber },
+          keep: { active: hKeep > 1.2, x0: lx, y0: (lKeep.y0 + lKeep.y1) / 2, x1: xRight, y1: rKeep.y0 + hKeep / 2, col: T.coral },
+          cuts1: { active: hCuts > 1.2, x0: lx, y0: (lCuts.y0 + lCuts.y1) / 2, x1: xMid, y1: mCuts.y0 + hCuts / 2, col: T.cutsTeal },
+          cuts2: { active: hCuts > 1.2, x0: xMid + nodeW, y0: mCuts.y0 + hCuts / 2, x1: xRight, y1: (rNetCuts.y0 + rNetCuts.y1) / 2, col: T.emerald },
+          base: { active: hBase > 1.5, x0: lx, y0: (lBase.y0 + lBase.y1) / 2, x1: xRight, y1: (rNetBase.y0 + rNetBase.y1) / 2, col: T.emerald }
+        };
+
+        const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        for (const p of sankeyState.particles) {
+          if (!reducedMotion) {
+            const mult = burst && (p.lane === "cuts1" || p.lane === "cuts2") ? 2.1 : 1;
+            p.t = (p.t + dt * p.speed * mult) % 1;
+          }
+          const cfg = laneCfg[p.lane];
+          if (!cfg || !cfg.active) continue;
+          const cx = (cfg.x0 + cfg.x1) * 0.5;
+          const px = cubicPt(cfg.x0, cx, cx, cfg.x1, p.t);
+          const py = cubicPt(cfg.y0, cfg.y0, cfg.y1, cfg.y1, p.t);
+          const fade = Math.sin(p.t * Math.PI);
+          ctx.fillStyle = colorAlpha(cfg.col, (burst && p.lane.startsWith("cuts") ? 0.95 : 0.72) * fade);
+          ctx.beginPath();
+          ctx.arc(px, py, burst && p.lane.startsWith("cuts") ? p.r + 0.9 : p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Draw Nodes
+        function drawNode(x, y0, y1, col, isHov) {
+          const h = Math.max(4, y1 - y0);
+          ctx.save();
+          if (isHov) {
+            ctx.shadowColor = colorAlpha(col, 0.45);
+            ctx.shadowBlur = 10;
+          }
+          ctx.fillStyle = col;
+          roundRectPath(ctx, x, y0, nodeW, h, 5);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        drawNode(xLeft, yLeftTop, yLeftTop + leftTotH, T.accent, hov === "income");
+        drawNode(xRight, rFixed.y0, rFixed.y1, T.fixedBlue, hov === "fixed");
+        drawNode(xRight, rVar.y0, rVar.y1, T.amber, hov === "var");
+        drawNode(xRight, rKeep.y0, rKeep.y1, cur.keepingVal > 0 ? T.coral : T.border, hov === "keep");
+        drawNode(xMid, mCuts.y0, mCuts.y1, cur.cutsVal > 0 ? T.cutsTeal : T.border, hov === "cuts");
+        drawNode(xRight, rNet.y0, rNet.y1, T.emerald, hov === "net");
+
+        // Labels & Values
+        const pctOf = (v) => cur.income > 0 ? `${((v / cur.income) * 100).toFixed(1)}%` : "0%";
+        ctx.textBaseline = "middle";
+
+        function drawLabelBlock(x, y, align, title, valText, titleColor) {
+          ctx.textAlign = align;
+          ctx.font = "700 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+          ctx.fillStyle = titleColor || T.text;
+          ctx.fillText(title, x, y - 7);
+          ctx.font = "600 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+          ctx.fillStyle = T.muted;
+          ctx.fillText(valText, x, y + 8);
+        }
+
+        if (!compact) {
+          drawLabelBlock(xLeft - 10, yLeftTop + leftTotH / 2, "right", "Monthly Income", `${fmtMoney(cur.income, 0)}/mo`, T.text);
+          drawLabelBlock(xRight + nodeW + 10, (rFixed.y0 + rFixed.y1) / 2, "left", "Fixed Envelopes", `${fmtMoney(cur.fixedVal, 0)} · ${pctOf(cur.fixedVal)}`, T.text);
+          drawLabelBlock(xRight + nodeW + 10, (rVar.y0 + rVar.y1) / 2, "left", "Variable Envelopes", `${fmtMoney(cur.varVal, 0)} · ${pctOf(cur.varVal)}`, T.text);
+          drawLabelBlock(xRight + nodeW + 10, (rKeep.y0 + rKeep.y1) / 2, "left", "Subscriptions (Keeping)", `${fmtMoney(cur.keepingVal, 2)} · ${pctOf(cur.keepingVal)}`, cur.keepingVal > 0 ? T.coral : T.muted);
+          drawLabelBlock(xRight + nodeW + 10, (rNet.y0 + rNet.y1) / 2, "left", "Net Monthly Savings", `${fmtMoney(cur.netSavingsVal, 0)} · ${pctOf(cur.netSavingsVal)}`, T.emerald);
+        } else {
+          // Compact inline labels on narrow viewports
+          drawLabelBlock(xLeft + nodeW + 8, yLeftTop + 16, "left", "Income", fmtMoney(cur.income, 0), T.text);
+          drawLabelBlock(xRight - 8, (rFixed.y0 + rFixed.y1) / 2, "right", "Fixed", fmtMoney(cur.fixedVal, 0), T.text);
+          drawLabelBlock(xRight - 8, (rVar.y0 + rVar.y1) / 2, "right", "Variable", fmtMoney(cur.varVal, 0), T.text);
+          drawLabelBlock(xRight - 8, (rKeep.y0 + rKeep.y1) / 2, "right", "Keeping Subs", fmtMoney(cur.keepingVal, 0), T.coral);
+          drawLabelBlock(xRight - 8, (rNet.y0 + rNet.y1) / 2, "right", "Net Savings", fmtMoney(cur.netSavingsVal, 0), T.emerald);
+        }
+
+        // Middle Pill Badge for Subscription Cuts (Freed!)
+        const badgeText = cur.cutsVal > 0.01 ? `Sub Cuts Freed: +${fmtMoney(cur.cutsVal, 2)}/mo` : "Sub Cuts Freed: $0";
+        ctx.font = "700 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        const bw = ctx.measureText(badgeText).width + 18;
+        const bh = 22;
+        const bx = Math.max(xLeft + nodeW + 8, Math.min(xRight - bw - 8, xMid + nodeW / 2 - bw / 2));
+        const by = Math.max(4, mCuts.y0 - bh - 6);
+        ctx.fillStyle = colorAlpha(cur.cutsVal > 0 ? T.cutsTeal : T.muted, T.isDark ? 0.18 : 0.12);
+        ctx.strokeStyle = colorAlpha(cur.cutsVal > 0 ? T.cutsTeal : T.border, 0.55);
+        ctx.lineWidth = 1;
+        roundRectPath(ctx, bx, by, bw, bh, 999);
+        ctx.fill();
+        ctx.stroke();
+        ctx.textAlign = "center";
+        ctx.fillStyle = cur.cutsVal > 0 ? T.cutsTeal : T.muted;
+        ctx.fillText(badgeText, bx + bw / 2, by + bh / 2 + 0.5);
+
+        // Save hit regions for hover tooltips (nodes + ribbon bands)
+        sankeyState.hitItems = [
+          {
+            id: "income",
+            x0: 0, y0: yLeftTop - 8, x1: xLeft + nodeW + 14, y1: yLeftTop + leftTotH + 8,
+            title: "Monthly Take-Home Income",
+            val: cur.income,
+            pct: 100,
+            color: T.accent,
+            sub: `${fmtMoney(cur.fixedVal + cur.varVal + cur.keepingVal, 0)} spent · ${fmtMoney(cur.netSavingsVal, 0)} saved`
+          },
+          {
+            id: "fixed",
+            x0: xLeft + nodeW, y0: Math.min(lFixed.y0, rFixed.y0) - 4, x1: W, y1: Math.max(lFixed.y1, rFixed.y1) + 4,
+            title: "Fixed Envelopes",
+            val: cur.fixedVal,
+            pct: cur.income > 0 ? (cur.fixedVal / cur.income) * 100 : 0,
+            color: T.fixedBlue,
+            sub: "Housing, utilities, transit & insurance"
+          },
+          {
+            id: "var",
+            x0: xLeft + nodeW, y0: Math.min(lVar.y0, rVar.y0) - 4, x1: W, y1: Math.max(lVar.y1, rVar.y1) + 4,
+            title: "Variable Envelopes",
+            val: cur.varVal,
+            pct: cur.income > 0 ? (cur.varVal / cur.income) * 100 : 0,
+            color: T.amber,
+            sub: "Groceries, dining out & personal care"
+          },
+          {
+            id: "keep",
+            x0: xLeft + nodeW, y0: Math.min(lKeep.y0, rKeep.y0) - 6, x1: W, y1: Math.max(lKeep.y1, rKeep.y1) + 6,
+            title: "Subscriptions (Keeping)",
+            val: cur.keepingVal,
+            pct: cur.income > 0 ? (cur.keepingVal / cur.income) * 100 : 0,
+            color: T.coral,
+            sub: "Toggle Cancel or Downgrade below to shrink this"
+          },
+          {
+            id: "cuts",
+            x0: Math.min(xMid - 12, bx), y0: by - 4, x1: Math.max(xMid + nodeW + 18, bx + bw), y1: mCuts.y1 + 10,
+            title: "Subscription Cuts (Freed!)",
+            val: cur.cutsVal,
+            pct: cur.income > 0 ? (cur.cutsVal / cur.income) * 100 : 0,
+            color: T.cutsTeal,
+            sub: `Adds +${fmtMoney(cur.cutsVal * 12, 0)}/yr directly to Net Savings`
+          },
+          {
+            id: "net",
+            x0: xMid + nodeW, y0: rNet.y0 - 6, x1: W, y1: rNet.y1 + 6,
+            title: "Net Monthly Savings",
+            val: cur.netSavingsVal,
+            pct: cur.income > 0 ? (cur.netSavingsVal / cur.income) * 100 : 0,
+            color: T.emerald,
+            sub: cur.cutsVal > 0 ? `Includes +${fmtMoney(cur.cutsVal, 2)}/mo from sub cuts` : "Baseline monthly cashflow surplus"
+          }
+        ];
+      }
+
+      function initSankeyCanvas() {
+        const canvas = $("sankey-canvas");
+        const tip = $("sankey-tooltip");
+        if (!canvas) return;
+        updateSankey(false);
+
+        canvas.onmousemove = (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const mx = e.clientX - rect.left;
+          const my = e.clientY - rect.top;
+          let hit = null;
+          // Prefer more specific middle/right items first
+          for (let i = sankeyState.hitItems.length - 1; i >= 0; i--) {
+            const it = sankeyState.hitItems[i];
+            if (mx >= it.x0 && mx <= it.x1 && my >= it.y0 && my <= it.y1) {
+              hit = it;
+              break;
+            }
+          }
+          sankeyState.hoverId = hit ? hit.id : null;
+          if (tip) {
+            if (hit) {
+              tip.innerHTML = `
+                <div style="display:flex;align-items:center;gap:6px;font-weight:750;">
+                  <span style="width:8px;height:8px;border-radius:999px;background:${hit.color};display:inline-block;"></span>
+                  <span>${esc(hit.title)}</span>
+                </div>
+                <div class="num" style="font-size:15px;font-weight:800;margin-top:2px;">${fmtMoney(hit.val, hit.id === "keep" || hit.id === "cuts" ? 2 : 0)}/mo <span style="font-size:11.5px;font-weight:600;color:var(--muted);">(${hit.pct.toFixed(1)}% of income)</span></div>
+                <div style="font-size:11px;color:var(--muted);margin-top:2px;">${esc(hit.sub)}</div>
+              `;
+              const tx = Math.min(rect.width - 210, Math.max(8, mx + 14));
+              const ty = Math.min(rect.height - 86, Math.max(8, my - 24));
+              tip.style.left = `${tx}px`;
+              tip.style.top = `${ty}px`;
+              tip.classList.add("visible");
+            } else {
+              tip.classList.remove("visible");
+            }
+          }
+        };
+        canvas.onmouseleave = () => {
+          sankeyState.hoverId = null;
+          if (tip) tip.classList.remove("visible");
+        };
+        canvas.onclick = () => {
+          if (sankeyState.hoverId === "fixed" || sankeyState.hoverId === "var") setTab("cashflow");
+          else if (sankeyState.hoverId === "net") setTab("goals");
+          else if (sankeyState.hoverId === "keep") { state.subFilter = "keeping"; renderMain(); }
+          else if (sankeyState.hoverId === "cuts") { state.subFilter = "cutting"; renderMain(); }
+        };
+      }
+
+      // Payoff / Savings Runway 2D Canvas Engine (Savings Goals Tab)
+      const runwayState = { hoverMonth: null, model: null };
+
+      function getRunwayModel() {
+        const m = computeMetrics();
+        const d = state.data || {};
+        const goals = d.goals || [];
+        const buckets = d.buckets || [];
+        const savBucket = buckets.find((b) => b.kind === "savings");
+        const basePace = savBucket && Number(savBucket.actual) > 0
+          ? Number(savBucket.actual)
+          : (m.targetSavings > 0 ? m.targetSavings : Math.max(250, Math.round(Math.max(0, m.cashflowSurplus) * 0.6)));
+        const cutBoost = Math.max(0, m.monthlySavings);
+        const boostedPace = basePace + cutBoost;
+
+        const scope = state.runwayScope || "all";
+        const single = scope !== "all" ? goals.find((g) => g.id === scope) : null;
+        const startVal = single ? Math.max(0, Number(single.savedAmount) || 0) : m.totalGoalSaved;
+        const targetVal = single ? Math.max(1, Number(single.targetAmount) || 0) : m.totalGoalTarget;
+        const scopeName = single ? single.name : "All Goals Combined";
+
+        const basePts = [];
+        const boostPts = [];
+        const monthNames = ["Now"];
+        const baseDate = new Date();
+        for (let i = 0; i <= 12; i++) {
+          basePts.push(startVal + basePace * i);
+          boostPts.push(startVal + boostedPace * i);
+          if (i > 0) {
+            const dt = new Date(baseDate.getFullYear(), baseDate.getMonth() + i, 1);
+            monthNames.push(dt.toLocaleDateString("en-US", { month: "short" }));
+          }
+        }
+
+        const rem = Math.max(0, targetVal - startVal);
+        const mosBase = basePace > 0 ? rem / basePace : Infinity;
+        const mosBoost = boostedPace > 0 ? rem / boostedPace : Infinity;
+        const mosSaved = Number.isFinite(mosBase) && Number.isFinite(mosBoost) ? Math.max(0, mosBase - mosBoost) : 0;
+
+        return {
+          scopeName,
+          startVal,
+          targetVal,
+          basePace,
+          cutBoost,
+          boostedPace,
+          basePts,
+          boostPts,
+          monthNames,
+          boost12: cutBoost * 12,
+          mosBase,
+          mosBoost,
+          mosSaved,
+          rem
+        };
+      }
+
+      function drawRunwayChart() {
+        const canvas = $("runway-canvas");
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+
+        const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+        const pw = Math.round(rect.width * dpr);
+        const ph = Math.round(rect.height * dpr);
+        if (canvas.width !== pw || canvas.height !== ph) {
+          canvas.width = pw;
+          canvas.height = ph;
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const W = rect.width;
+        const H = rect.height;
+        ctx.clearRect(0, 0, W, H);
+
+        const T = getThemeTokens();
+        const mod = runwayState.model = getRunwayModel();
+
+        // Update KPI Pills
+        if ($("runway-kpi-boost")) {
+          $("runway-kpi-boost").innerHTML = `12-Month Boost: <strong>+${fmtMoney(mod.boost12, 0)}</strong> (+${fmtMoney(mod.cutBoost, 2)}/mo)`;
+        }
+        if ($("runway-kpi-time")) {
+          let txt = "Goal target reached!";
+          if (mod.rem > 0) {
+            txt = mod.mosSaved >= 0.05
+              ? `<strong>${mod.mosSaved.toFixed(1)} mos</strong> saved to target`
+              : "Flag sub cuts to accelerate";
+          }
+          $("runway-kpi-time").innerHTML = txt;
+        }
+        if ($("runway-kpi-pace")) {
+          $("runway-kpi-pace").innerHTML = `Pace: <strong>${fmtMoney(mod.basePace, 0)}</strong> → <strong style="color:var(--emerald);">${fmtMoney(mod.boostedPace, 0)}/mo</strong>`;
+        }
+
+        const padL = 62;
+        const padR = 24;
+        const padT = 20;
+        const padB = 34;
+        const plotW = Math.max(80, W - padL - padR);
+        const plotH = Math.max(80, H - padT - padB);
+
+        const yMin = Math.max(0, Math.floor(mod.startVal * 0.9 / 500) * 500);
+        const rawMax = Math.max(mod.boostPts[12], mod.targetVal <= mod.boostPts[12] * 1.45 ? mod.targetVal : mod.boostPts[12]);
+        const yMax = Math.max(yMin + 1000, Math.ceil((rawMax * 1.08) / 1000) * 1000);
+
+        const xAt = (i) => padL + (i / 12) * plotW;
+        const yAt = (v) => padT + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+
+        // Gridlines & Y Labels
+        ctx.font = "600 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        const steps = 4;
+        for (let s = 0; s <= steps; s++) {
+          const v = yMin + ((yMax - yMin) * s) / steps;
+          const y = yAt(v);
+          ctx.strokeStyle = colorAlpha(T.border, 0.75);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(W - padR, y);
+          ctx.stroke();
+          ctx.fillStyle = T.faint;
+          const lbl = v >= 1000 ? `$${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)}k` : fmtMoney(v, 0);
+          ctx.fillText(lbl, padL - 8, y);
+        }
+
+        // X Axis Labels
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        for (let i = 0; i <= 12; i += 2) {
+          const x = xAt(i);
+          ctx.fillStyle = i === 12 ? T.text : T.faint;
+          ctx.fillText(mod.monthNames[i], x, padT + plotH + 10);
+        }
+
+        // Target Milestone Line (if within plotted range)
+        if (mod.targetVal >= yMin && mod.targetVal <= yMax) {
+          const ty = yAt(mod.targetVal);
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = colorAlpha(T.amber, 0.75);
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(padL, ty);
+          ctx.lineTo(W - padR, ty);
+          ctx.stroke();
+          ctx.restore();
+
+          const tLabel = `Target: ${fmtMoney(mod.targetVal, 0)}`;
+          ctx.font = "700 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+          const tw = ctx.measureText(tLabel).width + 14;
+          ctx.fillStyle = colorAlpha(T.amber, T.isDark ? 0.18 : 0.14);
+          roundRectPath(ctx, padL + 8, ty - 22, tw, 18, 999);
+          ctx.fill();
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = T.amber;
+          ctx.fillText(tLabel, padL + 15, ty - 13);
+        }
+
+        // Emerald Filled Area Between Boosted Path and Baseline Path (the Savings Boost Wedge!)
+        const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+        grad.addColorStop(0, colorAlpha(T.emerald, T.isDark ? 0.32 : 0.24));
+        grad.addColorStop(1, colorAlpha(T.emerald, 0.04));
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        for (let i = 0; i <= 12; i++) {
+          const x = xAt(i), y = yAt(mod.boostPts[i]);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        for (let i = 12; i >= 0; i--) {
+          ctx.lineTo(xAt(i), yAt(mod.basePts[i]));
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        // Baseline Path (Slate Dashed)
+        ctx.save();
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = T.muted;
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        for (let i = 0; i <= 12; i++) {
+          const x = xAt(i), y = yAt(mod.basePts[i]);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Boosted Path (Emerald Solid)
+        ctx.strokeStyle = T.emerald;
+        ctx.lineWidth = 3;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        for (let i = 0; i <= 12; i++) {
+          const x = xAt(i), y = yAt(mod.boostPts[i]);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Milestone Crossing Dot if Boosted crosses Target within 12 months
+        if (mod.rem > 0 && mod.mosBoost > 0 && mod.mosBoost <= 12) {
+          const cx = xAt(mod.mosBoost);
+          const cy = yAt(mod.targetVal);
+          ctx.fillStyle = T.amber;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = T.surface;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        // End Point Dots (Month 12)
+        const x12 = xAt(12);
+        ctx.fillStyle = T.surface;
+        ctx.strokeStyle = T.muted;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x12, yAt(mod.basePts[12]), 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = T.emerald;
+        ctx.beginPath();
+        ctx.arc(x12, yAt(mod.boostPts[12]), 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Hover Crosshair
+        if (runwayState.hoverMonth !== null) {
+          const i = runwayState.hoverMonth;
+          const hx = xAt(i);
+          ctx.strokeStyle = colorAlpha(T.accent, 0.45);
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(hx, padT);
+          ctx.lineTo(hx, padT + plotH);
+          ctx.stroke();
+
+          ctx.fillStyle = T.muted;
+          ctx.beginPath();
+          ctx.arc(hx, yAt(mod.basePts[i]), 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = T.emerald;
+          ctx.beginPath();
+          ctx.arc(hx, yAt(mod.boostPts[i]), 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = T.surface;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      }
+
+      function initRunwayCanvas() {
+        const canvas = $("runway-canvas");
+        const tip = $("runway-tooltip");
+        if (!canvas) return;
+        drawRunwayChart();
+
+        canvas.onmousemove = (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const mx = e.clientX - rect.left;
+          const padL = 62, padR = 24;
+          const plotW = Math.max(80, rect.width - padL - padR);
+          const idx = Math.max(0, Math.min(12, Math.round(((mx - padL) / plotW) * 12)));
+          runwayState.hoverMonth = idx;
+          drawRunwayChart();
+          const mod = runwayState.model;
+          if (tip && mod) {
+            const diff = mod.boostPts[idx] - mod.basePts[idx];
+            tip.innerHTML = `
+              <div style="font-weight:750;margin-bottom:3px;">${idx === 0 ? "Starting Today" : `Month ${idx} · ${mod.monthNames[idx]}`}</div>
+              <div style="display:flex;justify-content:space-between;gap:12px;"><span style="color:var(--emerald);font-weight:650;">With Sub Cuts</span><strong class="num">${fmtMoney(mod.boostPts[idx], 0)}</strong></div>
+              <div style="display:flex;justify-content:space-between;gap:12px;"><span style="color:var(--muted);">Baseline Pace</span><span class="num">${fmtMoney(mod.basePts[idx], 0)}</span></div>
+              <div style="display:flex;justify-content:space-between;gap:12px;margin-top:3px;padding-top:3px;border-top:1px solid var(--border);"><span style="color:var(--muted);">Cumulative Boost</span><strong class="num" style="color:var(--emerald);">+${fmtMoney(diff, 0)}</strong></div>
+            `;
+            const tx = Math.min(rect.width - 195, Math.max(8, mx + 14));
+            tip.style.left = `${tx}px`;
+            tip.style.top = "14px";
+            tip.classList.add("visible");
+          }
+        };
+        canvas.onmouseleave = () => {
+          runwayState.hoverMonth = null;
+          drawRunwayChart();
+          if (tip) tip.classList.remove("visible");
+        };
+      }
+
+      function renderMain() {
+        const d = state.data;
+        const host = $("main-host");
+        const m = computeMetrics();
+        const subs = d.subscriptions || [];
+        const buckets = d.buckets || [];
+        const goals = d.goals || [];
+        if (state.tab !== "subscriptions") stopSankeyLoop();
+
+        if (state.tab === "subscriptions") {
+          const unusedCount = subs.filter((s) => s.usage === "unused" || s.usage === "rare").length;
+          const cuttingCount = subs.filter((s) => s.action === "cancel" || s.action === "downgrade").length;
+          const keepingCount = subs.filter((s) => s.action === "keep").length;
+
+          host.innerHTML = `
+            <section class="savings-hero" id="savings-hero">
+              <div class="hero-stat">
+                <div class="hero-lbl">Monthly Burn</div>
+                <div class="hero-val num" id="hero-burn">${fmtMoney(m.monthlyBurn, 2)}/mo</div>
+                <div class="hero-sub" id="hero-burn-sub">${fmtMoney(m.annualBurn, 0)}/yr across ${subs.length} recurring charges</div>
+              </div>
+              <div class="hero-stat hero-stat-center">
+                <div class="hero-lbl" style="color:var(--emerald);">Projected Annual Savings</div>
+                <div class="hero-val emerald num" id="hero-save-yr">${fmtMoney(m.annualSavings, 0)}/yr</div>
+                <div class="hero-sub" id="hero-save-sub">+${fmtMoney(m.monthlySavings, 2)}/mo saved (${m.cancelCount} cancel, ${m.downgradeCount} downgrade)</div>
+              </div>
+              <div class="hero-stat hero-stat-alert">
+                <div class="hero-lbl" style="color:var(--coral);">Unused Spend Alert</div>
+                <div class="hero-val coral num" id="hero-unused">${fmtMoney(m.unusedSpend, 2)}/mo</div>
+                <div class="hero-sub" id="hero-unused-sub">${m.unusedOrRare.length} unused or rarely used service${m.unusedOrRare.length === 1 ? "" : "s"}</div>
+              </div>
+            </section>
+
+            <section class="viz-card" id="sankey-card">
+              <div class="viz-header">
+                <div>
+                  <h2 class="viz-title">Live Monthly Cashflow Stream</h2>
+                  <div class="viz-sub" id="sankey-sub-meta">${fmtMoney(m.income, 0)}/mo income → Envelopes, Subscriptions &amp; Net Savings</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <div class="viz-legend">
+                    <span class="legend-item"><span class="legend-swatch" style="background:var(--coral);"></span>Keeping Subs</span>
+                    <span class="legend-item"><span class="legend-swatch" style="background:#0f9d8a;"></span>Sub Cuts Freed</span>
+                    <span class="legend-item"><span class="legend-swatch" style="background:var(--emerald);"></span>Net Savings</span>
+                  </div>
+                  <span class="chip num" id="sankey-rate-pill" style="background:var(--emerald-soft);color:var(--emerald);border-color:var(--accent-border);font-weight:750;"></span>
+                </div>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="sankey-canvas" aria-label="Animated monthly cashflow Sankey diagram"></canvas>
+                <div class="canvas-tooltip" id="sankey-tooltip"></div>
+              </div>
+            </section>
+
+            <div class="toolbar-row">
+              <div class="filter-pills" role="tablist" aria-label="Filter subscriptions">
+                <button type="button" class="filter-pill ${state.subFilter === "all" ? "active" : ""}" data-sub-filter="all">All (${subs.length})</button>
+                <button type="button" class="filter-pill ${state.subFilter === "unused" ? "active" : ""}" data-sub-filter="unused">Unused / Rare (${unusedCount})</button>
+                <button type="button" class="filter-pill ${state.subFilter === "cutting" ? "active" : ""}" data-sub-filter="cutting">Canceling / Cutting (${cuttingCount})</button>
+                <button type="button" class="filter-pill ${state.subFilter === "keeping" ? "active" : ""}" data-sub-filter="keeping">Keeping (${keepingCount})</button>
+              </div>
+              <div style="font-size:12.5px;color:var(--muted);">Tip: click <strong>Keep | Downgrade | Cancel</strong> to watch the Sankey streams animate live</div>
+            </div>
+
+            <form class="inline-add-bar" id="add-sub-form">
+              <input id="new-sub-name" class="input" placeholder="+ Add subscription (e.g. Cloud Backup)" required />
+              <input id="new-sub-cost" type="number" step="0.01" min="0" class="input" placeholder="$ / mo" required />
+              <select id="new-sub-cycle" class="select" aria-label="Billing cycle">
+                <option value="monthly">Monthly</option>
+                <option value="annual">Annual</option>
+                <option value="quarterly">Quarterly</option>
+              </select>
+              <select id="new-sub-usage" class="select" aria-label="How often used">
+                <option value="daily">Daily</option>
+                <option value="weekly" selected>Weekly</option>
+                <option value="rare">Rare</option>
+                <option value="unused">Unused</option>
+              </select>
+              <button type="submit" class="btn btn-primary">+ Add Subscription</button>
+            </form>
+
+            <div class="cards-grid" id="subs-grid"></div>
+          `;
+          initSankeyCanvas();
+          renderSubCards();
+          $("add-sub-form").onsubmit = (e) => {
+            e.preventDefault();
+            const name = $("new-sub-name").value.trim();
+            const cost = Math.max(0, Number($("new-sub-cost").value) || 0);
+            if (!name) return;
+            const usage = $("new-sub-usage").value;
+            const cycle = $("new-sub-cycle").value;
+            const id = "SUB-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+            state.data.subscriptions = state.data.subscriptions || [];
+            state.data.subscriptions.unshift({
+              id,
+              name,
+              category: "Personal",
+              monthlyCost: cost,
+              billingCycle: cycle,
+              renewalDate: new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10),
+              usage,
+              action: usage === "unused" ? "cancel" : "keep",
+              humanNote: ""
+            });
+            state.subFilter = "all";
+            markDirty();
+            renderCounts();
+            renderMain();
+            syncPromptOutput();
+            toast(`Added ${name}`);
+          };
+        } else if (state.tab === "cashflow") {
+          const kindLabel = (k) => k === "fixed" ? "Fixed Bill" : k === "savings" ? "Savings Target" : "Flexible";
+          host.innerHTML = `
+            <div class="summary-strip">
+              <div class="summary-card">
+                <div class="summary-lbl">Monthly Take-Home</div>
+                <div class="summary-val num">${fmtMoney(m.income)}</div>
+                <div class="summary-sub">Savings target: ${fmtMoney(m.targetSavings)}/mo</div>
+              </div>
+              <div class="summary-card">
+                <div class="summary-lbl">Budgeted Caps</div>
+                <div class="summary-val num">${fmtMoney(m.totalCap)}</div>
+                <div class="summary-sub">${buckets.length} spending envelopes</div>
+              </div>
+              <div class="summary-card">
+                <div class="summary-lbl">Actual Spending</div>
+                <div class="summary-val num" id="cf-actual-total">${fmtMoney(m.spendingActualExSavings)}</div>
+                <div class="summary-sub">Excludes savings transfers</div>
+              </div>
+              <div class="summary-card">
+                <div class="summary-lbl">Net Monthly Surplus</div>
+                <div class="summary-val num" id="cf-surplus-val" style="color:${m.cashflowSurplus >= m.targetSavings ? "var(--emerald)" : m.cashflowSurplus >= 0 ? "var(--amber)" : "var(--coral)"};">${m.cashflowSurplus >= 0 ? "+" : ""}${fmtMoney(m.cashflowSurplus)}</div>
+                <div class="summary-sub">With sub cuts: <strong id="cf-after-cuts" style="color:var(--emerald);">${m.cashflowSurplus + m.monthlySavings >= 0 ? "+" : ""}${fmtMoney(m.cashflowSurplus + m.monthlySavings)}/mo</strong></div>
+              </div>
+            </div>
+
+            <div class="envelopes-grid" id="envelopes-grid">
+              ${buckets.map((b) => {
+                const cap = Number(b.cap) || 0;
+                const act = Number(b.actual) || 0;
+                const pct = cap > 0 ? Math.min(100, Math.round((act / cap) * 100)) : 0;
+                const diff = cap - act;
+                const isSav = b.kind === "savings";
+                const over = !isSav && act > cap;
+                const badgeText = isSav
+                  ? (act >= cap ? `Target met (+${fmtMoney(act - cap)})` : `${fmtMoney(cap - act)} to target`)
+                  : (diff >= 0 ? `${fmtMoney(diff)} left` : `${fmtMoney(Math.abs(diff))} over cap`);
+                const badgeStyle = isSav
+                  ? (act >= cap ? "color:var(--emerald);background:var(--emerald-soft);" : "color:var(--amber);background:var(--amber-soft);")
+                  : (diff >= 0 ? "color:var(--emerald);background:var(--emerald-soft);" : "color:var(--coral);background:var(--coral-soft);");
+                return `
+                  <article class="card ${over ? "is-overcap" : ""}" data-env-card="${esc(b.id)}">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                      <div>
+                        <span class="chip">${esc(kindLabel(b.kind))}</span>
+                        <h3 style="margin:7px 0 0;font-size:15.5px;font-weight:750;">${esc(b.name)}</h3>
+                      </div>
+                      <span class="chip num" id="bkt-var-${esc(b.id)}" style="border:0;${badgeStyle}">${badgeText}</span>
+                    </div>
+
+                    <div>
+                      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px;">
+                        <span>${isSav ? "Target" : "Monthly Cap"}: <strong class="num" style="color:var(--text);">${fmtMoney(cap)}</strong></span>
+                        <span class="num">${pct}%</span>
+                      </div>
+                      <div class="prog-track">
+                        <div id="bkt-bar-${esc(b.id)}" class="prog-fill ${over ? "over" : (!isSav && pct >= 88 ? "warn" : "")}" style="width:${pct}%;"></div>
+                      </div>
+                    </div>
+
+                    <div class="env-input-row">
+                      <span style="font-size:12.5px;font-weight:600;color:var(--muted);">Actual Spend</span>
+                      <div class="money-input-wrap">
+                        <span>$</span>
+                        <input type="number" step="10" min="0" class="money-input num" value="${act}" data-bucket-actual="${esc(b.id)}" aria-label="Actual spend for ${esc(b.name)}" />
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join("")}
+            </div>
+          `;
+          host.querySelectorAll("[data-bucket-actual]").forEach((inp) => {
+            inp.oninput = (e) => {
+              const bid = inp.getAttribute("data-bucket-actual");
+              const b = buckets.find((x) => x.id === bid);
+              if (!b) return;
+              b.actual = Math.max(0, Number(e.target.value) || 0);
+              markDirty();
+              updateCashflowLive();
+              renderCounts();
+              syncPromptOutput();
+            };
+          });
+        } else if (state.tab === "goals") {
+          host.innerHTML = `
+            <div class="card" style="margin-bottom:16px;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+              <div>
+                <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);">Total Savings &amp; Payoff Progress</div>
+                <div class="num" style="font-size:24px;font-weight:800;margin-top:2px;" id="goals-total-saved">${fmtMoney(m.totalGoalSaved)} of ${fmtMoney(m.totalGoalTarget)} (${m.goalPct}%)</div>
+              </div>
+              <button type="button" class="btn btn-soft" id="btn-goals-payoff">📈 Ask AI: Model Debt vs Savings</button>
+            </div>
+
+            <section class="viz-card" id="runway-card">
+              <div class="viz-header">
+                <div>
+                  <h2 class="viz-title">12-Month Payoff &amp; Savings Runway</h2>
+                  <div class="viz-sub">Baseline savings pace vs. routing flagged subscription cuts into your goals</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <div class="viz-legend">
+                    <span class="legend-item"><span class="legend-dash"></span>Baseline Path</span>
+                    <span class="legend-item"><span class="legend-swatch" style="background:var(--emerald);"></span>With Flagged Sub Cuts</span>
+                  </div>
+                  <select id="runway-scope" class="select" aria-label="Select goal runway scope" style="padding:5px 10px;font-size:12px;">
+                    <option value="all" ${state.runwayScope === "all" ? "selected" : ""}>All Goals Combined</option>
+                    ${goals.map((g) => `<option value="${esc(g.id)}" ${state.runwayScope === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+              <div class="runway-kpis" style="margin-bottom:10px;">
+                <span class="runway-kpi emerald num" id="runway-kpi-boost">12-Month Boost: +$0</span>
+                <span class="runway-kpi num" id="runway-kpi-time">Calculating milestone…</span>
+                <span class="runway-kpi num" id="runway-kpi-pace">Pace: $0/mo</span>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="runway-canvas" aria-label="12-month payoff and savings runway curve"></canvas>
+                <div class="canvas-tooltip" id="runway-tooltip"></div>
+              </div>
+            </section>
+
+            <div class="goals-grid" id="goals-grid">
+              ${goals.map((g) => {
+                const target = Math.max(1, Number(g.targetAmount) || 0);
+                const saved = Math.max(0, Number(g.savedAmount) || 0);
+                const pct = Math.min(100, Math.round((saved / target) * 100));
+                const rem = Math.max(0, target - saved);
+                return `
+                  <article class="card">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                      <div>
+                        <h3 style="margin:0;font-size:16px;font-weight:750;">${esc(g.name)}</h3>
+                        <div style="font-size:12.5px;color:var(--muted);margin-top:3px;">
+                          Target <strong class="num">${fmtMoney(target)}</strong> · Due ${esc(g.targetDate || "Open")}
+                        </div>
+                      </div>
+                      <span class="chip num" id="goal-pct-${esc(g.id)}" style="background:var(--emerald-soft);color:var(--emerald);border-color:var(--accent-border);font-weight:750;">${pct}%</span>
+                    </div>
+
+                    <div>
+                      <div class="prog-track" style="height:12px;">
+                        <div id="goal-bar-${esc(g.id)}" class="prog-fill" style="width:${pct}%;"></div>
+                      </div>
+                      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px;">
+                        <span id="goal-rem-${esc(g.id)}" class="num">${rem === 0 ? "Goal reached!" : `${fmtMoney(rem)} to go`}</span>
+                        <span>Milestone: ${pct >= 100 ? "100% Complete" : pct >= 75 ? "Final stretch" : pct >= 50 ? "Past halfway" : "Building momentum"}</span>
+                      </div>
+                    </div>
+
+                    <div class="goal-boost-row">
+                      <div class="money-input-wrap">
+                        <span>$</span>
+                        <input type="number" step="25" min="0" class="money-input num" value="${saved}" data-goal-saved="${esc(g.id)}" aria-label="Saved amount for ${esc(g.name)}" />
+                      </div>
+                      <div style="display:flex;gap:6px;">
+                        <button type="button" class="btn btn-sm btn-soft" data-goal-add="${esc(g.id)}:100">+$100</button>
+                        <button type="button" class="btn btn-sm btn-primary" data-goal-add="${esc(g.id)}:250">+$250</button>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join("")}
+            </div>
+          `;
+          initRunwayCanvas();
+          $("runway-scope").onchange = (e) => {
+            state.runwayScope = e.target.value;
+            drawRunwayChart();
+          };
+          $("btn-goals-payoff").onclick = () => {
+            state.promptMode = "payoff-model";
+            openAiModal(true);
+          };
+          host.querySelectorAll("[data-goal-saved]").forEach((inp) => {
+            inp.oninput = (e) => {
+              const gid = inp.getAttribute("data-goal-saved");
+              const g = goals.find((x) => x.id === gid);
+              if (!g) return;
+              g.savedAmount = Math.max(0, Number(e.target.value) || 0);
+              markDirty();
+              updateGoalLive(g);
+              renderCounts();
+              syncPromptOutput();
+            };
+          });
+          host.querySelectorAll("[data-goal-add]").forEach((btn) => {
+            btn.onclick = () => {
+              const [gid, amt] = btn.getAttribute("data-goal-add").split(":");
+              const g = goals.find((x) => x.id === gid);
+              if (!g) return;
+              g.savedAmount = Math.max(0, (Number(g.savedAmount) || 0) + Number(amt));
+              const inp = host.querySelector(`[data-goal-saved="${CSS.escape(gid)}"]`);
+              if (inp) inp.value = g.savedAmount;
+              markDirty();
+              updateGoalLive(g);
+              renderCounts();
+              syncPromptOutput();
+              toast(`Added +$${amt} to ${g.name}`);
+            };
+          });
+        }
+      }
+
+      // Settings Drawer Rendering
+      function renderSettingsDrawer() {
+        const d = state.data || {};
+        const proj = d.project = d.project || {};
+        const ui = mergedUi();
+        $("proj-income").value = Number(proj.monthlyIncome) || 0;
+        $("proj-target-save").value = Number(proj.targetMonthlySavings) || 0;
+        $("proj-currency").value = proj.currency || "USD";
+
+        $("ui-presets").innerHTML = UI_PRESETS.map((p, idx) =>
+          `<button type="button" class="btn btn-sm" data-ui-preset="${idx}">${esc(p.name)}</button>`
+        ).join("");
+        $("ui-title").value = ui.title || "Personal Money & Subs";
+        $("ui-tint").value = ["neutral", "warm", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "neutral";
+        $("ui-accent").value = /^#[0-9a-f]{6}$/i.test(ui.accentColor || "") ? ui.accentColor : "#0d9468";
+        $("ui-density").value = ui.density === "compact" ? "compact" : "comfortable";
+        $("ui-mode").value = ["light", "dark", "system"].includes(ui.defaultMode) ? ui.defaultMode : "light";
+
+        const rules = d.guardrails || [];
+        $("rules-count").textContent = String(rules.length);
+        $("rules-list").innerHTML = rules.map((g, idx) => `
+          <div class="rule-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <strong style="font-size:12.5px;">${esc(g.area || "Money Rule")}</strong>
+              <button type="button" class="remove-btn" data-remove-rule="${idx}" title="Remove rule">✕</button>
+            </div>
+            <div style="font-size:12.5px;margin-top:3px;">${esc(g.rule)}</div>
+          </div>
+        `).join("") || `<div style="font-size:12.5px;color:var(--faint);">No money rules added yet.</div>`;
+      }
+
+      function openSettings(open) {
+        state.settingsOpen = !!open;
+        $("settings-backdrop").classList.toggle("open", state.settingsOpen);
+        if (state.settingsOpen) renderSettingsDrawer();
+      }
+
+      // Ask AI Modal
+      function buildInstallPrompt() {
+        return `Read \`budget-slate.html\` (\`#llm-install-instructions\`) and follow \`## INSTALL\`: populate \`budget-slate.js\` with my monthly income, budget envelopes, recurring subscriptions, and savings goals, validate JSON, and return a clickable \`file://\` link.`;
+      }
+
+      function compilePrompt() {
+        const d = state.data;
+        const m = computeMetrics();
+        const cutSubs = (d.subscriptions || []).filter((s) => s.action === "cancel" || s.action === "downgrade");
+        const chosenSubs = cutSubs.length ? cutSubs : (d.subscriptions || []);
+        const lines = [];
+
+        if (state.promptMode === "cut-plan") {
+          lines.push(`# Cut & Cancel Action Plan — ${d.project.name || "Personal Money"}`, "");
+          lines.push(`I currently save ${fmtMoney(m.monthlySavings, 2)}/mo (${fmtMoney(m.annualSavings, 0)}/yr) from flagged cuts and want to fix any over-cap envelopes.`);
+          lines.push("1. Rank my subscriptions by dollar savings vs everyday value, suggest cheaper or free alternatives, and recommend realistic caps for over-budget categories.");
+          lines.push("2. End with ONE fenced `json` code block containing updated `subscriptions` and/or `buckets` (preserving `id`s) so I can click **Paste AI Reply**.");
+          if (state.extraNote.trim()) lines.push("", "## My Note", state.extraNote.trim());
+          lines.push("", "## Subscriptions & Envelopes (JSON)", "```json", JSON.stringify({ subscriptions: d.subscriptions, buckets: d.buckets }, null, 2), "```");
+        } else if (state.promptMode === "cancel-scripts") {
+          lines.push(`# Polite Cancellation & Retention Scripts — ${d.project.name || "Personal Money"}`, "");
+          lines.push("Draft short, polite, ready-to-send cancellation messages (plus 1-line counter-offers if they offer a retention discount) ordered by soonest renewal date.");
+          if (state.extraNote.trim()) lines.push("", "## Preferences", state.extraNote.trim());
+          lines.push("", "## Subscriptions to Cancel or Downgrade (JSON)", "```json", JSON.stringify({ subscriptions: chosenSubs }, null, 2), "```");
+        } else if (state.promptMode === "payoff-model") {
+          lines.push(`# Debt Payoff vs Savings Model — ${d.project.name || "Personal Money"}`, "");
+          lines.push(`Net monthly surplus: ${fmtMoney(m.cashflowSurplus)} | Subscription cuts available: +${fmtMoney(m.monthlySavings, 2)}/mo.`);
+          lines.push("Show month-by-month how routing those subscription savings accelerates my goals (high-APR debt vs emergency fund).");
+          lines.push("If target dates or saved projections should update, end with ONE fenced `json` code block containing updated `goals`.");
+          if (state.extraNote.trim()) lines.push("", "## Focus", state.extraNote.trim());
+          lines.push("", "## Goals & Cashflow (JSON)", "```json", JSON.stringify({ monthlyIncome: m.income, cashflowSurplus: m.cashflowSurplus, monthlySubSavings: Number(m.monthlySavings.toFixed(2)), goals: d.goals }, null, 2), "```");
+        } else {
+          lines.push(`# ${d.project.name || "Personal Money & Subs"} — Money Check-In`, "");
+          lines.push(`Monthly Income: ${fmtMoney(m.income)} | Subscription Burn: ${fmtMoney(m.monthlyBurn, 2)}/mo | Projected Savings: ${fmtMoney(m.annualSavings, 0)}/yr`);
+          lines.push("1. Give a concise plain-English audit of my highest-impact cuts and monthly spending.");
+          lines.push("2. End with ONE fenced `json` code block containing updated `subscriptions`, `buckets`, or `goals` (preserving matching `id`s) so I can click **Paste AI Reply**.");
+          if (state.extraNote.trim()) lines.push("", "## My Question", state.extraNote.trim());
+          lines.push("", "## Full Snapshot (JSON)", "```json", JSON.stringify({ subscriptions: d.subscriptions, buckets: d.buckets, goals: d.goals }, null, 2), "```");
+        }
+
+        if (state.includeRules && (d.guardrails || []).length) {
+          lines.push("", "## My Personal Money Rules");
+          d.guardrails.forEach((g) => lines.push(`- **${g.area || "Rule"}:** ${g.rule}`));
+        }
+        return lines.join("\n");
+      }
+
+      function syncPromptOutput() {
+        const text = compilePrompt();
+        $("prompt-output").value = text;
+        const cuts = (state.data.subscriptions || []).filter((s) => s.action !== "keep").length;
+        $("prompt-stats").textContent = `${cuts} flagged cuts · ${text.length.toLocaleString()} chars`;
+      }
+
+      function openAiModal(open) {
+        state.aiOpen = !!open;
+        $("ai-modal").classList.toggle("open", state.aiOpen);
+        if (state.aiOpen) {
+          $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x.dataset.mode === state.promptMode));
+          syncPromptOutput();
+        }
+      }
+
+      function openPasteModal() {
+        $("paste-input").value = "";
+        state.parsedPaste = null;
+        $("paste-preview").textContent = "Waiting for reply…";
+        $("paste-preview").style.color = "";
+        $("paste-preview").style.background = "";
+        $("btn-apply-paste").disabled = true;
+        $("paste-modal").classList.add("open");
+        setTimeout(() => $("paste-input").focus(), 20);
+      }
+
+      // Quick Jump (Cmd/Ctrl+K)
+      function renderCmdResults(q) {
+        const d = state.data;
+        const term = String(q || "").trim().toLowerCase();
+        const entries = [
+          { label: "Subscriptions Audit", kind: "tab", act: "subscriptions" },
+          { label: "Monthly Envelopes", kind: "tab", act: "cashflow" },
+          { label: "Savings Goals", kind: "tab", act: "goals" },
+          { label: "✦ Ask AI Money Coach", kind: "action", act: "ask-ai" },
+          { label: "📋 Paste AI Reply", kind: "action", act: "paste" },
+          { label: "💾 Save budget-slate.js", kind: "action", act: "save" },
+          { label: "⚙ Preferences & Theme", kind: "action", act: "settings" },
+          { label: "? Replay Quick Tour", kind: "action", act: "tour" }
+        ];
+        (d.subscriptions || []).forEach((s) => entries.push({ label: `${s.name} (${fmtMoney(monthlyEquivalent(s), 2)}/mo · ${s.action})`, kind: "sub", id: s.id }));
+        (d.buckets || []).forEach((b) => entries.push({ label: `${b.name} (${fmtMoney(b.actual)} / ${fmtMoney(b.cap)})`, kind: "env", id: b.id }));
+        (d.goals || []).forEach((g) => entries.push({ label: `${g.name} (${fmtMoney(g.savedAmount)} / ${fmtMoney(g.targetAmount)})`, kind: "goal", id: g.id }));
+
+        const list = term ? entries.filter((x) => x.label.toLowerCase().includes(term)) : entries.slice(0, 9);
+        $("cmd-results").innerHTML = list.slice(0, 10).map((x) => `
+          <div class="cmd-item" data-cmd-kind="${esc(x.kind)}" data-cmd-act="${esc(x.act || "")}">
+            <span>${esc(x.label)}</span>
+            <span class="chip">${esc(x.kind)}</span>
+          </div>
+        `).join("") || `<div style="padding:16px;color:var(--faint);">No matches found</div>`;
+      }
+      function openCmd() {
+        renderCmdResults("");
+        $("cmd-modal").classList.add("open");
+        $("cmd-input").value = "";
+        setTimeout(() => $("cmd-input").focus(), 20);
+      }
+
+      function renderAll() {
+        $("demo-banner").classList.toggle("visible", state.isDemo);
+        applyBranding();
+        renderCounts();
+        renderMain();
+        if (state.settingsOpen) renderSettingsDrawer();
+        if (state.aiOpen) syncPromptOutput();
+      }
+
+      // Event Delegation
+      document.addEventListener("click", (e) => {
+        const tabBtn = e.target.closest(".nav-tab[data-tab]");
+        if (tabBtn) { setTab(tabBtn.dataset.tab); return; }
+
+        const filterBtn = e.target.closest("[data-sub-filter]");
+        if (filterBtn) {
+          state.subFilter = filterBtn.getAttribute("data-sub-filter");
+          renderMain();
+          return;
+        }
+
+        const setAct = e.target.closest("[data-set-action]");
+        if (setAct) {
+          const sid = setAct.getAttribute("data-sub-id");
+          const act = setAct.getAttribute("data-set-action");
+          const sub = (state.data.subscriptions || []).find((s) => s.id === sid);
+          if (sub && sub.action !== act) {
+            sub.action = act;
+            markDirty();
+            renderCounts();
+            updateHeroLive();
+            updateSankey(true);
+            const subsAll = state.data.subscriptions || [];
+            const cutBtn = document.querySelector('[data-sub-filter="cutting"]');
+            const keepBtn = document.querySelector('[data-sub-filter="keeping"]');
+            if (cutBtn) cutBtn.textContent = `Canceling / Cutting (${subsAll.filter((s) => s.action === "cancel" || s.action === "downgrade").length})`;
+            if (keepBtn) keepBtn.textContent = `Keeping (${subsAll.filter((s) => s.action === "keep").length})`;
+            renderSubCards();
+            syncPromptOutput();
+            toast(`${sub.name}: ${act}`);
+          }
+          return;
+        }
+
+        const cycUsg = e.target.closest("[data-cycle-usage]");
+        if (cycUsg) {
+          const sid = cycUsg.getAttribute("data-cycle-usage");
+          const sub = (state.data.subscriptions || []).find((s) => s.id === sid);
+          if (sub) {
+            const order = ["daily", "weekly", "rare", "unused"];
+            sub.usage = order[(order.indexOf(sub.usage) + 1) % order.length];
+            markDirty();
+            updateHeroLive();
+            const subsAll = state.data.subscriptions || [];
+            const unBtn = document.querySelector('[data-sub-filter="unused"]');
+            if (unBtn) unBtn.textContent = `Unused / Rare (${subsAll.filter((s) => s.usage === "unused" || s.usage === "rare").length})`;
+            renderSubCards();
+            syncPromptOutput();
+          }
+          return;
+        }
+
+        const remSub = e.target.closest("[data-remove-sub]");
+        if (remSub) {
+          const sid = remSub.getAttribute("data-remove-sub");
+          const idx = (state.data.subscriptions || []).findIndex((s) => s.id === sid);
+          if (idx >= 0) {
+            const removed = state.data.subscriptions.splice(idx, 1)[0];
+            markDirty();
+            renderCounts();
+            renderMain();
+            syncPromptOutput();
+            toast(`Removed ${removed.name}`);
+          }
+          return;
+        }
+
+        const remRule = e.target.closest("[data-remove-rule]");
+        if (remRule) {
+          const idx = Number(remRule.getAttribute("data-remove-rule"));
+          if (Array.isArray(state.data.guardrails)) {
+            state.data.guardrails.splice(idx, 1);
+            markDirty();
+            renderSettingsDrawer();
+            syncPromptOutput();
+          }
+          return;
+        }
+
+        const presetBtn = e.target.closest("[data-ui-preset]");
+        if (presetBtn) {
+          const p = UI_PRESETS[Number(presetBtn.dataset.uiPreset)];
+          if (p) {
+            const cur = (state.data.project = state.data.project || {}).ui = state.data.project.ui || {};
+            Object.assign(cur, { accentColor: p.accentColor, faviconColor: p.accentColor, surfaceTint: p.surfaceTint, defaultMode: p.defaultMode });
+            try { localStorage.removeItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+            markDirty();
+            applyBranding(p.defaultMode);
+            renderSettingsDrawer();
+            toast(`Theme: ${p.name}`);
+          }
+          return;
+        }
+
+        const cmdItem = e.target.closest(".cmd-item");
+        if (cmdItem) {
+          $("cmd-modal").classList.remove("open");
+          const kind = cmdItem.dataset.cmdKind;
+          const act = cmdItem.dataset.cmdAct;
+          if (kind === "tab") setTab(act);
+          else if (kind === "action") {
+            if (act === "ask-ai") openAiModal(true);
+            else if (act === "paste") openPasteModal();
+            else if (act === "save") saveSlateJs();
+            else if (act === "settings") openSettings(true);
+            else if (act === "tour") startTour();
+          } else if (kind === "sub") setTab("subscriptions");
+          else if (kind === "env") setTab("cashflow");
+          else if (kind === "goal") setTab("goals");
+        }
+      });
+
+      document.addEventListener("input", (e) => {
+        if (e.target.matches("[data-sub-note]")) {
+          const sid = e.target.getAttribute("data-sub-note");
+          const sub = (state.data.subscriptions || []).find((s) => s.id === sid);
+          if (sub) {
+            sub.humanNote = e.target.value;
+            markDirty();
+            syncPromptOutput();
+          }
+        }
+      });
+
+      // Header & Modals Wiring
+      $("btn-ask-ai").onclick = () => openAiModal(true);
+      $("btn-close-ai").onclick = () => openAiModal(false);
+      $("ai-modal").onclick = (e) => { if (e.target === $("ai-modal")) openAiModal(false); };
+
+      $("prompt-modes").onclick = (e) => {
+        const b = e.target.closest("[data-mode]");
+        if (!b) return;
+        state.promptMode = b.dataset.mode;
+        $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x === b));
+        syncPromptOutput();
+      };
+      $("prompt-extra").oninput = (e) => { state.extraNote = e.target.value; syncPromptOutput(); };
+      $("chk-include-rules").onchange = (e) => { state.includeRules = e.target.checked; syncPromptOutput(); };
+      $("btn-select-prompt").onclick = () => $("prompt-output").select();
+      $("btn-copy-prompt").onclick = () => copyText($("prompt-output").value, "Prompt copied — paste into ChatGPT or Claude");
+
+      $("btn-paste-reply").onclick = openPasteModal;
+      $("btn-close-paste").onclick = $("btn-cancel-paste").onclick = () => $("paste-modal").classList.remove("open");
+      $("paste-modal").onclick = (e) => { if (e.target === $("paste-modal")) $("paste-modal").classList.remove("open"); };
+      $("paste-input").oninput = (e) => {
+        const obj = extractJsonFromReply(e.target.value);
+        const prev = $("paste-preview");
+        if (!obj) {
+          state.parsedPaste = null;
+          prev.textContent = "Waiting for valid JSON block…";
+          prev.style.color = "var(--amber)";
+          prev.style.background = "var(--amber-soft)";
+          $("btn-apply-paste").disabled = true;
+          return;
+        }
+        const merged = mergeIncomingPatch(state.data, obj);
+        state.parsedPaste = merged;
+        prev.textContent = `Ready · ${merged.summary}`;
+        prev.style.color = "var(--emerald)";
+        prev.style.background = "var(--emerald-soft)";
+        $("btn-apply-paste").disabled = false;
+      };
+      $("btn-apply-paste").onclick = () => {
+        if (!state.parsedPaste) return;
+        state.data = state.parsedPaste.nextData;
+        markDirty();
+        $("paste-modal").classList.remove("open");
+        openAiModal(false);
+        renderAll();
+        toast(`Applied updates (${state.parsedPaste.summary})`);
+      };
+
+      // Settings Drawer Wiring
+      $("btn-open-settings").onclick = () => openSettings(true);
+      $("btn-close-settings").onclick = () => openSettings(false);
+      $("settings-backdrop").onclick = (e) => { if (e.target === $("settings-backdrop")) openSettings(false); };
+
+      $("btn-save-js").onclick = saveSlateJs;
+      $("btn-open-file").onclick = openSlateFile;
+      $("btn-export").onclick = () => {
+        const blob = new Blob([JSON.stringify(state.data, null, 2) + "\n"], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "budget-slate.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        toast("Exported budget-slate.json");
+      };
+      $("btn-theme").onclick = () => {
+        const dark = document.documentElement.classList.toggle("dark");
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, dark ? "dark" : "light"); } catch {}
+        applyBranding(dark ? "dark" : "light");
+      };
+      $("btn-reset-draft").onclick = () => { clearBrowserDraft(); loadInitialData(); renderAll(); toast("Draft reset"); };
+      $("btn-copy-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      $("btn-banner-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      $("file-import").onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => loadFileText(r.result, f.name, null);
+        r.readAsText(f);
+        e.target.value = "";
+      };
+
+      const setUiKey = (key, val, overrideMode) => {
+        state.data.project = state.data.project || {};
+        state.data.project.ui = state.data.project.ui || {};
+        state.data.project.ui[key] = val;
+        if (key === "accentColor") state.data.project.ui.faviconColor = val;
+        markDirty();
+        applyBranding(overrideMode);
+      };
+      $("ui-title").oninput = (e) => setUiKey("title", e.target.value);
+      $("ui-tint").onchange = (e) => setUiKey("surfaceTint", e.target.value);
+      $("ui-accent").oninput = (e) => setUiKey("accentColor", e.target.value);
+      $("ui-density").onchange = (e) => { state._densityTouched = false; setUiKey("density", e.target.value); };
+      $("ui-mode").onchange = (e) => {
+        try { localStorage.removeItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        setUiKey("defaultMode", e.target.value, e.target.value);
+      };
+      $("proj-income").oninput = (e) => { state.data.project.monthlyIncome = Math.max(0, Number(e.target.value) || 0); markDirty(); renderMain(); };
+      $("proj-target-save").oninput = (e) => { state.data.project.targetMonthlySavings = Math.max(0, Number(e.target.value) || 0); markDirty(); renderMain(); };
+      $("proj-currency").oninput = (e) => { state.data.project.currency = (e.target.value || "USD").toUpperCase(); markDirty(); renderMain(); };
+      $("btn-add-rule").onclick = () => {
+        const text = $("new-rule-input").value.trim();
+        if (!text) return;
+        state.data.guardrails = state.data.guardrails || [];
+        state.data.guardrails.push({ id: "GR-" + (state.data.guardrails.length + 1), area: "Personal Rule", rule: text, why: "" });
+        $("new-rule-input").value = "";
+        markDirty();
+        renderSettingsDrawer();
+        syncPromptOutput();
+      };
+
+      $("cmd-modal").onclick = (e) => { if (e.target === $("cmd-modal")) $("cmd-modal").classList.remove("open"); };
+      $("cmd-input").oninput = (e) => renderCmdResults(e.target.value);
+
+      // 6-Step Guided Tour
+      const TOUR_STEPS = [
+        {
+          title: "Welcome to Money & Subscription Auditor",
+          body: "Spot unused recurring subscriptions, balance your monthly spending envelopes, and boost your savings goals—all offline with zero clutter.",
+          tip: "Replay anytime with ? Tour or by pressing ?.",
+          target: null,
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Live Animated Cashflow Sankey",
+          body: "Watch your monthly income flow into Fixed Envelopes, Variable Envelopes, Subscriptions, and Net Savings—and hover any stream for exact dollars and % of income.",
+          tip: "Toggle Keep, Downgrade, or Cancel below to shrink the coral burn ribbon and widen Net Savings live.",
+          tab: "subscriptions",
+          target: "#sankey-canvas",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "One-Tap Keep / Downgrade / Cancel",
+          body: "Flip any subscription's 3-way pill switch right on its card to Keep, Downgrade, or Cancel, and jot down notes or alternatives inline.",
+          tip: "Click the usage dot chip to cycle Daily, Weekly, Rare, or Unused.",
+          tab: "subscriptions",
+          target: "[data-sub-action]",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Monthly Spending Envelopes",
+          body: "Track every category cap against your actual spend. Progress bars turn coral if an envelope goes over cap and recalculate your net surplus live.",
+          tip: "Edit any Actual Spend box to see your boosted surplus with subscription cuts.",
+          tab: "cashflow",
+          target: "#envelopes-grid",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Ask AI for Cut Plans & Cancel Scripts",
+          body: "Pick a 1-click goal like drafting polite cancellation emails or modeling debt payoff vs savings, copy the prompt to ChatGPT/Claude, and paste the reply back.",
+          tip: "No terminal needed—Paste AI Reply merges updates cleanly by ID.",
+          target: "#btn-ask-ai",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Themes, Income & Direct Save",
+          body: "Pick a fresh look preset, adjust your monthly take-home income and savings target, or save your budget-slate.js file straight to disk.",
+          tip: "Press Done or Esc to start auditing!",
+          settings: true,
+          target: "#ui-presets",
+          ai: false
+        }
+      ];
+
+      function initTourBadge() {
+        let seen = false;
+        try { seen = localStorage.getItem(TOUR_KEY) === "1"; } catch {}
+        const dot = $("tour-dot");
+        if (dot) dot.classList.toggle("seen", seen);
+      }
+
+      function positionTourCard(rect, hasSpot) {
+        const card = $("tour-card");
+        const cw = card.offsetWidth || 360;
+        const ch = card.offsetHeight || 200;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let top, left;
+        if (hasSpot) {
+          const pad = 12;
+          const below = vh - (rect.bottom + pad);
+          const above = rect.top - pad;
+          top = below >= ch || below >= above ? rect.bottom + pad : rect.top - ch - pad;
+          left = rect.left;
+          if (top < 12 || top + ch > vh - 12) {
+            left = rect.left > vw / 2 ? rect.left - cw - pad : rect.right + pad;
+            top = rect.top;
+          }
+        } else {
+          top = Math.round((vh - ch) / 2);
+          left = Math.round((vw - cw) / 2);
+        }
+        top = Math.max(12, Math.min(vh - ch - 12, top));
+        left = Math.max(12, Math.min(vw - cw - 12, left));
+        card.style.top = `${top}px`;
+        card.style.left = `${left}px`;
+      }
+
+      function renderTourStep() {
+        if (!state.tourOpen) return;
+        const step = TOUR_STEPS[state.tourIdx] || TOUR_STEPS[0];
+        if (step.tab && state.tab !== step.tab) setTab(step.tab);
+        if (step.target === "[data-sub-action]" && !document.querySelector("[data-sub-action]")) {
+          state.subFilter = "all";
+          renderMain();
+        }
+        openSettings(!!step.settings);
+        openAiModal(!!step.ai);
+
+        const targetEl = step.target ? document.querySelector(step.target) : null;
+        if (targetEl && typeof targetEl.scrollIntoView === "function") {
+          targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+        const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+        const hasSpot = !!(rect && rect.width > 0 && rect.height > 0);
+
+        const backdrop = $("tour-backdrop");
+        const spot = $("tour-spotlight");
+        const card = $("tour-card");
+        backdrop.classList.add("open");
+        backdrop.classList.toggle("has-spot", hasSpot);
+
+        if (hasSpot) {
+          const pad = 6;
+          spot.style.top = `${Math.max(2, rect.top - pad)}px`;
+          spot.style.left = `${Math.max(2, rect.left - pad)}px`;
+          spot.style.width = `${rect.width + pad * 2}px`;
+          spot.style.height = `${rect.height + pad * 2}px`;
+          spot.classList.add("open");
+        } else {
+          spot.classList.remove("open");
+        }
+
+        $("tour-step-lbl").textContent = `Step ${state.tourIdx + 1} of ${TOUR_STEPS.length}`;
+        $("tour-title").textContent = step.title;
+        $("tour-body").textContent = step.body;
+        $("tour-tip").textContent = step.tip || "";
+        $("tour-tip").style.display = step.tip ? "block" : "none";
+        $("tour-dots").innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-pip ${i === state.tourIdx ? "active" : ""}"></span>`).join("");
+        $("tour-prev").disabled = state.tourIdx === 0;
+        $("tour-next").textContent = state.tourIdx === TOUR_STEPS.length - 1 ? "Done" : "Next";
+
+        card.classList.add("open");
+        positionTourCard(rect, hasSpot);
+      }
+
+      function startTour() {
+        $("cmd-modal").classList.remove("open");
+        $("paste-modal").classList.remove("open");
+        openAiModal(false);
+        openSettings(false);
+        state.tourOpen = true;
+        state.tourIdx = 0;
+        renderTourStep();
+      }
+
+      function endTour(markSeen) {
+        state.tourOpen = false;
+        $("tour-backdrop").classList.remove("open", "has-spot");
+        $("tour-spotlight").classList.remove("open");
+        $("tour-card").classList.remove("open");
+        openSettings(false);
+        openAiModal(false);
+        if (markSeen) {
+          try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+          initTourBadge();
+        }
+      }
+
+      $("btn-start-tour").onclick = startTour;
+      $("btn-banner-tour").onclick = startTour;
+      $("tour-close").onclick = () => endTour(true);
+      $("tour-skip").onclick = () => endTour(true);
+      $("tour-backdrop").onclick = () => endTour(true);
+      $("tour-prev").onclick = () => { if (state.tourIdx > 0) { state.tourIdx -= 1; renderTourStep(); } };
+      $("tour-next").onclick = () => {
+        if (state.tourIdx < TOUR_STEPS.length - 1) { state.tourIdx += 1; renderTourStep(); }
+        else { endTour(true); toast("Tour complete — press ? anytime to replay"); }
+      };
+      window.addEventListener("resize", () => {
+        if (state.tab === "goals" && $("runway-canvas")) drawRunwayChart();
+        if (state.tourOpen) renderTourStep();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = (document.activeElement && document.activeElement.tagName) || "";
+        const inField = /INPUT|TEXTAREA|SELECT/.test(tag);
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          endTour(false);
+          openCmd();
+          return;
+        }
+        if (state.tourOpen) {
+          if (e.key === "Escape") { e.preventDefault(); endTour(true); return; }
+          if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("tour-next").click(); return; }
+          if (e.key === "ArrowLeft") { e.preventDefault(); $("tour-prev").click(); return; }
+        }
+        if (e.key === "?" && !inField) { e.preventDefault(); startTour(); }
+        else if (e.key === "Escape") {
+          $("cmd-modal").classList.remove("open");
+          $("paste-modal").classList.remove("open");
+          openAiModal(false);
+          openSettings(false);
+        }
+      });
+
+      loadInitialData();
+      initTourBadge();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

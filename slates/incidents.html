@@ -1,0 +1,1940 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Incident &amp; Override Ledger · Agent Slates v1</title>
+
+  <script type="application/json" id="agent-slate-manifest">
+{
+  "specVersion": "1.0",
+  "id": "incidents",
+  "name": "Incident & Override Ledger",
+  "version": "1.0.0",
+  "schemaVersion": "1.0",
+  "description": "Interactive postmortem ledger (timeline, 5-Whys, follow-ups) and temporary production override / feature-flag expiry tracker with safe cleanup prompt compilation.",
+  "dataFile": "./incidents.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:incidents",
+  "promptActions": ["cleanup-overrides", "postmortem-actions", "hardening-plan", "single", "chat-app"],
+  "tags": ["incidents", "postmortem", "overrides", "feature-flags", "ops"],
+  "author": "agent-slates",
+  "license": "MIT"
+}
+  </script>
+
+  <script type="text/markdown" id="llm-install-instructions">
+================================================================================
+  AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
+  SPEC VERSION: 1.0 | SLATE: incidents (v1.0.0)
+================================================================================
+
+This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
+single-file HTML app with a colocated strict-JSON data file (`incidents.js`).
+
+--------------------------------------------------------------------------------
+## INSTALL
+--------------------------------------------------------------------------------
+If the user dropped `incidents.html` into a repository or `.slates/` and
+asked you to install it:
+1. Inspect recent incident logs, postmortems, runbooks, feature-flag configs,
+   env overrides, and temporary workarounds in the repository. Never leave
+   placeholder text.
+2. Create `incidents.js` beside `incidents.html` using strict, 2-space
+   pretty-printed JSON inside the envelope shown in `## SCHEMA`.
+3. Patch `AGENTS.md` (create if missing) with the fenced block in
+   `## AGENTS.MD BLOCK` (`activation: "on-demand"`, 1–4 lines).
+4. Run `## VALIDATE` and return a clickable `file://` link to `incidents.html`.
+
+--------------------------------------------------------------------------------
+## UPGRADE
+--------------------------------------------------------------------------------
+If the user replaced `incidents.html` with a newer version and asked to
+"check incidents for updates":
+1. Preserve ALL existing `incidents`, `overrides`, `guardrails`, human notes
+   (`humanNote`), follow-up completion states (`followUps[].done`), and status
+   selections (`incidents[].status`, `overrides[].status`). Never reset user edits.
+2. Add any missing `project.ui` or schema fields with sensible defaults.
+3. Diff the `AGENTS.md` fenced block against `## AGENTS.MD BLOCK`, run
+   `## VALIDATE`, and summarize what changed.
+
+--------------------------------------------------------------------------------
+## CHAT APP MODE
+--------------------------------------------------------------------------------
+If the user uploaded `incidents.html` or `incidents.json` into ChatGPT or
+Claude Desktop (no terminal access):
+1. Reply with a concise plain-English summary of cleanup steps, postmortem
+   follow-ups, or hardening recommendations.
+2. End with ONE fenced ````json```` code block containing either
+   `{ "incidents": [...], "overrides": [...] }` or the full JSON payload
+   preserving `id`s so the user can click **Paste AI Reply** inside `incidents.html`.
+
+--------------------------------------------------------------------------------
+## SCHEMA
+--------------------------------------------------------------------------------
+```js
+(window.__AGENT_SLATES__ ||= {})["incidents"] = {
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "MyProject",
+    "subtitle": "Production Incident & Override Ledger",
+    "ownerName": "On-Call Lead",
+    "workspaceRoot": "/absolute/path/to/repo",
+    "updatedAt": "2026-12-01T00:00:00Z",
+    "updatedBy": "claude",
+    "ui": {
+      "title": "Incident Ledger",
+      "badgeText": "IN",
+      "browserTabTitle": "MyProject · Incident Ledger",
+      "accentColor": "#dc2626",
+      "sidebarColor": "#1f1113",
+      "surfaceTint": "neutral",
+      "defaultMode": "light",
+      "density": "comfortable",
+      "faviconColor": "#dc2626"
+    }
+  },
+  "incidents": [
+    {
+      "id": "INC-101",
+      "title": "Checkout worker pool exhaustion during webhook spike",
+      "severity": "SEV-1",
+      "date": "2026-11-24",
+      "durationMin": 42,
+      "status": "mitigated",
+      "rootCause": "Unbounded retry loop on upstream timeout saturated DB connections.",
+      "timeline": [
+        { "time": "14:02Z", "event": "5xx error rate crossed 4% alert threshold." },
+        { "time": "14:18Z", "event": "Applied temporary override OVR-01 to cap retries." }
+      ],
+      "fiveWhys": [
+        "Worker pool hit max_connections=100.",
+        "Webhook retries ran without exponential backoff or jitter."
+      ],
+      "followUps": [
+        { "id": "FU-101-1", "text": "Add bounded jittered retry queue", "done": false }
+      ],
+      "humanNote": ""
+    }
+  ],
+  "overrides": [
+    {
+      "id": "OVR-01",
+      "flagOrSetting": "WEBHOOK_MAX_RETRIES=1",
+      "env": "prod-us-east",
+      "owner": "@oncall",
+      "reason": "Emergency mitigation for INC-101 retry storm.",
+      "expiresAt": "2026-11-15",
+      "status": "expired",
+      "cleanupCmd": "kubectl set env deploy/webhook-worker WEBHOOK_MAX_RETRIES-",
+      "humanNote": ""
+    }
+  ],
+  "guardrails": [
+    {
+      "id": "GR-01",
+      "area": "Override Hygiene",
+      "rule": "Every production env override or emergency flag must have an owner and <= 14-day expiresAt date.",
+      "why": "Prevents silent drift and permanent degraded fallback behavior."
+    }
+  ]
+};
+```
+
+Allowed enums:
+- `incidents[].severity`: `"SEV-1"` | `"SEV-2"` | `"SEV-3"`
+- `incidents[].status`: `"investigating"` | `"mitigated"` | `"postmortem-done"`
+- `overrides[].status`: `"active"` | `"expired"` | `"cleaned"`
+- `project.ui.surfaceTint`: `"neutral"` | `"warm"` | `"cool"` | `"obsidian"`
+- `project.ui.defaultMode`: `"system"` | `"light"` | `"dark"`
+- `project.ui.density`: `"comfortable"` | `"compact"`
+
+--------------------------------------------------------------------------------
+## AGENTS.MD BLOCK
+--------------------------------------------------------------------------------
+<!-- agent-slate:incidents:start -->
+- **Incident & Override Ledger** (`incidents.html` / `incidents.js`): On-demand postmortem and production override ledger. Check `incidents.js` before modifying feature flags, emergency env overrides, or reliability guardrails; log follow-ups and clean expired overrides safely. Full schema lives in `incidents.html` (`#llm-install-instructions`).
+<!-- agent-slate:incidents:end -->
+
+--------------------------------------------------------------------------------
+## VALIDATE
+--------------------------------------------------------------------------------
+Run from the directory containing `incidents.js`:
+
+```bash
+node -e 'const fs=require("fs"),r=fs.readFileSync("incidents.js","utf8"); const d=JSON.parse(r.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/;\s*$/,"")); const incIds=new Set(), ovrIds=new Set(); for(const i of d.incidents||[]){ if(!i.id||incIds.has(i.id)) throw new Error("Invalid/duplicate incident: "+i.id); incIds.add(i.id); } for(const o of d.overrides||[]){ if(!o.id||ovrIds.has(o.id)) throw new Error("Invalid/duplicate override: "+o.id); ovrIds.add(o.id); } console.log("incidents.js valid ("+incIds.size+" incidents, "+ovrIds.size+" overrides)");'
+```
+
+--------------------------------------------------------------------------------
+## UNINSTALL
+--------------------------------------------------------------------------------
+1. Remove the `<!-- agent-slate:incidents:start --> ... <!-- agent-slate:incidents:end -->` block from `AGENTS.md`.
+2. Confirm with the user before deleting or archiving `incidents.js` and `incidents.html`.
+================================================================================
+  </script>
+
+  <style>
+    :root {
+      --bg: #f8f9fb; --surface: #ffffff; --surface-2: #f3f4f7; --hover: #eff1f5;
+      --border: #e5e7eb; --border-strong: #d1d5db; --text: #111827; --muted: #4b5563; --faint: #6b7280;
+      --accent: #dc2626; --accent-soft: rgba(220,38,38,0.1); --accent-border: rgba(220,38,38,0.28);
+      --sb-bg: var(--surface); --sb-text: var(--text); --sb-muted: var(--muted); --sb-faint: var(--faint);
+      --sb-border: var(--border); --sb-hover: var(--hover); --sb-active-bg: var(--accent-soft); --sb-active-text: var(--accent);
+      --green: #16a34a; --green-soft: rgba(22,163,74,0.1);
+      --amber: #d97706; --amber-soft: rgba(217,119,6,0.12);
+      --red: #dc2626; --red-soft: rgba(220,38,38,0.1);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.04); --shadow-lg: 0 18px 44px rgba(0,0,0,0.16);
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    html.dark {
+      --bg: #0c0d10; --surface: #13151a; --surface-2: #191c23; --hover: #1e222b;
+      --border: #23262f; --border-strong: #323644; --text: #f3f4f6; --muted: #9ca3af; --faint: #6b7280;
+      --accent: #f87171; --accent-soft: rgba(248,113,113,0.14); --accent-border: rgba(248,113,113,0.34);
+      --green: #4ade80; --green-soft: rgba(74,222,128,0.14);
+      --amber: #fbbf24; --amber-soft: rgba(251,191,36,0.14);
+      --red: #f87171; --red-soft: rgba(248,113,113,0.14);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.3); --shadow-lg: 0 22px 52px rgba(0,0,0,0.58);
+    }
+    html[data-tint="warm"] { --bg: #faf9f5; --surface: #ffffff; --surface-2: #f3f1ea; --hover: #ece8dd; --border: #e5e0d5; --border-strong: #cfc7b6; }
+    html.dark[data-tint="warm"] { --bg: #161513; --surface: #1e1c19; --surface-2: #26231f; --hover: #2f2b25; --border: #322e28; --border-strong: #464038; }
+    html[data-tint="cool"] { --bg: #f3f6fa; --surface: #ffffff; --surface-2: #eef2f7; --hover: #e5ebf3; --border: #dce3ee; --border-strong: #c2cde0; }
+    html.dark[data-tint="cool"] { --bg: #090d16; --surface: #111726; --surface-2: #172033; --hover: #1e2940; --border: #232f48; --border-strong: #344466; }
+    html[data-tint="obsidian"] { --bg: #f4f5f7; --surface: #ffffff; --surface-2: #eceef2; --hover: #e2e5eb; --border: #d8dde6; --border-strong: #bcc4d2; }
+    html.dark[data-tint="obsidian"] { --bg: #07080c; --surface: #0e1017; --surface-2: #141822; --hover: #1a202d; --border: #1f2534; --border-strong: #2e364c; }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 13.5px; line-height: 1.5; font-variant-numeric: tabular-nums; min-height: 100vh; }
+    code, pre { font-family: var(--font-mono); }
+
+    .app-shell { display: grid; grid-template-columns: 228px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      background: var(--sb-bg); color: var(--sb-text); border-right: 1px solid var(--sb-border);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 14px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto; border-top: 3px solid var(--accent);
+    }
+    .sidebar.sb-custom-dark { --sb-text: #f8fafc; --sb-muted: #cbd5e1; --sb-faint: #94a3b8; --sb-border: rgba(255,255,255,0.14); --sb-hover: rgba(255,255,255,0.1); --sb-active-bg: rgba(255,255,255,0.16); --sb-active-text: #ffffff; }
+    .sidebar.sb-custom-light { --sb-text: #0f172a; --sb-muted: #334155; --sb-faint: #64748b; --sb-border: rgba(15,23,42,0.14); --sb-hover: rgba(15,23,42,0.08); --sb-active-bg: rgba(15,23,42,0.12); --sb-active-text: #0f172a; }
+
+    .sb-brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px 10px; }
+    .sb-logo { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 12px; flex: none; }
+    .sb-title { font-weight: 700; font-size: 14px; line-height: 1.2; }
+    .sb-ver { font-size: 11px; color: var(--sb-faint); font-family: var(--font-mono); margin-top: 1px; }
+    .cmd-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 9px; margin: 4px 0 10px; border-radius: 6px; border: 1px solid var(--sb-border);
+      background: transparent; color: var(--sb-muted); font-family: inherit; font-size: 12px; cursor: pointer;
+    }
+    .cmd-btn:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .kbd { font-family: var(--font-mono); font-size: 10.5px; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--sb-border); color: var(--sb-faint); }
+    .sb-group-lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sb-faint); padding: 8px 8px 4px; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 9px; border: 0; border-radius: 6px; background: transparent; color: var(--sb-muted);
+      font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; text-align: left;
+    }
+    .nav-btn:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .nav-btn.active { background: var(--sb-active-bg); color: var(--sb-active-text); font-weight: 600; }
+    .nav-count { font-size: 11px; font-family: var(--font-mono); color: var(--sb-faint); }
+    .nav-alert { background: var(--red-soft); color: var(--red); padding: 1px 6px; border-radius: 999px; font-weight: 650; }
+    .sb-footer { border-top: 1px solid var(--sb-border); padding-top: 10px; display: grid; gap: 5px; }
+    .sb-util {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%;
+      padding: 6px 9px; border: 1px solid var(--sb-border); border-radius: 6px; background: transparent;
+      color: var(--sb-muted); font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .sb-util:hover { background: var(--sb-hover); color: var(--sb-text); }
+    .sb-util-accent { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .sb-util-accent:hover { background: var(--accent); color: #fff; filter: brightness(1.07); }
+    .dirty-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); display: none; }
+    .dirty-dot.on { display: inline-block; }
+
+    .workspace { display: flex; flex-direction: column; min-width: 0; padding-bottom: 84px; }
+    .topbar {
+      height: 50px; padding: 0 22px; border-bottom: 1px solid var(--border); background: var(--surface);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 30;
+    }
+    .topbar h1 { margin: 0; font-size: 14.5px; font-weight: 650; white-space: nowrap; }
+    .topbar-sub { font-size: 12px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .content { padding: 20px 24px; max-width: 1280px; width: 100%; }
+    .content.full-bleed { padding: 0; max-width: none; }
+
+    .demo-banner {
+      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      margin: 14px 24px 0; padding: 10px 14px; border-radius: 8px;
+      background: var(--amber-soft); border: 1px solid rgba(217,119,6,0.32); color: var(--amber); font-size: 13px;
+    }
+    .demo-banner.visible { display: flex; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-family: inherit; font-size: 12.5px; font-weight: 550; cursor: pointer;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-accent:hover { filter: brightness(1.07); background: var(--accent); }
+    .btn-sm { padding: 3px 9px; font-size: 12px; }
+
+    .input, .select, .textarea {
+      padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-family: inherit; font-size: 12.5px;
+    }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-sm); }
+    .panel-pad { padding: 16px 18px; }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+    .dot-green { background: var(--green); }
+    .dot-amber { background: var(--amber); }
+    .dot-red { background: var(--red); }
+    .dot-neutral { background: var(--faint); }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 5px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+      font-size: 11.5px; font-weight: 500; white-space: nowrap;
+    }
+    .pill-mono { font-family: var(--font-mono); font-size: 11px; }
+    .pill-amber { border-color: rgba(217,119,6,0.35); color: var(--amber); background: var(--amber-soft); }
+    .pill-green { border-color: rgba(22,163,74,0.35); color: var(--green); background: var(--green-soft); }
+    .pill-red { border-color: rgba(220,38,38,0.35); color: var(--red); background: var(--red-soft); font-weight: 650; }
+    .pill-accent { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+
+    .metric-strip {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px;
+      background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 16px;
+    }
+    .metric-cell { background: var(--surface); padding: 14px 16px; }
+    .metric-lbl { font-size: 11.5px; color: var(--faint); font-weight: 500; }
+    .metric-val { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
+    .metric-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .split-layout { display: grid; grid-template-columns: minmax(0, 1fr) 460px; min-height: calc(100vh - 50px); }
+    .split-master { border-right: 1px solid var(--border); display: flex; flex-direction: column; min-width: 0; }
+    .filter-strip { padding: 10px 18px; border-bottom: 1px solid var(--border); background: var(--surface); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .status-tabs { padding: 7px 18px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 4px; background: var(--bg); }
+    .seg-tab {
+      border: 1px solid transparent; background: transparent; color: var(--muted); padding: 4px 9px;
+      border-radius: 5px; font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .seg-tab:hover { color: var(--text); background: var(--hover); }
+    .seg-tab.active { background: var(--surface); border-color: var(--border); color: var(--text); font-weight: 600; box-shadow: var(--shadow-sm); }
+
+    .rows-host { background: var(--surface); flex: 1; }
+    .inc-row {
+      display: grid; grid-template-columns: 20px 14px 72px 58px minmax(0, 1fr) auto;
+      align-items: center; gap: 9px; padding: 11px 18px; border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    .rows-host.compact .inc-row { padding: 7px 18px; font-size: 12.5px; }
+    .inc-row:hover { background: var(--hover); }
+    .inc-row.focused { background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
+
+    .inspector { background: var(--surface); padding: 18px 20px; overflow-y: auto; position: sticky; top: 50px; max-height: calc(100vh - 50px); }
+    .insp-block { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .insp-lbl { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.05em; color: var(--faint); margin-bottom: 6px; }
+
+    /* Timeline, 5-Whys, Follow-ups */
+    .tl-list { display: grid; gap: 7px; border-left: 2px solid var(--border-strong); padding-left: 12px; margin-left: 4px; }
+    .tl-item { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 8px; font-size: 12.5px; align-items: baseline; }
+    .tl-time { font-family: var(--font-mono); font-size: 11.5px; color: var(--accent); font-weight: 600; }
+
+    .why-list { display: grid; gap: 6px; }
+    .why-item { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; padding: 6px 9px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); }
+    .why-num { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--accent); flex: none; padding-top: 1px; }
+
+    .fu-list { display: grid; gap: 6px; }
+    .fu-item {
+      display: flex; align-items: flex-start; gap: 8px; padding: 7px 9px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; font-size: 12.5px;
+    }
+    .fu-item:hover { border-color: var(--border-strong); }
+    .fu-item.done span { text-decoration: line-through; color: var(--faint); }
+
+    /* Overrides Table */
+    .ovr-table-wrap { overflow-x: auto; }
+    .ovr-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .ovr-table th {
+      text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--faint);
+      padding: 10px 12px; border-bottom: 1px solid var(--border); background: var(--surface-2); font-weight: 650;
+    }
+    .ovr-table td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .ovr-table tr:last-child td { border-bottom: 0; }
+    .ovr-table tr.ovr-expired-row { background: rgba(220,38,38,0.035); }
+    .ovr-table tr:hover td { background: var(--hover); }
+    .cmd-chip {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2);
+      font-family: var(--font-mono); font-size: 11px; max-width: 310px;
+    }
+    .cmd-chip code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .chk { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+    .code-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px;
+      font-family: var(--font-mono); font-size: 11.5px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .customizer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+
+    .studio-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(9, 10, 15, 0.35); display: none; justify-content: flex-end; }
+    .studio-backdrop.open { display: flex; }
+    .studio-drawer {
+      width: min(460px, 100%); height: 100%; background: var(--surface); border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg); padding: 16px 18px; display: flex; flex-direction: column; gap: 11px; overflow-y: auto;
+    }
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .q-chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 5px;
+      background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent);
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    }
+    .q-chip button { border: 0; background: transparent; color: inherit; cursor: pointer; padding: 0; font-size: 13px; line-height: 1; }
+    .mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .prompt-area {
+      flex: 1; min-height: 220px; width: 100%; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5;
+      padding: 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); resize: vertical;
+    }
+    .floating-bar {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(130%); z-index: 60;
+      background: #111827; color: #f9fafb; border: 1px solid rgba(255,255,255,0.14); border-radius: 999px;
+      padding: 7px 10px 7px 16px; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 12px; transition: transform 160ms ease;
+    }
+    .floating-bar.visible { transform: translateX(-50%) translateY(0); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 85; background: rgba(9, 10, 15, 0.55); backdrop-filter: blur(2px);
+      display: none; align-items: flex-start; justify-content: center; padding: 64px 20px 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .cmd-modal { width: min(620px, 100%); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; box-shadow: var(--shadow-lg); overflow: hidden; }
+    .cmd-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px; cursor: pointer; border-bottom: 1px solid var(--border); }
+    .cmd-item:last-child { border-bottom: 0; }
+    .cmd-item:hover { background: var(--hover); }
+
+    .tour-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; flex-shrink: 0; }
+    .tour-dot.seen { display: none; }
+    .tour-backdrop { position: fixed; inset: 0; z-index: 89; display: none; background: rgba(9, 10, 15, 0.56); }
+    .tour-backdrop.open { display: block; }
+    .tour-backdrop.has-spot { background: transparent; }
+    .tour-spotlight {
+      position: fixed; z-index: 90; pointer-events: none; display: none;
+      border: 2px solid var(--accent); border-radius: 8px;
+      box-shadow: 0 0 0 9999px rgba(9, 10, 15, 0.56);
+      transition: top 160ms ease, left 160ms ease, width 160ms ease, height 160ms ease;
+    }
+    .tour-spotlight.open { display: block; }
+    .tour-card {
+      position: fixed; z-index: 92; display: none; width: min(350px, calc(100vw - 24px));
+      background: var(--surface); border: 1px solid var(--accent-border); border-radius: 10px;
+      box-shadow: var(--shadow-lg); padding: 14px 16px;
+    }
+    .tour-card.open { display: grid; gap: 8px; }
+    .tour-step-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+    .tour-dots { display: flex; align-items: center; gap: 5px; }
+    .tour-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+    .tour-pip.active { background: var(--accent); width: 14px; border-radius: 999px; }
+
+    .toast {
+      position: fixed; top: 58px; right: 20px; z-index: 95; background: #111827; color: #f9fafb;
+      border-radius: 7px; padding: 8px 14px; font-size: 12.5px; font-weight: 550; box-shadow: var(--shadow-lg);
+      opacity: 0; pointer-events: none; transition: opacity 140ms ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 960px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--sb-border); }
+      .split-layout { grid-template-columns: 1fr; }
+      .inspector { position: static; max-height: none; border-top: 1px solid var(--border); }
+      .metric-strip, .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <div class="sb-brand">
+          <div class="sb-logo" id="hdr-mark">IN</div>
+          <div style="min-width:0;">
+            <div class="sb-title" id="hdr-title">Incident Ledger</div>
+            <div class="sb-ver" id="hdr-ver">demo · v1.0.0</div>
+          </div>
+        </div>
+
+        <button class="cmd-btn" id="btn-open-cmd" type="button">
+          <span>Quick Jump…</span>
+          <span class="kbd">⌘K /</span>
+        </button>
+
+        <div class="sb-group-lbl">Reliability Ops</div>
+        <button class="nav-btn active" data-tab="overview"><span>Overview</span></button>
+        <button class="nav-btn" data-tab="incidents"><span>Incidents</span><span class="nav-count" id="cnt-incidents">0</span></button>
+        <button class="nav-btn" data-tab="overrides"><span>Overrides &amp; Flags</span><span class="nav-count" id="cnt-overrides">0</span></button>
+        <button class="nav-btn" data-tab="guardrails"><span>Guardrails</span><span class="nav-count" id="cnt-guardrails">0</span></button>
+        <button class="nav-btn" data-tab="schema"><span>Schema &amp; Theme</span></button>
+      </div>
+
+      <div class="sb-footer">
+        <button class="sb-util sb-util-accent" id="btn-cleanup-overrides" type="button"><span>✦ Clean Expired Overrides</span></button>
+        <button class="sb-util" id="btn-paste-reply" type="button"><span>📋 Paste AI Reply</span></button>
+        <button class="sb-util" id="btn-save-js" type="button" title="Save incidents.js directly">
+          <span>💾 Save incidents.js</span>
+          <span class="dirty-dot" id="dirty-dot"></span>
+        </button>
+        <button class="sb-util" id="btn-reload" type="button"><span>↻ Reload data</span></button>
+        <button class="sb-util" id="btn-open-file" type="button"><span>↑ Open / Load .js</span></button>
+        <input type="file" id="file-import" accept=".json,.js" style="display:none;" />
+        <button class="sb-util" id="btn-export" type="button"><span>↓ Export JSON</span></button>
+        <button class="sb-util" id="btn-theme" type="button"><span>◐ Toggle Theme</span></button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <h1 id="view-title">Overview</h1>
+          <span class="topbar-sub" id="hdr-sub">Loading…</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="pill pill-mono" id="draft-pill" style="display:none;">Draft saved <button type="button" id="btn-reset-draft" style="border:0;background:transparent;color:var(--accent);cursor:pointer;font-size:11px;padding:0 0 0 4px;">Reset</button></span>
+          <span class="pill pill-mono" id="hdr-mode-pill">Demo</span>
+          <button class="btn btn-sm" id="btn-start-tour" type="button" title="Interactive 30-second tour (Shortcut: ?)">? Tour <span class="tour-dot" id="tour-dot"></span></button>
+          <button class="btn btn-accent btn-sm" id="btn-toggle-studio" type="button">Prompt Studio (<span id="studio-count">0</span>)</button>
+        </div>
+      </header>
+
+      <div class="demo-banner" id="demo-banner">
+        <div>
+          <strong>Demo Preview</strong> — Inspect postmortems, check off follow-ups, flag expired prod overrides, and compile a safe cleanup prompt.
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button class="btn btn-sm" id="btn-banner-tour" type="button">Take 30s Tour</button>
+          <button class="btn btn-accent btn-sm" id="btn-copy-install" type="button">Copy Install Prompt</button>
+        </div>
+      </div>
+
+      <main class="content" id="main-host"></main>
+    </div>
+  </div>
+
+  <div class="floating-bar" id="selection-bar">
+    <span style="font-size:12.5px;font-weight:600;" id="sel-summary">0 queued</span>
+    <button type="button" class="btn btn-sm" style="background:transparent;color:#d1d5db;border-color:rgba(255,255,255,0.22);" id="btn-clear-sel">Clear</button>
+    <button type="button" class="btn btn-sm btn-accent" id="btn-open-studio-bar">Open Prompt Studio →</button>
+  </div>
+
+  <!-- Collapsible Right-Hand Agent Prompt Studio Drawer -->
+  <div class="studio-backdrop" id="studio-backdrop">
+    <aside class="studio-drawer" role="dialog" aria-modal="true" aria-label="Agent Prompt Studio">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+        <div>
+          <strong style="font-size:14.5px;">Agent Prompt Studio</strong>
+          <div style="font-size:11.5px;color:var(--faint);" id="prompt-stats">Ready</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm" id="btn-studio-paste" type="button">📋 Paste Reply</button>
+          <button class="btn btn-sm" id="btn-close-studio" type="button">✕</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12px;font-weight:600;color:var(--muted);">Queued incidents &amp; overrides</span>
+        <button class="btn btn-sm" id="btn-drawer-clear" type="button">Clear</button>
+      </div>
+      <div class="chips-wrap" id="sel-chips"></div>
+
+      <div>
+        <div style="font-size:11.5px;font-weight:650;color:var(--muted);margin-bottom:5px;">Prompt Action</div>
+        <div class="mode-grid" id="prompt-modes">
+          <button class="seg-tab active" data-mode="cleanup-overrides" type="button">✦ Clean Expired Overrides</button>
+          <button class="seg-tab" data-mode="postmortem-actions" type="button">📋 Postmortem Actions</button>
+          <button class="seg-tab" data-mode="hardening-plan" type="button">🛡 Hardening Plan</button>
+          <button class="seg-tab" data-mode="single" type="button">Single Agent Fix</button>
+          <button class="seg-tab" data-mode="chat-app" type="button" style="grid-column:span 2;">💬 Chat App (ChatGPT / Claude Desktop)</button>
+        </div>
+      </div>
+
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;">
+        <input type="checkbox" class="chk" id="chk-include-guardrails" checked /> Include reliability guardrails &amp; open follow-ups
+      </label>
+
+      <input id="prompt-extra" class="input" placeholder="Optional constraints (e.g., canary 10% before removing override)…" />
+      <textarea id="prompt-output" class="prompt-area" spellcheck="false"></textarea>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" id="btn-select-prompt" type="button">Select All</button>
+        <button class="btn btn-accent" style="flex:1;justify-content:center;" id="btn-copy-prompt" type="button">Copy Prompt</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Paste AI Reply Modal -->
+  <div class="modal-backdrop" id="paste-modal" role="dialog" aria-modal="true">
+    <div class="cmd-modal" style="padding:16px 18px;display:grid;gap:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <strong style="font-size:15px;">Paste AI Reply (ChatGPT / Claude)</strong>
+          <div style="font-size:12px;color:var(--muted);">Paste the reply — extracts the fenced <code>json</code> block and merges matching incident, override, or guardrail IDs.</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-paste" type="button">✕</button>
+      </div>
+      <textarea id="paste-input" class="textarea" style="width:100%;min-height:190px;font-family:var(--font-mono);font-size:12px;" placeholder="Paste ChatGPT or Claude's reply here…"></textarea>
+      <div id="paste-preview" class="pill" style="justify-self:start;">Waiting for JSON…</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" id="btn-cancel-paste" type="button">Cancel</button>
+        <button class="btn btn-accent" id="btn-apply-paste" type="button" disabled>Apply Update</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cmd+K Command Palette -->
+  <div class="modal-backdrop" id="cmd-modal" role="dialog" aria-modal="true">
+    <div class="cmd-modal">
+      <div style="padding:10px 14px;border-bottom:1px solid var(--border);">
+        <input id="cmd-input" class="input" style="width:100%;border:0;font-size:13.5px;" placeholder="Jump to incident, override, or action (cleanup, paste, save, theme, tour)…" />
+      </div>
+      <div id="cmd-results" style="max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Native Guided Help Tour -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <button class="btn btn-sm" id="tour-close" type="button" aria-label="Close tour" style="padding:2px 7px;">✕</button>
+    </div>
+    <div id="tour-title" style="font-size:14px;font-weight:700;color:var(--text);"></div>
+    <div id="tour-body" style="font-size:12.5px;color:var(--muted);line-height:1.45;"></div>
+    <div id="tour-tip" style="font-size:11.5px;color:var(--accent);font-family:var(--font-mono);background:var(--accent-soft);padding:5px 8px;border-radius:6px;"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" id="tour-skip" type="button">Skip</button>
+        <button class="btn btn-sm" id="tour-prev" type="button">Back</button>
+        <button class="btn btn-accent btn-sm" id="tour-next" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./workspace.js"></script>
+  <script src="./incidents.js"></script>
+  <script>
+    (function () {
+      const MANIFEST = JSON.parse(document.getElementById("agent-slate-manifest").textContent);
+      const SLATE_ID = MANIFEST.id;
+      const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
+      const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
+      const VALID_TABS = ["overview", "incidents", "overrides", "guardrails", "schema"];
+
+      const DEMO_DATA = {
+        schemaVersion: "1.0",
+        project: {
+          name: "PulsePay Core",
+          subtitle: "Production Postmortems & Temporary Override Ledger",
+          ownerName: "Maya Lin",
+          workspaceRoot: "/Users/maya/code/pulsepay-core",
+          updatedAt: "2026-12-01T11:30:00Z",
+          updatedBy: "claude",
+          ui: {
+            accentColor: "#dc2626",
+            sidebarColor: "#1f1113",
+            surfaceTint: "neutral",
+            defaultMode: "light",
+            density: "comfortable",
+            title: "Incident Ledger",
+            badgeText: "IN",
+            faviconColor: "#dc2626",
+            browserTabTitle: "PulsePay Core · Incident Ledger"
+          }
+        },
+        incidents: [
+          {
+            id: "INC-104",
+            title: "Ledger settlement job stalled on partition lock contention",
+            severity: "SEV-1",
+            date: "2026-11-30",
+            durationMin: 47,
+            status: "investigating",
+            rootCause: "Batch vacuum overlapped with month-end settlement window, causing row lock wait timeouts on ledger_entries.",
+            timeline: [
+              { time: "23:12Z", event: "Settlement lag alert fired (> 120s behind tip)." },
+              { time: "23:21Z", event: "Confirmed autovacuum holding ShareUpdateExclusiveLock on ledger_entries_2026_11." },
+              { time: "23:34Z", event: "Enabled OVR-05 (settlement_batch_size=100) to reduce lock duration per tx." },
+              { time: "23:59Z", event: "Backlog drained to 0; root fix PR pending review." }
+            ],
+            fiveWhys: [
+              "Settlement batch job timed out waiting for table lock.",
+              "PostgreSQL autovacuum ran aggressively during peak settlement window.",
+              "Default autovacuum_naptime and cost_limit were never tuned for month-end write bursts.",
+              "Settlement job acquires multi-partition locks inside a single long transaction.",
+              "No CI load test or lock-timeout budget existed for month-end partition rollover."
+            ],
+            followUps: [
+              { id: "FU-104-1", text: "Set lock_timeout = '1500ms' with retry jitter in settlement worker", done: false },
+              { id: "FU-104-2", text: "Split monthly settlement into 500-row partition-local transactions", done: false },
+              { id: "FU-104-3", text: "Add Grafana panel for pg_locks wait duration > 1s", done: true }
+            ],
+            humanNote: "Do not revert OVR-05 until FU-104-2 ships and survives 48h soak."
+          },
+          {
+            id: "INC-103",
+            title: "Stripe webhook retry storm saturated API worker pool",
+            severity: "SEV-1",
+            date: "2026-11-24",
+            durationMin: 38,
+            status: "mitigated",
+            rootCause: "Downstream ledger RPC latency jump caused synchronous webhook handlers to exceed 30s timeout and trigger immediate retries.",
+            timeline: [
+              { time: "16:04Z", event: "API p99 latency jumped from 80ms to 14.2s across us-east-1." },
+              { time: "16:12Z", event: "Applied OVR-02 to bypass synchronous fraud enrichment on webhook ingestion." },
+              { time: "16:28Z", event: "Worker queue drained; switched webhook endpoint to async ack-first mode." },
+              { time: "16:42Z", event: "All HTTP 502s cleared." }
+            ],
+            fiveWhys: [
+              "API pods ran out of worker threads and returned 502s.",
+              "Webhook endpoints blocked on synchronous third-party fraud scoring RPC.",
+              "Fraud RPC slowed down to 12s p95 during an upstream model rollout.",
+              "Webhook handler had no circuit breaker or async queue handoff.",
+              "Timeout budget was set to 30s at nginx, exceeding Stripe's 5s expectation."
+            ],
+            followUps: [
+              { id: "FU-103-1", text: "Move fraud scoring into async BullMQ job after 202 Accepted", done: true },
+              { id: "FU-103-2", text: "Enforce 1200ms circuit-breaker timeout on fraud RPC client", done: false },
+              { id: "FU-103-3", text: "Verify OVR-02 cleanup once async pipeline is validated in prod", done: false }
+            ],
+            humanNote: "OVR-02 is overdue for removal; async handoff already landed in v2.18.4."
+          },
+          {
+            id: "INC-102",
+            title: "Stale Redis rate-limiter config blocked mobile checkout tokens",
+            severity: "SEV-2",
+            date: "2026-11-18",
+            durationMin: 24,
+            status: "mitigated",
+            rootCause: "IPv6 NAT gateway rollout grouped 35k mobile users behind a shared /64 prefix, tripping per-IP rate limits.",
+            timeline: [
+              { time: "09:41Z", event: "Customer support reported HTTP 429 spike on iOS 4.12 checkout." },
+              { time: "09:50Z", event: "Identified shared carrier IPv6 prefix hitting 60 req/min bucket." },
+              { time: "09:56Z", event: "Flipped OVR-01 (DISABLE_IP_RATE_LIMIT=true) in edge gateway." },
+              { time: "10:05Z", event: "Checkout conversion returned to baseline." }
+            ],
+            fiveWhys: [
+              "Legitimate mobile checkout requests received HTTP 429.",
+              "Edge rate limiter keyed solely on client IP instead of authenticated device/user ID.",
+              "Mobile carrier rolled out shared CGNAT IPv6 exit nodes.",
+              "Rate limit rules lacked an allowlist or user-token fallback key."
+            ],
+            followUps: [
+              { id: "FU-102-1", text: "Key checkout rate limiter on account_id + device_attestation first", done: true },
+              { id: "FU-102-2", text: "Remove OVR-01 emergency rate-limit bypass after key migration", done: false }
+            ],
+            humanNote: "URGENT: OVR-01 disables IP rate limiting completely in prod-edge and expired 2026-11-15."
+          },
+          {
+            id: "INC-101",
+            title: "Currency rounding drift in JPY payout exports",
+            severity: "SEV-2",
+            date: "2026-11-10",
+            durationMin: 65,
+            status: "postmortem-done",
+            rootCause: "Zero-decimal currency check omitted JPY when formatting CSV settlement batch amounts.",
+            timeline: [
+              { time: "04:15Z", event: "Treasury reconciliation flagged 100x mismatch on JPY batch #882." },
+              { time: "04:32Z", event: "Paused automated SFTP bank upload via OVR-04." },
+              { time: "05:08Z", event: "Shipped hotfix PR #1942 using ISO-4217 exponent map." },
+              { time: "05:20Z", event: "Re-ran reconciliation and resumed SFTP batching." }
+            ],
+            fiveWhys: [
+              "JPY settlement CSV multiplied minor units by 100.",
+              "Formatter assumed every currency had exponent 2.",
+              "Unit test suite only covered USD, EUR, and GBP."
+            ],
+            followUps: [
+              { id: "FU-101-1", text: "Add parameterized ISO-4217 zero/three-decimal unit tests", done: true },
+              { id: "FU-101-2", text: "Add pre-upload sum-check assertion comparing DB cents vs CSV total", done: true }
+            ],
+            humanNote: "Postmortem signed off; OVR-04 already cleaned."
+          },
+          {
+            id: "INC-099",
+            title: "Search indexer OOM during backfill of 2025 invoice metadata",
+            severity: "SEV-3",
+            date: "2026-11-04",
+            durationMin: 19,
+            status: "postmortem-done",
+            rootCause: "Unbounded in-memory document array before bulk index flush.",
+            timeline: [
+              { time: "18:05Z", event: "Search indexer pods restarted with exit code 137 (OOMKilled)." },
+              { time: "18:14Z", event: "Reduced worker concurrency via OVR-03 and restarted backfill." },
+              { time: "18:24Z", event: "Indexer stabilized at 42% memory." }
+            ],
+            fiveWhys: [
+              "Indexer container exceeded 2Gi memory limit.",
+              "Backfill cursor loaded 50k invoice JSON blobs before flushing.",
+              "No streaming chunk size limit on backfill CLI."
+            ],
+            followUps: [
+              { id: "FU-099-1", text: "Stream backfill in fixed 250-doc chunks", done: true },
+              { id: "FU-099-2", text: "Restore default indexer concurrency and remove OVR-03", done: false }
+            ],
+            humanNote: ""
+          }
+        ],
+        overrides: [
+          {
+            id: "OVR-01",
+            flagOrSetting: "DISABLE_IP_RATE_LIMIT=true",
+            env: "prod-edge",
+            owner: "@maya.lin",
+            reason: "Emergency bypass during INC-102 CGNAT IPv6 429 storm.",
+            expiresAt: "2026-11-15",
+            status: "expired",
+            cleanupCmd: "kubectl -n edge set env deploy/api-gateway DISABLE_IP_RATE_LIMIT-",
+            humanNote: "Security risk while active: verify account_id limiter metrics first."
+          },
+          {
+            id: "OVR-02",
+            flagOrSetting: "ff_skip_sync_fraud_enrichment=true",
+            env: "prod-us-east",
+            owner: "@devon.cho",
+            reason: "Mitigation for INC-103 webhook worker saturation.",
+            expiresAt: "2026-11-28",
+            status: "active",
+            cleanupCmd: "pnpm --filter @pulsepay/flags set ff_skip_sync_fraud_enrichment false --env prod",
+            humanNote: "Past expiry date! Async fraud pipeline already live since v2.18.4."
+          },
+          {
+            id: "OVR-03",
+            flagOrSetting: "INDEXER_WORKER_CONCURRENCY=1",
+            env: "prod-search",
+            owner: "@sara.patel",
+            reason: "Throttled indexer backfill during INC-099 OOM.",
+            expiresAt: "2026-11-20",
+            status: "expired",
+            cleanupCmd: "helm upgrade search-indexer ./charts/indexer --reuse-values --set env.INDEXER_WORKER_CONCURRENCY=8",
+            humanNote: "Backfill finished; safe to restore concurrency=8."
+          },
+          {
+            id: "OVR-04",
+            flagOrSetting: "PAUSE_TREASURY_SFTP_UPLOAD=true",
+            env: "prod-treasury",
+            owner: "@maya.lin",
+            reason: "Held JPY bank export during INC-101.",
+            expiresAt: "2026-11-12",
+            status: "cleaned",
+            cleanupCmd: "kubectl -n treasury set env cronjob/sftp-export PAUSE_TREASURY_SFTP_UPLOAD-",
+            humanNote: "Cleaned after PR #1942 verified."
+          },
+          {
+            id: "OVR-05",
+            flagOrSetting: "SETTLEMENT_BATCH_SIZE=100",
+            env: "prod-ledger",
+            owner: "@devon.cho",
+            reason: "Temporary small batch size for INC-104 partition lock contention.",
+            expiresAt: "2026-12-08",
+            status: "active",
+            cleanupCmd: "kubectl -n ledger set env deploy/settlement-worker SETTLEMENT_BATCH_SIZE=500",
+            humanNote: "Keep until FU-104-2 ships."
+          },
+          {
+            id: "OVR-06",
+            flagOrSetting: "ff_verbose_pg_lock_tracing=true",
+            env: "prod-ledger",
+            owner: "@sara.patel",
+            reason: "Capture lock graph traces while investigating INC-104.",
+            expiresAt: "2026-12-12",
+            status: "active",
+            cleanupCmd: "pnpm --filter @pulsepay/flags set ff_verbose_pg_lock_tracing false --env prod",
+            humanNote: "Adds ~3% log volume; remove once INC-104 closes."
+          }
+        ],
+        guardrails: [
+          {
+            id: "GR-01",
+            area: "Override Expiry TTL",
+            rule: "Every temporary production env var or emergency feature flag MUST carry an owner and an expiresAt <= 14 days from creation.",
+            why: "Eliminates forgotten emergency bypasses (like disabled rate limits or circuit breakers) silently weakening production."
+          },
+          {
+            id: "GR-02",
+            area: "Lock & Timeout Budgets",
+            rule: "All background workers touching high-churn PostgreSQL tables must set explicit lock_timeout (<= 2s) and statement_timeout.",
+            why: "Prevents autovacuum or DDL locks from cascading into multi-minute settlement stalls."
+          },
+          {
+            id: "GR-03",
+            area: "Ack-First Webhooks",
+            rule: "External webhook ingress endpoints must never perform synchronous third-party RPC calls before persisting the event and returning 2xx.",
+            why: "Upstream latency spikes must degrade enrichment asynchronously rather than dropping payment webhooks."
+          },
+          {
+            id: "GR-04",
+            area: "Pre-Cleanup Telemetry Check",
+            rule: "Never revert an emergency override without checking its corresponding SLI/alert dashboard and running a canary or staged rollout.",
+            why: "Prevents re-triggering the original incident when the underlying bug was only partially mitigated."
+          }
+        ]
+      };
+
+      const UI_PRESETS = [
+        { name: "Incident Crimson", accentColor: "#dc2626", sidebarColor: "#1f1113", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Pager Amber", accentColor: "#d97706", sidebarColor: "#1c1710", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Linear Indigo", accentColor: "#4f46e5", sidebarColor: "", surfaceTint: "neutral", defaultMode: "system" },
+        { name: "Obsidian Ops", accentColor: "#ef4444", sidebarColor: "#090b10", surfaceTint: "obsidian", defaultMode: "dark" },
+        { name: "Deep Emerald", accentColor: "#0d9488", sidebarColor: "#0b352c", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Navy Runbook", accentColor: "#2b50d8", sidebarColor: "#10203d", surfaceTint: "cool", defaultMode: "light" }
+      ];
+
+      const state = {
+        data: null, isDemo: false, hasDraft: false, fileHandle: null, dirty: false,
+        tab: "overview", incFilter: "all", ovrFilter: "all", search: "", ovrSearch: "",
+        focusedId: null, density: "comfortable",
+        selected: new Set(), studioOpen: false, promptMode: "cleanup-overrides",
+        includeGuardrails: true, extraNote: "", parsedPaste: null,
+        tourOpen: false, tourIdx: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+      function esc(v) { return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+      function toast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2300); }
+      async function copyText(text, okMsg) {
+        try { await navigator.clipboard.writeText(text); toast(okMsg || "Copied"); }
+        catch { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); toast(okMsg || "Copied"); }
+      }
+
+      function todayIsoDate() {
+        return new Date().toISOString().slice(0, 10);
+      }
+      function isOverrideExpired(ovr) {
+        if (!ovr || ovr.status === "cleaned") return false;
+        if (ovr.status === "expired") return true;
+        return Boolean(ovr.expiresAt && ovr.expiresAt < todayIsoDate());
+      }
+      function daysOverdue(expiresAt) {
+        if (!expiresAt) return 0;
+        const diff = Math.floor((Date.parse(todayIsoDate()) - Date.parse(expiresAt)) / 86400000);
+        return diff > 0 ? diff : 0;
+      }
+
+      function stripEnvelope(raw) {
+        return String(raw || "").trim()
+          .replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/, "")
+          .replace(/^\s*window\.STATUS_TRACKER_DATA\s*=\s*/, "").replace(/;\s*$/, "");
+      }
+      function extractJsonFromReply(rawText) {
+        const src = String(rawText || "").trim();
+        if (!src) return null;
+        const blocks = [...src.matchAll(/```(?:json|js|javascript)?\s*([\s\S]*?)```/gi)].map((m) => m[1]);
+        for (const c of blocks.concat([src])) {
+          try { const p = JSON.parse(stripEnvelope(c)); if (p && typeof p === "object" && !Array.isArray(p)) return p; } catch {}
+        }
+        const f = src.indexOf("{"), l = src.lastIndexOf("}");
+        if (f >= 0 && l > f) { try { const p = JSON.parse(src.slice(f, l + 1)); if (p && typeof p === "object" && !Array.isArray(p)) return p; } catch {} }
+        return null;
+      }
+      function mergeById(existingArr, patchArr) {
+        const list = (existingArr || []).map((x) => Object.assign({}, x));
+        const idxById = new Map(list.map((x, i) => [x.id, i]));
+        let added = 0, updated = 0;
+        for (const inc of patchArr || []) {
+          if (!inc || typeof inc !== "object") continue;
+          if (inc.id && idxById.has(inc.id)) { const idx = idxById.get(inc.id); list[idx] = Object.assign({}, list[idx], inc); updated++; }
+          else { list.push(inc); if (inc.id) idxById.set(inc.id, list.length - 1); added++; }
+        }
+        return { list, added, updated };
+      }
+      function mergeIncomingPatch(currentData, incoming) {
+        const cur = JSON.parse(JSON.stringify(currentData || {}));
+        const isFull = Boolean(incoming.schemaVersion || (incoming.project && Array.isArray(incoming.incidents) && Array.isArray(incoming.overrides)));
+        let added = 0, updated = 0;
+        if (isFull) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          const next = JSON.parse(JSON.stringify(incoming));
+          next.project = next.project || {};
+          if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
+          next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+          return { nextData: next, summary: `Full replacement (${(next.incidents || []).length} incidents, ${(next.overrides || []).length} overrides)` };
+        }
+        if (incoming.project) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          cur.project = Object.assign({}, cur.project || {}, incoming.project);
+          if (!incoming.project.ui && Object.keys(prevUi).length) cur.project.ui = prevUi;
+        }
+        for (const key of ["incidents", "overrides", "guardrails"]) {
+          if (Array.isArray(incoming[key])) {
+            const res = mergeById(cur[key], incoming[key]);
+            cur[key] = res.list;
+            added += res.added;
+            updated += res.updated;
+          }
+        }
+        cur.project = cur.project || {};
+        cur.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        return { nextData: cur, summary: `+${added} added, ${updated} updated` };
+      }
+
+      function saveBrowserDraft() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), data: state.data })); state.hasDraft = true; $("draft-pill").style.display = "inline-flex"; } catch {} }
+      function clearBrowserDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch {} state.hasDraft = false; $("draft-pill").style.display = "none"; }
+      function serializeSlateJs(data) { return `(window.__AGENT_SLATES__ ||= {})[${JSON.stringify(SLATE_ID)}] = ${JSON.stringify(data, null, 2)};\n`; }
+      function markDirty(on) { state.dirty = !!on; $("dirty-dot").classList.toggle("on", state.dirty); if (on) saveBrowserDraft(); }
+
+      async function saveSlateJs() {
+        state.data.project = state.data.project || {};
+        state.data.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        const content = serializeSlateJs(state.data);
+        const fileName = `${SLATE_ID}.js`;
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          try { const w = await state.fileHandle.createWritable(); await w.write(content); await w.close(); markDirty(false); clearBrowserDraft(); toast(`Saved directly to ${state.fileHandle.name || fileName}`); return; }
+          catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        if (typeof window.showSaveFilePicker === "function") {
+          try { const h = await window.showSaveFilePicker({ suggestedName: fileName, types: [{ description: "Agent Slate Data (.js)", accept: { "application/javascript": [".js"] } }] }); const w = await h.createWritable(); await w.write(content); await w.close(); state.fileHandle = h; markDirty(false); clearBrowserDraft(); toast(`Saved directly to ${h.name || fileName}`); return; }
+          catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        const blob = new Blob([content], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = fileName; a.click(); URL.revokeObjectURL(url);
+        markDirty(false); toast(`Downloaded ${fileName}`);
+      }
+
+      async function openSlateFile() {
+        if (typeof window.showOpenFilePicker === "function") {
+          try { const [h] = await window.showOpenFilePicker({ types: [{ description: "Slate Data (.js / .json)", accept: { "application/javascript": [".js"], "application/json": [".json"] } }], multiple: false }); const f = await h.getFile(); loadFileText(await f.text(), f.name, /\.js$/i.test(f.name) ? h : null); return; }
+          catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        $("file-import").click();
+      }
+      function loadFileText(text, fileName, handle) {
+        try { state.data = JSON.parse(stripEnvelope(text)); state.isDemo = false; state.fileHandle = handle || null; markDirty(false); clearBrowserDraft(); renderAll(); toast(handle ? `Connected ${fileName}` : `Loaded ${fileName}`); }
+        catch (err) { toast("Invalid file: " + err.message); }
+      }
+      function loadInitialData() {
+        const live = (window.__AGENT_SLATES__ || {})[SLATE_ID];
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch {}
+        if (live && typeof live === "object") {
+          const diskTime = Date.parse((live.project && live.project.updatedAt) || 0) || 0;
+          if (draft && draft.data && draft.savedAt > diskTime) { state.data = draft.data; state.isDemo = false; state.hasDraft = true; }
+          else { state.data = live; state.isDemo = false; if (draft) clearBrowserDraft(); }
+        } else if (draft && draft.data) { state.data = draft.data; state.isDemo = true; state.hasDraft = true; }
+        else { state.data = JSON.parse(JSON.stringify(DEMO_DATA)); state.isDemo = true; state.hasDraft = false; }
+        $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
+      }
+
+      function hexToRgb(hex) { const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || "").trim()); return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null; }
+      function hexLuminance(hex) { const rgb = hexToRgb(hex); if (!rgb) return null; const [r, g, b] = rgb.map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
+      function updateFavicon(text, bg) {
+        const label = (text || "IN").slice(0, 3).toUpperCase(); const fs = label.length === 1 ? 34 : label.length === 2 ? 26 : 20;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${bg || "#dc2626"}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-weight="900" font-size="${fs}">${esc(label)}</text></svg>`;
+        let link = document.querySelector("link[rel='icon']"); if (!link) { link = document.createElement("link"); link.rel = "icon"; document.head.appendChild(link); }
+        link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+      function mergedUi() { const wsUi = (window.__AGENT_SLATES__ && window.__AGENT_SLATES__.workspace && window.__AGENT_SLATES__.workspace.ui) || {}; const proj = (state.data && state.data.project) || {}; return Object.assign({}, wsUi, proj.ui || {}); }
+      function applyBranding(overrideMode) {
+        const proj = (state.data && state.data.project) || {}; const ui = mergedUi(); const root = document.documentElement;
+        let savedMode = null; try { savedMode = localStorage.getItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        const mode = overrideMode || savedMode || ui.defaultMode || "light";
+        const isDark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.toggle("dark", isDark);
+        root.setAttribute("data-tint", ["neutral","warm","cool","obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "neutral");
+        if (!state._densityTouched && (ui.density === "compact" || ui.density === "comfortable")) state.density = ui.density;
+        const accent = ui.accentColor || ui.headerAccent || ""; const rgb = hexToRgb(accent);
+        if (rgb) { root.style.setProperty("--accent", accent); root.style.setProperty("--accent-soft", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.16 : 0.1})`); root.style.setProperty("--accent-border", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.36 : 0.28})`); }
+        else { root.style.removeProperty("--accent"); root.style.removeProperty("--accent-soft"); root.style.removeProperty("--accent-border"); }
+        const sb = $("sidebar"); const sbColor = ui.sidebarColor !== undefined ? ui.sidebarColor : (ui.headerColor || "");
+        sb.classList.remove("sb-custom-dark", "sb-custom-light");
+        if (sbColor && hexToRgb(sbColor)) { sb.style.setProperty("--sb-bg", sbColor); const lum = hexLuminance(sbColor); sb.classList.add(lum !== null && lum > 0.48 ? "sb-custom-light" : "sb-custom-dark"); }
+        else sb.style.removeProperty("--sb-bg");
+        const badge = (ui.badgeText || "IN").slice(0, 3).toUpperCase();
+        $("hdr-mark").textContent = badge;
+        $("hdr-title").textContent = ui.title || proj.name || MANIFEST.name;
+        $("hdr-ver").textContent = state.isDemo ? `demo · v${MANIFEST.version}` : `${MANIFEST.id} · v${MANIFEST.version}`;
+        $("hdr-sub").textContent = `${proj.subtitle || MANIFEST.description}`;
+        $("hdr-mode-pill").innerHTML = state.isDemo ? '<span class="dot dot-amber"></span> Demo Preview' : '<span class="dot dot-green"></span> Live';
+        document.title = ui.browserTabTitle || `${ui.title || proj.name || "Project"} · Incident Ledger`;
+        updateFavicon(badge, ui.faviconColor || accent || "#dc2626");
+      }
+
+      function sevPillClass(sev) {
+        if (sev === "SEV-1") return "pill-red";
+        if (sev === "SEV-2") return "pill-amber";
+        return "";
+      }
+      function statusDotClass(st) {
+        if (st === "investigating") return "dot-red";
+        if (st === "mitigated") return "dot-amber";
+        return "dot-green";
+      }
+      function statusPillClass(st) {
+        if (st === "investigating") return "pill-red";
+        if (st === "mitigated") return "pill-amber";
+        return "pill-green";
+      }
+
+      function renderCounts() {
+        const d = state.data;
+        const incs = d.incidents || [];
+        const activeInc = incs.filter((x) => x.status === "investigating").length;
+        const incEl = $("cnt-incidents");
+        incEl.textContent = activeInc ? `${activeInc} active` : String(incs.length);
+        incEl.className = "nav-count" + (activeInc ? " nav-alert" : "");
+
+        const ovrs = d.overrides || [];
+        const expCount = ovrs.filter(isOverrideExpired).length;
+        const ovrEl = $("cnt-overrides");
+        ovrEl.textContent = expCount ? `${expCount} expired` : String(ovrs.length);
+        ovrEl.className = "nav-count" + (expCount ? " nav-alert" : "");
+
+        $("cnt-guardrails").textContent = (d.guardrails || []).length;
+        document.querySelectorAll(".nav-btn[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+      }
+
+      function setTab(tab) {
+        if (!VALID_TABS.includes(tab)) tab = "overview";
+        state.tab = tab;
+        renderCounts();
+        renderMain();
+      }
+
+      function getFilteredIncidents() {
+        return (state.data.incidents || []).filter((inc) => {
+          if (state.incFilter !== "all" && inc.status !== state.incFilter) return false;
+          if (state.search.trim()) {
+            const q = state.search.trim().toLowerCase();
+            const hay = [inc.id, inc.title, inc.severity, inc.rootCause, inc.status, inc.humanNote].join(" ").toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderIncidentRowsOnly() {
+        const host = $("inc-rows-host");
+        if (!host) return;
+        host.className = "rows-host " + (state.density === "compact" ? "compact" : "");
+        const items = getFilteredIncidents();
+        if (!items.length) {
+          host.innerHTML = `<div style="padding:32px;text-align:center;color:var(--faint);">No incidents match current filter.</div>`;
+          return;
+        }
+        if (!state.focusedId || !items.some((x) => x.id === state.focusedId)) state.focusedId = items[0].id;
+        host.innerHTML = items.map((inc) => {
+          const openFu = (inc.followUps || []).filter((f) => !f.done).length;
+          return `
+            <div class="inc-row ${state.focusedId === inc.id ? "focused" : ""}" data-focus-inc="${esc(inc.id)}">
+              <input type="checkbox" class="chk queue-chk" data-id="${esc(inc.id)}" ${state.selected.has(inc.id) ? "checked" : ""} />
+              <span class="dot ${statusDotClass(inc.status)}"></span>
+              <span style="font-family:var(--font-mono);font-size:12px;color:var(--faint);">${esc(inc.id)}</span>
+              <span class="pill ${sevPillClass(inc.severity)}">${esc(inc.severity)}</span>
+              <span style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(inc.title)}</span>
+              <span class="pill ${statusPillClass(inc.status)}">${esc(inc.status)}${openFu ? ` · ${openFu} todo` : ""}</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderIncidentInspector() {
+        const host = $("inc-inspector-host");
+        if (!host) return;
+        const inc = (state.data.incidents || []).find((x) => x.id === state.focusedId) || (state.data.incidents || [])[0];
+        if (!inc) { host.innerHTML = `<div style="color:var(--faint);">Select an incident to inspect.</div>`; return; }
+        const queued = state.selected.has(inc.id);
+        const fuList = inc.followUps || [];
+        const doneCount = fuList.filter((f) => f.done).length;
+
+        host.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <span class="pill pill-mono">${esc(inc.id)}</span>
+              <span class="pill ${sevPillClass(inc.severity)}">${esc(inc.severity)}</span>
+              <span class="pill">${esc(inc.date || "—")} · ${esc(inc.durationMin ?? 0)}m</span>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <select class="select" id="inc-status-sel" data-inc-status="${esc(inc.id)}" style="padding:3px 7px;font-size:12px;">
+                ${["investigating","mitigated","postmortem-done"].map((s) => `<option value="${s}" ${inc.status === s ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+              <button class="btn btn-sm ${queued ? "btn-accent" : ""}" type="button" data-toggle-queue="${esc(inc.id)}">${queued ? "✓ Queued" : "+ Queue"}</button>
+            </div>
+          </div>
+
+          <h2 style="margin:12px 0 6px;font-size:15.5px;line-height:1.35;">${esc(inc.title)}</h2>
+          <p style="margin:0;color:var(--muted);font-size:13px;"><strong>Root Cause:</strong> ${esc(inc.rootCause || "Under investigation.")}</p>
+
+          <div class="insp-block">
+            <div class="insp-lbl">Timeline (${(inc.timeline || []).length})</div>
+            <div class="tl-list">
+              ${(inc.timeline || []).map((t) => `
+                <div class="tl-item">
+                  <span class="tl-time">${esc(t.time)}</span>
+                  <span>${esc(t.event)}</span>
+                </div>
+              `).join("") || `<div style="color:var(--faint);font-size:12.5px;">No timeline events logged.</div>`}
+            </div>
+          </div>
+
+          <div class="insp-block">
+            <div class="insp-lbl">5-Whys Breakdown</div>
+            <div class="why-list">
+              ${(inc.fiveWhys || []).map((w, idx) => `
+                <div class="why-item">
+                  <span class="why-num">Why ${idx + 1}</span>
+                  <span>${esc(w)}</span>
+                </div>
+              `).join("") || `<div style="color:var(--faint);font-size:12.5px;">No 5-Whys recorded yet.</div>`}
+            </div>
+          </div>
+
+          <div class="insp-block">
+            <div class="insp-lbl">Follow-Ups (${doneCount}/${fuList.length} done)</div>
+            <div class="fu-list">
+              ${fuList.map((fu) => `
+                <label class="fu-item ${fu.done ? "done" : ""}">
+                  <input type="checkbox" class="chk fu-chk" data-inc-id="${esc(inc.id)}" data-fu-id="${esc(fu.id)}" ${fu.done ? "checked" : ""} />
+                  <span>${esc(fu.text)}</span>
+                </label>
+              `).join("") || `<div style="color:var(--faint);font-size:12.5px;">No follow-ups defined.</div>`}
+            </div>
+          </div>
+
+          <div class="insp-block">
+            <div class="insp-lbl">Responder / Lead Note (auto-saved)</div>
+            <textarea id="inc-human-note" class="textarea" style="width:100%;min-height:66px;" placeholder="Add postmortem context, rollback checks, or soak requirements…">${esc(inc.humanNote || "")}</textarea>
+          </div>
+        `;
+        $("inc-human-note").oninput = (e) => { inc.humanNote = e.target.value; markDirty(true); syncPromptOutput(); };
+      }
+
+      function queueExpiredOverrides(openDrawer) {
+        const expired = (state.data.overrides || []).filter(isOverrideExpired);
+        if (!expired.length) {
+          toast("No expired overrides to queue");
+          if (openDrawer) { state.promptMode = "cleanup-overrides"; openStudio(true); }
+          return;
+        }
+        expired.forEach((o) => state.selected.add(o.id));
+        state.promptMode = "cleanup-overrides";
+        renderSelectionUI();
+        if (state.tab === "overrides") renderMain();
+        if (openDrawer) openStudio(true);
+        toast(`Queued ${expired.length} expired override${expired.length === 1 ? "" : "s"}`);
+      }
+
+      function renderMain() {
+        const d = state.data;
+        const host = $("main-host");
+        host.classList.toggle("full-bleed", state.tab === "incidents");
+
+        const incs = d.incidents || [];
+        const ovrs = d.overrides || [];
+        const expiredOvrs = ovrs.filter(isOverrideExpired);
+        const activeIncs = incs.filter((i) => i.status === "investigating");
+        const mitigatedIncs = incs.filter((i) => i.status === "mitigated" || i.status === "postmortem-done");
+        const allFollowUps = incs.flatMap((i) => (i.followUps || []).map((f) => ({ inc: i, fu: f })));
+        const openFollowUps = allFollowUps.filter((x) => !x.fu.done);
+
+        if (state.tab === "overview") {
+          $("view-title").textContent = "Overview";
+          host.innerHTML = `
+            <div class="metric-strip">
+              <div class="metric-cell"><div class="metric-lbl">Active Incidents</div><div class="metric-val" style="color:${activeIncColor(activeIncs.length)};">${activeIncs.length}</div><div class="metric-sub">${incs.length} total logged</div></div>
+              <div class="metric-cell"><div class="metric-lbl">Expired Override Alarms</div><div class="metric-val" style="color:${expiredOvrs.length ? "var(--red)" : "var(--green)"};">${expiredOvrs.length}</div><div class="metric-sub">Of ${ovrs.filter((o) => o.status !== "cleaned").length} uncleaned overrides</div></div>
+              <div class="metric-cell"><div class="metric-lbl">Open Follow-Ups</div><div class="metric-val" style="color:var(--amber);">${openFollowUps.length}</div><div class="metric-sub">Of ${allFollowUps.length} postmortem items</div></div>
+              <div class="metric-cell"><div class="metric-lbl">Mitigated</div><div class="metric-val" style="color:var(--green);">${mitigatedIncs.length}</div><div class="metric-sub">${incs.filter((i) => i.status === "postmortem-done").length} postmortems closed</div></div>
+            </div>
+
+            <div class="panel panel-pad" style="margin-bottom:16px;border-left:3px solid ${expiredOvrs.length ? "var(--red)" : "var(--green)"};">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+                <div>
+                  <h2 style="margin:0;font-size:15.5px;display:flex;align-items:center;gap:8px;">
+                    <span>Urgent Expired Overrides</span>
+                    ${expiredOvrs.length ? `<span class="pill pill-red">${expiredOvrs.length} EXPIRED</span>` : `<span class="pill pill-green">All Clear</span>`}
+                  </h2>
+                  <p style="margin:3px 0 0;font-size:12.5px;color:var(--muted);">Temporary production overrides or feature flags past their <code>expiresAt</code> date. Queue them to compile a verified removal plan.</p>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="btn btn-sm" id="btn-ov-view-overrides" type="button">View All Overrides →</button>
+                  <button class="btn btn-accent btn-sm" id="btn-ov-queue-expired" type="button">✦ Queue Expired Overrides</button>
+                </div>
+              </div>
+              <div style="display:grid;gap:8px;">
+                ${expiredOvrs.map((o) => {
+                  const overdue = daysOverdue(o.expiresAt);
+                  return `
+                    <div style="padding:10px 12px;border:1px solid rgba(220,38,38,0.28);border-radius:6px;background:var(--red-soft);display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;">
+                      <div style="min-width:0;">
+                        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                          <span class="pill pill-red">EXPIRED${overdue ? ` · ${overdue}d overdue` : ""}</span>
+                          <span class="pill pill-mono">${esc(o.id)}</span>
+                          <code style="font-weight:700;">${esc(o.flagOrSetting)}</code>
+                          <span class="pill">${esc(o.env)}</span>
+                        </div>
+                        <div style="font-size:12px;color:var(--muted);margin-top:4px;">Owner: <strong>${esc(o.owner)}</strong> · Expired ${esc(o.expiresAt)} · ${esc(o.reason)}</div>
+                      </div>
+                      <button class="btn btn-sm" type="button" data-copy-cmd="${esc(o.cleanupCmd)}">Copy Cleanup Cmd</button>
+                    </div>
+                  `;
+                }).join("") || `<div style="color:var(--green);font-weight:550;">No overdue temporary overrides detected.</div>`}
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="panel panel-pad">
+                <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--faint);margin-bottom:8px;">Recent Incidents (${incs.length})</div>
+                <div style="display:grid;gap:8px;">
+                  ${incs.slice(0, 4).map((inc) => `
+                    <div style="padding:9px 11px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);display:flex;justify-content:space-between;gap:8px;align-items:center;">
+                      <div style="min-width:0;">
+                        <div style="display:flex;gap:5px;align-items:center;margin-bottom:2px;">
+                          <span class="pill pill-mono">${esc(inc.id)}</span>
+                          <span class="pill ${sevPillClass(inc.severity)}">${esc(inc.severity)}</span>
+                          <span class="pill ${statusPillClass(inc.status)}">${esc(inc.status)}</span>
+                        </div>
+                        <div style="font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(inc.title)}</div>
+                      </div>
+                      <button class="btn btn-sm" type="button" data-jump-inc="${esc(inc.id)}">Inspect</button>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+              <div class="panel panel-pad">
+                <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--faint);margin-bottom:8px;">Open Postmortem Follow-Ups (${openFollowUps.length})</div>
+                <div style="display:grid;gap:7px;">
+                  ${openFollowUps.slice(0, 6).map(({ inc, fu }) => `
+                    <div style="padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12.5px;">
+                      <div><strong>${esc(inc.id)}</strong> · ${esc(fu.text)}</div>
+                      <button class="btn btn-sm" type="button" data-jump-inc="${esc(inc.id)}">Open</button>
+                    </div>
+                  `).join("") || `<div style="color:var(--green);">All postmortem follow-ups are complete!</div>`}
+                </div>
+              </div>
+            </div>
+          `;
+          $("btn-ov-view-overrides").onclick = () => setTab("overrides");
+          $("btn-ov-queue-expired").onclick = () => queueExpiredOverrides(true);
+        } else if (state.tab === "incidents") {
+          $("view-title").textContent = "Incidents";
+          host.innerHTML = `
+            <div class="split-layout">
+              <div class="split-master">
+                <div class="status-tabs" id="inc-pills">
+                  ${[["all","All"],["investigating","Investigating"],["mitigated","Mitigated"],["postmortem-done","Postmortem Done"]].map(([k,l]) => `<button class="seg-tab ${state.incFilter === k ? "active" : ""}" data-inc-status="${k}" type="button">${l}</button>`).join("")}
+                </div>
+                <div class="filter-strip">
+                  <input id="inc-search" class="input" style="flex:1;min-width:180px;" placeholder="Filter incidents by ID, title, root cause…" value="${esc(state.search)}" />
+                  <button class="btn btn-sm" id="btn-density" type="button">Density: ${state.density === "compact" ? "Compact" : "Comfortable"}</button>
+                </div>
+                <div class="rows-host" id="inc-rows-host"></div>
+              </div>
+              <aside class="inspector" id="inc-inspector-host"></aside>
+            </div>
+          `;
+          renderIncidentRowsOnly();
+          renderIncidentInspector();
+          $("inc-search").oninput = (e) => { state.search = e.target.value; renderIncidentRowsOnly(); renderIncidentInspector(); };
+          $("btn-density").onclick = (e) => { state._densityTouched = true; state.density = state.density === "compact" ? "comfortable" : "compact"; e.target.textContent = "Density: " + (state.density === "compact" ? "Compact" : "Comfortable"); renderIncidentRowsOnly(); };
+          $("inc-pills").onclick = (e) => { const b = e.target.closest("[data-inc-status]"); if (!b) return; state.incFilter = b.dataset.incStatus; $("inc-pills").querySelectorAll("[data-inc-status]").forEach((x) => x.classList.toggle("active", x === b)); renderIncidentRowsOnly(); renderIncidentInspector(); };
+        } else if (state.tab === "overrides") {
+          $("view-title").textContent = "Overrides & Flags";
+          const filteredOvrs = ovrs.filter((o) => {
+            const exp = isOverrideExpired(o);
+            if (state.ovrFilter === "expired" && !exp) return false;
+            if (state.ovrFilter === "active" && (o.status !== "active" || exp)) return false;
+            if (state.ovrFilter === "cleaned" && o.status !== "cleaned") return false;
+            if (state.ovrSearch.trim()) {
+              const q = state.ovrSearch.trim().toLowerCase();
+              if (![o.id, o.flagOrSetting, o.env, o.owner, o.reason, o.cleanupCmd, o.humanNote].join(" ").toLowerCase().includes(q)) return false;
+            }
+            return true;
+          });
+
+          host.innerHTML = `
+            <div class="panel" style="overflow:hidden;">
+              <div class="status-tabs" id="ovr-pills" style="justify-content:space-between;align-items:center;">
+                <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                  ${[["all", `All (${ovrs.length})`], ["expired", `Expired Alarms (${expiredOvrs.length})`], ["active", "Active (In Window)"], ["cleaned", "Cleaned"]].map(([k,l]) => `<button class="seg-tab ${state.ovrFilter === k ? "active" : ""}" data-ovr-status="${k}" type="button">${esc(l)}</button>`).join("")}
+                </div>
+                <button class="btn btn-accent btn-sm" id="btn-queue-expired" type="button">✦ Queue Expired</button>
+              </div>
+              <div class="filter-strip">
+                <input id="ovr-search" class="input" style="flex:1;min-width:200px;" placeholder="Filter overrides by flag, env, owner, or reason…" value="${esc(state.ovrSearch)}" />
+              </div>
+              <div class="ovr-table-wrap">
+                <table class="ovr-table">
+                  <thead>
+                    <tr>
+                      <th style="width:30px;"></th>
+                      <th>Override / Flag</th>
+                      <th>Env &amp; Owner</th>
+                      <th>Expires</th>
+                      <th>Status</th>
+                      <th>Cleanup Command</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${filteredOvrs.map((o) => {
+                      const exp = isOverrideExpired(o);
+                      const overdue = exp ? daysOverdue(o.expiresAt) : 0;
+                      return `
+                        <tr class="${exp ? "ovr-expired-row" : ""}">
+                          <td><input type="checkbox" class="chk queue-chk" data-id="${esc(o.id)}" ${state.selected.has(o.id) ? "checked" : ""} /></td>
+                          <td>
+                            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px;">
+                              <span class="pill pill-mono">${esc(o.id)}</span>
+                              ${exp ? `<span class="pill pill-red">EXPIRED${overdue ? ` (${overdue}d)` : ""}</span>` : ""}
+                              <code style="font-weight:700;font-size:12px;">${esc(o.flagOrSetting)}</code>
+                            </div>
+                            <div style="color:var(--muted);font-size:12px;">${esc(o.reason)}</div>
+                            ${o.humanNote ? `<div style="color:var(--faint);font-size:11.5px;margin-top:2px;">Note: ${esc(o.humanNote)}</div>` : ""}
+                          </td>
+                          <td>
+                            <div><span class="pill">${esc(o.env)}</span></div>
+                            <div style="font-size:12px;color:var(--muted);margin-top:4px;font-family:var(--font-mono);">${esc(o.owner)}</div>
+                          </td>
+                          <td>
+                            <div style="font-family:var(--font-mono);font-size:12px;font-weight:${exp ? "700" : "500"};color:${exp ? "var(--red)" : "var(--text)"};">${esc(o.expiresAt || "—")}</div>
+                            ${exp ? `<div style="font-size:11px;color:var(--red);">Past deadline</div>` : ""}
+                          </td>
+                          <td>
+                            <select class="select" data-ovr-status-sel="${esc(o.id)}" style="padding:3px 7px;font-size:12px;">
+                              ${["active","expired","cleaned"].map((s) => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                            </select>
+                          </td>
+                          <td>
+                            <div class="cmd-chip">
+                              <code title="${esc(o.cleanupCmd)}">${esc(o.cleanupCmd || "—")}</code>
+                              <button class="btn btn-sm" type="button" data-copy-cmd="${esc(o.cleanupCmd || "")}">Copy</button>
+                            </div>
+                          </td>
+                        </tr>
+                      `;
+                    }).join("") || `<tr><td colspan="6" style="padding:28px;text-align:center;color:var(--faint);">No overrides match current filter.</td></tr>`}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+          $("ovr-search").oninput = (e) => { state.ovrSearch = e.target.value; renderMain(); };
+          $("ovr-pills").onclick = (e) => { const b = e.target.closest("[data-ovr-status]"); if (!b) return; state.ovrFilter = b.dataset.ovrStatus; renderMain(); };
+          $("btn-queue-expired").onclick = () => queueExpiredOverrides(true);
+        } else if (state.tab === "guardrails") {
+          $("view-title").textContent = "Guardrails";
+          host.innerHTML = `<div style="display:grid;gap:10px;">${(d.guardrails || []).map((g) => `
+            <div class="panel panel-pad">
+              <div style="display:flex;gap:6px;margin-bottom:5px;"><span class="pill pill-mono">${esc(g.id)}</span><span class="pill pill-accent">${esc(g.area)}</span></div>
+              <div style="font-weight:650;margin-bottom:3px;">${esc(g.rule)}</div>
+              <div style="font-size:12.5px;color:var(--muted);">${esc(g.why)}</div>
+            </div>
+          `).join("")}</div>`;
+        } else if (state.tab === "schema") {
+          $("view-title").textContent = "Schema & Theme";
+          const ui = mergedUi();
+          const valCmd = `node -e 'const fs=require("fs"),r=fs.readFileSync("incidents.js","utf8"); JSON.parse(r.replace(/^\\s*\\(window\\.__AGENT_SLATES__\\s*\\|\\|=\\s*\\{\\}\\)\\[[^\\]]+\\]\\s*=\\s*/,"").replace(/;\\s*$/,"")); console.log("incidents.js valid");'`;
+          host.innerHTML = `
+            <div class="panel panel-pad" style="margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+                <div>
+                  <h2 style="margin:0;font-size:15.5px;">Theme &amp; Identity Customizer (<code>project.ui</code>)</h2>
+                  <p style="margin:3px 0 0;font-size:12.5px;color:var(--muted);">Customize colors, tint, default mode, and density per project.</p>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm" id="btn-copy-ui-json" type="button">Copy project.ui JSON</button>
+                  <button class="btn btn-accent btn-sm" id="btn-save-ui-js" type="button">💾 Save incidents.js</button>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;" id="ui-presets">
+                ${UI_PRESETS.map((p, idx) => `<button class="btn btn-sm" type="button" data-ui-preset="${idx}">${esc(p.name)}</button>`).join("")}
+              </div>
+              <div class="customizer-grid" style="margin-bottom:12px;">
+                <div><div class="insp-lbl">Title</div><input id="ui-title" class="input" style="width:100%;" value="${esc(ui.title || d.project.name || "")}" /></div>
+                <div><div class="insp-lbl">Browser Tab</div><input id="ui-tab" class="input" style="width:100%;" value="${esc(ui.browserTabTitle || "")}" /></div>
+                <div><div class="insp-lbl">Badge</div><input id="ui-badge" class="input" style="width:100%;" maxlength="3" value="${esc(ui.badgeText || "")}" /></div>
+                <div><div class="insp-lbl">Surface Tint</div><select id="ui-tint" class="select" style="width:100%;">${["neutral","warm","cool","obsidian"].map((v) => `<option value="${v}" ${(ui.surfaceTint || "neutral") === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+                <div><div class="insp-lbl">Default Mode</div><select id="ui-mode" class="select" style="width:100%;">${["system","light","dark"].map((v) => `<option value="${v}" ${(ui.defaultMode || "light") === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+                <div><div class="insp-lbl">Density</div><select id="ui-density" class="select" style="width:100%;">${["comfortable","compact"].map((v) => `<option value="${v}" ${(ui.density || "comfortable") === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+                <div><div class="insp-lbl">Accent Color</div><input id="ui-accent" type="color" class="input" style="width:100%;height:34px;padding:2px;" value="${esc(/^#[0-9a-f]{6}$/i.test(ui.accentColor || ui.headerAccent || "") ? (ui.accentColor || ui.headerAccent) : "#dc2626")}" /></div>
+                <div><div class="insp-lbl">Sidebar Color</div><div style="display:flex;gap:5px;"><input id="ui-sidebar" type="color" class="input" style="flex:1;height:34px;padding:2px;" value="${esc(/^#[0-9a-f]{6}$/i.test(ui.sidebarColor || ui.headerColor || "") ? (ui.sidebarColor || ui.headerColor) : "#1f1113")}" /><button class="btn btn-sm" id="btn-sb-neutral" type="button">Neutral</button></div></div>
+              </div>
+              <pre class="code-box" id="ui-json-preview"></pre>
+            </div>
+            <div class="panel panel-pad" style="margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                <div><h2 style="margin:0;font-size:15.5px;">Manifest (Spec v${esc(MANIFEST.specVersion)})</h2><div style="font-size:12px;color:var(--muted);">Activation: <code>${esc(MANIFEST.activation)}</code></div></div>
+                <button class="btn btn-sm" id="btn-schema-install" type="button">Copy Install Prompt</button>
+              </div>
+              <pre class="code-box">${esc(JSON.stringify(MANIFEST, null, 2))}</pre>
+            </div>
+            <div class="panel panel-pad"><h2 style="margin:0 0 6px;font-size:15.5px;">Validation One-Liner</h2><pre class="code-box">${esc(valCmd)}</pre></div>
+          `;
+          const syncUiPreview = () => { const p = state.data.project = state.data.project || {}; p.ui = p.ui || {}; $("ui-json-preview").textContent = JSON.stringify({ ui: p.ui }, null, 2); };
+          syncUiPreview();
+          const setUiKey = (key, val, overrideMode) => {
+            state.data.project = state.data.project || {}; state.data.project.ui = state.data.project.ui || {};
+            state.data.project.ui[key] = val;
+            if (key === "accentColor") { state.data.project.ui.headerAccent = val; state.data.project.ui.faviconColor = val; }
+            if (key === "sidebarColor") state.data.project.ui.headerColor = val;
+            markDirty(true); applyBranding(overrideMode); syncUiPreview();
+          };
+          $("ui-title").oninput = (e) => setUiKey("title", e.target.value);
+          $("ui-tab").oninput = (e) => setUiKey("browserTabTitle", e.target.value);
+          $("ui-badge").oninput = (e) => setUiKey("badgeText", e.target.value);
+          $("ui-tint").onchange = (e) => setUiKey("surfaceTint", e.target.value);
+          $("ui-mode").onchange = (e) => setUiKey("defaultMode", e.target.value, e.target.value);
+          $("ui-density").onchange = (e) => { state._densityTouched = false; setUiKey("density", e.target.value); };
+          $("ui-accent").oninput = (e) => setUiKey("accentColor", e.target.value);
+          $("ui-sidebar").oninput = (e) => setUiKey("sidebarColor", e.target.value);
+          $("btn-sb-neutral").onclick = () => setUiKey("sidebarColor", "");
+          $("ui-presets").onclick = (e) => {
+            const b = e.target.closest("[data-ui-preset]"); if (!b) return;
+            const p = UI_PRESETS[Number(b.dataset.uiPreset)]; if (!p) return;
+            const cur = (state.data.project = state.data.project || {}).ui = state.data.project.ui || {};
+            Object.assign(cur, { accentColor: p.accentColor, headerAccent: p.accentColor, faviconColor: p.accentColor, sidebarColor: p.sidebarColor, headerColor: p.sidebarColor, surfaceTint: p.surfaceTint, defaultMode: p.defaultMode });
+            markDirty(true); applyBranding(p.defaultMode); renderMain();
+          };
+          $("btn-copy-ui-json").onclick = () => copyText($("ui-json-preview").textContent, "project.ui JSON copied");
+          $("btn-save-ui-js").onclick = saveSlateJs;
+          $("btn-schema-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+        }
+      }
+
+      function activeIncColor(count) {
+        return count > 0 ? "var(--red)" : "var(--green)";
+      }
+
+      function buildInstallPrompt() {
+        return `Read \`incidents.html\` (\`<script id="llm-install-instructions">\`) and follow \`## INSTALL\` completely for this repo: inspect recent postmortems, temporary env/flag overrides, and reliability guardrails, create \`incidents.js\`, patch \`AGENTS.md\`, validate JSON, and return a clickable \`file://\` link.`;
+      }
+
+      function compilePrompt() {
+        const d = state.data;
+        const incs = d.incidents || [];
+        const ovrs = d.overrides || [];
+        const selectedIncs = state.selected.size ? incs.filter((x) => state.selected.has(x.id)) : incs;
+        const selectedOvrs = state.selected.size ? ovrs.filter((x) => state.selected.has(x.id)) : ovrs.filter((x) => x.status !== "cleaned");
+        const expiredOvrs = ovrs.filter(isOverrideExpired);
+        const lines = [];
+
+        if (state.promptMode === "chat-app") {
+          lines.push(`# ${d.project.name || "Incident Ledger"} — ChatGPT / Claude Desktop`, "");
+          lines.push("Review the incident postmortems and temporary prod overrides below. I am using a browser app without filesystem access.");
+          lines.push("1. Give a concise plain-English plan for safe override removal and open postmortem follow-ups.");
+          lines.push("2. End with ONE fenced `json` code block containing updated `incidents` and/or `overrides` (preserving `id`s) so I can click **Paste AI Reply**.");
+          if (state.extraNote.trim()) lines.push("", "## Notes", state.extraNote.trim());
+          lines.push("", "## Payload (JSON)", "```json", JSON.stringify({ incidents: selectedIncs, overrides: selectedOvrs }, null, 2), "```");
+          return lines.join("\n");
+        }
+
+        const targetOvrs = state.selected.size ? ovrs.filter((x) => state.selected.has(x.id)) : (expiredOvrs.length ? expiredOvrs : selectedOvrs);
+
+        if (state.promptMode === "cleanup-overrides") {
+          lines.push(`# Safe Temporary Override & Flag Cleanup — ${d.project.name || "Project"}`, "", `Workspace root: \`${d.project.workspaceRoot || "."}\``, "Ledger: `incidents.js`", "");
+          lines.push("## Protocol");
+          lines.push("1. Verify each override's prerequisite postmortem follow-ups and telemetry/SLI health before removing it.");
+          lines.push("2. Execute or prepare a staged/canary cleanup using the listed `cleanupCmd`, verify zero error-rate regression, then mark `status: \"cleaned\"` in `incidents.js`.");
+          if (state.extraNote.trim()) lines.push("", "## Constraints from Owner", state.extraNote.trim());
+          lines.push("", `## Overrides to Clean (${targetOvrs.length})`);
+          targetOvrs.forEach((o) => {
+            lines.push("", `### ${o.id} — \`${o.flagOrSetting}\` (${o.env})`);
+            lines.push(`- **Owner:** ${o.owner} | **Expires:** ${o.expiresAt} | **Status:** ${isOverrideExpired(o) ? "EXPIRED" : o.status}`);
+            lines.push(`- **Reason:** ${o.reason}`);
+            lines.push(`- **Cleanup Command:** \`${o.cleanupCmd}\``);
+            if (o.humanNote) lines.push(`- **Owner Note:** ${o.humanNote}`);
+          });
+        } else if (state.promptMode === "postmortem-actions") {
+          lines.push(`# Postmortem Follow-Up Execution — ${d.project.name || "Project"}`, "", `Workspace root: \`${d.project.workspaceRoot || "."}\``, "Ledger: `incidents.js`", "");
+          lines.push("## Instructions");
+          lines.push("Implement the open follow-up action items below in priority order, add regression tests covering each root cause, and mark completed items `done: true` in `incidents.js`.");
+          if (state.extraNote.trim()) lines.push("", "## Constraints from Owner", state.extraNote.trim());
+          lines.push("", `## Incidents (${selectedIncs.length})`);
+          selectedIncs.forEach((inc) => {
+            const openFu = (inc.followUps || []).filter((f) => !f.done);
+            lines.push("", `### ${inc.id} [${inc.severity} · ${inc.status}]: ${inc.title}`);
+            lines.push(`- **Root Cause:** ${inc.rootCause}`);
+            if (openFu.length) {
+              lines.push("- **Open Follow-Ups:**");
+              openFu.forEach((f) => lines.push(`  - [ ] (${f.id}) ${f.text}`));
+            } else {
+              lines.push("- **Follow-Ups:** All done");
+            }
+            if (inc.humanNote) lines.push(`- **Lead Note:** ${inc.humanNote}`);
+          });
+        } else if (state.promptMode === "hardening-plan") {
+          lines.push(`# Reliability Hardening Plan — ${d.project.name || "Project"}`, "", `Workspace root: \`${d.project.workspaceRoot || "."}\``, "");
+          lines.push("## Instructions");
+          lines.push("Analyze recurring failure patterns across the 5-Whys and guardrails below. Propose structural defenses (timeouts, load shedding, CI chaos checks, TTL enforcement) and patch `guardrails[]` in `incidents.js`.");
+          if (state.extraNote.trim()) lines.push("", "## Constraints from Owner", state.extraNote.trim());
+          selectedIncs.forEach((inc) => {
+            lines.push("", `### ${inc.id} (${inc.severity}): ${inc.title}`);
+            lines.push(`- **Root Cause:** ${inc.rootCause}`);
+            if ((inc.fiveWhys || []).length) lines.push(`- **Deepest Why:** ${inc.fiveWhys[inc.fiveWhys.length - 1]}`);
+          });
+        } else {
+          lines.push(`# Single-Agent Incident Remediation — ${d.project.name || "Project"}`, "", `Workspace root: \`${d.project.workspaceRoot || "."}\``, "");
+          lines.push("## Protocol");
+          lines.push("Resolve the queued incidents' open follow-ups and safely clean up overdue overrides, then update `incidents.js`.");
+          if (state.extraNote.trim()) lines.push("", "## Constraints from Owner", state.extraNote.trim());
+          lines.push("", `## Incidents (${selectedIncs.length}) & Overrides (${targetOvrs.length})`);
+          selectedIncs.forEach((inc) => lines.push(`- **${inc.id} [${inc.status}]:** ${inc.title}`));
+          targetOvrs.forEach((o) => lines.push(`- **${o.id} [${o.status}]:** \`${o.flagOrSetting}\` -> \`${o.cleanupCmd}\``));
+        }
+
+        if (state.includeGuardrails) {
+          if (state.promptMode !== "postmortem-actions") {
+            const openFus = incs.flatMap((i) => (i.followUps || []).filter((f) => !f.done).map((f) => ({ incId: i.id, text: f.text })));
+            if (openFus.length) {
+              lines.push("", "## Open Follow-Ups to Respect");
+              openFus.forEach((x) => lines.push(`- **${x.incId}:** ${x.text}`));
+            }
+          }
+          if ((d.guardrails || []).length) {
+            lines.push("", "## Reliability Guardrails (Do Not Violate)");
+            d.guardrails.forEach((g) => lines.push(`- **${g.id} [${g.area}]:** ${g.rule}`));
+          }
+        }
+        return lines.join("\n");
+      }
+
+      function syncPromptOutput() {
+        const text = compilePrompt();
+        $("prompt-output").value = text;
+        $("prompt-stats").textContent = `${state.selected.size ? state.selected.size + " queued" : "Auto scope"} · ${text.length.toLocaleString()} chars`;
+      }
+
+      function renderSelectionUI() {
+        const ids = Array.from(state.selected);
+        $("studio-count").textContent = ids.length ? `${ids.length} queued` : "0";
+        $("selection-bar").classList.toggle("visible", ids.length > 0 && !state.studioOpen);
+        $("sel-summary").textContent = `${ids.length} queued`;
+        $("sel-chips").innerHTML = ids.length
+          ? ids.map((id) => `<span class="q-chip">${esc(id)} <button type="button" data-unqueue="${esc(id)}">×</button></span>`).join("")
+          : `<span style="font-size:12px;color:var(--faint);">All expired overrides / incidents included by default, or check specific ones.</span>`;
+        syncPromptOutput();
+      }
+
+      function openStudio(open) {
+        state.studioOpen = open;
+        $("studio-backdrop").classList.toggle("open", open);
+        $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x.dataset.mode === state.promptMode));
+        renderSelectionUI();
+      }
+
+      function openPasteModal() {
+        $("paste-input").value = ""; state.parsedPaste = null;
+        $("paste-preview").textContent = "Waiting for JSON…"; $("paste-preview").className = "pill";
+        $("btn-apply-paste").disabled = true; $("paste-modal").classList.add("open");
+        setTimeout(() => $("paste-input").focus(), 20);
+      }
+
+      function renderCmdResults(q) {
+        const d = state.data; const term = String(q || "").trim().toLowerCase();
+        const entries = [
+          { label: "Action: Clean Expired Overrides", kind: "action", act: "cleanup" },
+          { label: "Action: Paste AI Reply (ChatGPT / Claude)", kind: "action", act: "paste" },
+          { label: "Action: Save incidents.js", kind: "action", act: "save" },
+          { label: "Action: Toggle Theme", kind: "action", act: "theme" },
+          { label: "Action: Start Help Tour (?)", kind: "action", act: "tour" }
+        ];
+        (d.incidents || []).forEach((inc) => entries.push({ label: `${inc.id} [${inc.severity}] — ${inc.title}`, kind: "incident", id: inc.id }));
+        (d.overrides || []).forEach((ovr) => entries.push({ label: `${ovr.id} (${ovr.env}) — ${ovr.flagOrSetting}`, kind: "override", id: ovr.id }));
+        const list = term ? entries.filter((x) => x.label.toLowerCase().includes(term)) : entries.slice(0, 10);
+        $("cmd-results").innerHTML = list.slice(0, 12).map((x) => `
+          <div class="cmd-item" data-cmd-kind="${esc(x.kind)}" data-cmd-id="${esc(x.id || "")}" data-cmd-act="${esc(x.act || "")}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.label)}</span>
+            <span class="pill">${esc(x.kind)}</span>
+          </div>
+        `).join("") || `<div style="padding:14px;color:var(--faint);">No matches</div>`;
+      }
+      function openCmd() { renderCmdResults(""); $("cmd-modal").classList.add("open"); $("cmd-input").value = ""; setTimeout(() => $("cmd-input").focus(), 20); }
+
+      function renderAll() {
+        $("demo-banner").classList.toggle("visible", state.isDemo);
+        applyBranding();
+        renderCounts();
+        renderMain();
+        renderSelectionUI();
+      }
+
+      document.addEventListener("click", (e) => {
+        const nav = e.target.closest(".nav-btn[data-tab]"); if (nav) { setTab(nav.dataset.tab); return; }
+        if (e.target.matches(".queue-chk")) {
+          e.stopPropagation();
+          const id = e.target.dataset.id;
+          if (e.target.checked) state.selected.add(id); else state.selected.delete(id);
+          renderSelectionUI();
+          if (state.tab === "incidents") renderIncidentInspector();
+          return;
+        }
+        const focusRow = e.target.closest("[data-focus-inc]");
+        if (focusRow && !e.target.closest("input, button, select")) {
+          state.focusedId = focusRow.getAttribute("data-focus-inc");
+          document.querySelectorAll(".inc-row").forEach((r) => r.classList.toggle("focused", r === focusRow));
+          renderIncidentInspector();
+          return;
+        }
+        const jumpInc = e.target.closest("[data-jump-inc]");
+        if (jumpInc) { state.focusedId = jumpInc.getAttribute("data-jump-inc"); state.incFilter = "all"; setTab("incidents"); return; }
+        const tq = e.target.closest("[data-toggle-queue]");
+        if (tq) {
+          const id = tq.getAttribute("data-toggle-queue");
+          if (state.selected.has(id)) state.selected.delete(id); else state.selected.add(id);
+          renderSelectionUI(); renderIncidentRowsOnly(); renderIncidentInspector();
+          return;
+        }
+        const unq = e.target.closest("[data-unqueue]");
+        if (unq) {
+          state.selected.delete(unq.getAttribute("data-unqueue"));
+          renderSelectionUI();
+          if (state.tab === "incidents") { renderIncidentRowsOnly(); renderIncidentInspector(); }
+          else if (state.tab === "overrides") renderMain();
+          return;
+        }
+        const copyCmdBtn = e.target.closest("[data-copy-cmd]");
+        if (copyCmdBtn) {
+          copyText(copyCmdBtn.getAttribute("data-copy-cmd"), "Cleanup command copied");
+          return;
+        }
+        const cmd = e.target.closest(".cmd-item");
+        if (cmd) {
+          $("cmd-modal").classList.remove("open");
+          const kind = cmd.dataset.cmdKind;
+          if (kind === "action") {
+            if (cmd.dataset.cmdAct === "cleanup") queueExpiredOverrides(true);
+            else if (cmd.dataset.cmdAct === "paste") openPasteModal();
+            else if (cmd.dataset.cmdAct === "save") saveSlateJs();
+            else if (cmd.dataset.cmdAct === "theme") $("btn-theme").click();
+            else if (cmd.dataset.cmdAct === "tour") startTour();
+          } else if (kind === "incident") { state.focusedId = cmd.dataset.cmdId; state.incFilter = "all"; setTab("incidents"); }
+          else if (kind === "override") { state.ovrFilter = "all"; state.ovrSearch = cmd.dataset.cmdId; setTab("overrides"); }
+        }
+      });
+
+      document.addEventListener("change", (e) => {
+        if (e.target.matches("[data-inc-status]")) {
+          const inc = (state.data.incidents || []).find((x) => x.id === e.target.getAttribute("data-inc-status"));
+          if (inc) { inc.status = e.target.value; markDirty(true); renderCounts(); renderIncidentRowsOnly(); syncPromptOutput(); }
+        } else if (e.target.matches(".fu-chk")) {
+          const inc = (state.data.incidents || []).find((x) => x.id === e.target.dataset.incId);
+          const fu = inc && (inc.followUps || []).find((f) => f.id === e.target.dataset.fuId);
+          if (fu) { fu.done = e.target.checked; markDirty(true); renderIncidentRowsOnly(); renderIncidentInspector(); syncPromptOutput(); }
+        } else if (e.target.matches("[data-ovr-status-sel]")) {
+          const ovr = (state.data.overrides || []).find((x) => x.id === e.target.getAttribute("data-ovr-status-sel"));
+          if (ovr) { ovr.status = e.target.value; markDirty(true); renderCounts(); renderMain(); syncPromptOutput(); }
+        }
+      });
+
+      $("btn-theme").onclick = () => { const dark = document.documentElement.classList.toggle("dark"); try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, dark ? "dark" : "light"); } catch {} applyBranding(dark ? "dark" : "light"); };
+      $("btn-reload").onclick = () => { const s = document.createElement("script"); s.src = `./incidents.js?t=${Date.now()}`; s.onload = () => { loadInitialData(); renderAll(); toast("Reloaded"); }; s.onerror = () => toast("No ./incidents.js found (Demo)"); document.body.appendChild(s); };
+      $("btn-save-js").onclick = saveSlateJs;
+      $("btn-open-file").onclick = openSlateFile;
+      $("btn-reset-draft").onclick = () => { clearBrowserDraft(); loadInitialData(); renderAll(); toast("Draft cleared"); };
+      $("btn-copy-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      $("btn-export").onclick = () => { const blob = new Blob([JSON.stringify(state.data, null, 2) + "\n"], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "incidents.json"; a.click(); URL.revokeObjectURL(a.href); };
+      $("file-import").onchange = (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => loadFileText(r.result, f.name, null); r.readAsText(f); e.target.value = ""; };
+
+      $("btn-cleanup-overrides").onclick = () => queueExpiredOverrides(true);
+      $("btn-toggle-studio").onclick = () => openStudio(!state.studioOpen);
+      $("btn-open-studio-bar").onclick = () => openStudio(true);
+      $("btn-close-studio").onclick = () => openStudio(false);
+      $("studio-backdrop").onclick = (e) => { if (e.target === $("studio-backdrop")) openStudio(false); };
+      $("btn-clear-sel").onclick = $("btn-drawer-clear").onclick = () => {
+        state.selected.clear();
+        renderSelectionUI();
+        if (state.tab === "incidents") { renderIncidentRowsOnly(); renderIncidentInspector(); }
+        else if (state.tab === "overrides") renderMain();
+      };
+      $("prompt-modes").onclick = (e) => { const b = e.target.closest("[data-mode]"); if (!b) return; state.promptMode = b.dataset.mode; $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x === b)); syncPromptOutput(); };
+      $("chk-include-guardrails").onchange = (e) => { state.includeGuardrails = e.target.checked; syncPromptOutput(); };
+      $("prompt-extra").oninput = (e) => { state.extraNote = e.target.value; syncPromptOutput(); };
+      $("btn-select-prompt").onclick = () => $("prompt-output").select();
+      $("btn-copy-prompt").onclick = () => copyText($("prompt-output").value, "Prompt copied");
+
+      $("btn-paste-reply").onclick = $("btn-studio-paste").onclick = openPasteModal;
+      $("btn-close-paste").onclick = $("btn-cancel-paste").onclick = () => $("paste-modal").classList.remove("open");
+      $("paste-modal").onclick = (e) => { if (e.target === $("paste-modal")) $("paste-modal").classList.remove("open"); };
+      $("paste-input").oninput = (e) => {
+        const obj = extractJsonFromReply(e.target.value);
+        if (!obj) { state.parsedPaste = null; $("paste-preview").textContent = "No valid JSON object found yet…"; $("paste-preview").className = "pill pill-amber"; $("btn-apply-paste").disabled = true; return; }
+        const merged = mergeIncomingPatch(state.data, obj);
+        state.parsedPaste = merged; $("paste-preview").textContent = `Valid JSON detected · ${merged.summary}`; $("paste-preview").className = "pill pill-green"; $("btn-apply-paste").disabled = false;
+      };
+      $("btn-apply-paste").onclick = () => { if (!state.parsedPaste) return; state.data = state.parsedPaste.nextData; markDirty(true); $("paste-modal").classList.remove("open"); renderAll(); toast(`Applied (${state.parsedPaste.summary})`); };
+
+      $("btn-open-cmd").onclick = openCmd;
+      $("cmd-modal").onclick = (e) => { if (e.target === $("cmd-modal")) $("cmd-modal").classList.remove("open"); };
+      $("cmd-input").oninput = (e) => renderCmdResults(e.target.value);
+
+      const TOUR_STEPS = [
+        {
+          title: "Welcome to Incident Ledger",
+          body: "Track incident postmortems, 5-Whys, follow-up actions, and expiring temporary production overrides in one offline-safe ledger.",
+          tip: "Works with coding agents and ChatGPT / Claude Desktop (? replays tour).",
+          target: null,
+          studio: false
+        },
+        {
+          title: "Incident & Override Expiry Alarms",
+          body: "Overview highlights active investigations, overdue override alarms, open follow-up items, and mitigated incidents at a glance.",
+          tip: "Queue urgent expired overrides directly from the overview alert list.",
+          tab: "overview",
+          target: ".metric-strip",
+          studio: false
+        },
+        {
+          title: "Postmortem Timeline, 5-Whys & Follow-Ups",
+          body: "Click any incident row to inspect its chronological timeline, 5-Whys breakdown, interactive follow-up checkboxes, status selector, and responder notes.",
+          tip: "All checkbox toggles and notes auto-save as browser drafts.",
+          tab: "incidents",
+          target: "#inc-inspector-host",
+          studio: false
+        },
+        {
+          title: "Temporary Prod Overrides & Cleanup",
+          body: "Spot temporary flags and env overrides past their expiresAt deadline with red EXPIRED alarms, update statuses inline, or copy cleanup commands.",
+          tip: "Click Queue Expired to stage all overdue overrides for cleanup.",
+          tab: "overrides",
+          target: "#main-host",
+          studio: false
+        },
+        {
+          title: "Compile Safe Cleanup Plan",
+          body: "Use Clean Expired Overrides to launch Prompt Studio with staged/canary verification instructions and reliability guardrails attached.",
+          tip: "Switch Prompt Studio modes for Postmortem Actions, Hardening Plan, or Chat App.",
+          target: "#btn-cleanup-overrides",
+          studio: false
+        },
+        {
+          title: "Customize Theme & Invariants",
+          body: "Apply a color preset, tweak density or dark mode, copy project.ui JSON, and save directly to incidents.js.",
+          tip: "Press Done or Esc to finish this tour.",
+          tab: "schema",
+          target: "#ui-presets",
+          studio: false
+        }
+      ];
+
+      function initTourBadge() {
+        let seen = false;
+        try { seen = localStorage.getItem(TOUR_KEY) === "1"; } catch {}
+        const dot = $("tour-dot");
+        if (dot) dot.classList.toggle("seen", seen);
+      }
+
+      function positionTourCard(rect, hasSpot) {
+        const card = $("tour-card");
+        const cw = card.offsetWidth || 340;
+        const ch = card.offsetHeight || 190;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let top, left;
+        if (hasSpot) {
+          const pad = 12;
+          const below = vh - (rect.bottom + pad);
+          const above = rect.top - pad;
+          top = below >= ch || below >= above ? rect.bottom + pad : rect.top - ch - pad;
+          left = rect.left;
+        } else {
+          top = Math.round((vh - ch) / 2);
+          left = Math.round((vw - cw) / 2);
+        }
+        top = Math.max(12, Math.min(vh - ch - 12, top));
+        left = Math.max(12, Math.min(vw - cw - 12, left));
+        card.style.top = `${top}px`;
+        card.style.left = `${left}px`;
+      }
+
+      function renderTourStep() {
+        if (!state.tourOpen) return;
+        const step = TOUR_STEPS[state.tourIdx] || TOUR_STEPS[0];
+        if (step.tab && state.tab !== step.tab) setTab(step.tab);
+        if (typeof step.studio === "boolean" && state.studioOpen !== step.studio) openStudio(step.studio);
+
+        const targetEl = step.target ? document.querySelector(step.target) : null;
+        if (targetEl && typeof targetEl.scrollIntoView === "function") targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+        const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+        const hasSpot = !!(rect && rect.width > 0 && rect.height > 0);
+
+        const backdrop = $("tour-backdrop");
+        const spot = $("tour-spotlight");
+        const card = $("tour-card");
+        backdrop.classList.add("open");
+        backdrop.classList.toggle("has-spot", hasSpot);
+
+        if (hasSpot) {
+          const pad = 4;
+          spot.style.top = `${Math.max(2, rect.top - pad)}px`;
+          spot.style.left = `${Math.max(2, rect.left - pad)}px`;
+          spot.style.width = `${rect.width + pad * 2}px`;
+          spot.style.height = `${rect.height + pad * 2}px`;
+          spot.classList.add("open");
+        } else {
+          spot.classList.remove("open");
+        }
+
+        $("tour-step-lbl").textContent = `Step ${state.tourIdx + 1} of ${TOUR_STEPS.length}`;
+        $("tour-title").textContent = step.title;
+        $("tour-body").textContent = step.body;
+        $("tour-tip").textContent = step.tip || "";
+        $("tour-tip").style.display = step.tip ? "block" : "none";
+        $("tour-dots").innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-pip ${i === state.tourIdx ? "active" : ""}"></span>`).join("");
+        $("tour-prev").disabled = state.tourIdx === 0;
+        $("tour-next").textContent = state.tourIdx === TOUR_STEPS.length - 1 ? "Done" : "Next";
+
+        card.classList.add("open");
+        positionTourCard(rect, hasSpot);
+      }
+
+      function startTour() {
+        $("cmd-modal").classList.remove("open");
+        $("paste-modal").classList.remove("open");
+        state.tourOpen = true;
+        state.tourIdx = 0;
+        renderTourStep();
+      }
+
+      function endTour(markSeen) {
+        state.tourOpen = false;
+        $("tour-backdrop").classList.remove("open", "has-spot");
+        $("tour-spotlight").classList.remove("open");
+        $("tour-card").classList.remove("open");
+        if (markSeen) {
+          try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+          initTourBadge();
+        }
+      }
+
+      $("btn-start-tour").onclick = startTour;
+      $("btn-banner-tour").onclick = startTour;
+      $("tour-close").onclick = () => endTour(true);
+      $("tour-skip").onclick = () => endTour(true);
+      $("tour-backdrop").onclick = () => endTour(true);
+      $("tour-prev").onclick = () => { if (state.tourIdx > 0) { state.tourIdx -= 1; renderTourStep(); } };
+      $("tour-next").onclick = () => {
+        if (state.tourIdx < TOUR_STEPS.length - 1) { state.tourIdx += 1; renderTourStep(); }
+        else { endTour(true); toast("Tour complete — press ? anytime to replay"); }
+      };
+      window.addEventListener("resize", () => { if (state.tourOpen) renderTourStep(); });
+
+      document.addEventListener("keydown", (e) => {
+        const inField = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); endTour(false); openCmd(); return; }
+        if (state.tourOpen) {
+          if (e.key === "Escape") { e.preventDefault(); endTour(true); return; }
+          if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("tour-next").click(); return; }
+          if (e.key === "ArrowLeft") { e.preventDefault(); $("tour-prev").click(); return; }
+        }
+        if (e.key === "/" && !inField) { e.preventDefault(); openCmd(); }
+        else if (e.key === "?" && !inField) { e.preventDefault(); startTour(); }
+        else if (e.key === "Escape") { $("cmd-modal").classList.remove("open"); $("paste-modal").classList.remove("open"); openStudio(false); }
+      });
+
+      loadInitialData();
+      initTourBadge();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

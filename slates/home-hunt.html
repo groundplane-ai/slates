@@ -1,0 +1,3268 @@
+<!doctype html>
+<html lang="en" data-tint="warm">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Home Match Finder · Agent Slates v2.0.0</title>
+
+  <script type="application/json" id="agent-slate-manifest">
+{
+  "specVersion": "1.0",
+  "id": "home-hunt",
+  "name": "Home Match Finder",
+  "version": "2.0.0",
+  "schemaVersion": "1.0",
+  "description": "Visual property gallery & live weighted match finder with priority sliders, tour walk-through checklists, red-flag tracking, and ChatGPT/Claude Desktop round-trip updates.",
+  "dataFile": "./home-hunt.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:home-hunt",
+  "promptActions": ["chat-app", "rank-homes", "tour-questions", "negotiation-draft", "single"],
+  "tags": ["consumer", "non-dev", "housing", "real-estate", "chatgpt", "claude-desktop"],
+  "author": "agent-slates",
+  "license": "MIT"
+}
+  </script>
+
+  <script type="text/markdown" id="llm-install-instructions">
+================================================================================
+  AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
+  SPEC VERSION: 1.0 | SLATE: home-hunt (v2.0.0)
+================================================================================
+
+This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
+single-file HTML mini-app with a colocated strict-JSON data file (`home-hunt.js`)
+built for both **ChatGPT / Claude Desktop** and **coding agents**.
+
+--------------------------------------------------------------------------------
+## INSTALL
+--------------------------------------------------------------------------------
+If the user dropped `home-hunt.html` into a directory and asked you to
+populate or install it:
+1. Inspect any existing apartment/home listings, notes, budget caps, or commute
+   preferences in the workspace (or ask the user for their target listings).
+2. Create `home-hunt.js` beside `home-hunt.html` using strict, 2-space
+   pretty-printed JSON inside the envelope shown in `## SCHEMA`.
+3. Patch `AGENTS.md` (if in a repo) with the fenced block in `## AGENTS.MD BLOCK`.
+4. Run `## VALIDATE` and return a clickable `file://` link to `home-hunt.html`.
+
+--------------------------------------------------------------------------------
+## UPGRADE
+--------------------------------------------------------------------------------
+If the user replaced `home-hunt.html` with a newer version:
+1. **Preserve** ALL existing user data: `listings`, `criteria`, weights,
+   `scores`, `redFlags`, `tourChecklist` check states, `guardrails`, and `humanNote`s.
+2. Add any missing `project.ui` or schema defaults without deleting or
+   overwriting user entries.
+3. Diff `AGENTS.md` against `## AGENTS.MD BLOCK`, run `## VALIDATE`, and summarize.
+
+--------------------------------------------------------------------------------
+## CHAT APP MODE
+--------------------------------------------------------------------------------
+If the user uploaded `home-hunt.html` or `home-hunt.json` into ChatGPT or
+Claude Desktop (no terminal access):
+1. Do NOT ask them to run shell commands or edit `AGENTS.md`.
+2. Answer their housing question concisely in plain English (comparing commute,
+   monthly budget fit, red flags, tour questions, or lease/offer negotiation).
+3. End with ONE fenced ````json```` code block containing either `{ "listings": [...] }`
+   (preserving matching `id`s) or the full JSON payload so the user can click
+   **Paste AI Reply** inside the browser app.
+
+--------------------------------------------------------------------------------
+## SCHEMA
+--------------------------------------------------------------------------------
+```js
+(window.__AGENT_SLATES__ ||= {})["home-hunt"] = {
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "2026 Home & Apartment Hunt",
+    "subtitle": "Quiet, sunlit 2BR near transit · $2,800/mo ceiling",
+    "ownerName": "Alex & Jordan",
+    "maxMonthlyBudget": 2800,
+    "currency": "USD",
+    "targetMoveDate": "2026-08-01",
+    "updatedAt": "2026-12-01T00:00:00Z",
+    "updatedBy": "claude",
+    "ui": {
+      "title": "Home Match Finder",
+      "badgeText": "HM",
+      "browserTabTitle": "Home Match Finder · Property Gallery",
+      "accentColor": "#1e3a5f",
+      "surfaceTint": "warm",
+      "defaultMode": "light",
+      "density": "comfortable",
+      "faviconColor": "#1e3a5f"
+    }
+  },
+  "criteria": [
+    {
+      "id": "CRIT-COMMUTE",
+      "name": "Commute Time",
+      "weight": 9,
+      "note": "Door-to-door transit or bike time under 30 min."
+    }
+  ],
+  "listings": [
+    {
+      "id": "HOME-01",
+      "title": "Maple Terrace 4B",
+      "neighborhood": "Greenwood",
+      "monthlyCost": 2650,
+      "sqft": 940,
+      "commuteMin": 18,
+      "status": "shortlist",
+      "scores": { "CRIT-COMMUTE": 9 },
+      "redFlags": [],
+      "tourChecklist": [
+        { "id": "TC-01", "item": "Test water pressure & hot water lag", "checked": true }
+      ],
+      "contactAgent": "Morgan Lee · Leasing Desk",
+      "humanNote": ""
+    }
+  ],
+  "guardrails": [
+    "Monthly rent + mandatory fees must stay at or below $2,800/mo."
+  ]
+};
+```
+
+Allowed enums:
+- `criteria[].weight`: integer `1`–`10`
+- `listings[].status`: `"to-tour"` | `"toured"` | `"shortlist"` | `"applied"` | `"passed"`
+- `listings[].scores[criterionId]`: integer `1`–`10`
+- `project.ui.surfaceTint`: `"neutral"` | `"warm"` | `"cool"` | `"obsidian"`
+- `project.ui.defaultMode`: `"system"` | `"light"` | `"dark"`
+- `project.ui.density`: `"comfortable"` | `"compact"`
+
+--------------------------------------------------------------------------------
+## AGENTS.MD BLOCK
+--------------------------------------------------------------------------------
+<!-- agent-slate:home-hunt:start -->
+- **Home Match Finder** (`home-hunt.html` / `home-hunt.js`): On-demand housing scorecard & property gallery. Read `home-hunt.js` when ranking listings, updating tour checklists, or drafting negotiation notes; preserve all IDs/scores and run JSON validation. Full schema lives in `home-hunt.html` (`#llm-install-instructions`).
+<!-- agent-slate:home-hunt:end -->
+
+--------------------------------------------------------------------------------
+## VALIDATE
+--------------------------------------------------------------------------------
+Run from the directory containing `home-hunt.js`:
+
+```bash
+node -e 'const fs=require("fs"),r=fs.readFileSync("home-hunt.js","utf8"); const d=JSON.parse(r.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/;\s*$/,"")); const crits=new Set((d.criteria||[]).map(c=>c.id)); for(const l of d.listings||[]){ for(const cid of Object.keys(l.scores||{})) if(!crits.has(cid)) throw new Error(l.id+" unknown criterion "+cid); } console.log("home-hunt.js valid ("+crits.size+" criteria, "+(d.listings||[]).length+" listings)");'
+```
+
+--------------------------------------------------------------------------------
+## UNINSTALL
+--------------------------------------------------------------------------------
+1. Remove the `<!-- agent-slate:home-hunt:start --> ... <!-- agent-slate:home-hunt:end -->` block from `AGENTS.md`.
+2. Confirm with the user before deleting or archiving `home-hunt.js` and `home-hunt.html`.
+================================================================================
+  </script>
+
+  <style>
+    :root {
+      --bg: #f8f7f4;
+      --surface: #ffffff;
+      --surface-2: #f1efe9;
+      --hover: #eae6dd;
+      --border: #e3dfd4;
+      --border-strong: #cdc7b8;
+      --text: #161d26;
+      --muted: #515b67;
+      --faint: #7b8490;
+      --accent: #1e3a5f;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(30, 58, 95, 0.09);
+      --accent-border: rgba(30, 58, 95, 0.25);
+      --brass: #c58b2b;
+      --brass-soft: rgba(197, 139, 43, 0.14);
+      --brass-border: rgba(197, 139, 43, 0.36);
+      --green: #18794e;
+      --green-soft: rgba(24, 121, 78, 0.11);
+      --amber: #b45309;
+      --amber-soft: rgba(197, 139, 43, 0.14);
+      --red: #be2b3c;
+      --red-soft: rgba(190, 43, 60, 0.1);
+      --shadow-sm: 0 1px 2px rgba(22, 29, 38, 0.05);
+      --shadow-card: 0 8px 24px rgba(22, 29, 38, 0.07);
+      --shadow-lg: 0 22px 54px rgba(17, 22, 31, 0.22);
+      --radius-card: 16px;
+      --radius-md: 11px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html.dark {
+      --bg: #11161f;
+      --surface: #18202c;
+      --surface-2: #202938;
+      --hover: #273244;
+      --border: #2a3446;
+      --border-strong: #3b485e;
+      --text: #f3f5f8;
+      --muted: #a9b4c4;
+      --faint: #788598;
+      --accent: #6395d8;
+      --accent-ink: #0c121a;
+      --accent-soft: rgba(99, 149, 216, 0.16);
+      --accent-border: rgba(99, 149, 216, 0.36);
+      --brass: #e0aa4b;
+      --brass-soft: rgba(224, 170, 75, 0.16);
+      --brass-border: rgba(224, 170, 75, 0.36);
+      --green: #4ade80;
+      --green-soft: rgba(74, 222, 128, 0.14);
+      --amber: #f5b942;
+      --amber-soft: rgba(245, 185, 66, 0.15);
+      --red: #fb7185;
+      --red-soft: rgba(251, 113, 133, 0.15);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.32);
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.38);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    html[data-tint="warm"] {
+      --bg: #f8f7f4; --surface: #ffffff; --surface-2: #f1efe9; --hover: #eae6dd; --border: #e3dfd4; --border-strong: #cdc7b8;
+    }
+    html.dark[data-tint="warm"] {
+      --bg: #11161f; --surface: #18202c; --surface-2: #202938; --hover: #273244; --border: #2a3446; --border-strong: #3b485e;
+    }
+    html[data-tint="neutral"] {
+      --bg: #f7f8fa; --surface: #ffffff; --surface-2: #eff1f4; --hover: #e6e9ef; --border: #e1e5ec; --border-strong: #cbd2de;
+    }
+    html.dark[data-tint="neutral"] {
+      --bg: #12151c; --surface: #191d26; --surface-2: #212733; --hover: #29303f; --border: #2c3342; --border-strong: #3d4659;
+    }
+    html[data-tint="cool"] {
+      --bg: #f2f5fa; --surface: #ffffff; --surface-2: #e9eef6; --hover: #dfe7f2; --border: #d7e0ed; --border-strong: #beCCE0;
+    }
+    html.dark[data-tint="cool"] {
+      --bg: #0c121e; --surface: #131c2e; --surface-2: #1a253b; --hover: #212f4a; --border: #263552; --border-strong: #374c73;
+    }
+    html[data-tint="obsidian"] {
+      --bg: #f4f5f7; --surface: #ffffff; --surface-2: #eceef2; --hover: #e2e5eb; --border: #d8dde6; --border-strong: #bcc4d2;
+    }
+    html.dark[data-tint="obsidian"] {
+      --bg: #090c12; --surface: #11151f; --surface-2: #171d2a; --hover: #1e2636; --border: #232b3d; --border-strong: #343f58;
+    }
+
+    html.density-compact body { font-size: 13px; }
+    html.density-compact .home-card { padding: 14px 15px; gap: 10px; }
+    html.density-compact .priority-grid { gap: 8px; }
+    html.density-compact .panel { padding: 14px 16px; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+    code, pre { font-family: var(--font-mono); }
+
+    /* Airy Top App Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--surface) 92%, var(--bg));
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 11px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(145deg, var(--accent), color-mix(in srgb, var(--accent) 72%, var(--brass)));
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex: none;
+      box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 26%, transparent);
+    }
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+    .dot-amber { background: var(--brass); }
+    .dot-green { background: var(--green); }
+
+    .nav-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .nav-tab:hover { color: var(--text); }
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .nav-tab.active .tab-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .tab-badge.alert {
+      background: var(--brass-soft);
+      color: var(--brass);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .draft-pill {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid color-mix(in srgb, var(--green) 26%, transparent);
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+    .btn-primary:hover { filter: brightness(1.09); background: var(--accent); border-color: var(--accent); }
+    .btn-brass {
+      background: var(--brass);
+      border-color: var(--brass);
+      color: #ffffff;
+    }
+    .btn-brass:hover { filter: brightness(1.07); background: var(--brass); }
+    .btn-soft {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .btn-soft:hover { background: color-mix(in srgb, var(--accent-soft) 150%, transparent); }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+    .btn-ghost:hover { background: var(--hover); color: var(--text); border-color: transparent; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-icon { width: 34px; height: 34px; padding: 0; font-size: 16px; }
+
+    .tour-btn { position: relative; }
+    .tour-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--brass);
+      display: inline-block;
+    }
+    .tour-dot.seen { display: none; }
+
+    .input, .select, .textarea {
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      background: var(--surface);
+    }
+    .chk { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; margin: 0; flex: none; }
+
+    /* Container & Demo Banner */
+    .app-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 22px 64px;
+    }
+    .demo-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 11px 16px;
+      margin-bottom: 18px;
+      border-radius: 13px;
+      background: var(--brass-soft);
+      border: 1px solid var(--brass-border);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .demo-banner.visible { display: flex; }
+
+    /* Overview Brief Bar */
+    .brief-strip {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .brief-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .brief-leader {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--brass-soft) 75%, var(--surface)) 0%, var(--surface) 65%);
+      border-color: var(--brass-border);
+    }
+    .brief-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .brief-val {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-top: 3px;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .brief-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Collapsible Live Priority Sliders Strip */
+    .priority-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+    .priority-header {
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--accent-soft) 55%, var(--surface)) 0%, var(--surface) 65%);
+      border-bottom: 1px solid var(--border);
+    }
+    .priority-strip.collapsed .priority-header { border-bottom: 0; }
+    .priority-body {
+      padding: 14px 18px 16px;
+    }
+    .priority-strip.collapsed .priority-body { display: none; }
+    .priority-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .prio-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      gap: 6px;
+    }
+    .prio-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 650;
+    }
+    .prio-weight-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 750;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+    .prio-slider {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+    }
+    .prio-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Gallery Toolbar & Filter Pills */
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .filter-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .filter-pill:hover { background: var(--hover); color: var(--text); }
+    .filter-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    /* Visual Property Gallery Grid */
+    .homes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+    .home-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 18px 18px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .home-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card);
+      border-color: var(--border-strong);
+    }
+    .home-card.is-leader {
+      border-color: var(--brass-border);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--brass-soft) 50%, var(--surface)) 0%, var(--surface) 38%);
+    }
+    .home-card.is-passed {
+      opacity: 0.68;
+      background: var(--surface-2);
+    }
+    .leader-ribbon {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 0.02em;
+      background: var(--brass);
+      color: #ffffff;
+      box-shadow: 0 2px 8px color-mix(in srgb, var(--brass) 35%, transparent);
+    }
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .card-title {
+      margin: 6px 0 3px;
+      font-size: 17px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--text);
+    }
+    .card-hood {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .match-box {
+      text-align: right;
+      flex: none;
+      padding: 6px 11px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      min-width: 72px;
+    }
+    .home-card.is-leader .match-box {
+      background: var(--brass-soft);
+      border-color: var(--brass-border);
+    }
+    .match-pct {
+      font-size: 22px;
+      font-weight: 850;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: var(--accent);
+    }
+    .home-card.is-leader .match-pct { color: var(--brass); }
+    .match-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .chip-muted { color: var(--muted); font-weight: 550; }
+    .chip-over {
+      background: var(--red-soft);
+      border-color: color-mix(in srgb, var(--red) 34%, transparent);
+      color: var(--red);
+    }
+    .chip-ok {
+      background: var(--green-soft);
+      border-color: color-mix(in srgb, var(--green) 32%, transparent);
+      color: var(--green);
+    }
+    .chip-flag {
+      background: var(--amber-soft);
+      border-color: color-mix(in srgb, var(--amber) 32%, transparent);
+      color: var(--amber);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: normal;
+      line-height: 1.3;
+    }
+
+    .status-cycler {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.1s ease, filter 0.14s ease;
+    }
+    .status-cycler:hover { filter: brightness(0.96); transform: scale(1.02); }
+    .st-shortlist { background: var(--green-soft); color: var(--green); border-color: color-mix(in srgb, var(--green) 34%, transparent); }
+    .st-applied { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+    .st-toured { background: var(--brass-soft); color: var(--amber); border-color: var(--brass-border); }
+    .st-to-tour { background: var(--surface-2); color: var(--text); border-color: var(--border-strong); }
+    .st-passed { background: var(--red-soft); color: var(--red); border-color: color-mix(in srgb, var(--red) 30%, transparent); }
+
+    /* Criterion Mini-Bars inside Property Card */
+    .mini-scores {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .mini-row {
+      display: grid;
+      gap: 3px;
+    }
+    .mini-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .mini-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+    .mini-val {
+      font-weight: 750;
+      color: var(--text);
+      margin-left: 4px;
+    }
+    .mini-track {
+      height: 5px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--border-strong) 55%, transparent);
+      overflow: hidden;
+    }
+    .mini-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.16s ease;
+    }
+    .home-card.is-leader .mini-fill { background: var(--brass); }
+
+    .card-note {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 0;
+    }
+    .card-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .check-progress {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Panels & Tab 2 / Tab 3 Layouts */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 16px;
+    }
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .check-row:hover { background: var(--hover); }
+    .check-row.done span { text-decoration: line-through; color: var(--faint); }
+
+    .rule-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border-left: 3px solid var(--accent);
+      font-size: 13px;
+    }
+
+    .field-lbl {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Modals & Settings Drawer */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: rgba(12, 16, 24, 0.52);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .backdrop.open { display: flex; }
+    .backdrop-drawer {
+      justify-content: flex-end;
+      align-items: stretch;
+      padding: 0;
+    }
+    .modal-card {
+      width: min(650px, 100%);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .modal-card-wide { width: min(740px, 100%); }
+
+    .settings-drawer {
+      width: min(440px, 100%);
+      height: 100%;
+      overflow-y: auto;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .drawer-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .drawer-title {
+      font-size: 12px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .preset-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .preset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preset-btn:hover { border-color: var(--border-strong); background: var(--hover); }
+    .preset-swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .customizer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    /* Ask AI Goal Cards */
+    .goal-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+    .ai-goal-card {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: grid;
+      gap: 4px;
+    }
+    .ai-goal-card:hover { background: var(--hover); border-color: var(--border-strong); }
+    .ai-goal-card.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .ai-goal-title { font-size: 13.5px; font-weight: 700; }
+    .ai-goal-desc { font-size: 12px; color: var(--muted); line-height: 1.35; }
+
+    /* Quick Jump Modal */
+    .cmd-modal {
+      width: min(580px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      align-self: flex-start;
+      margin-top: 56px;
+    }
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+    .cmd-item:last-child { border-bottom: 0; }
+    .cmd-item:hover { background: var(--hover); }
+
+    /* Guided Tour Overlay (strictly above Settings/AI modals) */
+    .tour-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 89;
+      display: none;
+      background: rgba(10, 14, 22, 0.56);
+    }
+    .tour-backdrop.open { display: block; }
+    .tour-backdrop.has-spot { background: transparent; }
+    .tour-spotlight {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      display: none;
+      border: 2px solid var(--brass);
+      border-radius: 14px;
+      box-shadow: 0 0 0 9999px rgba(10, 14, 22, 0.58);
+      transition: top 0.16s ease, left 0.16s ease, width 0.16s ease, height 0.16s ease;
+    }
+    .tour-spotlight.open { display: block; }
+    .tour-card {
+      position: fixed;
+      z-index: 92;
+      width: min(370px, calc(100vw - 24px));
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--brass-border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tour-card.open { display: flex; }
+    .tour-step-lbl { font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: 0.06em; color: var(--brass); }
+    .tour-title { font-size: 16px; font-weight: 750; margin: 0; letter-spacing: -0.015em; }
+    .tour-body { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.5; }
+    .tour-tip { font-size: 12px; color: var(--accent); background: var(--accent-soft); padding: 7px 10px; border-radius: 9px; font-weight: 600; }
+    .tour-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
+    .tour-dots { display: flex; gap: 5px; }
+    .tour-pip { width: 7px; height: 7px; border-radius: 999px; background: var(--border-strong); transition: width 0.16s ease, background 0.16s ease; }
+    .tour-pip.active { width: 18px; background: var(--brass); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 95;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 960px) {
+      .brief-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2, .goal-choice-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .header-inner { padding: 10px 14px; }
+      .app-container { padding: 14px 14px 56px; }
+      .brief-strip, .homes-grid, .checklist-grid, .customizer-grid { grid-template-columns: 1fr; }
+      .mini-scores { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" id="hdr-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5" />
+            <path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5" />
+            <path d="M9.5 21v-6a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6" />
+          </svg>
+        </div>
+        <div class="brand-title-row">
+          <span class="brand-title" id="hdr-title">Home Match Finder</span>
+          <span class="mode-badge" id="hdr-mode-pill"><span class="dot dot-amber"></span> Sample Preview</span>
+        </div>
+      </div>
+
+      <nav class="nav-pills" aria-label="Main views">
+        <button type="button" class="nav-tab active" data-tab="listings">
+          <span>Homes</span>
+          <span class="tab-badge" id="cnt-homes">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="checklist">
+          <span>Tour Checklist</span>
+          <span class="tab-badge" id="cnt-checklist">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="rules">
+          <span>Dealbreakers</span>
+          <span class="tab-badge" id="cnt-rules">0</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <span class="draft-pill" id="draft-pill" title="Automatically saved in this browser">● Saved locally</span>
+        <button type="button" class="btn btn-primary" id="btn-ask-ai">✦ Ask AI</button>
+        <button type="button" class="btn tour-btn" id="btn-start-tour" title="Interactive 30-second tour (Shortcut: ?)">? Tour <span class="tour-dot" id="tour-dot"></span></button>
+        <button type="button" class="btn btn-icon" id="btn-open-settings" title="Preferences, Theme &amp; Save" aria-label="Open preferences">⚙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <div class="demo-banner" id="demo-banner">
+      <div>
+        <strong>Sample Home Hunt:</strong> Drag any priority slider to re-rank homes live, tap a home's status pill to update it, or open any card's tour checklist—your edits stay saved right here.
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm btn-soft" id="btn-banner-tour">Take 30s Tour</button>
+        <button type="button" class="btn btn-sm" id="btn-banner-install">Copy Coding Agent Install Prompt</button>
+      </div>
+    </div>
+
+    <div id="main-host"></div>
+  </main>
+
+  <!-- Property Tour & Scoring Modal -->
+  <div class="backdrop" id="home-modal" role="dialog" aria-modal="true" aria-labelledby="home-modal-title">
+    <div class="modal-card modal-card-wide" id="home-modal-body"></div>
+  </div>
+
+  <!-- Ask AI Modal -->
+  <div class="backdrop" id="ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <h2 id="ai-modal-title" style="margin:0;font-size:18px;letter-spacing:-0.02em;">✦ Ask AI Home Advisor</h2>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Choose a goal, copy the prompt into ChatGPT or Claude, then paste the reply back to update your cards.</div>
+        </div>
+        <button type="button" class="btn btn-icon btn-ghost" id="btn-close-ai" aria-label="Close Ask AI">✕</button>
+      </div>
+
+      <div class="goal-choice-grid" id="prompt-modes">
+        <button type="button" class="ai-goal-card active" data-mode="rank-homes">
+          <div class="ai-goal-title">🏆 Rank top 3 homes &amp; trade-offs</div>
+          <div class="ai-goal-desc">Stress-test your weighted winner on commute, noise &amp; monthly cost</div>
+        </button>
+        <button type="button" class="ai-goal-card" data-mode="tour-questions">
+          <div class="ai-goal-title">🔑 Write tailored landlord tour questions</div>
+          <div class="ai-goal-desc">Sharp walk-through questions &amp; checklist items for each place</div>
+        </button>
+        <button type="button" class="ai-goal-card" data-mode="negotiation-draft">
+          <div class="ai-goal-title">✉️ Draft application / negotiation cover note</div>
+          <div class="ai-goal-desc">Polite email asking for fee waivers, rate locks, or concessions</div>
+        </button>
+        <button type="button" class="ai-goal-card" data-mode="chat-app">
+          <div class="ai-goal-title">💬 Open-ended housing check-in</div>
+          <div class="ai-goal-desc">Compare all listings side by side with your budget &amp; dealbreakers</div>
+        </button>
+      </div>
+
+      <div>
+        <div class="field-lbl">Optional note for AI (e.g. "compare Maple Terrace vs Cedar Park ADU" or "ask about pet fee")</div>
+        <input id="prompt-extra" class="input" style="width:100%;" placeholder="Add any question or focus…" />
+      </div>
+
+      <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;">
+        <input type="checkbox" class="chk" id="chk-include-rules" checked />
+        Include my monthly budget cap &amp; dealbreakers
+      </label>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span class="field-lbl" style="margin:0;">Ready-to-paste prompt</span>
+          <span id="prompt-stats" style="font-size:11.5px;color:var(--faint);"></span>
+        </div>
+        <textarea id="prompt-output" class="textarea" readonly style="width:100%;min-height:145px;font-family:var(--font-mono);font-size:11.5px;"></textarea>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-soft" id="btn-paste-reply">📋 Paste AI Reply</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" id="btn-select-prompt">Select All</button>
+          <button type="button" class="btn btn-primary" id="btn-copy-prompt">Copy Prompt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paste AI Reply Modal -->
+  <div class="backdrop" id="paste-modal" role="dialog" aria-modal="true" aria-labelledby="paste-modal-title">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <h2 id="paste-modal-title" style="margin:0;font-size:18px;">📋 Paste AI Reply</h2>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Paste ChatGPT or Claude's reply—we'll extract the JSON updates and merge homes, scores, and tour items by ID.</div>
+        </div>
+        <button type="button" class="btn btn-icon btn-ghost" id="btn-close-paste" aria-label="Close paste modal">✕</button>
+      </div>
+
+      <textarea id="paste-input" class="textarea" style="width:100%;min-height:190px;font-family:var(--font-mono);font-size:12px;" placeholder="Paste the full AI reply or ```json ... ``` block here…"></textarea>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span id="paste-preview" class="chip">Waiting for reply…</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" id="btn-cancel-paste">Cancel</button>
+          <button type="button" class="btn btn-primary" id="btn-apply-paste" disabled>Apply Updates</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preferences & Save Drawer -->
+  <div class="backdrop backdrop-drawer" id="settings-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="settings-drawer" id="settings-drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <h2 id="settings-title" style="margin:0;font-size:18px;letter-spacing:-0.02em;">Preferences &amp; Save</h2>
+          <div style="font-size:12.5px;color:var(--muted);">Themes, monthly budget cap &amp; file backup</div>
+        </div>
+        <button type="button" class="btn btn-icon btn-ghost" id="btn-close-settings" aria-label="Close preferences">✕</button>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-title">Save &amp; Backup</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn btn-primary" id="btn-save-js" style="grid-column:1 / -1;">💾 Save home-hunt.js</button>
+          <button type="button" class="btn" id="btn-open-file">📂 Open / Load .js</button>
+          <button type="button" class="btn" id="btn-export">⬇ Export JSON</button>
+          <button type="button" class="btn" id="btn-theme">🌓 Toggle Light / Dark</button>
+          <button type="button" class="btn" id="btn-reset-draft">↺ Reset Draft</button>
+        </div>
+        <button type="button" class="btn btn-soft" id="btn-copy-install">🤖 Copy Coding Agent Install Prompt</button>
+        <input type="file" id="file-import" accept=".js,.json" style="display:none;" />
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-title">Budget &amp; Move Target</div>
+        <div class="customizer-grid">
+          <div>
+            <div class="field-lbl">Max Monthly Budget</div>
+            <input id="set-budget" type="number" min="0" step="50" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div class="field-lbl">Target Move Date</div>
+            <input id="set-move-date" type="date" class="input" style="width:100%;" />
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-title">Look &amp; Theme Presets</div>
+        <div class="preset-grid" id="ui-presets"></div>
+        <div class="customizer-grid">
+          <div>
+            <div class="field-lbl">App Title</div>
+            <input id="ui-title" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div class="field-lbl">Surface Tint</div>
+            <select id="ui-tint" class="select" style="width:100%;">
+              <option value="warm">Alabaster Warm</option>
+              <option value="neutral">Crisp Neutral</option>
+              <option value="cool">Harbor Cool</option>
+              <option value="obsidian">Obsidian</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Accent Color</div>
+            <input id="ui-accent" type="color" class="input" style="width:100%;height:36px;padding:3px;" />
+          </div>
+          <div>
+            <div class="field-lbl">Color Mode</div>
+            <select id="ui-mode" class="select" style="width:100%;">
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="system">Match System</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Card Spacing</div>
+            <select id="ui-density" class="select" style="width:100%;">
+              <option value="comfortable">Comfortable</option>
+              <option value="compact">Compact</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Currency</div>
+            <input id="set-currency" class="input" maxlength="5" style="width:100%;" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Jump Modal (Cmd+K / /) -->
+  <div class="backdrop" id="cmd-modal" role="dialog" aria-modal="true" aria-label="Quick Jump">
+    <div class="cmd-modal">
+      <div style="padding:12px 16px;border-bottom:1px solid var(--border);">
+        <input id="cmd-input" class="input" style="width:100%;border:0;background:transparent;font-size:14px;padding:4px 0;" placeholder="Jump to a home, checklist, dealbreakers, Ask AI, or Tour…" />
+      </div>
+      <div id="cmd-results" style="max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Native 6-Step Guided Tour -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <button type="button" class="btn btn-sm btn-ghost" id="tour-close" aria-label="Close tour" style="padding:2px 8px;">✕</button>
+    </div>
+    <h3 class="tour-title" id="tour-title"></h3>
+    <p class="tour-body" id="tour-body"></p>
+    <div class="tour-tip" id="tour-tip"></div>
+    <div class="tour-footer">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-sm" id="tour-skip">Skip</button>
+        <button type="button" class="btn btn-sm" id="tour-prev">Back</button>
+        <button type="button" class="btn btn-primary btn-sm" id="tour-next">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./workspace.js"></script>
+  <script src="./home-hunt.js"></script>
+  <script>
+    (function () {
+      const MANIFEST = JSON.parse(document.getElementById("agent-slate-manifest").textContent);
+      const SLATE_ID = MANIFEST.id;
+      const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
+      const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
+      const VALID_TABS = ["listings", "checklist", "rules"];
+      const STATUS_LABELS = {
+        "to-tour": "To Tour",
+        "toured": "Toured",
+        "shortlist": "Shortlist",
+        "applied": "Applied",
+        "passed": "Passed"
+      };
+      const STATUS_CYCLE = ["to-tour", "toured", "shortlist", "applied", "passed"];
+
+      const DEMO_DATA = {
+        schemaVersion: "1.0",
+        project: {
+          name: "2026 Home & Apartment Hunt",
+          subtitle: "Quiet, sunlit 2BR near transit · $2,800/mo ceiling",
+          ownerName: "Alex & Jordan",
+          maxMonthlyBudget: 2800,
+          currency: "USD",
+          targetMoveDate: "2026-08-01",
+          updatedAt: "2026-12-01T10:30:00Z",
+          updatedBy: "demo",
+          ui: {
+            title: "Home Match Finder",
+            badgeText: "HM",
+            browserTabTitle: "Home Match Finder · Property Gallery",
+            accentColor: "#1e3a5f",
+            surfaceTint: "warm",
+            defaultMode: "light",
+            density: "comfortable",
+            faviconColor: "#1e3a5f"
+          }
+        },
+        criteria: [
+          { id: "CRIT-COMMUTE", name: "Commute Time", weight: 9, note: "Door-to-door transit or bike commute under 30 min." },
+          { id: "CRIT-LIGHT", name: "Natural Light", weight: 8, note: "South or west windows without blocked courtyard shadow." },
+          { id: "CRIT-QUIET", name: "Quiet / Soundproofing", weight: 9, note: "Double-pane windows, top floor or concrete slab, off arterial road." },
+          { id: "CRIT-KITCHEN", name: "Kitchen & Laundry", weight: 7, note: "In-unit W/D, real counter space, dishwasher, good ventilation." },
+          { id: "CRIT-WALK", name: "Neighborhood Walkability", weight: 7, note: "Groceries, park, coffee, and bus/rail stop within 10-min walk." },
+          { id: "CRIT-VALUE", name: "Price Value", weight: 8, note: "Total monthly cost (rent + utilities/parking) vs space and $2,800 cap." }
+        ],
+        listings: [
+          {
+            id: "HOME-01",
+            title: "Maple Terrace 4B (Top-Floor Corner)",
+            neighborhood: "Greenwood",
+            monthlyCost: 2650,
+            sqft: 940,
+            commuteMin: 18,
+            status: "shortlist",
+            scores: {
+              "CRIT-COMMUTE": 9,
+              "CRIT-LIGHT": 9,
+              "CRIT-QUIET": 9,
+              "CRIT-KITCHEN": 8,
+              "CRIT-WALK": 8,
+              "CRIT-VALUE": 8
+            },
+            redFlags: [],
+            tourChecklist: [
+              { id: "TC-101", item: "Check hot water lag & shower pressure", checked: true },
+              { id: "TC-102", item: "Verify cell reception in bedroom & study", checked: true },
+              { id: "TC-103", item: "Confirm bike storage & package room access", checked: true },
+              { id: "TC-104", item: "Ask about 12- vs 15-month renewal cap", checked: false }
+            ],
+            contactAgent: "Morgan Lee · Maple Property Group",
+            humanNote: "Best all-around balance. South-west corner light at 4pm was bright and quiet."
+          },
+          {
+            id: "HOME-02",
+            title: "Cedar Park Craftsman ADU",
+            neighborhood: "Cedar Park",
+            monthlyCost: 2750,
+            sqft: 1020,
+            commuteMin: 24,
+            status: "applied",
+            scores: {
+              "CRIT-COMMUTE": 7,
+              "CRIT-LIGHT": 8,
+              "CRIT-QUIET": 10,
+              "CRIT-KITCHEN": 9,
+              "CRIT-WALK": 7,
+              "CRIT-VALUE": 8
+            },
+            redFlags: ["No central A/C — verify landlord permits dual-hose portable unit"],
+            tourChecklist: [
+              { id: "TC-201", item: "Inspect heat-pump / heating efficiency", checked: true },
+              { id: "TC-202", item: "Test in-unit washer/dryer cycle noise", checked: true },
+              { id: "TC-203", item: "Confirm private patio drainage & lighting", checked: true },
+              { id: "TC-204", item: "Verify utilities split with main house", checked: false }
+            ],
+            contactAgent: "Elena Park · Private Owner",
+            humanNote: "Dead quiet garden setting; private owner seemed open to $50/mo off for a 2-year lease."
+          },
+          {
+            id: "HOME-03",
+            title: "Riverfront Lofts #312",
+            neighborhood: "Waterfront District",
+            monthlyCost: 2890,
+            sqft: 880,
+            commuteMin: 14,
+            status: "toured",
+            scores: {
+              "CRIT-COMMUTE": 10,
+              "CRIT-LIGHT": 9,
+              "CRIT-QUIET": 5,
+              "CRIT-KITCHEN": 8,
+              "CRIT-WALK": 9,
+              "CRIT-VALUE": 5
+            },
+            redFlags: [
+              "$90/mo over $2,800 budget cap (plus $175/mo garage parking)",
+              "Streetcar bell audible in bedroom when windows are tilted"
+            ],
+            tourChecklist: [
+              { id: "TC-301", item: "Measure bedroom noise with window closed vs open", checked: true },
+              { id: "TC-302", item: "Ask if 1 month free concession lowers net effective rent", checked: false },
+              { id: "TC-303", item: "Check EV / bike locker availability", checked: true }
+            ],
+            contactAgent: "Devon Cruz · Riverfront Leasing",
+            humanNote: "Fastest commute, but effective cost with parking exceeds $3,000 unless they waive garage fee."
+          },
+          {
+            id: "HOME-04",
+            title: "Sunnyside Garden Duplex",
+            neighborhood: "Sunnyside",
+            monthlyCost: 2525,
+            sqft: 960,
+            commuteMin: 28,
+            status: "to-tour",
+            scores: {
+              "CRIT-COMMUTE": 6,
+              "CRIT-LIGHT": 8,
+              "CRIT-QUIET": 8,
+              "CRIT-KITCHEN": 6,
+              "CRIT-WALK": 8,
+              "CRIT-VALUE": 9
+            },
+            redFlags: ["Shared basement laundry with upstairs unit — verify hours & ventilation"],
+            tourChecklist: [
+              { id: "TC-401", item: "Check ceiling height and dampness in lower level", checked: false },
+              { id: "TC-402", item: "Test footstep sound transmission from upstairs unit", checked: false },
+              { id: "TC-403", item: "Walk route to express bus stop", checked: false }
+            ],
+            contactAgent: "Samira Patel · Beacon Realty",
+            humanNote: "Touring Saturday at 11am. Great price cushion if upstairs neighbor noise is low."
+          },
+          {
+            id: "HOME-05",
+            title: "5th Ave Modern 1BR + Den",
+            neighborhood: "Midtown Core",
+            monthlyCost: 2450,
+            sqft: 740,
+            commuteMin: 12,
+            status: "passed",
+            scores: {
+              "CRIT-COMMUTE": 10,
+              "CRIT-LIGHT": 4,
+              "CRIT-QUIET": 4,
+              "CRIT-KITCHEN": 7,
+              "CRIT-WALK": 9,
+              "CRIT-VALUE": 7
+            },
+            redFlags: [
+              "North-facing alley windows — dark after 2pm",
+              "Active crane & excavation next door for 14 months"
+            ],
+            tourChecklist: [
+              { id: "TC-501", item: "Confirm adjacent construction schedule", checked: true },
+              { id: "TC-502", item: "Check afternoon daylight in den", checked: true }
+            ],
+            contactAgent: "Chris Vance · Midtown Towers",
+            humanNote: "Eliminated due to construction noise and dark alley exposure."
+          }
+        ],
+        guardrails: [
+          "Total monthly rent + mandatory building/parking fees must stay at or below $2,800/mo.",
+          "Bedroom must stay quiet enough for 7am sleep (no single-pane arterial street or adjacent active construction).",
+          "Must allow a 25-lb dog or explicitly have written pet-fee terms before applying.",
+          "Door-to-door weekday transit commute must be under 35 minutes."
+        ]
+      };
+
+      const UI_PRESETS = [
+        { name: "Alabaster & Navy", accentColor: "#1e3a5f", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Brass & Limestone", accentColor: "#b45309", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Harbor Slate", accentColor: "#2b50d8", surfaceTint: "cool", defaultMode: "light" },
+        { name: "Sage Courtyard", accentColor: "#0f766e", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Midnight Blueprint", accentColor: "#6395d8", surfaceTint: "obsidian", defaultMode: "dark" }
+      ];
+
+      const state = {
+        data: null,
+        isDemo: false,
+        hasDraft: false,
+        fileHandle: null,
+        dirty: false,
+        tab: "listings",
+        statusFilter: "all",
+        prioritiesExpanded: true,
+        showAddForm: false,
+        density: "comfortable",
+        activeHomeId: null,
+        aiOpen: false,
+        settingsOpen: false,
+        promptMode: "rank-homes",
+        includeRules: true,
+        extraNote: "",
+        parsedPaste: null,
+        tourOpen: false,
+        tourIdx: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+      function esc(v) {
+        return String(v ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+      async function copyText(text, okMsg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          toast(okMsg || "Copied");
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          toast(okMsg || "Copied");
+        }
+      }
+
+      function stripEnvelope(raw) {
+        return String(raw || "").trim()
+          .replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/, "")
+          .replace(/^\s*window\.STATUS_TRACKER_DATA\s*=\s*/, "")
+          .replace(/;\s*$/, "");
+      }
+
+      function extractJsonFromReply(rawText) {
+        const src = String(rawText || "").trim();
+        if (!src) return null;
+        const blocks = [...src.matchAll(/```(?:json|js|javascript)?\s*([\s\S]*?)```/gi)].map((m) => m[1]);
+        for (const c of blocks.concat([src])) {
+          try {
+            const p = JSON.parse(stripEnvelope(c));
+            if (p && typeof p === "object" && !Array.isArray(p)) return p;
+          } catch {}
+        }
+        const f = src.indexOf("{"), l = src.lastIndexOf("}");
+        if (f >= 0 && l > f) {
+          try {
+            const p = JSON.parse(src.slice(f, l + 1));
+            if (p && typeof p === "object" && !Array.isArray(p)) return p;
+          } catch {}
+        }
+        return null;
+      }
+
+      function mergeById(existingArr, patchArr) {
+        const list = (existingArr || []).map((x) => Object.assign({}, x));
+        const idxById = new Map(list.map((x, i) => [x.id, i]));
+        let added = 0, updated = 0;
+        for (const inc of patchArr || []) {
+          if (!inc || typeof inc !== "object") continue;
+          if (inc.id && idxById.has(inc.id)) {
+            const idx = idxById.get(inc.id);
+            const mergedScores = (list[idx].scores || inc.scores)
+              ? Object.assign({}, list[idx].scores || {}, inc.scores || {})
+              : undefined;
+            list[idx] = Object.assign({}, list[idx], inc);
+            if (mergedScores) list[idx].scores = mergedScores;
+            updated++;
+          } else {
+            list.push(inc);
+            if (inc.id) idxById.set(inc.id, list.length - 1);
+            added++;
+          }
+        }
+        return { list, added, updated };
+      }
+
+      function mergeIncomingPatch(currentData, incoming) {
+        const cur = JSON.parse(JSON.stringify(currentData || {}));
+        const isFull = Boolean(incoming.schemaVersion || (incoming.project && Array.isArray(incoming.listings) && Array.isArray(incoming.criteria)));
+        let added = 0, updated = 0;
+        if (isFull) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          const next = JSON.parse(JSON.stringify(incoming));
+          next.project = next.project || {};
+          if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
+          next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+          return { nextData: next, summary: `Full update (${(next.listings || []).length} homes)` };
+        }
+        if (incoming.project) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          cur.project = Object.assign({}, cur.project || {}, incoming.project);
+          if (!incoming.project.ui && Object.keys(prevUi).length) cur.project.ui = prevUi;
+        }
+        for (const key of ["criteria", "listings"]) {
+          if (Array.isArray(incoming[key])) {
+            const res = mergeById(cur[key], incoming[key]);
+            cur[key] = res.list;
+            added += res.added;
+            updated += res.updated;
+          }
+        }
+        if (Array.isArray(incoming.guardrails)) {
+          cur.guardrails = incoming.guardrails;
+          updated++;
+        }
+        cur.project = cur.project || {};
+        cur.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        return { nextData: cur, summary: `+${added} added, ${updated} updated` };
+      }
+
+      function saveBrowserDraft() {
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), data: state.data }));
+          state.hasDraft = true;
+          $("draft-pill").style.display = "inline-flex";
+        } catch {}
+      }
+      function clearBrowserDraft() {
+        try { localStorage.removeItem(DRAFT_KEY); } catch {}
+        state.hasDraft = false;
+        $("draft-pill").style.display = "none";
+      }
+      function serializeSlateJs(data) {
+        return `(window.__AGENT_SLATES__ ||= {})[${JSON.stringify(SLATE_ID)}] = ${JSON.stringify(data, null, 2)};\n`;
+      }
+      function markDirty(on = true) {
+        state.dirty = !!on;
+        if (on) saveBrowserDraft();
+      }
+
+      async function saveSlateJs() {
+        state.data.project = state.data.project || {};
+        state.data.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        const content = serializeSlateJs(state.data);
+        const fileName = `${SLATE_ID}.js`;
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          try {
+            const w = await state.fileHandle.createWritable();
+            await w.write(content);
+            await w.close();
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${state.fileHandle.name || fileName}`);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        if (typeof window.showSaveFilePicker === "function") {
+          try {
+            const h = await window.showSaveFilePicker({
+              suggestedName: fileName,
+              types: [{ description: "Agent Slate Data (.js)", accept: { "application/javascript": [".js"] } }]
+            });
+            const w = await h.createWritable();
+            await w.write(content);
+            await w.close();
+            state.fileHandle = h;
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${h.name || fileName}`);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        const blob = new Blob([content], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+        markDirty(false);
+        toast(`Downloaded ${fileName}`);
+      }
+
+      async function openSlateFile() {
+        if (typeof window.showOpenFilePicker === "function") {
+          try {
+            const [h] = await window.showOpenFilePicker({
+              types: [{ description: "Slate Data (.js / .json)", accept: { "application/javascript": [".js"], "application/json": [".json"] } }],
+              multiple: false
+            });
+            const f = await h.getFile();
+            loadFileText(await f.text(), f.name, /\.js$/i.test(f.name) ? h : null);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        $("file-import").click();
+      }
+
+      function loadFileText(text, fileName, handle) {
+        try {
+          state.data = JSON.parse(stripEnvelope(text));
+          state.isDemo = false;
+          state.fileHandle = handle || null;
+          markDirty(false);
+          clearBrowserDraft();
+          renderAll();
+          toast(handle ? `Connected ${fileName}` : `Loaded ${fileName}`);
+        } catch (err) {
+          toast("Invalid file: " + err.message);
+        }
+      }
+
+      function loadInitialData() {
+        const live = (window.__AGENT_SLATES__ || {})[SLATE_ID];
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch {}
+        if (live && typeof live === "object") {
+          const diskTime = Date.parse((live.project && live.project.updatedAt) || 0) || 0;
+          if (draft && draft.data && draft.savedAt > diskTime) {
+            state.data = draft.data;
+            state.isDemo = false;
+            state.hasDraft = true;
+          } else {
+            state.data = live;
+            state.isDemo = false;
+            if (draft) clearBrowserDraft();
+          }
+        } else if (draft && draft.data) {
+          state.data = draft.data;
+          state.isDemo = true;
+          state.hasDraft = true;
+        } else {
+          state.data = JSON.parse(JSON.stringify(DEMO_DATA));
+          state.isDemo = true;
+          state.hasDraft = false;
+        }
+        $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
+      }
+
+      function hexToRgb(hex) {
+        const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || "").trim());
+        return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
+      }
+      function hexLuminance(hex) {
+        const rgb = hexToRgb(hex);
+        if (!rgb) return null;
+        const [r, g, b] = rgb.map((v) => {
+          const c = v / 255;
+          return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      }
+      function updateFavicon(text, bg) {
+        const label = (text || "HM").slice(0, 3).toUpperCase();
+        const fs = label.length === 1 ? 34 : label.length === 2 ? 26 : 20;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${bg || "#1e3a5f"}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-weight="900" font-size="${fs}">${esc(label)}</text></svg>`;
+        let link = document.querySelector("link[rel='icon']");
+        if (!link) {
+          link = document.createElement("link");
+          link.rel = "icon";
+          document.head.appendChild(link);
+        }
+        link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+
+      function mergedUi() {
+        const wsUi = (window.__AGENT_SLATES__ && window.__AGENT_SLATES__.workspace && window.__AGENT_SLATES__.workspace.ui) || {};
+        const proj = (state.data && state.data.project) || {};
+        return Object.assign({}, wsUi, proj.ui || {});
+      }
+
+      function applyBranding(overrideMode) {
+        const proj = (state.data && state.data.project) || {};
+        const ui = mergedUi();
+        const root = document.documentElement;
+        let savedMode = null;
+        try { savedMode = localStorage.getItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        const mode = overrideMode || savedMode || ui.defaultMode || "light";
+        const isDark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.toggle("dark", isDark);
+        root.setAttribute("data-tint", ["neutral", "warm", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "warm");
+        if (!state._densityTouched && (ui.density === "compact" || ui.density === "comfortable")) state.density = ui.density;
+        root.classList.toggle("density-compact", state.density === "compact");
+
+        let accent = ui.accentColor || ui.headerAccent || "#1e3a5f";
+        // Ensure default deep slate navy stays crisp and legible on dark surfaces
+        if (isDark && accent.toLowerCase() === "#1e3a5f") accent = "#6395d8";
+        const rgb = hexToRgb(accent);
+        if (rgb) {
+          const lum = hexLuminance(accent);
+          root.style.setProperty("--accent", accent);
+          root.style.setProperty("--accent-ink", lum !== null && lum > 0.45 ? "#0f172a" : "#ffffff");
+          root.style.setProperty("--accent-soft", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.16 : 0.09})`);
+          root.style.setProperty("--accent-border", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.36 : 0.25})`);
+        } else {
+          root.style.removeProperty("--accent");
+          root.style.removeProperty("--accent-ink");
+          root.style.removeProperty("--accent-soft");
+          root.style.removeProperty("--accent-border");
+        }
+
+        const badge = (ui.badgeText || "HM").slice(0, 3).toUpperCase();
+        const title = ui.title || "Home Match Finder";
+        $("hdr-title").textContent = title;
+        $("hdr-mode-pill").innerHTML = state.isDemo
+          ? '<span class="dot dot-amber"></span> Sample Preview'
+          : '<span class="dot dot-green"></span> Live';
+        document.title = ui.browserTabTitle || `${title} · Property Gallery`;
+        updateFavicon(badge, ui.faviconColor || ui.accentColor || "#1e3a5f");
+      }
+
+      function formatMoney(amount) {
+        const n = Number(amount);
+        if (!Number.isFinite(n)) return "—";
+        const cur = (state.data && state.data.project && state.data.project.currency) || "USD";
+        const sym = cur === "EUR" ? "€" : cur === "GBP" ? "£" : "$";
+        return sym + n.toLocaleString();
+      }
+
+      function computeRankings() {
+        const d = state.data || {};
+        const crits = d.criteria || [];
+        const budget = Number(d.project && d.project.maxMonthlyBudget) || 0;
+        return (d.listings || []).map((listing) => {
+          let weighted = 0, maxWeighted = 0, scoredCount = 0;
+          for (const c of crits) {
+            const w = Number(c.weight) || 1;
+            const raw = (listing.scores || {})[c.id];
+            const val = typeof raw === "number" ? raw : (raw && typeof raw.score === "number" ? raw.score : null);
+            if (val !== null && Number.isFinite(val)) {
+              weighted += w * val;
+              maxWeighted += w * 10;
+              scoredCount++;
+            }
+          }
+          const pct = maxWeighted > 0 ? Math.round((weighted / maxWeighted) * 100) : 0;
+          const overBudget = budget > 0 && Number(listing.monthlyCost) > budget;
+          const checks = listing.tourChecklist || [];
+          const checkedCount = checks.filter((t) => t.checked).length;
+          return {
+            listing,
+            pct,
+            scoredCount,
+            totalCrit: crits.length,
+            overBudget,
+            flagCount: (listing.redFlags || []).length,
+            checkedCount,
+            totalChecks: checks.length
+          };
+        }).sort((a, b) => {
+          if ((a.listing.status === "passed") !== (b.listing.status === "passed")) {
+            return a.listing.status === "passed" ? 1 : -1;
+          }
+          return b.pct - a.pct;
+        });
+      }
+
+      function renderCounts() {
+        const d = state.data || {};
+        const listings = d.listings || [];
+        const totalChecks = listings.reduce((s, l) => s + (l.tourChecklist || []).length, 0);
+        const doneChecks = listings.reduce((s, l) => s + (l.tourChecklist || []).filter((t) => t.checked).length, 0);
+        const openFlags = listings.filter((l) => l.status !== "passed").reduce((s, l) => s + (l.redFlags || []).length, 0);
+
+        $("cnt-homes").textContent = String(listings.length);
+        const chkEl = $("cnt-checklist");
+        chkEl.textContent = openFlags ? `${doneChecks}/${totalChecks} · ${openFlags}⚑` : `${doneChecks}/${totalChecks}`;
+        chkEl.className = "tab-badge" + (openFlags ? " alert" : "");
+        $("cnt-rules").textContent = String((d.guardrails || []).length);
+
+        document.querySelectorAll(".nav-tab[data-tab]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tab === state.tab);
+        });
+      }
+
+      function setTab(tab) {
+        if (!VALID_TABS.includes(tab)) tab = "listings";
+        state.tab = tab;
+        renderCounts();
+        renderMain();
+      }
+
+      function renderGalleryCardsOnly() {
+        const grid = $("homes-grid");
+        if (!grid) return;
+        const d = state.data || {};
+        const crits = d.criteria || [];
+        const budget = Number(d.project && d.project.maxMonthlyBudget) || 0;
+        const ranked = computeRankings();
+        const leaderId = (ranked.find((r) => r.listing.status !== "passed") || {}).listing?.id;
+        const filtered = state.statusFilter === "all"
+          ? ranked
+          : ranked.filter((r) => r.listing.status === state.statusFilter);
+
+        // Update brief summary strip live if present
+        const topActive = ranked.find((r) => r.listing.status !== "passed") || ranked[0];
+        const leaderTitleEl = $("brief-leader-title");
+        const leaderSubEl = $("brief-leader-sub");
+        if (leaderTitleEl && topActive) {
+          leaderTitleEl.textContent = topActive.listing.title.split("(")[0].trim();
+          leaderSubEl.textContent = `${topActive.pct}% weighted match · ${formatMoney(topActive.listing.monthlyCost)}/mo`;
+        }
+
+        if (!filtered.length) {
+          grid.innerHTML = `<div class="panel" style="grid-column:1 / -1;text-align:center;color:var(--muted);padding:34px 20px;">No homes match <strong>${esc(STATUS_LABELS[state.statusFilter] || state.statusFilter)}</strong>. Try switching filters or adding a new home.</div>`;
+          return;
+        }
+
+        grid.innerHTML = filtered.map((r) => {
+          const l = r.listing;
+          const globalRank = ranked.findIndex((x) => x.listing.id === l.id) + 1;
+          const isLeader = l.id === leaderId;
+          const isPassed = l.status === "passed";
+          const flags = l.redFlags || [];
+
+          return `
+            <article class="home-card ${isLeader ? "is-leader" : ""} ${isPassed ? "is-passed" : ""}" data-home-card="${esc(l.id)}">
+              <div class="card-top">
+                <div style="min-width:0;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    ${isLeader
+                      ? `<span class="leader-ribbon">★ #1 Top Match</span>`
+                      : `<span class="rank-badge">#${globalRank}</span>`}
+                    <button type="button" class="status-cycler st-${esc(l.status)}" data-cycle-status="${esc(l.id)}" title="Click to advance status">
+                      ${esc(STATUS_LABELS[l.status] || l.status)} ↻
+                    </button>
+                  </div>
+                  <h3 class="card-title">${esc(l.title)}</h3>
+                  <div class="card-hood">${esc(l.neighborhood || "Neighborhood TBD")}</div>
+                </div>
+                <div class="match-box">
+                  <div class="match-pct">${r.pct}%</div>
+                  <div class="match-lbl">Match</div>
+                </div>
+              </div>
+
+              <div class="stats-row">
+                <span class="chip ${r.overBudget ? "chip-over" : ""}">
+                  ${formatMoney(l.monthlyCost)}/mo${r.overBudget && budget ? " · Over cap" : ""}
+                </span>
+                <span class="chip chip-muted">${l.sqft ? l.sqft.toLocaleString() + " sqft" : "— sqft"}</span>
+                <span class="chip chip-muted">${l.commuteMin != null ? l.commuteMin + " min commute" : "— min"}</span>
+                ${flags.length === 0 ? `<span class="chip chip-ok">✓ 0 red flags</span>` : ""}
+              </div>
+
+              ${flags.length ? `
+                <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                  ${flags.map((f) => `<span class="chip chip-flag">⚠ ${esc(f)}</span>`).join("")}
+                </div>
+              ` : ""}
+
+              <div class="mini-scores">
+                ${crits.map((c) => {
+                  const raw = (l.scores || {})[c.id];
+                  const val = typeof raw === "number" ? raw : (raw && typeof raw.score === "number" ? raw.score : 5);
+                  const wPct = Math.max(10, Math.min(100, val * 10));
+                  return `
+                    <div class="mini-row" title="${esc(c.name)}: ${val}/10 (Priority ${c.weight}/10)">
+                      <div class="mini-head">
+                        <span class="mini-name">${esc(c.name)}</span>
+                        <span class="mini-val">${val}/10</span>
+                      </div>
+                      <div class="mini-track"><div class="mini-fill" style="width:${wPct}%;"></div></div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+
+              ${l.humanNote ? `<p class="card-note">${esc(l.humanNote)}</p>` : ""}
+
+              <div class="card-footer">
+                <span class="check-progress">Tour items: ${r.checkedCount}/${r.totalChecks} checked</span>
+                <button type="button" class="btn btn-sm btn-soft" data-inspect-home="${esc(l.id)}">Inspect &amp; Tour Checklist →</button>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      function renderMain() {
+        const d = state.data || {};
+        const host = $("main-host");
+        const ranked = computeRankings();
+        const crits = d.criteria || [];
+        const listings = d.listings || [];
+        const budget = Number(d.project && d.project.maxMonthlyBudget) || 0;
+
+        if (state.tab === "listings") {
+          const topActive = ranked.find((r) => r.listing.status !== "passed") || ranked[0];
+          const touredCount = listings.filter((l) => ["toured", "shortlist", "applied"].includes(l.status)).length;
+          const withinCapCount = listings.filter((l) => l.status !== "passed" && (!budget || Number(l.monthlyCost) <= budget)).length;
+          const openFlags = listings.filter((l) => l.status !== "passed").reduce((s, l) => s + (l.redFlags || []).length, 0);
+
+          host.innerHTML = `
+            <section class="brief-strip" aria-label="Search summary">
+              <div class="brief-card brief-leader">
+                <div class="brief-lbl">Current #1 Match</div>
+                <div class="brief-val" id="brief-leader-title">${topActive ? esc(topActive.listing.title.split("(")[0].trim()) : "Add a home"}</div>
+                <div class="brief-sub" id="brief-leader-sub">${topActive ? `${topActive.pct}% weighted match · ${formatMoney(topActive.listing.monthlyCost)}/mo` : "No listings yet"}</div>
+              </div>
+              <div class="brief-card">
+                <div class="brief-lbl">Monthly Budget Cap</div>
+                <div class="brief-val">${budget ? formatMoney(budget) + "/mo" : "Flexible"}</div>
+                <div class="brief-sub">${withinCapCount} active ${withinCapCount === 1 ? "home" : "homes"} inside cap</div>
+              </div>
+              <div class="brief-card">
+                <div class="brief-lbl">Toured Progress</div>
+                <div class="brief-val">${touredCount} <span style="font-size:15px;font-weight:600;color:var(--muted);">of ${listings.length}</span></div>
+                <div class="brief-sub">${listings.filter((l) => l.status === "to-tour").length} scheduled to tour</div>
+              </div>
+              <div class="brief-card">
+                <div class="brief-lbl">Target Move Date</div>
+                <div class="brief-val" style="font-size:18px;">${esc((d.project && d.project.targetMoveDate) || "Flexible")}</div>
+                <div class="brief-sub">${openFlags ? `${openFlags} open red flags to verify` : "Zero open red flags"}</div>
+              </div>
+            </section>
+
+            <section class="priority-strip ${state.prioritiesExpanded ? "" : "collapsed"}" id="priority-strip" aria-label="Live Priority Sliders">
+              <div class="priority-header">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <strong style="font-size:14.5px;letter-spacing:-0.01em;">Priority Weight Sliders</strong>
+                  <span style="font-size:12.5px;color:var(--muted);">Drag any slider to watch Match % badges and cards re-order live.</span>
+                </div>
+                <button type="button" class="btn btn-sm" id="btn-toggle-priorities">
+                  ${state.prioritiesExpanded ? "Hide Sliders ▴" : "Tune Priorities ▾"}
+                </button>
+              </div>
+              <div class="priority-body">
+                <div class="priority-grid">
+                  ${crits.map((c) => `
+                    <div class="prio-item">
+                      <div class="prio-top">
+                        <span>${esc(c.name)}</span>
+                        <span class="prio-weight-pill" id="prio-val-${esc(c.id)}">${Number(c.weight) || 5}/10</span>
+                      </div>
+                      <input type="range" min="1" max="10" value="${Number(c.weight) || 5}" class="prio-slider" data-prio-slider="${esc(c.id)}" aria-label="${esc(c.name)} weight" />
+                      <div class="prio-note" title="${esc(c.note || "")}">${esc(c.note || "")}</div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            </section>
+
+            <div class="toolbar-row">
+              <div class="filter-pills">
+                ${["all", "shortlist", "applied", "toured", "to-tour", "passed"].map((st) => `
+                  <button type="button" class="filter-pill ${state.statusFilter === st ? "active" : ""}" data-status-filter="${st}">
+                    ${st === "all" ? `All Homes (${listings.length})` : `${esc(STATUS_LABELS[st])} (${listings.filter((l) => l.status === st).length})`}
+                  </button>
+                `).join("")}
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-toggle-add">+ Add Home</button>
+            </div>
+
+            ${state.showAddForm ? `
+              <div class="panel" style="margin-bottom:16px;display:grid;grid-template-columns:minmax(180px,1.4fr) minmax(130px,1fr) 120px 100px 110px auto;gap:8px;align-items:end;">
+                <div>
+                  <div class="field-lbl">Home / Unit Name</div>
+                  <input id="add-title" class="input" style="width:100%;" placeholder="e.g. Oakwood Flats #2A" />
+                </div>
+                <div>
+                  <div class="field-lbl">Neighborhood</div>
+                  <input id="add-hood" class="input" style="width:100%;" placeholder="e.g. Greenwood" />
+                </div>
+                <div>
+                  <div class="field-lbl">Monthly ($)</div>
+                  <input id="add-cost" type="number" min="0" class="input" style="width:100%;" value="${budget || 2600}" />
+                </div>
+                <div>
+                  <div class="field-lbl">Sqft</div>
+                  <input id="add-sqft" type="number" min="0" class="input" style="width:100%;" value="900" />
+                </div>
+                <div>
+                  <div class="field-lbl">Commute (m)</div>
+                  <input id="add-commute" type="number" min="0" class="input" style="width:100%;" value="20" />
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn btn-primary" id="btn-confirm-add">Add</button>
+                  <button type="button" class="btn" id="btn-cancel-add">Cancel</button>
+                </div>
+              </div>
+            ` : ""}
+
+            <section class="homes-grid" id="homes-grid" aria-label="Property Gallery"></section>
+          `;
+
+          renderGalleryCardsOnly();
+
+          $("btn-toggle-priorities").onclick = () => {
+            state.prioritiesExpanded = !state.prioritiesExpanded;
+            $("priority-strip").classList.toggle("collapsed", !state.prioritiesExpanded);
+            $("btn-toggle-priorities").textContent = state.prioritiesExpanded ? "Hide Sliders ▴" : "Tune Priorities ▾";
+          };
+
+          host.querySelectorAll("[data-prio-slider]").forEach((sl) => {
+            sl.oninput = (e) => {
+              const cid = sl.getAttribute("data-prio-slider");
+              const c = crits.find((x) => x.id === cid);
+              if (!c) return;
+              c.weight = Number(e.target.value);
+              const badge = $("prio-val-" + cid);
+              if (badge) badge.textContent = `${c.weight}/10`;
+              markDirty(true);
+              renderGalleryCardsOnly();
+              syncPromptOutput();
+            };
+          });
+
+          host.querySelectorAll("[data-status-filter]").forEach((btn) => {
+            btn.onclick = () => {
+              state.statusFilter = btn.getAttribute("data-status-filter");
+              renderMain();
+            };
+          });
+
+          $("btn-toggle-add").onclick = () => {
+            state.showAddForm = !state.showAddForm;
+            renderMain();
+            if (state.showAddForm) setTimeout(() => $("add-title") && $("add-title").focus(), 20);
+          };
+
+          if (state.showAddForm) {
+            $("btn-cancel-add").onclick = () => { state.showAddForm = false; renderMain(); };
+            $("btn-confirm-add").onclick = () => {
+              const title = ($("add-title").value || "").trim();
+              if (!title) { toast("Enter a home or unit name"); return; }
+              const nextNum = listings.length + 1;
+              let newId = "HOME-" + String(nextNum).padStart(2, "0");
+              while (listings.some((x) => x.id === newId)) {
+                newId = "HOME-" + String(Math.floor(100 + Math.random() * 900));
+              }
+              const defaultScores = {};
+              crits.forEach((c) => { defaultScores[c.id] = 6; });
+              listings.push({
+                id: newId,
+                title,
+                neighborhood: ($("add-hood").value || "").trim() || "TBD",
+                monthlyCost: Math.max(0, Number($("add-cost").value) || 0),
+                sqft: Math.max(0, Number($("add-sqft").value) || 0),
+                commuteMin: Math.max(0, Number($("add-commute").value) || 0),
+                status: "to-tour",
+                scores: defaultScores,
+                redFlags: [],
+                tourChecklist: [
+                  { id: "TC-" + Date.now().toString().slice(-4), item: "Check water pressure, afternoon light & street noise", checked: false }
+                ],
+                contactAgent: "",
+                humanNote: ""
+              });
+              state.showAddForm = false;
+              state.statusFilter = "all";
+              markDirty(true);
+              renderCounts();
+              renderMain();
+              syncPromptOutput();
+              toast(`Added ${title}`);
+            };
+          }
+        } else if (state.tab === "checklist") {
+          const activeHomes = ranked.filter((r) => r.listing.status !== "passed");
+          const passedHomes = ranked.filter((r) => r.listing.status === "passed");
+          const ordered = activeHomes.concat(passedHomes);
+
+          host.innerHTML = `
+            <div class="panel" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+              <div>
+                <h2 style="margin:0;font-size:17px;letter-spacing:-0.015em;">Walk-Through Tour Checklist &amp; Red Flags</h2>
+                <div style="font-size:13px;color:var(--muted);margin-top:2px;">Check off inspection items directly during tours and keep red flags visible side by side.</div>
+              </div>
+              <button type="button" class="btn btn-soft btn-sm" id="btn-chk-ask-ai">🔑 Draft Tour Questions with AI</button>
+            </div>
+
+            <div class="checklist-grid" id="tour-checklist-host">
+              ${ordered.map((r) => {
+                const l = r.listing;
+                const checks = l.tourChecklist || [];
+                const flags = l.redFlags || [];
+                return `
+                  <article class="panel" style="display:flex;flex-direction:column;gap:12px;${l.status === "passed" ? "opacity:0.68;" : ""}">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                      <div>
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                          <strong style="font-size:15.5px;">${esc(l.title)}</strong>
+                          <span class="status-cycler st-${esc(l.status)}" style="cursor:default;padding:2px 8px;font-size:11px;">${esc(STATUS_LABELS[l.status] || l.status)}</span>
+                        </div>
+                        <div style="font-size:12px;color:var(--muted);margin-top:3px;">${esc(l.neighborhood)} · ${formatMoney(l.monthlyCost)}/mo · ${r.pct}% match</div>
+                      </div>
+                      <span class="chip">${r.checkedCount}/${r.totalChecks} done</span>
+                    </div>
+
+                    <div style="display:grid;gap:6px;">
+                      ${checks.length ? checks.map((tc, idx) => `
+                        <label class="check-row ${tc.checked ? "done" : ""}">
+                          <input type="checkbox" class="chk" data-consolidate-chk="${esc(l.id)}:${idx}" ${tc.checked ? "checked" : ""} />
+                          <span>${esc(tc.item)}</span>
+                        </label>
+                      `).join("") : `<div style="font-size:12.5px;color:var(--faint);">No walk-through items added yet.</div>`}
+                    </div>
+
+                    <div style="display:flex;gap:6px;">
+                      <input class="input" style="flex:1;padding:6px 10px;" placeholder="Add walk-through item…" data-add-check-input="${esc(l.id)}" />
+                      <button type="button" class="btn btn-sm" data-add-check-btn="${esc(l.id)}">+ Item</button>
+                    </div>
+
+                    <div style="border-top:1px solid var(--border);padding-top:10px;display:grid;gap:6px;">
+                      <div class="field-lbl" style="margin:0;">Red Flags (${flags.length})</div>
+                      ${flags.length ? flags.map((f, fi) => `
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 9px;border-radius:9px;background:var(--amber-soft);color:var(--amber);font-size:12px;font-weight:550;">
+                          <span>⚠ ${esc(f)}</span>
+                          <button type="button" class="btn btn-sm btn-ghost" style="padding:1px 6px;" data-chk-del-flag="${esc(l.id)}:${fi}" title="Remove flag">×</button>
+                        </div>
+                      `).join("") : `<div style="font-size:12px;color:var(--green);font-weight:600;">✓ Clean — no red flags noted</div>`}
+                      <div style="display:flex;gap:6px;margin-top:2px;">
+                        <input class="input" style="flex:1;padding:6px 10px;" placeholder="Note a concern or red flag…" data-add-flag-input="${esc(l.id)}" />
+                        <button type="button" class="btn btn-sm" data-add-flag-btn="${esc(l.id)}">+ Flag</button>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join("")}
+            </div>
+          `;
+
+          $("btn-chk-ask-ai").onclick = () => {
+            state.promptMode = "tour-questions";
+            openAiModal(true);
+          };
+
+          host.querySelectorAll("[data-consolidate-chk]").forEach((chk) => {
+            chk.onchange = () => {
+              const [lid, idxStr] = chk.getAttribute("data-consolidate-chk").split(":");
+              const l = listings.find((x) => x.id === lid);
+              if (l && l.tourChecklist && l.tourChecklist[Number(idxStr)]) {
+                l.tourChecklist[Number(idxStr)].checked = chk.checked;
+                markDirty(true);
+                renderCounts();
+                renderMain();
+                syncPromptOutput();
+              }
+            };
+          });
+
+          host.querySelectorAll("[data-add-check-btn]").forEach((btn) => {
+            btn.onclick = () => {
+              const lid = btn.getAttribute("data-add-check-btn");
+              const inp = host.querySelector(`[data-add-check-input="${lid}"]`);
+              const val = (inp && inp.value || "").trim();
+              if (!val) return;
+              const l = listings.find((x) => x.id === lid);
+              if (!l) return;
+              l.tourChecklist = l.tourChecklist || [];
+              l.tourChecklist.push({ id: "TC-" + Date.now().toString().slice(-4), item: val, checked: false });
+              markDirty(true);
+              renderCounts();
+              renderMain();
+              syncPromptOutput();
+            };
+          });
+
+          host.querySelectorAll("[data-add-flag-btn]").forEach((btn) => {
+            btn.onclick = () => {
+              const lid = btn.getAttribute("data-add-flag-btn");
+              const inp = host.querySelector(`[data-add-flag-input="${lid}"]`);
+              const val = (inp && inp.value || "").trim();
+              if (!val) return;
+              const l = listings.find((x) => x.id === lid);
+              if (!l) return;
+              l.redFlags = l.redFlags || [];
+              l.redFlags.push(val);
+              markDirty(true);
+              renderCounts();
+              renderMain();
+              syncPromptOutput();
+            };
+          });
+
+          host.querySelectorAll("[data-chk-del-flag]").forEach((btn) => {
+            btn.onclick = () => {
+              const [lid, idxStr] = btn.getAttribute("data-chk-del-flag").split(":");
+              const l = listings.find((x) => x.id === lid);
+              if (!l) return;
+              l.redFlags = (l.redFlags || []).filter((_, i) => i !== Number(idxStr));
+              markDirty(true);
+              renderCounts();
+              renderMain();
+              syncPromptOutput();
+            };
+          });
+        } else if (state.tab === "rules") {
+          const proj = d.project || {};
+          const rules = d.guardrails || [];
+          host.innerHTML = `
+            <div class="grid-2">
+              <section class="panel" style="display:flex;flex-direction:column;gap:14px;">
+                <div>
+                  <h2 style="margin:0;font-size:17px;letter-spacing:-0.015em;">Budget Cap &amp; Move Target</h2>
+                  <div style="font-size:13px;color:var(--muted);margin-top:2px;">Set your hard monthly ceiling and move-in window so over-budget homes are flagged automatically.</div>
+                </div>
+                <div style="display:grid;gap:11px;">
+                  <div>
+                    <div class="field-lbl">Search Name</div>
+                    <input id="rule-proj-name" class="input" style="width:100%;" value="${esc(proj.name || "")}" />
+                  </div>
+                  <div>
+                    <div class="field-lbl">Search Goal / Brief</div>
+                    <input id="rule-proj-sub" class="input" style="width:100%;" value="${esc(proj.subtitle || "")}" />
+                  </div>
+                  <div class="customizer-grid">
+                    <div>
+                      <div class="field-lbl">Max Monthly Budget</div>
+                      <input id="rule-budget" type="number" min="0" step="50" class="input" style="width:100%;" value="${esc(proj.maxMonthlyBudget || 0)}" />
+                    </div>
+                    <div>
+                      <div class="field-lbl">Target Move Date</div>
+                      <input id="rule-move-date" type="date" class="input" style="width:100%;" value="${esc(proj.targetMoveDate || "")}" />
+                    </div>
+                  </div>
+                  <div>
+                    <div class="field-lbl">Householder(s)</div>
+                    <input id="rule-owner" class="input" style="width:100%;" value="${esc(proj.ownerName || "")}" />
+                  </div>
+                </div>
+              </section>
+
+              <section class="panel" style="display:flex;flex-direction:column;gap:12px;">
+                <div>
+                  <h2 style="margin:0;font-size:17px;letter-spacing:-0.015em;">Non-Negotiable Must-Haves &amp; Dealbreakers</h2>
+                  <div style="font-size:13px;color:var(--muted);margin-top:2px;">These house rules are included whenever you ask AI to rank homes or write tour questions.</div>
+                </div>
+                <div style="display:grid;gap:8px;">
+                  ${rules.length ? rules.map((g, i) => `
+                    <div class="rule-item">
+                      <span><strong>#${i + 1}</strong> ${esc(typeof g === "string" ? g : g.rule || "")}</span>
+                      <button type="button" class="btn btn-sm btn-ghost" data-del-rule="${i}" aria-label="Remove dealbreaker">✕</button>
+                    </div>
+                  `).join("") : `<div style="font-size:13px;color:var(--faint);">No dealbreakers added yet.</div>`}
+                </div>
+                <div style="display:flex;gap:8px;margin-top:auto;padding-top:6px;">
+                  <input id="new-rule-input" class="input" style="flex:1;" placeholder="Add a must-have or dealbreaker (e.g. ground-floor quiet bedroom)…" />
+                  <button type="button" class="btn btn-primary" id="btn-add-rule">+ Add Rule</button>
+                </div>
+              </section>
+            </div>
+          `;
+
+          $("rule-proj-name").oninput = (e) => { d.project.name = e.target.value; markDirty(true); syncPromptOutput(); };
+          $("rule-proj-sub").oninput = (e) => { d.project.subtitle = e.target.value; markDirty(true); syncPromptOutput(); };
+          $("rule-budget").oninput = (e) => { d.project.maxMonthlyBudget = Math.max(0, Number(e.target.value) || 0); markDirty(true); syncSettingsInputs(); syncPromptOutput(); };
+          $("rule-move-date").oninput = (e) => { d.project.targetMoveDate = e.target.value; markDirty(true); syncSettingsInputs(); syncPromptOutput(); };
+          $("rule-owner").oninput = (e) => { d.project.ownerName = e.target.value; markDirty(true); syncPromptOutput(); };
+
+          host.querySelectorAll("[data-del-rule]").forEach((btn) => {
+            btn.onclick = () => {
+              const idx = Number(btn.getAttribute("data-del-rule"));
+              d.guardrails = (d.guardrails || []).filter((_, i) => i !== idx);
+              markDirty(true);
+              renderCounts();
+              renderMain();
+              syncPromptOutput();
+            };
+          });
+          $("btn-add-rule").onclick = () => {
+            const val = ($("new-rule-input").value || "").trim();
+            if (!val) return;
+            d.guardrails = d.guardrails || [];
+            d.guardrails.push(val);
+            markDirty(true);
+            renderCounts();
+            renderMain();
+            syncPromptOutput();
+          };
+        }
+      }
+
+      // Property Tour & Scoring Modal
+      function openHomeModal(homeId) {
+        state.activeHomeId = homeId || null;
+        const modal = $("home-modal");
+        if (!homeId) {
+          modal.classList.remove("open");
+          return;
+        }
+        renderHomeModal();
+        modal.classList.add("open");
+      }
+
+      function renderHomeModal() {
+        const d = state.data || {};
+        const listings = d.listings || [];
+        const l = listings.find((x) => x.id === state.activeHomeId);
+        if (!l) { openHomeModal(null); return; }
+        const crits = d.criteria || [];
+        const ranked = computeRankings();
+        const item = ranked.find((r) => r.listing.id === l.id);
+        const flags = l.redFlags || [];
+        const checks = l.tourChecklist || [];
+
+        $("home-modal-body").innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="rank-badge">${esc(l.id)}</span>
+                <span class="chip" id="modal-match-badge" style="background:var(--brass-soft);border-color:var(--brass-border);color:var(--brass);font-weight:750;">${item ? item.pct : 0}% Match</span>
+                ${item && item.overBudget ? `<span class="chip chip-over">Over Monthly Cap</span>` : ""}
+              </div>
+              <h2 id="home-modal-title" style="margin:6px 0 0;font-size:20px;letter-spacing:-0.02em;">${esc(l.title)}</h2>
+            </div>
+            <button type="button" class="btn btn-icon btn-ghost" id="btn-close-home-modal" aria-label="Close home inspector">✕</button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;">
+            <div>
+              <div class="field-lbl">Status</div>
+              <select id="hm-status" class="select" style="width:100%;">
+                ${STATUS_CYCLE.map((st) => `<option value="${st}" ${l.status === st ? "selected" : ""}>${esc(STATUS_LABELS[st])}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <div class="field-lbl">Monthly Cost</div>
+              <input id="hm-cost" type="number" min="0" class="input" style="width:100%;" value="${Number(l.monthlyCost) || 0}" />
+            </div>
+            <div>
+              <div class="field-lbl">Commute (min)</div>
+              <input id="hm-commute" type="number" min="0" class="input" style="width:100%;" value="${l.commuteMin != null ? l.commuteMin : 0}" />
+            </div>
+            <div>
+              <div class="field-lbl">Size (sqft)</div>
+              <input id="hm-sqft" type="number" min="0" class="input" style="width:100%;" value="${Number(l.sqft) || 0}" />
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div>
+              <div class="field-lbl">Neighborhood</div>
+              <input id="hm-hood" class="input" style="width:100%;" value="${esc(l.neighborhood || "")}" />
+            </div>
+            <div>
+              <div class="field-lbl">Leasing Contact / Owner</div>
+              <input id="hm-contact" class="input" style="width:100%;" value="${esc(l.contactAgent || "")}" placeholder="Agent or landlord name…" />
+            </div>
+          </div>
+
+          <div style="padding:14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);display:grid;gap:9px;">
+            <div class="field-lbl" style="margin:0;">Criterion Scores (1–10) · Updates Match % Live</div>
+            ${crits.map((c) => {
+              const raw = (l.scores || {})[c.id];
+              const val = typeof raw === "number" ? raw : (raw && typeof raw.score === "number" ? raw.score : 5);
+              return `
+                <div style="display:grid;grid-template-columns:minmax(0,1fr) 130px 44px;align-items:center;gap:10px;font-size:13px;">
+                  <div>
+                    <strong>${esc(c.name)}</strong>
+                    <span style="font-size:11.5px;color:var(--muted);"> (Priority ${c.weight}/10)</span>
+                  </div>
+                  <input type="range" min="1" max="10" value="${val}" class="prio-slider" data-hm-range="${esc(c.id)}" />
+                  <input type="number" min="1" max="10" value="${val}" class="input" style="padding:4px 6px;text-align:center;font-weight:700;" data-hm-num="${esc(c.id)}" />
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+            <div style="display:grid;gap:8px;align-content:start;">
+              <div class="field-lbl" style="margin:0;">Tour Walk-Through Checklist (${checkedCountLabel(checks)})</div>
+              <div style="display:grid;gap:6px;">
+                ${checks.map((tc, idx) => `
+                  <label class="check-row ${tc.checked ? "done" : ""}">
+                    <input type="checkbox" class="chk" data-hm-chk="${idx}" ${tc.checked ? "checked" : ""} />
+                    <span>${esc(tc.item)}</span>
+                  </label>
+                `).join("")}
+              </div>
+              <div style="display:flex;gap:6px;">
+                <input id="hm-new-check" class="input" style="flex:1;padding:6px 10px;" placeholder="Add tour item…" />
+                <button type="button" class="btn btn-sm" id="hm-add-check">+ Item</button>
+              </div>
+            </div>
+
+            <div style="display:grid;gap:8px;align-content:start;">
+              <div class="field-lbl" style="margin:0;">Red Flags (${flags.length})</div>
+              <div style="display:grid;gap:6px;">
+                ${flags.length ? flags.map((f, idx) => `
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:var(--amber-soft);color:var(--amber);font-size:12.5px;font-weight:550;">
+                    <span>⚠ ${esc(f)}</span>
+                    <button type="button" class="btn btn-sm btn-ghost" style="padding:1px 6px;" data-hm-del-flag="${idx}">×</button>
+                  </div>
+                `).join("") : `<div style="font-size:12.5px;color:var(--green);font-weight:600;">✓ No red flags logged for this home.</div>`}
+              </div>
+              <div style="display:flex;gap:6px;">
+                <input id="hm-new-flag" class="input" style="flex:1;padding:6px 10px;" placeholder="Add red flag…" />
+                <button type="button" class="btn btn-sm" id="hm-add-flag">+ Flag</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="field-lbl">Tour Notes &amp; Impressions</div>
+            <textarea id="hm-note" class="textarea" style="width:100%;min-height:70px;" placeholder="Light at afternoon, street noise, landlord vibe…">${esc(l.humanNote || "")}</textarea>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:6px;border-top:1px solid var(--border);">
+            <button type="button" class="btn btn-sm btn-ghost" style="color:var(--red);" id="hm-delete-home">Remove Listing</button>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-soft" id="hm-ask-ai">✦ Ask AI About This Home</button>
+              <button type="button" class="btn btn-primary" id="hm-done">Done</button>
+            </div>
+          </div>
+        `;
+
+        function checkedCountLabel(arr) {
+          const done = arr.filter((x) => x.checked).length;
+          return `${done}/${arr.length}`;
+        }
+
+        $("btn-close-home-modal").onclick = $("hm-done").onclick = () => openHomeModal(null);
+        $("hm-status").onchange = (e) => { l.status = e.target.value; markDirty(true); renderCounts(); renderMain(); syncPromptOutput(); };
+        $("hm-cost").oninput = (e) => { l.monthlyCost = Math.max(0, Number(e.target.value) || 0); markDirty(true); renderGalleryCardsOnly(); syncPromptOutput(); };
+        $("hm-commute").oninput = (e) => { l.commuteMin = Math.max(0, Number(e.target.value) || 0); markDirty(true); renderGalleryCardsOnly(); syncPromptOutput(); };
+        $("hm-sqft").oninput = (e) => { l.sqft = Math.max(0, Number(e.target.value) || 0); markDirty(true); renderGalleryCardsOnly(); syncPromptOutput(); };
+        $("hm-hood").oninput = (e) => { l.neighborhood = e.target.value; markDirty(true); renderGalleryCardsOnly(); syncPromptOutput(); };
+        $("hm-contact").oninput = (e) => { l.contactAgent = e.target.value; markDirty(true); syncPromptOutput(); };
+        $("hm-note").oninput = (e) => { l.humanNote = e.target.value; markDirty(true); renderGalleryCardsOnly(); syncPromptOutput(); };
+
+        const updateHomeScore = (cid, valRaw) => {
+          const v = Math.max(1, Math.min(10, Math.round(Number(valRaw) || 1)));
+          l.scores = l.scores || {};
+          l.scores[cid] = v;
+          markDirty(true);
+          const nr = computeRankings();
+          const updatedItem = nr.find((x) => x.listing.id === l.id);
+          const badge = $("modal-match-badge");
+          if (badge && updatedItem) badge.textContent = `${updatedItem.pct}% Match`;
+          renderGalleryCardsOnly();
+          syncPromptOutput();
+        };
+
+        $("home-modal-body").querySelectorAll("[data-hm-range]").forEach((rng) => {
+          rng.oninput = (e) => {
+            const cid = rng.getAttribute("data-hm-range");
+            const num = $("home-modal-body").querySelector(`[data-hm-num="${cid}"]`);
+            if (num) num.value = e.target.value;
+            updateHomeScore(cid, e.target.value);
+          };
+        });
+        $("home-modal-body").querySelectorAll("[data-hm-num]").forEach((num) => {
+          num.oninput = (e) => {
+            const cid = num.getAttribute("data-hm-num");
+            const rng = $("home-modal-body").querySelector(`[data-hm-range="${cid}"]`);
+            if (rng && Number(e.target.value) >= 1 && Number(e.target.value) <= 10) rng.value = e.target.value;
+            updateHomeScore(cid, e.target.value);
+          };
+        });
+
+        $("home-modal-body").querySelectorAll("[data-hm-chk]").forEach((chk) => {
+          chk.onchange = () => {
+            const idx = Number(chk.getAttribute("data-hm-chk"));
+            if (l.tourChecklist && l.tourChecklist[idx]) l.tourChecklist[idx].checked = chk.checked;
+            markDirty(true);
+            renderCounts();
+            renderHomeModal();
+            renderMain();
+            syncPromptOutput();
+          };
+        });
+        $("hm-add-check").onclick = () => {
+          const val = ($("hm-new-check").value || "").trim();
+          if (!val) return;
+          l.tourChecklist = l.tourChecklist || [];
+          l.tourChecklist.push({ id: "TC-" + Date.now().toString().slice(-4), item: val, checked: false });
+          markDirty(true);
+          renderCounts();
+          renderHomeModal();
+          renderMain();
+          syncPromptOutput();
+        };
+
+        $("home-modal-body").querySelectorAll("[data-hm-del-flag]").forEach((btn) => {
+          btn.onclick = () => {
+            const idx = Number(btn.getAttribute("data-hm-del-flag"));
+            l.redFlags = (l.redFlags || []).filter((_, i) => i !== idx);
+            markDirty(true);
+            renderCounts();
+            renderHomeModal();
+            renderMain();
+            syncPromptOutput();
+          };
+        });
+        $("hm-add-flag").onclick = () => {
+          const val = ($("hm-new-flag").value || "").trim();
+          if (!val) return;
+          l.redFlags = l.redFlags || [];
+          l.redFlags.push(val);
+          markDirty(true);
+          renderCounts();
+          renderHomeModal();
+          renderMain();
+          syncPromptOutput();
+        };
+
+        $("hm-delete-home").onclick = () => {
+          d.listings = (d.listings || []).filter((x) => x.id !== l.id);
+          openHomeModal(null);
+          markDirty(true);
+          renderCounts();
+          renderMain();
+          syncPromptOutput();
+          toast(`Removed ${l.title}`);
+        };
+
+        $("hm-ask-ai").onclick = () => {
+          state.extraNote = `Focus specifically on ${l.title} (${l.id}) — verify trade-offs, tour questions, or lease negotiation.`;
+          $("prompt-extra").value = state.extraNote;
+          state.promptMode = "tour-questions";
+          openHomeModal(null);
+          openAiModal(true);
+        };
+      }
+
+      // Prompt Building & Ask AI Modal
+      function buildInstallPrompt() {
+        return `Read \`home-hunt.html\` (\`<script id="llm-install-instructions">\`) and follow \`## INSTALL\`: populate \`home-hunt.js\` with my target listings, criteria, and dealbreakers, validate JSON, and return a clickable \`file://\` link.`;
+      }
+
+      function compilePrompt() {
+        const d = state.data || {};
+        const ranked = computeRankings();
+        const listings = d.listings || [];
+        const budget = d.project && d.project.maxMonthlyBudget ? `${formatMoney(d.project.maxMonthlyBudget)}/mo` : "unspecified";
+        const moveDate = (d.project && d.project.targetMoveDate) || "flexible";
+        const lines = [];
+
+        if (state.promptMode === "rank-homes") {
+          const top = ranked[0];
+          lines.push(`# Rank Top 3 Homes & Trade-Offs — ${(d.project && d.project.name) || "Home Hunt"}`, "");
+          lines.push(top ? `My current #1 match is **${top.listing.title}** (${top.pct}%, ${formatMoney(top.listing.monthlyCost)}/mo). Compare my top 3 contenders, stress-test commute fatigue, noise, and total monthly cost against my ${budget} cap.` : "Rank my home listings below.");
+          lines.push("End with ONE fenced `json` code block containing `{ \"listings\": [...] }` (preserving matching `id`s) if any scores, statuses, or notes should be updated so I can click **Paste AI Reply**.");
+        } else if (state.promptMode === "tour-questions") {
+          lines.push(`# Tailored Landlord & Agent Tour Questions — ${(d.project && d.project.name) || "Home Hunt"}`, "");
+          lines.push("For each active home below, write sharp, polite walk-through questions for the leasing agent or landlord (noise, utilities, renewal caps, maintenance, and red-flag checks).");
+          lines.push("Also end with ONE fenced `json` code block containing `{ \"listings\": [{ \"id\": \"...\", \"tourChecklist\": [...] }] }` so I can merge new checklist items via **Paste AI Reply**.");
+        } else if (state.promptMode === "negotiation-draft") {
+          lines.push(`# Lease Application & Negotiation Cover Note — ${(d.project && d.project.name) || "Home Hunt"}`, "");
+          lines.push(`Budget ceiling: ${budget}. Target move date: ${moveDate}. Draft a warm, persuasive cover note / email asking for rent concessions, waived parking/pet fees, or a 15–24 month rate lock, referencing strong tenant credentials and comparable options.`);
+          lines.push("Optionally end with ONE fenced `json` block updating `humanNote` or `status` for the target listing.");
+        } else {
+          lines.push(`# Home Hunt Check-In — ${(d.project && d.project.name) || "Home Hunt"}`, "");
+          lines.push(`Target budget cap: ${budget}. Target move date: ${moveDate}.`);
+          lines.push("Compare these homes using my weighted criteria, highlight hidden trade-offs or red flags, and give a clear next-step recommendation.");
+          lines.push("End your reply with ONE fenced `json` code block containing `{ \"listings\": [...] }` (preserving matching `id`s) so I can click **Paste AI Reply**.");
+        }
+
+        if (state.extraNote.trim()) {
+          lines.push("", "## My Focus / Question", state.extraNote.trim());
+        }
+        if (state.includeRules && (d.guardrails || []).length) {
+          lines.push("", "## Monthly Cap & Dealbreakers");
+          d.guardrails.forEach((g, i) => lines.push(`- **#${i + 1}:** ${typeof g === "string" ? g : g.rule || ""}`));
+        }
+        lines.push("", "## Criteria & Listings (JSON)", "```json", JSON.stringify({ criteria: d.criteria, listings }, null, 2), "```");
+        return lines.join("\n");
+      }
+
+      function syncPromptOutput() {
+        const text = compilePrompt();
+        $("prompt-output").value = text;
+        $("prompt-stats").textContent = `${(state.data && state.data.listings ? state.data.listings.length : 0)} homes · ${text.length.toLocaleString()} chars`;
+      }
+
+      function openAiModal(open) {
+        state.aiOpen = !!open;
+        $("ai-modal").classList.toggle("open", state.aiOpen);
+        if (state.aiOpen) {
+          $("prompt-modes").querySelectorAll("[data-mode]").forEach((b) => {
+            b.classList.toggle("active", b.dataset.mode === state.promptMode);
+          });
+          syncPromptOutput();
+        }
+      }
+
+      function openPasteModal() {
+        $("paste-input").value = "";
+        state.parsedPaste = null;
+        $("paste-preview").textContent = "Waiting for reply…";
+        $("paste-preview").className = "chip";
+        $("btn-apply-paste").disabled = true;
+        $("paste-modal").classList.add("open");
+        setTimeout(() => $("paste-input").focus(), 20);
+      }
+
+      // Settings Drawer
+      function syncSettingsInputs() {
+        const d = state.data || {};
+        const proj = d.project || {};
+        const ui = mergedUi();
+        if ($("set-budget")) $("set-budget").value = proj.maxMonthlyBudget || 0;
+        if ($("set-move-date")) $("set-move-date").value = proj.targetMoveDate || "";
+        if ($("set-currency")) $("set-currency").value = proj.currency || "USD";
+        if ($("ui-title")) $("ui-title").value = ui.title || "Home Match Finder";
+        if ($("ui-tint")) $("ui-tint").value = ui.surfaceTint || "warm";
+        if ($("ui-mode")) $("ui-mode").value = ui.defaultMode || "light";
+        if ($("ui-density")) $("ui-density").value = ui.density || "comfortable";
+        if ($("ui-accent")) {
+          const acc = ui.accentColor || "#1e3a5f";
+          $("ui-accent").value = /^#[0-9a-f]{6}$/i.test(acc) ? acc : "#1e3a5f";
+        }
+      }
+
+      function renderPresets() {
+        $("ui-presets").innerHTML = UI_PRESETS.map((p, idx) => `
+          <button type="button" class="preset-btn" data-ui-preset="${idx}">
+            <span class="preset-swatch" style="background:${esc(p.accentColor)};"></span>
+            ${esc(p.name)}
+          </button>
+        `).join("");
+      }
+
+      function openSettings(open) {
+        state.settingsOpen = !!open;
+        $("settings-backdrop").classList.toggle("open", state.settingsOpen);
+        if (state.settingsOpen) {
+          renderPresets();
+          syncSettingsInputs();
+        }
+      }
+
+      // Quick Jump (Cmd+K)
+      function renderCmdResults(q) {
+        const d = state.data || {};
+        const term = String(q || "").trim().toLowerCase();
+        const entries = [
+          { label: "Ask AI: Rank top 3 homes & trade-offs", kind: "action", act: "ask-ai" },
+          { label: "Paste AI Reply (ChatGPT / Claude)", kind: "action", act: "paste" },
+          { label: "Open Tour Checklist", kind: "action", act: "checklist" },
+          { label: "Open Dealbreakers & Budget", kind: "action", act: "rules" },
+          { label: "Open Preferences & Themes", kind: "action", act: "settings" },
+          { label: "Save home-hunt.js", kind: "action", act: "save" },
+          { label: "Toggle Light / Dark Mode", kind: "action", act: "theme" },
+          { label: "Start Guided Tour (?)", kind: "action", act: "tour" }
+        ];
+        (d.listings || []).forEach((l) => {
+          entries.push({ label: `${l.title} · ${l.neighborhood} (${formatMoney(l.monthlyCost)}/mo)`, kind: "home", id: l.id });
+        });
+        const list = term ? entries.filter((x) => x.label.toLowerCase().includes(term)) : entries.slice(0, 10);
+        $("cmd-results").innerHTML = list.slice(0, 12).map((x) => `
+          <div class="cmd-item" data-cmd-kind="${esc(x.kind)}" data-cmd-id="${esc(x.id || "")}" data-cmd-act="${esc(x.act || "")}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.label)}</span>
+            <span class="chip" style="font-size:11px;padding:2px 8px;">${esc(x.kind)}</span>
+          </div>
+        `).join("") || `<div style="padding:16px;color:var(--faint);text-align:center;">No matches found</div>`;
+      }
+
+      function openCmd() {
+        renderCmdResults("");
+        $("cmd-modal").classList.add("open");
+        $("cmd-input").value = "";
+        setTimeout(() => $("cmd-input").focus(), 20);
+      }
+
+      function renderAll() {
+        $("demo-banner").classList.toggle("visible", state.isDemo);
+        applyBranding();
+        renderCounts();
+        renderMain();
+        syncPromptOutput();
+        syncSettingsInputs();
+      }
+
+      // Event Delegation
+      document.addEventListener("click", (e) => {
+        const nav = e.target.closest(".nav-tab[data-tab]");
+        if (nav) { setTab(nav.dataset.tab); return; }
+
+        const cycle = e.target.closest("[data-cycle-status]");
+        if (cycle) {
+          const id = cycle.getAttribute("data-cycle-status");
+          const l = (state.data.listings || []).find((x) => x.id === id);
+          if (l) {
+            const idx = STATUS_CYCLE.indexOf(l.status);
+            l.status = STATUS_CYCLE[(idx + 1) % STATUS_CYCLE.length];
+            markDirty(true);
+            renderCounts();
+            renderMain();
+            syncPromptOutput();
+            toast(`${l.title.split("(")[0].trim()} → ${STATUS_LABELS[l.status]}`);
+          }
+          return;
+        }
+
+        const insp = e.target.closest("[data-inspect-home]");
+        if (insp) {
+          openHomeModal(insp.getAttribute("data-inspect-home"));
+          return;
+        }
+
+        const cmd = e.target.closest(".cmd-item");
+        if (cmd) {
+          $("cmd-modal").classList.remove("open");
+          const kind = cmd.dataset.cmdKind;
+          if (kind === "action") {
+            const act = cmd.dataset.cmdAct;
+            if (act === "ask-ai") openAiModal(true);
+            else if (act === "paste") openPasteModal();
+            else if (act === "checklist") setTab("checklist");
+            else if (act === "rules") setTab("rules");
+            else if (act === "settings") openSettings(true);
+            else if (act === "save") saveSlateJs();
+            else if (act === "theme") $("btn-theme").click();
+            else if (act === "tour") startTour();
+          } else if (kind === "home") {
+            setTab("listings");
+            openHomeModal(cmd.dataset.cmdId);
+          }
+        }
+      });
+
+      // Topbar & Modals
+      $("btn-ask-ai").onclick = () => openAiModal(true);
+      $("btn-close-ai").onclick = () => openAiModal(false);
+      $("ai-modal").onclick = (e) => { if (e.target === $("ai-modal")) openAiModal(false); };
+      $("home-modal").onclick = (e) => { if (e.target === $("home-modal")) openHomeModal(null); };
+
+      $("prompt-modes").onclick = (e) => {
+        const b = e.target.closest("[data-mode]");
+        if (!b) return;
+        state.promptMode = b.dataset.mode;
+        $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x === b));
+        syncPromptOutput();
+      };
+      $("chk-include-rules").onchange = (e) => { state.includeRules = e.target.checked; syncPromptOutput(); };
+      $("prompt-extra").oninput = (e) => { state.extraNote = e.target.value; syncPromptOutput(); };
+      $("btn-select-prompt").onclick = () => $("prompt-output").select();
+      $("btn-copy-prompt").onclick = () => copyText($("prompt-output").value, "Prompt copied — paste into ChatGPT or Claude");
+
+      $("btn-paste-reply").onclick = openPasteModal;
+      $("btn-close-paste").onclick = $("btn-cancel-paste").onclick = () => $("paste-modal").classList.remove("open");
+      $("paste-modal").onclick = (e) => { if (e.target === $("paste-modal")) $("paste-modal").classList.remove("open"); };
+      $("paste-input").oninput = (e) => {
+        const obj = extractJsonFromReply(e.target.value);
+        if (!obj) {
+          state.parsedPaste = null;
+          $("paste-preview").textContent = "No valid JSON object found yet…";
+          $("paste-preview").className = "chip chip-flag";
+          $("btn-apply-paste").disabled = true;
+          return;
+        }
+        const merged = mergeIncomingPatch(state.data, obj);
+        state.parsedPaste = merged;
+        $("paste-preview").textContent = `Ready · ${merged.summary}`;
+        $("paste-preview").className = "chip chip-ok";
+        $("btn-apply-paste").disabled = false;
+      };
+      $("btn-apply-paste").onclick = () => {
+        if (!state.parsedPaste) return;
+        state.data = state.parsedPaste.nextData;
+        markDirty(true);
+        $("paste-modal").classList.remove("open");
+        openAiModal(false);
+        renderAll();
+        toast(`Applied updates (${state.parsedPaste.summary})`);
+      };
+
+      // Settings Drawer
+      $("btn-open-settings").onclick = () => openSettings(true);
+      $("btn-close-settings").onclick = () => openSettings(false);
+      $("settings-backdrop").onclick = (e) => { if (e.target === $("settings-backdrop")) openSettings(false); };
+
+      $("btn-save-js").onclick = saveSlateJs;
+      $("btn-open-file").onclick = openSlateFile;
+      $("btn-export").onclick = () => {
+        const blob = new Blob([JSON.stringify(state.data, null, 2) + "\n"], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "home-hunt.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        toast("Exported home-hunt.json");
+      };
+      $("btn-theme").onclick = () => {
+        const dark = document.documentElement.classList.toggle("dark");
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, dark ? "dark" : "light"); } catch {}
+        applyBranding(dark ? "dark" : "light");
+      };
+      $("btn-reset-draft").onclick = () => {
+        clearBrowserDraft();
+        loadInitialData();
+        renderAll();
+        toast("Browser draft reset");
+      };
+      $("btn-copy-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      $("btn-banner-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      $("file-import").onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => loadFileText(r.result, f.name, null);
+        r.readAsText(f);
+        e.target.value = "";
+      };
+
+      const setUiKey = (key, val, overrideMode) => {
+        state.data.project = state.data.project || {};
+        state.data.project.ui = state.data.project.ui || {};
+        state.data.project.ui[key] = val;
+        if (key === "accentColor") {
+          state.data.project.ui.faviconColor = val;
+        }
+        markDirty(true);
+        applyBranding(overrideMode);
+      };
+      $("ui-title").oninput = (e) => setUiKey("title", e.target.value);
+      $("ui-tint").onchange = (e) => setUiKey("surfaceTint", e.target.value);
+      $("ui-accent").oninput = (e) => setUiKey("accentColor", e.target.value);
+      $("ui-density").onchange = (e) => { state._densityTouched = false; setUiKey("density", e.target.value); };
+      $("ui-mode").onchange = (e) => {
+        try { localStorage.removeItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        setUiKey("defaultMode", e.target.value, e.target.value);
+      };
+      $("ui-presets").onclick = (e) => {
+        const b = e.target.closest("[data-ui-preset]");
+        if (!b) return;
+        const p = UI_PRESETS[Number(b.dataset.uiPreset)];
+        if (!p) return;
+        try { localStorage.removeItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        state.data.project = state.data.project || {};
+        state.data.project.ui = Object.assign({}, state.data.project.ui || {}, {
+          accentColor: p.accentColor,
+          faviconColor: p.accentColor,
+          surfaceTint: p.surfaceTint,
+          defaultMode: p.defaultMode
+        });
+        markDirty(true);
+        applyBranding(p.defaultMode);
+        syncSettingsInputs();
+        toast(`Applied ${p.name}`);
+      };
+
+      $("set-budget").oninput = (e) => {
+        state.data.project.maxMonthlyBudget = Math.max(0, Number(e.target.value) || 0);
+        markDirty(true);
+        renderMain();
+        syncPromptOutput();
+      };
+      $("set-move-date").oninput = (e) => {
+        state.data.project.targetMoveDate = e.target.value;
+        markDirty(true);
+        renderMain();
+        syncPromptOutput();
+      };
+      $("set-currency").oninput = (e) => {
+        state.data.project.currency = (e.target.value || "USD").toUpperCase();
+        markDirty(true);
+        renderMain();
+        syncPromptOutput();
+      };
+
+      $("cmd-modal").onclick = (e) => { if (e.target === $("cmd-modal")) $("cmd-modal").classList.remove("open"); };
+      $("cmd-input").oninput = (e) => renderCmdResults(e.target.value);
+
+      // 6-Step Guided Tour
+      const TOUR_STEPS = [
+        {
+          title: "Welcome to Home Match Finder",
+          body: "Compare apartments and houses side by side with live weighted matching, walk-through tour checklists, and ChatGPT or Claude Desktop support—100% offline.",
+          tip: "Replay anytime with ? Tour or by pressing ?.",
+          target: null,
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Live Priority Weight Sliders",
+          body: "Drag any priority slider—like Commute Time, Natural Light, or Quiet—to watch Match % badges and property cards re-order instantaneously.",
+          tip: "Try nudging Quiet or Price Value to see how the top match changes.",
+          tab: "listings",
+          target: "#priority-strip",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Visual Property Gallery",
+          body: "Your #1 Match wears a warm brass ribbon. Tap any status pill to cycle To Tour, Shortlist, or Passed, or click Inspect & Tour Checklist for full 1–10 scoring.",
+          tip: "Over-budget homes automatically highlight against your monthly cap.",
+          tab: "listings",
+          target: "#homes-grid",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Walk-Through Tour Checklist",
+          body: "Check off inspection items directly during walk-throughs and compare red-flag notes across every home in one clean view.",
+          tip: "Add custom inspection reminders or red flags right below any home.",
+          tab: "checklist",
+          target: "#tour-checklist-host",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Ask AI for Questions & Negotiation",
+          body: "Generate tailored landlord tour questions, rank your top 3 trade-offs, or draft a lease negotiation email—then paste ChatGPT or Claude's reply straight back.",
+          tip: "Zero terminal required — Paste AI Reply merges updates by home ID.",
+          target: "#btn-ask-ai",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Themes, Budget & Direct Save",
+          body: "Switch architectural themes, update your monthly rent cap and move date, or save your home-hunt.js file straight to disk.",
+          tip: "Press Done or Esc to start finding your next home!",
+          settings: true,
+          target: "#ui-presets",
+          ai: false
+        }
+      ];
+
+      function initTourBadge() {
+        let seen = false;
+        try { seen = localStorage.getItem(TOUR_KEY) === "1"; } catch {}
+        const dot = $("tour-dot");
+        if (dot) dot.classList.toggle("seen", seen);
+      }
+
+      function positionTourCard(rect, hasSpot) {
+        const card = $("tour-card");
+        const cw = card.offsetWidth || 360;
+        const ch = card.offsetHeight || 200;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let top, left;
+        if (hasSpot) {
+          const pad = 12;
+          const below = vh - (rect.bottom + pad);
+          const above = rect.top - pad;
+          top = below >= ch || below >= above ? rect.bottom + pad : rect.top - ch - pad;
+          left = rect.left;
+          if (top < 12 || top + ch > vh - 12) {
+            left = rect.left > vw / 2 ? rect.left - cw - pad : rect.right + pad;
+            top = Math.max(12, Math.min(vh - ch - 12, rect.top));
+          }
+        } else {
+          top = Math.round((vh - ch) / 2);
+          left = Math.round((vw - cw) / 2);
+        }
+        top = Math.max(12, Math.min(vh - ch - 12, top));
+        left = Math.max(12, Math.min(vw - cw - 12, left));
+        card.style.top = `${top}px`;
+        card.style.left = `${left}px`;
+      }
+
+      function renderTourStep() {
+        if (!state.tourOpen) return;
+        const step = TOUR_STEPS[state.tourIdx] || TOUR_STEPS[0];
+        openHomeModal(null);
+        if (step.tab && state.tab !== step.tab) setTab(step.tab);
+        if (step.target === "#priority-strip" && !state.prioritiesExpanded) {
+          state.prioritiesExpanded = true;
+          renderMain();
+        }
+        openSettings(!!step.settings);
+        openAiModal(!!step.ai);
+
+        const targetEl = step.target ? document.querySelector(step.target) : null;
+        if (targetEl && typeof targetEl.scrollIntoView === "function") {
+          targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+        const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+        const hasSpot = !!(rect && rect.width > 0 && rect.height > 0);
+
+        const backdrop = $("tour-backdrop");
+        const spot = $("tour-spotlight");
+        const card = $("tour-card");
+        backdrop.classList.add("open");
+        backdrop.classList.toggle("has-spot", hasSpot);
+
+        if (hasSpot) {
+          const pad = 6;
+          spot.style.top = `${Math.max(2, rect.top - pad)}px`;
+          spot.style.left = `${Math.max(2, rect.left - pad)}px`;
+          spot.style.width = `${rect.width + pad * 2}px`;
+          spot.style.height = `${rect.height + pad * 2}px`;
+          spot.classList.add("open");
+        } else {
+          spot.classList.remove("open");
+        }
+
+        $("tour-step-lbl").textContent = `Step ${state.tourIdx + 1} of ${TOUR_STEPS.length}`;
+        $("tour-title").textContent = step.title;
+        $("tour-body").textContent = step.body;
+        $("tour-tip").textContent = step.tip || "";
+        $("tour-tip").style.display = step.tip ? "block" : "none";
+        $("tour-dots").innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-pip ${i === state.tourIdx ? "active" : ""}"></span>`).join("");
+        $("tour-prev").disabled = state.tourIdx === 0;
+        $("tour-next").textContent = state.tourIdx === TOUR_STEPS.length - 1 ? "Done" : "Next";
+
+        card.classList.add("open");
+        positionTourCard(rect, hasSpot);
+      }
+
+      function startTour() {
+        $("cmd-modal").classList.remove("open");
+        $("paste-modal").classList.remove("open");
+        openHomeModal(null);
+        openAiModal(false);
+        openSettings(false);
+        state.tourOpen = true;
+        state.tourIdx = 0;
+        renderTourStep();
+      }
+
+      function endTour(markSeen) {
+        state.tourOpen = false;
+        $("tour-backdrop").classList.remove("open", "has-spot");
+        $("tour-spotlight").classList.remove("open");
+        $("tour-card").classList.remove("open");
+        openSettings(false);
+        openAiModal(false);
+        if (markSeen) {
+          try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+          initTourBadge();
+        }
+      }
+
+      $("btn-start-tour").onclick = startTour;
+      $("btn-banner-tour").onclick = startTour;
+      $("tour-close").onclick = () => endTour(true);
+      $("tour-skip").onclick = () => endTour(true);
+      $("tour-backdrop").onclick = () => endTour(true);
+      $("tour-prev").onclick = () => { if (state.tourIdx > 0) { state.tourIdx -= 1; renderTourStep(); } };
+      $("tour-next").onclick = () => {
+        if (state.tourIdx < TOUR_STEPS.length - 1) { state.tourIdx += 1; renderTourStep(); }
+        else { endTour(true); toast("Tour complete — press ? anytime to replay"); }
+      };
+      window.addEventListener("resize", () => { if (state.tourOpen) renderTourStep(); });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = (document.activeElement && document.activeElement.tagName) || "";
+        const inField = /INPUT|TEXTAREA|SELECT/.test(tag);
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          endTour(false);
+          openCmd();
+          return;
+        }
+        if (state.tourOpen) {
+          if (e.key === "Escape") { e.preventDefault(); endTour(true); return; }
+          if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("tour-next").click(); return; }
+          if (e.key === "ArrowLeft") { e.preventDefault(); $("tour-prev").click(); return; }
+        }
+        if (e.key === "/" && !inField) { e.preventDefault(); openCmd(); }
+        else if (e.key === "?" && !inField) { e.preventDefault(); startTour(); }
+        else if (e.key === "Escape") {
+          $("cmd-modal").classList.remove("open");
+          $("paste-modal").classList.remove("open");
+          openHomeModal(null);
+          openAiModal(false);
+          openSettings(false);
+        }
+      });
+
+      loadInitialData();
+      initTourBadge();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

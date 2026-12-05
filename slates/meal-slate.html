@@ -1,0 +1,3695 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Kitchen Counter Menu · Market Bag (v3.0.0)</title>
+
+  <script type="application/json" id="agent-slate-manifest">
+{
+  "specVersion": "1.0",
+  "id": "meal-slate",
+  "name": "Kitchen Counter Menu & Market Bag",
+  "version": "3.0.0",
+  "schemaVersion": "1.0",
+  "description": "Warm offline 5-day horizontal kitchen menu board with interactive 2D macro/budget canvas, 2-column aisle market checklist with live In-Pantry budget deductions, Sunday batch-prep Gantt with Web Audio cooking timers, and 1-click ChatGPT/Claude meal swaps.",
+  "dataFile": "./meal-slate.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:meal-slate",
+  "promptActions": ["chat-app", "swap-meals", "build-grocery", "batch-prep", "single"],
+  "tags": ["consumer", "non-dev", "meals", "groceries", "chatgpt", "claude-desktop"],
+  "author": "agent-slates",
+  "license": "MIT"
+}
+  </script>
+
+  <script type="text/markdown" id="llm-install-instructions">
+================================================================================
+  AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
+  SPEC VERSION: 1.0 | SLATE: meal-slate (v3.0.0)
+================================================================================
+
+This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
+single-file HTML app with a colocated strict-JSON data file (`meal-slate.js`)
+built for both **ChatGPT / Claude Desktop** and **coding agents**.
+
+--------------------------------------------------------------------------------
+## INSTALL
+--------------------------------------------------------------------------------
+If the user dropped `meal-slate.html` into a directory and asked you to
+populate or install it:
+1. Ask or inspect any dietary goals, household servings, weekly grocery budget,
+   pantry staples, or favorite recipes.
+2. Create `meal-slate.js` beside `meal-slate.html` using strict,
+   2-space pretty-printed JSON inside the envelope shown in `## SCHEMA`.
+3. Patch `AGENTS.md` (if in a repo) with the fenced block in `## AGENTS.MD BLOCK`.
+4. Run `## VALIDATE` and return a clickable `file://` link to `meal-slate.html`.
+
+--------------------------------------------------------------------------------
+## UPGRADE
+--------------------------------------------------------------------------------
+If the user replaced `meal-slate.html` with a newer version:
+1. **Preserve** ALL existing `days`, `meals`, `groceries` (including `inPantry`
+   and `bought` flags), `prepSteps`, `guardrails`, and `humanNote`s.
+2. Add any missing `project.ui` or schema fields without deleting user data.
+3. Diff `AGENTS.md` against `## AGENTS.MD BLOCK`, run `## VALIDATE`, and summarize.
+
+--------------------------------------------------------------------------------
+## CHAT APP MODE
+--------------------------------------------------------------------------------
+If the user uploaded `meal-slate.html` or `meal-slate.json` into
+ChatGPT or Claude Desktop (no terminal access):
+1. Do NOT ask them to run shell commands or edit `AGENTS.md`.
+2. Answer concisely in plain English (meal swaps, protein/calorie totals,
+   budget fit, and pantry savings).
+3. End with ONE fenced ````json```` code block containing either a partial update
+   (e.g. `{ "days": [...], "groceries": [...] }` preserving matching `id`s and
+   setting `swapFlag: false` on replaced meals) or the full JSON payload so the
+   user can click **Paste AI Reply** inside the browser app.
+
+--------------------------------------------------------------------------------
+## SCHEMA
+--------------------------------------------------------------------------------
+```js
+(window.__AGENT_SLATES__ ||= {})["meal-slate"] = {
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "Kitchen Counter Menu",
+    "subtitle": "5-day high-protein weeknights for 2 · Under $135/week",
+    "ownerName": "Alex",
+    "servings": 2,
+    "weeklyBudget": 135,
+    "currency": "USD",
+    "updatedAt": "2026-12-01T10:30:00Z",
+    "updatedBy": "claude",
+    "ui": {
+      "accentColor": "#c85a32",
+      "secondaryColor": "#3d7a5a",
+      "surfaceColor": "#faf6ef",
+      "surfaceTint": "warm",
+      "defaultMode": "light",
+      "density": "comfortable",
+      "title": "Kitchen Counter Menu",
+      "badgeText": "KC",
+      "browserTabTitle": "Kitchen Counter Menu · Market Bag",
+      "faviconColor": "#c85a32"
+    }
+  },
+  "overview": {
+    "headline": "5 high-protein weeknights under $135 with 2 dinners flagged for swap.",
+    "summary": "Tap Swap on any dish, check off In Pantry staples in Market List, and paste an AI reply to refresh your week."
+  },
+  "days": [
+    {
+      "id": "DAY-01",
+      "dayName": "Monday",
+      "theme": "Mediterranean Bowls",
+      "humanNote": "",
+      "meals": [
+        {
+          "id": "M-01-B",
+          "slot": "Breakfast",
+          "title": "Greek Yogurt Berry & Oat Bowl",
+          "prepMin": 5,
+          "calories": 440,
+          "proteinG": 34,
+          "estCost": 4.5,
+          "swapFlag": false,
+          "notes": "200g 0% Greek yogurt + rolled oats + mixed berries."
+        }
+      ]
+    }
+  ],
+  "groceries": [
+    {
+      "id": "GRO-01",
+      "item": "Chicken breast (boneless skinless)",
+      "aisle": "Proteins",
+      "qty": "3 lb",
+      "estCost": 14.5,
+      "inPantry": false,
+      "bought": false
+    }
+  ],
+  "prepSteps": [
+    {
+      "id": "PREP-01",
+      "step": "Cook 4 cups brown rice & portion into 4 glass containers.",
+      "estMin": 20,
+      "done": false
+    }
+  ],
+  "guardrails": [
+    {
+      "id": "GR-01",
+      "area": "Budget",
+      "rule": "Keep net grocery spend (excluding in-pantry staples) at or below $135/week.",
+      "why": "Controls weekly household food spend."
+    }
+  ]
+};
+```
+
+Allowed enums:
+- `days[].meals[].slot`: `"Breakfast"` | `"Lunch"` | `"Dinner"`
+- `groceries[].aisle`: `"Produce"` | `"Proteins"` | `"Pantry"` | `"Dairy"`
+- `project.ui.surfaceTint`: `"warm"` | `"neutral"` | `"cool"` | `"obsidian"`
+- `project.ui.defaultMode`: `"system"` | `"light"` | `"dark"`
+- `project.ui.density`: `"comfortable"` | `"compact"`
+
+--------------------------------------------------------------------------------
+## AGENTS.MD BLOCK
+--------------------------------------------------------------------------------
+<!-- agent-slate:meal-slate:start -->
+- **Kitchen Counter Menu** (`meal-slate.html` / `meal-slate.js`): On-demand 5-day meal plan, aisle market checklist, and Sunday prep tracker. Read `meal-slate.js` when swapping meals or updating groceries/budgets, preserve existing IDs and pantry/bought flags, and validate JSON.
+<!-- agent-slate:meal-slate:end -->
+
+--------------------------------------------------------------------------------
+## VALIDATE
+--------------------------------------------------------------------------------
+Run from the directory containing `meal-slate.js`:
+
+```bash
+node -e 'const fs=require("fs"),r=fs.readFileSync("meal-slate.js","utf8"); const d=JSON.parse(r.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/;\s*$/,"")); if(!Array.isArray(d.days)||!Array.isArray(d.groceries)) throw new Error("Missing days or groceries"); console.log("meal-slate.js valid ("+d.days.length+" days, "+d.groceries.length+" groceries)");'
+```
+
+--------------------------------------------------------------------------------
+## UNINSTALL
+--------------------------------------------------------------------------------
+1. Remove the `<!-- agent-slate:meal-slate:start --> ... <!-- agent-slate:meal-slate:end -->` block from `AGENTS.md`.
+2. Confirm with the user before deleting or archiving `meal-slate.js` and `meal-slate.html`.
+================================================================================
+  </script>
+
+  <style>
+    :root {
+      --bg: #faf6ef;
+      --surface: #fffdf8;
+      --surface-2: #f4ede1;
+      --hover: #ede4d4;
+      --border: #e6dccb;
+      --border-strong: #d3c5ae;
+      --text: #241d17;
+      --muted: #5d5146;
+      --faint: #86786b;
+      --accent: #c85a32;
+      --accent-soft: rgba(200, 90, 50, 0.11);
+      --accent-border: rgba(200, 90, 50, 0.34);
+      --sage: #3d7a5a;
+      --sage-soft: rgba(61, 122, 90, 0.11);
+      --sage-border: rgba(61, 122, 90, 0.32);
+      --amber: #b45309;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --red: #be2b2b;
+      --red-soft: rgba(190, 43, 43, 0.1);
+      --shadow-sm: 0 1px 3px rgba(42, 30, 18, 0.05), 0 1px 2px rgba(42, 30, 18, 0.03);
+      --shadow-md: 0 8px 24px rgba(42, 30, 18, 0.08);
+      --shadow-lg: 0 22px 52px rgba(28, 19, 10, 0.2);
+      --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius: 14px;
+    }
+
+    html.dark {
+      --bg: #191612;
+      --surface: #221d18;
+      --surface-2: #2b241d;
+      --hover: #342c24;
+      --border: #3b3228;
+      --border-strong: #4e4235;
+      --text: #f5efe6;
+      --muted: #c2b6a8;
+      --faint: #8e8173;
+      --accent: #e0764d;
+      --accent-soft: rgba(224, 118, 77, 0.16);
+      --accent-border: rgba(224, 118, 77, 0.38);
+      --sage: #62ab82;
+      --sage-soft: rgba(98, 171, 130, 0.16);
+      --sage-border: rgba(98, 171, 130, 0.38);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.16);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.36);
+      --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.62);
+    }
+
+    html[data-tint="neutral"] { --bg: #f6f6f4; --surface: #ffffff; --surface-2: #eeeeea; --hover: #e5e5e0; --border: #e1e1dc; --border-strong: #cacac2; }
+    html.dark[data-tint="neutral"] { --bg: #141413; --surface: #1d1d1b; --surface-2: #262623; --hover: #2f2f2c; --border: #33332f; --border-strong: #474742; }
+    html[data-tint="cool"] { --bg: #f2f6f5; --surface: #ffffff; --surface-2: #e9f0ee; --hover: #dfe9e6; --border: #d5e2de; --border-strong: #b8cdc7; }
+    html.dark[data-tint="cool"] { --bg: #0f1615; --surface: #16201f; --surface-2: #1d2a28; --hover: #253633; --border: #2a3b38; --border-strong: #3b524e; }
+    html[data-tint="obsidian"] { --bg: #f1f2f5; --surface: #ffffff; --surface-2: #e7e9ef; --hover: #dce0e8; --border: #d2d6e0; --border-strong: #b6bccb; }
+    html.dark[data-tint="obsidian"] { --bg: #0d0e12; --surface: #15171e; --surface-2: #1c2029; --hover: #242936; --border: #292f3d; --border-strong: #3b4458; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+    }
+
+    .serif { font-family: var(--font-serif); letter-spacing: -0.01em; }
+    code, pre { font-family: var(--font-mono); }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Airy Top App Header */
+    .app-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand-cluster { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-emblem {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 72%, var(--sage)));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex: none;
+      box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 28%, transparent);
+    }
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--text);
+    }
+    .brand-sub-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: var(--faint);
+    }
+    .brand-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 290px; }
+
+    .pill-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .pill-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    }
+    .pill-tab:hover { color: var(--text); background: color-mix(in srgb, var(--surface) 60%, transparent); }
+    .pill-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .tab-badge.alert { background: var(--accent-soft); color: var(--accent); }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-sm { padding: 5px 11px; font-size: 12px; }
+    .btn-rect { border-radius: 9px; }
+    .btn-icon { width: 32px; height: 32px; padding: 0; position: relative; font-size: 15px; }
+    .btn-terracotta {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 26%, transparent);
+    }
+    .btn-terracotta:hover { background: color-mix(in srgb, var(--accent) 90%, #000); border-color: var(--accent); }
+    .btn-sage {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #fff;
+    }
+    .btn-sage:hover { background: color-mix(in srgb, var(--sage) 90%, #000); border-color: var(--sage); }
+    .btn-swap-active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .dirty-dot {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: none;
+    }
+    .dirty-dot.on { display: block; }
+
+    .input, .select, .textarea {
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    /* Pills & Dots */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill-sage { border-color: var(--sage-border); background: var(--sage-soft); color: var(--sage); }
+    .pill-accent { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
+    .pill-amber { border-color: rgba(180, 83, 9, 0.35); background: var(--amber-soft); color: var(--amber); }
+    .pill-red { border-color: rgba(190, 43, 43, 0.35); background: var(--red-soft); color: var(--red); }
+    .pill-draft {
+      border-color: var(--sage-border);
+      background: var(--sage-soft);
+      color: var(--sage);
+      cursor: pointer;
+    }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .dot-sage { background: var(--sage); }
+    .dot-amber { background: var(--amber); }
+
+    /* Main Canvas */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 22px 56px;
+    }
+
+    .demo-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 14px auto 0;
+      max-width: 1396px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, var(--accent-soft), var(--sage-soft));
+      border: 1px solid var(--accent-border);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .demo-banner.visible { display: flex; }
+
+    /* Counter Hero Strip */
+    .counter-hero {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr 0.9fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .hero-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--faint);
+    }
+    .hero-val {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .hero-sub { font-size: 12px; color: var(--muted); }
+    .budget-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-top: 2px;
+    }
+    .budget-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 200ms ease;
+    }
+
+    /* Interactive 2D Macro & Budget Canvas Card */
+    .macro-viz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px 12px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+      display: grid;
+      gap: 10px;
+    }
+    .macro-viz-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .macro-viz-title {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .macro-viz-readout {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .macro-viz-legend {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .legend-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+    .legend-line {
+      width: 14px;
+      height: 0;
+      border-top: 2px dashed var(--sage);
+      display: inline-block;
+    }
+    .macro-canvas-wrap {
+      width: 100%;
+      position: relative;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--surface-2) 48%, var(--surface));
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    #macro-canvas {
+      display: block;
+      width: 100%;
+      cursor: pointer;
+    }
+
+    /* 5-Day Horizontal Menu Board */
+    .board-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .menu-board {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(215px, 1fr));
+      gap: 12px;
+      align-items: start;
+    }
+    .day-col {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 140ms ease, box-shadow 160ms ease, transform 160ms ease;
+    }
+    .day-col.has-swap { border-color: var(--accent-border); }
+    .day-col.is-focused {
+      border-color: var(--sage);
+      box-shadow: 0 0 0 3px var(--sage-soft), var(--shadow-md);
+      transform: translateY(-2px);
+    }
+    .day-col-head {
+      padding-bottom: 9px;
+      border-bottom: 1px dashed var(--border-strong);
+      display: grid;
+      gap: 4px;
+    }
+    .day-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .day-name {
+      font-family: var(--font-serif);
+      font-size: 16.5px;
+      font-weight: 700;
+    }
+    .day-abbr {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--faint);
+      text-transform: uppercase;
+    }
+    .day-theme { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .day-macros-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--faint);
+      margin-top: 2px;
+    }
+
+    .dish-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 11px;
+      display: grid;
+      gap: 6px;
+      transition: background 140ms ease, border-color 140ms ease, transform 120ms ease;
+    }
+    .dish-card:hover { border-color: var(--border-strong); }
+    .dish-card.flagged {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+    .dish-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .slot-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .slot-tag.dinner { color: var(--accent); border-color: var(--accent-border); }
+    .slot-tag.lunch { color: var(--sage); border-color: var(--sage-border); }
+
+    .swap-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      transition: all 120ms ease;
+    }
+    .swap-btn:hover { border-color: var(--accent-border); color: var(--accent); background: var(--surface); }
+    .swap-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .dish-title {
+      font-family: var(--font-serif);
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text);
+    }
+    .dish-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .micro-pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .micro-pill.protein { color: var(--sage); border-color: var(--sage-border); }
+    .dish-note { font-size: 11.5px; color: var(--muted); line-height: 1.38; }
+
+    .day-note-chip {
+      width: 100%;
+      text-align: left;
+      padding: 6px 9px;
+      border-radius: 10px;
+      border: 1px dashed var(--border-strong);
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .day-note-chip:hover { background: var(--surface-2); color: var(--text); }
+    .day-note-chip.has-note { border-style: solid; background: var(--sage-soft); border-color: var(--sage-border); color: var(--text); }
+
+    /* Compact density tweaks */
+    .is-compact .day-col { padding: 10px; gap: 7px; }
+    .is-compact .dish-card { padding: 8px 9px; gap: 4px; }
+    .is-compact .market-row { padding: 7px 11px; }
+    .is-compact .prep-card { padding: 10px 13px; }
+
+    /* Tab 2: Market Bag 2-Column Board */
+    .checkout-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .checkout-total {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .market-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .aisle-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .aisle-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .aisle-pill:hover { background: var(--hover); color: var(--text); }
+    .aisle-pill.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: var(--surface);
+    }
+
+    .market-board {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+    .aisle-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .aisle-head {
+      padding: 11px 15px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .aisle-title {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .market-row {
+      display: grid;
+      grid-template-columns: 22px minmax(0, 1fr) auto auto auto;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      transition: background 110ms ease;
+    }
+    .market-row:last-child { border-bottom: 0; }
+    .market-row:hover { background: var(--hover); }
+    .market-row.is-muted .g-name { text-decoration: line-through; color: var(--faint); }
+    .pantry-toggle {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pantry-toggle:hover { border-color: var(--sage-border); color: var(--sage); }
+    .pantry-toggle.on {
+      background: var(--sage-soft);
+      border-color: var(--sage-border);
+      color: var(--sage);
+    }
+
+    /* Tab 3: Sunday Prep */
+    .prep-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+    .prep-timer-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 17px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+      display: grid;
+      gap: 12px;
+    }
+    .prep-gantt-track {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+      min-height: 44px;
+      padding: 6px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .gantt-seg {
+      position: relative;
+      min-width: 48px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      padding: 6px 8px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1px;
+      text-align: left;
+      transition: border-color 140ms ease, transform 100ms ease, box-shadow 140ms ease;
+    }
+    .gantt-seg:hover {
+      border-color: var(--accent-border);
+      transform: translateY(-1px);
+    }
+    .gantt-seg.is-running {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .gantt-seg.is-finished {
+      border-color: var(--sage);
+      background: var(--sage-soft);
+    }
+    .gantt-seg.is-done {
+      opacity: 0.68;
+      border-color: var(--sage-border);
+    }
+    .gantt-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: var(--accent-soft);
+      pointer-events: none;
+      transition: width 350ms linear;
+    }
+    .gantt-seg.is-finished .gantt-fill,
+    .gantt-seg.is-done .gantt-fill {
+      background: var(--sage-soft);
+    }
+    .gantt-seg-lbl {
+      position: relative;
+      z-index: 1;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gantt-seg-sub {
+      position: relative;
+      z-index: 1;
+      font-size: 10.5px;
+      font-family: var(--font-mono);
+      color: var(--muted);
+    }
+    .prep-active-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .prep-list { display: grid; gap: 10px; margin-bottom: 14px; }
+    .prep-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 15px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: 22px 62px minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 12px;
+      transition: background 110ms ease, border-color 140ms ease;
+    }
+    .prep-card:hover { background: var(--surface-2); }
+    .prep-card.is-running {
+      border-color: var(--accent-border);
+      box-shadow: inset 3px 0 0 var(--accent), var(--shadow-sm);
+    }
+    .prep-card.is-finished {
+      border-color: var(--sage-border);
+      box-shadow: inset 3px 0 0 var(--sage), var(--shadow-sm);
+    }
+    .prep-card.is-done { opacity: 0.72; }
+    .prep-card.is-done .p-step { text-decoration: line-through; color: var(--faint); }
+    .prep-timer-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .timer-clock {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      min-width: 56px;
+      text-align: center;
+    }
+    .timer-clock.running {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .timer-clock.finished {
+      border-color: var(--sage-border);
+      background: var(--sage-soft);
+      color: var(--sage);
+    }
+
+    .chk { width: 16px; height: 16px; accent-color: var(--sage); cursor: pointer; margin: 0; }
+
+    /* Modals & Drawers */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: rgba(20, 14, 8, 0.48);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 48px 18px 20px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    #paste-modal, #cmd-modal { z-index: 84; }
+
+    .modal-card {
+      width: min(680px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+      padding: 18px 20px;
+      display: grid;
+      gap: 12px;
+    }
+    .goal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .goal-card {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: grid;
+      gap: 2px;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+    .goal-card:hover { border-color: var(--accent-border); background: var(--hover); }
+    .goal-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .goal-title { font-weight: 700; font-size: 13px; }
+    .goal-desc { font-size: 11.5px; color: var(--muted); }
+
+    .prompt-area {
+      width: 100%;
+      min-height: 185px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      resize: vertical;
+    }
+
+    /* Settings Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: rgba(20, 14, 8, 0.42);
+      backdrop-filter: blur(2px);
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .settings-drawer {
+      width: min(500px, 100%);
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-lg);
+      padding: 18px 20px 32px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .sec-block {
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 10px;
+    }
+    .sec-title {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .field-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--faint);
+      margin-bottom: 4px;
+    }
+    .customizer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+    .code-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+    }
+    .cmd-item:last-child { border-bottom: 0; }
+    .cmd-item:hover { background: var(--hover); }
+
+    /* Guided Tour */
+    .tour-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; flex-shrink: 0; }
+    .tour-dot.seen { display: none; }
+    .tour-backdrop { position: fixed; inset: 0; z-index: 89; display: none; background: rgba(18, 12, 6, 0.58); }
+    .tour-backdrop.open { display: block; }
+    .tour-backdrop.has-spot { background: transparent; }
+    .tour-spotlight {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      display: none;
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      box-shadow: 0 0 0 9999px rgba(18, 12, 6, 0.58);
+      transition: top 160ms ease, left 160ms ease, width 160ms ease, height 160ms ease;
+    }
+    .tour-spotlight.open { display: block; }
+    .tour-card {
+      position: fixed;
+      z-index: 92;
+      display: none;
+      width: min(360px, calc(100vw - 24px));
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      padding: 15px 17px;
+    }
+    .tour-card.open { display: grid; gap: 9px; }
+    .tour-step-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+    .tour-dots { display: flex; align-items: center; gap: 5px; }
+    .tour-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+    .tour-pip.active { background: var(--accent); width: 14px; border-radius: 999px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      background: #241d17;
+      color: #faf6ef;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 140ms ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 1220px) {
+      .menu-board { grid-template-columns: repeat(3, minmax(220px, 1fr)); }
+      .counter-hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 860px) {
+      .menu-board { grid-template-columns: repeat(2, minmax(220px, 1fr)); }
+      .market-board { grid-template-columns: 1fr; }
+      .goal-grid { grid-template-columns: 1fr; }
+      .prep-card { grid-template-columns: 22px 62px minmax(0, 1fr) auto; }
+      .prep-timer-controls { grid-column: 1 / -1; justify-content: flex-start; }
+      .prep-gantt-track { flex-wrap: wrap; }
+      .topbar-inner { padding: 10px 14px; }
+      .container { padding: 14px 14px 48px; }
+    }
+    @media (max-width: 580px) {
+      .menu-board { grid-template-columns: 1fr; }
+      .counter-hero { grid-template-columns: 1fr; }
+      .market-row { grid-template-columns: 22px minmax(0, 1fr) auto; }
+      .prep-card { grid-template-columns: 22px 54px minmax(0, 1fr) auto; }
+      .customizer-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-topbar">
+    <div class="topbar-inner">
+      <div class="brand-cluster">
+        <div class="brand-emblem" id="hdr-emblem" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 3v7a3 3 0 0 0 6 0V3"/>
+            <path d="M7 3v18"/>
+            <path d="M19 3c-3.2 1.2-5 4.2-5 8 0 2.7 1.3 4.8 3.2 5.6V21"/>
+            <path d="M19 3c1.6 2.8 1.8 6.4.4 9.5-.5 1.1-1.3 2.1-2.2 2.9"/>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="brand-title" id="hdr-title">Kitchen Counter Menu</div>
+          <div class="brand-sub-row">
+            <span class="brand-sub" id="hdr-sub">5-day high-protein weeknights</span>
+            <span class="pill" id="hdr-mode-pill"><span class="dot dot-amber"></span> Sample Menu</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="pill-tabs" aria-label="Menu sections">
+        <button class="pill-tab active" data-tab="planner" type="button">
+          <span>This Week</span>
+          <span class="tab-badge" id="cnt-swaps">0</span>
+        </button>
+        <button class="pill-tab" data-tab="groceries" type="button">
+          <span>Market List</span>
+          <span class="tab-badge" id="cnt-groceries">0</span>
+        </button>
+        <button class="pill-tab" data-tab="prep" type="button">
+          <span>Sunday Prep</span>
+          <span class="tab-badge" id="cnt-prep">0</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="pill pill-draft" id="draft-pill" style="display:none;" title="Changes are saved locally in your browser">Saved locally</span>
+        <button class="btn btn-terracotta btn-sm" id="btn-ask-ai" type="button">✦ Ask AI</button>
+        <button class="btn btn-sm" id="btn-start-tour" type="button" title="Interactive 30-second tour (Shortcut: ?)">? Tour <span class="tour-dot" id="tour-dot"></span></button>
+        <button class="btn btn-icon btn-sm" id="btn-open-settings" type="button" title="Preferences, Theme &amp; Save meal-slate.js" aria-label="Preferences and settings">
+          ⚙<span class="dirty-dot" id="dirty-dot"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="demo-banner" id="demo-banner">
+    <div>
+      <strong>Sample Kitchen Menu (v3.0.0)</strong> — Tap <strong>↻ Swap</strong> on any dish, toggle <strong>In Pantry ✓</strong> on your Market List, or click <strong>✦ Ask AI</strong> to personalize with ChatGPT or Claude.
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+      <button class="btn btn-sm" id="btn-banner-tour" type="button">Take 30s Tour</button>
+      <button class="btn btn-sage btn-sm" id="btn-banner-install" type="button">Copy Install Prompt</button>
+    </div>
+  </div>
+
+  <main class="container" id="main-host"></main>
+
+  <!-- Ask AI Modal -->
+  <div class="modal-backdrop" id="ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+        <div>
+          <h2 id="ai-modal-title" class="serif" style="margin:0;font-size:19px;">Ask AI Kitchen Helper</h2>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Pick a goal, copy the prompt into ChatGPT or Claude Desktop, then paste the reply back here.</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-ai" type="button" aria-label="Close Ask AI">✕</button>
+      </div>
+
+      <div>
+        <div class="field-lbl">1. Choose a goal</div>
+        <div class="goal-grid" id="prompt-modes">
+          <button class="goal-card active" data-mode="swap-meals" type="button">
+            <span class="goal-title">↻ Swap flagged dinners</span>
+            <span class="goal-desc">Replace dishes marked Swap and update groceries</span>
+          </button>
+          <button class="goal-card" data-mode="build-grocery" type="button">
+            <span class="goal-title">🧺 Recompute grocery list</span>
+            <span class="goal-desc">Consolidate aisles while keeping In Pantry staples</span>
+          </button>
+          <button class="goal-card" data-mode="batch-prep" type="button">
+            <span class="goal-title">🥣 Build Sunday prep timeline</span>
+            <span class="goal-desc">Sequence batch cooking for fast weeknights</span>
+          </button>
+          <button class="goal-card" data-mode="chat-app" type="button">
+            <span class="goal-title">💬 ChatGPT / Claude custom reply</span>
+            <span class="goal-desc">Tailor the whole week to your cravings or budget</span>
+          </button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;">
+          <input type="checkbox" class="chk" id="chk-include-guardrails" checked />
+          Include Dietary &amp; Time Preferences
+        </label>
+        <span class="pill" id="prompt-stats">All 5 days</span>
+      </div>
+
+      <input id="prompt-extra" class="input" placeholder="Optional cravings or notes (e.g., cozy soup on Wednesday, 20 min max, no shellfish)…" />
+
+      <div>
+        <div class="field-lbl">2. Copy prompt for ChatGPT / Claude</div>
+        <textarea id="prompt-output" class="prompt-area" spellcheck="false"></textarea>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm" id="btn-select-prompt" type="button">Select All</button>
+          <button class="btn btn-sm" id="btn-paste-reply" type="button">📋 Paste AI Reply</button>
+        </div>
+        <button class="btn btn-terracotta" id="btn-copy-prompt" type="button">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paste AI Reply Modal -->
+  <div class="modal-backdrop" id="paste-modal" role="dialog" aria-modal="true" aria-labelledby="paste-modal-title">
+    <div class="modal-card" style="width:min(580px, 100%);">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+        <div>
+          <h2 id="paste-modal-title" class="serif" style="margin:0;font-size:18px;">Paste AI Reply</h2>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Paste ChatGPT or Claude's reply below — dishes, groceries, and prep steps merge safely by ID.</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-paste" type="button" aria-label="Close Paste Reply">✕</button>
+      </div>
+      <textarea id="paste-input" class="prompt-area" style="min-height:190px;" placeholder="Paste ChatGPT or Claude's full reply here…"></textarea>
+      <div id="paste-preview" class="pill" style="justify-self:start;">Waiting for JSON reply…</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" id="btn-cancel-paste" type="button">Cancel</button>
+        <button class="btn btn-sage" id="btn-apply-paste" type="button" disabled>Apply Update</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Theme Drawer -->
+  <div class="drawer-backdrop" id="settings-backdrop">
+    <aside class="settings-drawer" role="dialog" aria-modal="true" aria-label="Kitchen Preferences and Save">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <h2 class="serif" style="margin:0;font-size:19px;">Preferences &amp; Save</h2>
+          <div style="font-size:12px;color:var(--faint);" id="settings-ver">Kitchen Counter Menu · v3.0.0</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-settings" type="button" aria-label="Close settings">✕</button>
+      </div>
+
+      <div class="sec-block" style="padding-top:4px;border-top:0;">
+        <h3 class="sec-title">Save &amp; Portable Data</h3>
+        <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:7px;">
+          <button class="btn btn-terracotta btn-rect" id="btn-save-js" type="button">💾 Save meal-slate.js</button>
+          <button class="btn btn-rect" id="btn-open-file" type="button">↑ Open / Load .js</button>
+          <button class="btn btn-rect" id="btn-export" type="button">↓ Export JSON</button>
+          <button class="btn btn-rect" id="btn-theme" type="button">◐ Light / Dark</button>
+          <button class="btn btn-rect" id="btn-reload" type="button">↻ Reload .js</button>
+          <button class="btn btn-rect" id="btn-reset-draft" type="button">↺ Reset Draft</button>
+        </div>
+        <input type="file" id="file-import" accept=".json,.js" style="display:none;" />
+        <button class="btn btn-sage btn-rect" id="btn-copy-install" type="button" style="width:100%;">Copy Coding Agent Install Prompt</button>
+      </div>
+
+      <div class="sec-block">
+        <h3 class="sec-title">Budget &amp; Household</h3>
+        <div class="customizer-grid">
+          <div>
+            <div class="field-lbl">Weekly Budget (<span id="cfg-currency-lbl">USD</span>)</div>
+            <input id="cfg-budget" type="number" min="20" step="5" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div class="field-lbl">Servings per Meal</div>
+            <input id="cfg-servings" type="number" min="1" max="12" class="input" style="width:100%;" />
+          </div>
+        </div>
+        <div>
+          <div class="field-lbl">Menu Name</div>
+          <input id="cfg-plan-name" class="input" style="width:100%;" />
+        </div>
+      </div>
+
+      <div class="sec-block">
+        <h3 class="sec-title">Dietary &amp; Time Preferences</h3>
+        <div id="rules-list" style="display:grid;gap:7px;"></div>
+        <form id="form-add-rule" style="display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:6px;align-items:center;">
+          <input id="add-rule-area" class="input" placeholder="Category" required />
+          <input id="add-rule-text" class="input" placeholder="e.g., No peanuts, 20m max…" required />
+          <button class="btn btn-sage btn-sm" type="submit">+ Add</button>
+        </form>
+      </div>
+
+      <div class="sec-block">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <h3 class="sec-title">Theme Customizer</h3>
+          <button class="btn btn-sm" id="btn-copy-ui-json" type="button">Copy Theme JSON</button>
+        </div>
+        <div id="ui-presets" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        <div class="customizer-grid">
+          <div><div class="field-lbl">Title</div><input id="ui-title" class="input" style="width:100%;" /></div>
+          <div><div class="field-lbl">Browser Tab</div><input id="ui-tab" class="input" style="width:100%;" /></div>
+          <div><div class="field-lbl">Badge</div><input id="ui-badge" class="input" maxlength="3" style="width:100%;" /></div>
+          <div><div class="field-lbl">Surface Tint</div><select id="ui-tint" class="select" style="width:100%;"><option value="warm">warm</option><option value="neutral">neutral</option><option value="cool">cool</option><option value="obsidian">obsidian</option></select></div>
+          <div><div class="field-lbl">Default Mode</div><select id="ui-mode" class="select" style="width:100%;"><option value="light">light</option><option value="dark">dark</option><option value="system">system</option></select></div>
+          <div><div class="field-lbl">Density</div><select id="ui-density" class="select" style="width:100%;"><option value="comfortable">comfortable</option><option value="compact">compact</option></select></div>
+          <div><div class="field-lbl">Terracotta / Accent</div><input id="ui-accent" type="color" class="input" style="width:100%;height:34px;padding:2px;" /></div>
+          <div><div class="field-lbl">Sage / Secondary</div><input id="ui-sage" type="color" class="input" style="width:100%;height:34px;padding:2px;" /></div>
+        </div>
+        <pre class="code-box" id="ui-json-preview"></pre>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Cmd+K Quick Jump -->
+  <div class="modal-backdrop" id="cmd-modal" role="dialog" aria-modal="true" aria-label="Quick Jump">
+    <div class="modal-card" style="padding:0;overflow:hidden;gap:0;width:min(560px, 100%);">
+      <div style="padding:11px 14px;border-bottom:1px solid var(--border);">
+        <input id="cmd-input" class="input" style="width:100%;border:0;box-shadow:none;" placeholder="Jump to day, grocery item, or action (ask ai, paste, save, market, prep, tour)…" />
+      </div>
+      <div id="cmd-results" style="max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Guided Help Tour -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <button class="btn btn-sm" id="tour-close" type="button" aria-label="Close tour" style="padding:2px 8px;">✕</button>
+    </div>
+    <div id="tour-title" class="serif" style="font-size:16px;font-weight:700;color:var(--text);"></div>
+    <div id="tour-body" style="font-size:12.5px;color:var(--muted);line-height:1.45;"></div>
+    <div id="tour-tip" style="font-size:11.5px;color:var(--sage);background:var(--sage-soft);padding:6px 9px;border-radius:9px;"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" id="tour-skip" type="button">Skip</button>
+        <button class="btn btn-sm" id="tour-prev" type="button">Back</button>
+        <button class="btn btn-terracotta btn-sm" id="tour-next" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./workspace.js"></script>
+  <script src="./meal-slate.js"></script>
+  <script>
+    (function () {
+      const MANIFEST = JSON.parse(document.getElementById("agent-slate-manifest").textContent);
+      const SLATE_ID = MANIFEST.id;
+      const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
+      const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
+      const VALID_TABS = ["planner", "groceries", "prep"];
+      const AISLES = ["Produce", "Proteins", "Pantry", "Dairy"];
+      const AISLE_ICONS = { Produce: "🥬", Proteins: "🍗", Pantry: "🫙", Dairy: "🥛" };
+
+      const DEMO_DATA = {
+        schemaVersion: "1.0",
+        project: {
+          name: "Kitchen Counter Menu",
+          subtitle: "5-day high-protein weeknights for 2 · Under $135/week",
+          ownerName: "Alex",
+          servings: 2,
+          weeklyBudget: 135,
+          currency: "USD",
+          updatedAt: "2026-12-01T10:30:00Z",
+          updatedBy: "demo",
+          ui: {
+            accentColor: "#c85a32",
+            secondaryColor: "#3d7a5a",
+            surfaceColor: "#faf6ef",
+            surfaceTint: "warm",
+            defaultMode: "light",
+            density: "comfortable",
+            title: "Kitchen Counter Menu",
+            badgeText: "KC",
+            browserTabTitle: "Kitchen Counter Menu · Market Bag",
+            faviconColor: "#c85a32"
+          }
+        },
+        overview: {
+          headline: "High-protein 5-day weeknight rotation averaging ~140g protein/day while keeping net market spend under $135.",
+          summary: "Tap Swap on any dish you want replaced, toggle In Pantry staples in Market List, and paste your AI reply."
+        },
+        days: [
+          {
+            id: "DAY-01",
+            dayName: "Monday",
+            theme: "Mediterranean Bowls",
+            humanNote: "Prep extra tzatziki chicken for Tuesday lunch.",
+            meals: [
+              { id: "M-01-B", slot: "Breakfast", title: "Greek Yogurt Berry & Oat Bowl", prepMin: 5, calories: 440, proteinG: 34, estCost: 4.5, swapFlag: false, notes: "200g 0% Greek yogurt, rolled oats, chia, mixed berries." },
+              { id: "M-01-L", slot: "Lunch", title: "Turkey & Hummus Spinach Wrap", prepMin: 8, calories: 560, proteinG: 44, estCost: 6.0, swapFlag: false, notes: "High-protein wrap, deli turkey, hummus, baby spinach, cucumber." },
+              { id: "M-01-D", slot: "Dinner", title: "Lemon Herb Sheet-Pan Chicken & Broccoli", prepMin: 22, calories: 720, proteinG: 62, estCost: 11.5, swapFlag: false, notes: "Roast chicken breast, broccoli florets, brown rice, garlic-lemon drizzle." }
+            ]
+          },
+          {
+            id: "DAY-02",
+            dayName: "Tuesday",
+            theme: "Tex-Mex Skillet",
+            humanNote: "",
+            meals: [
+              { id: "M-02-B", slot: "Breakfast", title: "Cottage Cheese & Scrambled Egg Toast", prepMin: 10, calories: 460, proteinG: 36, estCost: 4.25, swapFlag: false, notes: "3 eggs whisked with 1/2 cup cottage cheese on sourdough." },
+              { id: "M-02-L", slot: "Lunch", title: "Leftover Lemon Chicken Quinoa Salad", prepMin: 5, calories: 580, proteinG: 48, estCost: 5.5, swapFlag: false, notes: "Uses Monday sheet-pan chicken over greens + cucumber." },
+              { id: "M-02-D", slot: "Dinner", title: "Lean Turkey Taco Rice Bowls", prepMin: 18, calories: 760, proteinG: 58, estCost: 10.5, swapFlag: false, notes: "93% lean ground turkey, black beans, bell peppers, salsa, brown rice." }
+            ]
+          },
+          {
+            id: "DAY-03",
+            dayName: "Wednesday",
+            theme: "Quick Asian Stir-Fry",
+            humanNote: "Looking for something cozy instead of cold tofu if we swap dinner.",
+            meals: [
+              { id: "M-03-B", slot: "Breakfast", title: "Peanut Butter Protein Overnight Oats", prepMin: 4, calories: 490, proteinG: 36, estCost: 3.75, swapFlag: false, notes: "Rolled oats, Greek yogurt, whey or PB2, banana slices." },
+              { id: "M-03-L", slot: "Lunch", title: "Turkey Taco Meal-Prep Bowl", prepMin: 5, calories: 610, proteinG: 46, estCost: 5.5, swapFlag: false, notes: "Reheated Tuesday skillet + fresh romaine & salsa." },
+              { id: "M-03-D", slot: "Dinner", title: "Crispy Tofu & Edamame Sesame Stir-Fry", prepMin: 24, calories: 680, proteinG: 44, estCost: 9.0, swapFlag: true, notes: "Flagged to swap for a cozy high-protein chicken or salmon skillet." }
+            ]
+          },
+          {
+            id: "DAY-04",
+            dayName: "Thursday",
+            theme: "15-Minute Pasta Night",
+            humanNote: "",
+            meals: [
+              { id: "M-04-B", slot: "Breakfast", title: "Spinach & Cheddar Egg Muffins (3x)", prepMin: 6, calories: 430, proteinG: 34, estCost: 4.0, swapFlag: false, notes: "Batch-baked on Sunday; reheat 45 sec." },
+              { id: "M-04-L", slot: "Lunch", title: "Mediterranean Tuna & White Bean Salad", prepMin: 8, calories: 540, proteinG: 45, estCost: 5.25, swapFlag: false, notes: "Canned tuna in water, cannellini beans, cherry tomatoes, lemon." },
+              { id: "M-04-D", slot: "Dinner", title: "Garlic Shrimp & Chickpea Pasta", prepMin: 18, calories: 740, proteinG: 56, estCost: 12.0, swapFlag: true, notes: "Flagged: prefer a non-shellfish high-protein pasta swap." }
+            ]
+          },
+          {
+            id: "DAY-05",
+            dayName: "Friday",
+            theme: "Sheet-Pan Salmon & Greens",
+            humanNote: "",
+            meals: [
+              { id: "M-05-B", slot: "Breakfast", title: "Greek Yogurt Berry & Oat Bowl", prepMin: 5, calories: 440, proteinG: 34, estCost: 4.5, swapFlag: false, notes: "Same quick staple to use up remaining berries." },
+              { id: "M-05-L", slot: "Lunch", title: "Leftover Protein Pasta & Spinach", prepMin: 5, calories: 600, proteinG: 44, estCost: 5.5, swapFlag: false, notes: "Pack extra parmesan and chili flakes." },
+              { id: "M-05-D", slot: "Dinner", title: "Honey-Mustard Glazed Salmon & Green Beans", prepMin: 20, calories: 770, proteinG: 54, estCost: 15.5, swapFlag: false, notes: "2 salmon fillets roasted with garlic green beans & baby potatoes." }
+            ]
+          }
+        ],
+        groceries: [
+          { id: "GRO-01", item: "Chicken breast (boneless skinless)", aisle: "Proteins", qty: "3 lb", estCost: 14.5, inPantry: false, bought: false },
+          { id: "GRO-02", item: "93% lean ground turkey", aisle: "Proteins", qty: "2 lb", estCost: 11.0, inPantry: false, bought: false },
+          { id: "GRO-03", item: "Atlantic salmon fillets", aisle: "Proteins", qty: "1.5 lb", estCost: 16.5, inPantry: false, bought: false },
+          { id: "GRO-04", item: "Deli sliced turkey breast", aisle: "Proteins", qty: "12 oz", estCost: 6.5, inPantry: false, bought: false },
+          { id: "GRO-05", item: "Canned skipjack tuna (3 cans)", aisle: "Proteins", qty: "15 oz", estCost: 5.25, inPantry: false, bought: false },
+          { id: "GRO-06", item: "0% Plain Greek yogurt (large tub)", aisle: "Dairy", qty: "64 oz", estCost: 9.5, inPantry: false, bought: false },
+          { id: "GRO-07", item: "Large pasture-raised eggs (18 ct)", aisle: "Dairy", qty: "18 ct", estCost: 6.75, inPantry: false, bought: false },
+          { id: "GRO-08", item: "Low-fat cottage cheese & cheddar", aisle: "Dairy", qty: "24 oz", estCost: 7.25, inPantry: false, bought: false },
+          { id: "GRO-09", item: "Baby spinach & romaine hearts", aisle: "Produce", qty: "2 bags", estCost: 6.5, inPantry: false, bought: false },
+          { id: "GRO-10", item: "Broccoli crowns & green beans", aisle: "Produce", qty: "2.5 lb", estCost: 6.75, inPantry: false, bought: false },
+          { id: "GRO-11", item: "Bell peppers, cucumbers & cherry tomatoes", aisle: "Produce", qty: "1 bundle", estCost: 8.25, inPantry: false, bought: false },
+          { id: "GRO-12", item: "Mixed berries & bananas", aisle: "Produce", qty: "2 lb", estCost: 7.5, inPantry: false, bought: false },
+          { id: "GRO-13", item: "Chickpea protein pasta & wraps", aisle: "Pantry", qty: "2 packs", estCost: 8.5, inPantry: false, bought: false },
+          { id: "GRO-14", item: "Black beans, white beans & salsa", aisle: "Pantry", qty: "3 cans/jar", estCost: 6.25, inPantry: false, bought: false },
+          { id: "GRO-15", item: "Rolled oats & brown rice", aisle: "Pantry", qty: "4 lb", estCost: 6.5, inPantry: true, bought: false },
+          { id: "GRO-16", item: "Olive oil, soy sauce, honey & garlic", aisle: "Pantry", qty: "Staples", estCost: 9.0, inPantry: true, bought: false }
+        ],
+        prepSteps: [
+          { id: "PREP-01", step: "Bake 12 spinach & cheddar egg muffins in silicone tray (350°F, 20 min).", estMin: 25, done: false },
+          { id: "PREP-02", step: "Cook 4 cups dry brown rice in rice cooker & portion into 4 meal containers.", estMin: 20, done: false },
+          { id: "PREP-03", step: "Wash & chop broccoli, bell peppers, cucumbers, and green beans into zip bags.", estMin: 15, done: false },
+          { id: "PREP-04", step: "Portion 3 jars of overnight oats with chia & rolled oats for quick mornings.", estMin: 10, done: false },
+          { id: "PREP-05", step: "Whisk lemon-herb chicken marinade & store chicken in fridge for Monday night.", estMin: 10, done: false }
+        ],
+        guardrails: [
+          { id: "GR-01", area: "Budget", rule: "Keep net grocery spend (items not already in pantry) at or below $135/week for 2 servings.", why: "Protects weekly grocery budget." },
+          { id: "GR-02", area: "Protein", rule: "Hit at least 135g protein per day across Breakfast, Lunch, and Dinner.", why: "Supports energy and satiety on busy weekdays." },
+          { id: "GR-03", area: "Prep Time", rule: "Weeknight dinners must take 25 minutes or less from fridge to plate.", why: "Avoids late-night takeout temptation." },
+          { id: "GR-04", area: "Dietary", rule: "No shellfish; prioritize whole foods and high-fiber sides.", why: "Household dietary preference." }
+        ]
+      };
+
+      const UI_PRESETS = [
+        { name: "Warm Linen", accentColor: "#c85a32", secondaryColor: "#3d7a5a", surfaceColor: "#faf6ef", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Sage Herb", accentColor: "#3d7a5a", secondaryColor: "#c85a32", surfaceColor: "#f2f6f5", surfaceTint: "cool", defaultMode: "light" },
+        { name: "Espresso Dark", accentColor: "#e0764d", secondaryColor: "#62ab82", surfaceColor: "#191612", surfaceTint: "warm", defaultMode: "dark" },
+        { name: "Citrus Bistro", accentColor: "#d97706", secondaryColor: "#2f7a58", surfaceColor: "#faf6ef", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Coastal Market", accentColor: "#2563eb", secondaryColor: "#0f766e", surfaceColor: "#f2f6f5", surfaceTint: "cool", defaultMode: "light" },
+        { name: "Slate Minimal", accentColor: "#4f46e5", secondaryColor: "#059669", surfaceColor: "#f6f6f4", surfaceTint: "neutral", defaultMode: "system" }
+      ];
+
+      const state = {
+        data: null,
+        isDemo: false,
+        hasDraft: false,
+        fileHandle: null,
+        dirty: false,
+        tab: "planner",
+        aisleFilter: "All",
+        density: "comfortable",
+        openNotes: new Set(),
+        selected: new Set(),
+        focusedDayId: null,
+        hoverDayId: null,
+        macroHitboxes: [],
+        swapPulseDayId: null,
+        swapPulseStart: 0,
+        swapPulseUntil: 0,
+        prepSoundOn: true,
+        prepTimers: {},
+        aiOpen: false,
+        settingsOpen: false,
+        promptMode: "swap-meals",
+        includeGuardrails: true,
+        extraNote: "",
+        parsedPaste: null,
+        tourOpen: false,
+        tourIdx: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+      function esc(v) {
+        return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function fmtMoney(n) {
+        const cur = (state.data && state.data.project && state.data.project.currency) || "USD";
+        const val = Number(n) || 0;
+        return cur === "USD" ? `$${val.toFixed(2)}` : `${val.toFixed(2)} ${cur}`;
+      }
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2300);
+      }
+      async function copyText(text, okMsg) {
+        try { await navigator.clipboard.writeText(text); toast(okMsg || "Copied"); }
+        catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          toast(okMsg || "Copied");
+        }
+      }
+
+      function stripEnvelope(raw) {
+        return String(raw || "").trim()
+          .replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/, "")
+          .replace(/^\s*window\.STATUS_TRACKER_DATA\s*=\s*/, "")
+          .replace(/;\s*$/, "");
+      }
+
+      function extractJsonFromReply(rawText) {
+        const src = String(rawText || "").trim();
+        if (!src) return null;
+        const blocks = [...src.matchAll(/```(?:json|js|javascript)?\s*([\s\S]*?)```/gi)].map((m) => m[1]);
+        for (const c of blocks.concat([src])) {
+          try {
+            const p = JSON.parse(stripEnvelope(c));
+            if (p && typeof p === "object" && !Array.isArray(p)) return p;
+          } catch {}
+        }
+        const f = src.indexOf("{"), l = src.lastIndexOf("}");
+        if (f >= 0 && l > f) {
+          try {
+            const p = JSON.parse(src.slice(f, l + 1));
+            if (p && typeof p === "object" && !Array.isArray(p)) return p;
+          } catch {}
+        }
+        return null;
+      }
+
+      function mergeById(existingArr, patchArr) {
+        const list = (existingArr || []).map((x) => Object.assign({}, x));
+        const idxById = new Map(list.map((x, i) => [x.id, i]));
+        let added = 0, updated = 0;
+        for (const inc of patchArr || []) {
+          if (!inc || typeof inc !== "object") continue;
+          if (inc.id && idxById.has(inc.id)) {
+            const idx = idxById.get(inc.id);
+            const curItem = list[idx];
+            if (Array.isArray(curItem.meals) && Array.isArray(inc.meals)) {
+              const mealRes = mergeById(curItem.meals, inc.meals);
+              list[idx] = Object.assign({}, curItem, inc, { meals: mealRes.list });
+            } else {
+              list[idx] = Object.assign({}, curItem, inc);
+            }
+            updated++;
+          } else {
+            list.push(inc);
+            if (inc.id) idxById.set(inc.id, list.length - 1);
+            added++;
+          }
+        }
+        return { list, added, updated };
+      }
+
+      function mergeIncomingPatch(currentData, incoming) {
+        const cur = JSON.parse(JSON.stringify(currentData || {}));
+        const isFull = Boolean(incoming.schemaVersion || (incoming.project && Array.isArray(incoming.days) && Array.isArray(incoming.groceries)));
+        let added = 0, updated = 0;
+        if (isFull) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          const next = JSON.parse(JSON.stringify(incoming));
+          next.project = next.project || {};
+          if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
+          next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+          return { nextData: next, summary: `Full menu (${(next.days || []).length} days, ${(next.groceries || []).length} items)` };
+        }
+        if (incoming.project) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          cur.project = Object.assign({}, cur.project || {}, incoming.project);
+          if (!incoming.project.ui && Object.keys(prevUi).length) cur.project.ui = prevUi;
+        }
+        if (incoming.overview) cur.overview = Object.assign({}, cur.overview || {}, incoming.overview);
+        for (const key of ["days", "groceries", "prepSteps", "guardrails"]) {
+          if (Array.isArray(incoming[key])) {
+            const res = mergeById(cur[key], incoming[key]);
+            cur[key] = res.list;
+            added += res.added;
+            updated += res.updated;
+          }
+        }
+        cur.project = cur.project || {};
+        cur.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        return { nextData: cur, summary: `+${added} added, ${updated} updated` };
+      }
+
+      function saveBrowserDraft() {
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), data: state.data }));
+          state.hasDraft = true;
+          $("draft-pill").style.display = "inline-flex";
+        } catch {}
+      }
+      function clearBrowserDraft() {
+        try { localStorage.removeItem(DRAFT_KEY); } catch {}
+        state.hasDraft = false;
+        $("draft-pill").style.display = "none";
+      }
+      function serializeSlateJs(data) {
+        return `(window.__AGENT_SLATES__ ||= {})[${JSON.stringify(SLATE_ID)}] = ${JSON.stringify(data, null, 2)};\n`;
+      }
+      function markDirty(on) {
+        state.dirty = !!on;
+        $("dirty-dot").classList.toggle("on", state.dirty);
+        if (on) saveBrowserDraft();
+      }
+
+      async function saveSlateJs() {
+        state.data.project = state.data.project || {};
+        state.data.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        const content = serializeSlateJs(state.data);
+        const fileName = `${SLATE_ID}.js`;
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          try {
+            const w = await state.fileHandle.createWritable();
+            await w.write(content);
+            await w.close();
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${state.fileHandle.name || fileName}`);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        if (typeof window.showSaveFilePicker === "function") {
+          try {
+            const h = await window.showSaveFilePicker({
+              suggestedName: fileName,
+              types: [{ description: "Agent Slate Data (.js)", accept: { "application/javascript": [".js"] } }]
+            });
+            const w = await h.createWritable();
+            await w.write(content);
+            await w.close();
+            state.fileHandle = h;
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${h.name || fileName}`);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        const blob = new Blob([content], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+        markDirty(false);
+        toast(`Downloaded ${fileName}`);
+      }
+
+      async function openSlateFile() {
+        if (typeof window.showOpenFilePicker === "function") {
+          try {
+            const [h] = await window.showOpenFilePicker({
+              types: [{ description: "Slate Data (.js / .json)", accept: { "application/javascript": [".js"], "application/json": [".json"] } }],
+              multiple: false
+            });
+            const f = await h.getFile();
+            loadFileText(await f.text(), f.name, /\.js$/i.test(f.name) ? h : null);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        $("file-import").click();
+      }
+      function loadFileText(text, fileName, handle) {
+        try {
+          state.data = JSON.parse(stripEnvelope(text));
+          state.isDemo = false;
+          state.fileHandle = handle || null;
+          markDirty(false);
+          clearBrowserDraft();
+          renderAll();
+          toast(handle ? `Connected ${fileName}` : `Loaded ${fileName}`);
+        } catch (err) {
+          toast("Invalid file: " + err.message);
+        }
+      }
+      function loadInitialData() {
+        const live = (window.__AGENT_SLATES__ || {})[SLATE_ID];
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch {}
+        if (live && typeof live === "object") {
+          const diskTime = Date.parse((live.project && live.project.updatedAt) || 0) || 0;
+          if (draft && draft.data && draft.savedAt > diskTime) {
+            state.data = draft.data;
+            state.isDemo = false;
+            state.hasDraft = true;
+          } else {
+            state.data = live;
+            state.isDemo = false;
+            if (draft) clearBrowserDraft();
+          }
+        } else if (draft && draft.data) {
+          state.data = draft.data;
+          state.isDemo = true;
+          state.hasDraft = true;
+        } else {
+          state.data = JSON.parse(JSON.stringify(DEMO_DATA));
+          state.isDemo = true;
+          state.hasDraft = false;
+        }
+        $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
+      }
+
+      function hexToRgb(hex) {
+        const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || "").trim());
+        return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
+      }
+      function updateFavicon(text, bg) {
+        const label = (text || "KC").slice(0, 3).toUpperCase();
+        const fs = label.length === 1 ? 34 : label.length === 2 ? 26 : 20;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${bg || "#c85a32"}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="Georgia,serif" font-weight="700" font-size="${fs}">${esc(label)}</text></svg>`;
+        let link = document.querySelector("link[rel='icon']");
+        if (!link) {
+          link = document.createElement("link");
+          link.rel = "icon";
+          document.head.appendChild(link);
+        }
+        link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+      function mergedUi() {
+        const wsUi = (window.__AGENT_SLATES__ && window.__AGENT_SLATES__.workspace && window.__AGENT_SLATES__.workspace.ui) || {};
+        const proj = (state.data && state.data.project) || {};
+        return Object.assign({}, wsUi, proj.ui || {});
+      }
+      function applyBranding(overrideMode) {
+        const proj = (state.data && state.data.project) || {};
+        const ui = mergedUi();
+        const root = document.documentElement;
+        let savedMode = null;
+        try { savedMode = localStorage.getItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        const mode = overrideMode || savedMode || ui.defaultMode || "light";
+        const isDark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.toggle("dark", isDark);
+        root.setAttribute("data-tint", ["warm", "neutral", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "warm");
+        if (!state._densityTouched && (ui.density === "compact" || ui.density === "comfortable")) state.density = ui.density;
+
+        const accent = ui.accentColor || ui.headerAccent || "#c85a32";
+        const rgb = hexToRgb(accent);
+        if (rgb) {
+          root.style.setProperty("--accent", accent);
+          root.style.setProperty("--accent-soft", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.17 : 0.11})`);
+          root.style.setProperty("--accent-border", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.38 : 0.34})`);
+        } else {
+          root.style.removeProperty("--accent");
+          root.style.removeProperty("--accent-soft");
+          root.style.removeProperty("--accent-border");
+        }
+
+        const sage = ui.secondaryColor || "#3d7a5a";
+        const srgb = hexToRgb(sage);
+        if (srgb) {
+          root.style.setProperty("--sage", sage);
+          root.style.setProperty("--sage-soft", `rgba(${srgb[0]},${srgb[1]},${srgb[2]},${isDark ? 0.17 : 0.11})`);
+          root.style.setProperty("--sage-border", `rgba(${srgb[0]},${srgb[1]},${srgb[2]},${isDark ? 0.38 : 0.32})`);
+        } else {
+          root.style.removeProperty("--sage");
+          root.style.removeProperty("--sage-soft");
+          root.style.removeProperty("--sage-border");
+        }
+
+        const badge = (ui.badgeText || "KC").slice(0, 3).toUpperCase();
+        $("hdr-title").textContent = ui.title || proj.name || "Kitchen Counter Menu";
+        $("hdr-sub").textContent = proj.subtitle || "5-day high-protein weeknights";
+        $("hdr-mode-pill").innerHTML = state.isDemo
+          ? '<span class="dot dot-amber"></span> Sample Menu'
+          : '<span class="dot dot-sage"></span> Live Plan';
+        $("settings-ver").textContent = `${ui.title || proj.name || "Kitchen Counter Menu"} · v${MANIFEST.version}`;
+        document.title = ui.browserTabTitle || `${ui.title || "Kitchen Counter Menu"} · Market Bag`;
+        updateFavicon(badge, ui.faviconColor || accent);
+        if (state.tab === "planner" && typeof drawMacroCanvas === "function") {
+          requestAnimationFrame(() => drawMacroCanvas());
+        }
+      }
+
+      // Domain Calculations
+      function dayTotals(day) {
+        return (day.meals || []).reduce((acc, m) => {
+          acc.calories += Number(m.calories) || 0;
+          acc.proteinG += Number(m.proteinG) || 0;
+          acc.prepMin += Number(m.prepMin) || 0;
+          acc.estCost += Number(m.estCost) || 0;
+          if (m.swapFlag) acc.swaps += 1;
+          return acc;
+        }, { calories: 0, proteinG: 0, prepMin: 0, estCost: 0, swaps: 0 });
+      }
+
+      function computeMetrics() {
+        const d = state.data || {};
+        const days = d.days || [];
+        const groceries = d.groceries || [];
+        const prep = d.prepSteps || [];
+        const budget = Number((d.project && d.project.weeklyBudget) || 135);
+
+        let totalCalories = 0, totalProtein = 0, flaggedSwaps = 0;
+        days.forEach((day) => {
+          const t = dayTotals(day);
+          totalCalories += t.calories;
+          totalProtein += t.proteinG;
+          flaggedSwaps += t.swaps;
+        });
+        const avgCalories = days.length ? Math.round(totalCalories / days.length) : 0;
+        const avgProtein = days.length ? Math.round(totalProtein / days.length) : 0;
+
+        let netSpend = 0, pantrySavings = 0, remainingToBuyCost = 0, itemsLeftToBuy = 0, neededCount = 0;
+        groceries.forEach((g) => {
+          const cost = Number(g.estCost) || 0;
+          if (g.inPantry) {
+            pantrySavings += cost;
+          } else {
+            netSpend += cost;
+            neededCount++;
+            if (!g.bought) {
+              itemsLeftToBuy++;
+              remainingToBuyCost += cost;
+            }
+          }
+        });
+
+        const prepTotalMin = prep.reduce((s, p) => s + (Number(p.estMin) || 0), 0);
+        const prepDoneCount = prep.filter((p) => p.done).length;
+        const prepRemainingMin = prep.filter((p) => !p.done).reduce((s, p) => s + (Number(p.estMin) || 0), 0);
+
+        return {
+          budget, netSpend, pantrySavings, remainingToBuyCost, itemsLeftToBuy, neededCount,
+          avgCalories, avgProtein, flaggedSwaps, prepTotalMin, prepDoneCount, prepTotalCount: prep.length, prepRemainingMin
+        };
+      }
+
+      function collectFlaggedMeals() {
+        const list = [];
+        for (const day of (state.data && state.data.days) || []) {
+          for (const m of day.meals || []) {
+            if (m.swapFlag) list.push({ dayId: day.id, dayName: day.dayName, meal: m });
+          }
+        }
+        return list;
+      }
+
+      function renderCounts() {
+        const m = computeMetrics();
+        const swapEl = $("cnt-swaps");
+        swapEl.textContent = m.flaggedSwaps ? `${m.flaggedSwaps} swap` : `${(state.data.days || []).length}d`;
+        swapEl.className = "tab-badge" + (m.flaggedSwaps ? " alert" : "");
+
+        $("cnt-groceries").textContent = `${m.itemsLeftToBuy}/${m.neededCount}`;
+        $("cnt-prep").textContent = `${m.prepDoneCount}/${m.prepTotalCount}`;
+
+        document.querySelectorAll(".pill-tab[data-tab]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === state.tab);
+        });
+      }
+
+      // Interactive 2D Canvas Macro & Budget Visualizer
+      function getProteinGoal() {
+        const rules = (state.data && state.data.guardrails) || [];
+        for (const r of rules) {
+          const m = String(r.rule || "").match(/(\d+)\s*g\s*protein/i);
+          if (m) return Math.max(60, Number(m[1]) || 135);
+        }
+        return 135;
+      }
+
+      function cssVar(name, fallback) {
+        const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        return v || fallback;
+      }
+
+      function withAlpha(colorStr, alpha) {
+        const rgb = hexToRgb(colorStr);
+        if (rgb) return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
+        const m = String(colorStr || "").match(/rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)/i);
+        if (m) return `rgba(${m[1]}, ${m[2]}, ${m[3]}, ${alpha})`;
+        return colorStr;
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rr);
+        ctx.arcTo(x + w, y + h, x, y + h, rr);
+        ctx.arcTo(x, y + h, x, y, rr);
+        ctx.arcTo(x, y, x + w, y, rr);
+        ctx.closePath();
+      }
+
+      function drawRoundedTopBar(ctx, x, y, w, h, r) {
+        if (h <= 0) return;
+        const rr = Math.min(r, w / 2, h);
+        ctx.beginPath();
+        ctx.moveTo(x, y + h);
+        ctx.lineTo(x, y + rr);
+        ctx.arcTo(x, y, x + rr, y, rr);
+        ctx.arcTo(x + w, y, x + w, y + rr, rr);
+        ctx.lineTo(x + w, y + h);
+        ctx.closePath();
+      }
+
+      function updateMacroReadout() {
+        const el = $("macro-viz-readout");
+        if (!el) return;
+        const days = (state.data && state.data.days) || [];
+        const targetId = state.hoverDayId || state.focusedDayId;
+        const day = days.find((d) => d.id === targetId);
+        if (!day) {
+          const flagged = collectFlaggedMeals().length;
+          el.textContent = flagged
+            ? `${flagged} ${flagged === 1 ? "dish" : "dishes"} flagged for swap · Click any day column to highlight below`
+            : "Click any day column to highlight below · Tap ↻ Swap on any dish to flag";
+          return;
+        }
+        const tot = dayTotals(day);
+        const swapTxt = tot.swaps ? ` · ↻ ${tot.swaps} flagged for swap` : " · Locked in";
+        el.textContent = `${day.dayName} (${day.theme || "Menu"}) · ${fmtMoney(tot.estCost)} · ${tot.proteinG}g protein · ${tot.calories.toLocaleString()} kcal${swapTxt}`;
+      }
+
+      function triggerCanvasSwapPulse(dayId) {
+        state.swapPulseDayId = dayId || "ALL";
+        state.swapPulseStart = performance.now();
+        state.swapPulseUntil = state.swapPulseStart + 1800;
+        if (state._pulseRaf) cancelAnimationFrame(state._pulseRaf);
+        const step = () => {
+          if (state.tab !== "planner") { state._pulseRaf = null; return; }
+          drawMacroCanvas();
+          if (performance.now() < state.swapPulseUntil) {
+            state._pulseRaf = requestAnimationFrame(step);
+          } else {
+            state._pulseRaf = null;
+          }
+        };
+        state._pulseRaf = requestAnimationFrame(step);
+      }
+
+      function drawMacroCanvas() {
+        const canvas = $("macro-canvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        const days = (state.data && state.data.days) || [];
+        const m = computeMetrics();
+        const proteinGoal = getProteinGoal();
+        const dailyBudgetShare = days.length ? m.budget / days.length : 27;
+
+        const wrap = canvas.parentElement;
+        const cssW = Math.max(320, (wrap && wrap.clientWidth) || 840);
+        const cssH = cssW < 620 ? 230 : 212;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+          canvas.width = Math.round(cssW * dpr);
+          canvas.height = Math.round(cssH * dpr);
+        }
+        canvas.style.width = cssW + "px";
+        canvas.style.height = cssH + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, cssW, cssH);
+
+        const cSurface = cssVar("--surface", "#fffdf8");
+        const cSurface2 = cssVar("--surface-2", "#f4ede1");
+        const cBorder = cssVar("--border", "#e6dccb");
+        const cText = cssVar("--text", "#241d17");
+        const cMuted = cssVar("--muted", "#5d5146");
+        const cFaint = cssVar("--faint", "#86786b");
+        const cAccent = cssVar("--accent", "#c85a32");
+        const cSage = cssVar("--sage", "#3d7a5a");
+        const cAmber = cssVar("--amber", "#b45309");
+
+        const padX = 14;
+        const plotTop = 34;
+        const plotBottom = cssH - 46;
+        const plotH = Math.max(60, plotBottom - plotTop);
+
+        if (!days.length) {
+          ctx.fillStyle = cFaint;
+          ctx.font = "600 13px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("Add days to visualize daily macros and cost", cssW / 2, cssH / 2);
+          state.macroHitboxes = [];
+          return;
+        }
+
+        const dayStats = days.map((d) => ({ day: d, tot: dayTotals(d) }));
+        const maxCost = Math.max(dailyBudgetShare * 1.38, ...dayStats.map((x) => x.tot.estCost * 1.18), 25);
+        const maxProt = Math.max(proteinGoal * 1.25, ...dayStats.map((x) => x.tot.proteinG * 1.15), 160);
+        const maxKcal = Math.max(2000, ...dayStats.map((x) => x.tot.calories));
+
+        const gap = Math.max(8, Math.min(14, cssW * 0.015));
+        const usableW = cssW - padX * 2;
+        const colW = (usableW - gap * (days.length - 1)) / days.length;
+        const now = performance.now();
+
+        // Subtle horizontal baseline & target guide lines across plot
+        const costTargetY = plotBottom - (dailyBudgetShare / maxCost) * plotH;
+        const protGoalY = plotBottom - (proteinGoal / maxProt) * plotH;
+
+        // Faint horizontal gridlines
+        ctx.save();
+        ctx.strokeStyle = withAlpha(cBorder, 0.75);
+        ctx.lineWidth = 1;
+        [0.25, 0.5, 0.75, 1].forEach((f) => {
+          const gy = plotBottom - f * plotH;
+          ctx.beginPath();
+          ctx.moveTo(padX, gy);
+          ctx.lineTo(cssW - padX, gy);
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        state.macroHitboxes = [];
+
+        dayStats.forEach(({ day, tot }, idx) => {
+          const x = padX + idx * (colW + gap);
+          const y = 8;
+          const h = cssH - 16;
+          const isFocused = state.focusedDayId === day.id;
+          const isHovered = state.hoverDayId === day.id;
+          const hasSwap = tot.swaps > 0;
+          const isPulsing = hasSwap && now < state.swapPulseUntil && (state.swapPulseDayId === day.id || state.swapPulseDayId === "ALL");
+          const pulseWave = isPulsing ? 0.5 + 0.5 * Math.sin((now - state.swapPulseStart) * 0.015) : 0;
+
+          state.macroHitboxes.push({ dayId: day.id, x, y, w: colW, h, day, tot });
+
+          // Column card background
+          ctx.save();
+          drawRoundedRect(ctx, x, y, colW, h, 12);
+          if (isFocused) {
+            ctx.fillStyle = withAlpha(cSage, 0.11);
+          } else if (hasSwap) {
+            ctx.fillStyle = withAlpha(cAccent, isPulsing ? 0.08 + pulseWave * 0.14 : 0.08);
+          } else if (isHovered) {
+            ctx.fillStyle = cSurface2;
+          } else {
+            ctx.fillStyle = cSurface;
+          }
+          ctx.fill();
+
+          if (isPulsing) {
+            ctx.lineWidth = 2 + pulseWave * 1.4;
+            ctx.strokeStyle = withAlpha(cAccent, 0.55 + pulseWave * 0.45);
+          } else if (isFocused) {
+            ctx.lineWidth = 1.8;
+            ctx.strokeStyle = cSage;
+          } else if (hasSwap) {
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 3]);
+            ctx.strokeStyle = withAlpha(cAccent, 0.75);
+          } else {
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = isHovered ? withAlpha(cMuted, 0.45) : cBorder;
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          // Swap badge at top-right of column if flagged
+          if (hasSwap) {
+            const badgeText = `↻ ${tot.swaps}`;
+            ctx.save();
+            ctx.font = "700 10px -apple-system, BlinkMacSystemFont, sans-serif";
+            const bw = ctx.measureText(badgeText).width + 12;
+            const bx = x + colW - bw - 6;
+            const by = y + 5;
+            drawRoundedRect(ctx, bx, by, bw, 16, 8);
+            ctx.fillStyle = isPulsing ? cAccent : withAlpha(cAccent, 0.9);
+            ctx.fill();
+            ctx.fillStyle = "#fff";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(badgeText, bx + bw / 2, by + 8.5);
+            ctx.restore();
+          }
+
+          // Dual bars (Cost + Protein)
+          const innerPad = Math.max(8, colW * 0.14);
+          const barGap = Math.max(6, colW * 0.07);
+          const barW = Math.max(12, Math.min(28, (colW - innerPad * 2 - barGap) / 2));
+          const barsTotalW = barW * 2 + barGap;
+          const barStartX = x + (colW - barsTotalW) / 2;
+
+          // 1. Cost Bar
+          const costH = Math.max(4, Math.min(plotH, (tot.estCost / maxCost) * plotH));
+          const costX = barStartX;
+          const costY = plotBottom - costH;
+          const overShare = tot.estCost > dailyBudgetShare * 1.05;
+          ctx.save();
+          drawRoundedTopBar(ctx, costX, costY, barW, costH, 6);
+          ctx.fillStyle = hasSwap
+            ? withAlpha(cAccent, isPulsing ? 0.78 + pulseWave * 0.22 : 0.92)
+            : overShare
+              ? withAlpha(cAmber, 0.88)
+              : withAlpha(cAccent, 0.78);
+          ctx.fill();
+          ctx.restore();
+
+          // Cost label
+          ctx.save();
+          ctx.fillStyle = hasSwap ? cAccent : cMuted;
+          ctx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(`$${Math.round(tot.estCost)}`, costX + barW / 2, Math.max(y + 18, costY - 4));
+          ctx.restore();
+
+          // 2. Protein Bar
+          const protH = Math.max(4, Math.min(plotH, (tot.proteinG / maxProt) * plotH));
+          const protX = barStartX + barW + barGap;
+          const protY = plotBottom - protH;
+          ctx.save();
+          drawRoundedTopBar(ctx, protX, protY, barW, protH, 6);
+          ctx.fillStyle = tot.proteinG >= proteinGoal ? cSage : withAlpha(cSage, 0.68);
+          ctx.fill();
+          ctx.restore();
+
+          // Protein label
+          ctx.save();
+          ctx.fillStyle = cSage;
+          ctx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(`${Math.round(tot.proteinG)}g`, protX + barW / 2, Math.max(y + 18, protY - 4));
+          ctx.restore();
+
+          // Day Name + Calorie Balance Meter in Footer
+          ctx.save();
+          ctx.fillStyle = isFocused ? cSage : cText;
+          ctx.font = "700 12px Georgia, serif";
+          ctx.textAlign = "center";
+          const shortDay = colW < 110 ? day.dayName.slice(0, 3) : day.dayName;
+          ctx.fillText(shortDay, x + colW / 2, plotBottom + 15);
+
+          // Calorie meter track
+          const meterW = Math.max(44, colW - 22);
+          const meterX = x + (colW - meterW) / 2;
+          const meterY = plotBottom + 21;
+          drawRoundedRect(ctx, meterX, meterY, meterW, 5, 2.5);
+          ctx.fillStyle = cSurface2;
+          ctx.fill();
+
+          const kcalFillW = Math.max(4, Math.min(meterW, (tot.calories / maxKcal) * meterW));
+          drawRoundedRect(ctx, meterX, meterY, kcalFillW, 5, 2.5);
+          ctx.fillStyle = withAlpha(cSage, 0.72);
+          ctx.fill();
+
+          ctx.fillStyle = cFaint;
+          ctx.font = "600 10px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.fillText(`${tot.calories.toLocaleString()} kcal`, x + colW / 2, plotBottom + 36);
+          ctx.restore();
+        });
+
+        // Overlay Target Lines (on top of bars for instant readability)
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = withAlpha(cSage, 0.85);
+        ctx.beginPath();
+        ctx.moveTo(padX, protGoalY);
+        ctx.lineTo(cssW - padX, protGoalY);
+        ctx.stroke();
+
+        ctx.setLineDash([2, 3]);
+        ctx.strokeStyle = withAlpha(cAccent, 0.72);
+        ctx.beginPath();
+        ctx.moveTo(padX, costTargetY);
+        ctx.lineTo(cssW - padX, costTargetY);
+        ctx.stroke();
+        ctx.restore();
+
+        // Target labels on right margin
+        ctx.save();
+        ctx.font = "700 10px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillStyle = cSage;
+        ctx.fillText(`${proteinGoal}g goal`, cssW - padX - 4, Math.max(plotTop - 4, protGoalY - 4));
+        ctx.fillStyle = cAccent;
+        ctx.fillText(`$${Math.round(dailyBudgetShare)}/d share`, cssW - padX - 4, Math.min(plotBottom - 3, costTargetY + 11));
+        ctx.restore();
+
+        updateMacroReadout();
+      }
+
+      function bindMacroCanvasEvents() {
+        const canvas = $("macro-canvas");
+        if (!canvas || canvas._bound) return;
+        canvas._bound = true;
+
+        const findHit = (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const px = e.clientX - rect.left;
+          const py = e.clientY - rect.top;
+          return (state.macroHitboxes || []).find((b) => px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) || null;
+        };
+
+        canvas.addEventListener("mousemove", (e) => {
+          const hit = findHit(e);
+          const nextId = hit ? hit.dayId : null;
+          if (nextId !== state.hoverDayId) {
+            state.hoverDayId = nextId;
+            canvas.style.cursor = hit ? "pointer" : "default";
+            drawMacroCanvas();
+          }
+        });
+
+        canvas.addEventListener("mouseleave", () => {
+          if (state.hoverDayId) {
+            state.hoverDayId = null;
+            drawMacroCanvas();
+          }
+        });
+
+        canvas.addEventListener("click", (e) => {
+          const hit = findHit(e);
+          if (!hit) return;
+          state.focusedDayId = state.focusedDayId === hit.dayId ? null : hit.dayId;
+          drawMacroCanvas();
+          document.querySelectorAll(".day-col[data-day-col]").forEach((col) => {
+            col.classList.toggle("is-focused", col.getAttribute("data-day-col") === state.focusedDayId);
+          });
+          const clearBtn = $("btn-clear-day-focus");
+          if (clearBtn) clearBtn.style.display = state.focusedDayId ? "inline-flex" : "none";
+          if (state.focusedDayId) {
+            const colEl = document.querySelector(`.day-col[data-day-col="${state.focusedDayId}"]`);
+            if (colEl && typeof colEl.scrollIntoView === "function") {
+              colEl.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+            }
+          }
+        });
+      }
+
+      // Live Kitchen Prep Gantt & Web Audio Multi-Step Timer Engine
+      function formatMMSS(sec) {
+        const s = Math.max(0, Math.floor(Number(sec) || 0));
+        const mm = String(Math.floor(s / 60)).padStart(2, "0");
+        const ss = String(s % 60).padStart(2, "0");
+        return `${mm}:${ss}`;
+      }
+
+      function syncPrepTimers() {
+        const steps = (state.data && state.data.prepSteps) || [];
+        const validIds = new Set(steps.map((p) => p.id));
+        Object.keys(state.prepTimers).forEach((id) => {
+          if (!validIds.has(id)) delete state.prepTimers[id];
+        });
+        steps.forEach((p) => {
+          const totalSec = Math.max(60, Math.round((Number(p.estMin) || 1) * 60));
+          const cur = state.prepTimers[p.id];
+          if (!cur) {
+            state.prepTimers[p.id] = { totalSec, remainingSec: totalSec, running: false, finished: false, lastEstMin: p.estMin };
+          } else if (!cur.running && cur.lastEstMin !== p.estMin && cur.remainingSec === cur.totalSec) {
+            cur.totalSec = totalSec;
+            cur.remainingSec = totalSec;
+            cur.lastEstMin = p.estMin;
+          }
+        });
+      }
+
+      function playKitchenChime() {
+        if (!state.prepSoundOn) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = state._audioCtx || (state._audioCtx = new AudioCtx());
+          if (ctx.state === "suspended") ctx.resume().catch(() => {});
+          const now = ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = idx % 2 === 0 ? "sine" : "triangle";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.11, now + idx * 0.11 + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.85);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.11);
+            osc.stop(now + idx * 0.11 + 0.9);
+          });
+        } catch {}
+      }
+
+      function unlockAudioCtx() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = state._audioCtx || (state._audioCtx = new AudioCtx());
+          if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        } catch {}
+      }
+
+      function prepTimerStats() {
+        const steps = (state.data && state.data.prepSteps) || [];
+        let runningCount = 0;
+        let finishedCount = 0;
+        let elapsedSec = 0;
+        let totalSec = 0;
+        steps.forEach((p) => {
+          const t = state.prepTimers[p.id];
+          if (!t) return;
+          totalSec += t.totalSec;
+          elapsedSec += Math.max(0, t.totalSec - t.remainingSec);
+          if (t.running) runningCount++;
+          if (t.finished) finishedCount++;
+        });
+        return { runningCount, finishedCount, elapsedSec, totalSec };
+      }
+
+      function updatePrepTimerDom() {
+        if (state.tab !== "prep") return;
+        const steps = (state.data && state.data.prepSteps) || [];
+        steps.forEach((p, idx) => {
+          const t = state.prepTimers[p.id];
+          if (!t) return;
+          const pct = t.totalSec ? Math.min(100, Math.round(((t.totalSec - t.remainingSec) / t.totalSec) * 100)) : 0;
+          const clockEl = document.querySelector(`[data-timer-clock="${p.id}"]`);
+          if (clockEl) clockEl.textContent = formatMMSS(t.remainingSec);
+          const ganttSub = document.querySelector(`[data-gantt-sub="${p.id}"]`);
+          if (ganttSub) ganttSub.textContent = t.running ? formatMMSS(t.remainingSec) : (t.finished ? "Done!" : `${Number(p.estMin) || 0}m`);
+          const ganttFill = document.querySelector(`[data-gantt-fill="${p.id}"]`);
+          if (ganttFill) ganttFill.style.width = `${p.done ? 100 : pct}%`;
+          const stripClock = document.querySelector(`[data-strip-clock="${p.id}"]`);
+          if (stripClock) stripClock.textContent = `Step ${idx + 1}: ${formatMMSS(t.remainingSec)}`;
+        });
+        const sumEl = $("prep-timer-summary");
+        if (sumEl) {
+          const s = prepTimerStats();
+          sumEl.textContent = `${s.runningCount} running · ${formatMMSS(s.elapsedSec)} elapsed · ${Math.round(s.totalSec / 60)} min total batch`;
+        }
+      }
+
+      function tickPrepTimers() {
+        const steps = (state.data && state.data.prepSteps) || [];
+        let justFinishedName = null;
+        steps.forEach((p, idx) => {
+          const t = state.prepTimers[p.id];
+          if (!t || !t.running) return;
+          if (t.remainingSec > 1) {
+            t.remainingSec -= 1;
+          } else {
+            t.remainingSec = 0;
+            t.running = false;
+            t.finished = true;
+            justFinishedName = `Step ${idx + 1}`;
+          }
+        });
+        if (justFinishedName) {
+          playKitchenChime();
+          toast(`🔔 Timer finished: ${justFinishedName}`);
+          if (state.tab === "prep") renderMain();
+        } else {
+          updatePrepTimerDom();
+        }
+        ensurePrepInterval();
+      }
+
+      function ensurePrepInterval() {
+        const anyRunning = Object.values(state.prepTimers).some((t) => t.running);
+        if (anyRunning && !state._prepInterval) {
+          state._prepInterval = setInterval(tickPrepTimers, 1000);
+        } else if (!anyRunning && state._prepInterval) {
+          clearInterval(state._prepInterval);
+          state._prepInterval = null;
+        }
+      }
+
+      function togglePrepStepTimer(pid) {
+        syncPrepTimers();
+        const t = state.prepTimers[pid];
+        if (!t) return;
+        unlockAudioCtx();
+        if (t.remainingSec <= 0) {
+          t.remainingSec = t.totalSec;
+          t.finished = false;
+        }
+        t.running = !t.running;
+        if (t.running) t.finished = false;
+        ensurePrepInterval();
+        if (state.tab === "prep") renderMain();
+      }
+
+      function resetPrepStepTimer(pid) {
+        syncPrepTimers();
+        const t = state.prepTimers[pid];
+        if (!t) return;
+        t.running = false;
+        t.finished = false;
+        t.remainingSec = t.totalSec;
+        ensurePrepInterval();
+        if (state.tab === "prep") renderMain();
+      }
+
+      function setTab(tab) {
+        if (!VALID_TABS.includes(tab)) tab = "planner";
+        state.tab = tab;
+        renderCounts();
+        renderMain();
+      }
+
+      function renderMain() {
+        const d = state.data;
+        const host = $("main-host");
+        host.classList.toggle("is-compact", state.density === "compact");
+        const m = computeMetrics();
+        const days = d.days || [];
+        const groceries = d.groceries || [];
+        const prep = d.prepSteps || [];
+        const proj = d.project || {};
+
+        if (state.tab === "planner") {
+          const underBudget = m.netSpend <= m.budget;
+          const pctBudget = Math.min(100, Math.round((m.netSpend / Math.max(1, m.budget)) * 100));
+          const diff = Math.abs(m.budget - m.netSpend);
+
+          host.innerHTML = `
+            <section class="counter-hero" aria-label="Weekly kitchen summary">
+              <div class="hero-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <span class="hero-lbl">Weekly Market Spend</span>
+                  <span class="pill pill-sage">Saved ${fmtMoney(m.pantrySavings)} in pantry</span>
+                </div>
+                <div style="display:flex;align-items:baseline;gap:8px;">
+                  <span class="hero-val" style="color:${underBudget ? "var(--sage)" : "var(--red)"};">${fmtMoney(m.netSpend)}</span>
+                  <span class="hero-sub">of ${fmtMoney(m.budget)} budget (${underBudget ? fmtMoney(diff) + " under" : fmtMoney(diff) + " over"})</span>
+                </div>
+                <div class="budget-track">
+                  <div class="budget-fill" style="width:${pctBudget}%;background:${underBudget ? "var(--sage)" : "var(--red)"};"></div>
+                </div>
+              </div>
+
+              <div class="hero-card">
+                <span class="hero-lbl">Avg Daily Macros</span>
+                <div class="hero-val">${m.avgCalories.toLocaleString()} kcal</div>
+                <div class="hero-sub" style="color:var(--sage);font-weight:600;">${m.avgProtein}g protein / day avg</div>
+              </div>
+
+              <div class="hero-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <span class="hero-lbl">Flagged to Swap</span>
+                  ${m.flaggedSwaps ? `<button class="btn btn-terracotta btn-sm" id="btn-hero-swap" type="button">✦ Swap Now</button>` : `<span class="pill pill-sage">Locked in</span>`}
+                </div>
+                <div class="hero-val" style="color:${m.flaggedSwaps ? "var(--accent)" : "var(--sage)"};">${m.flaggedSwaps} ${m.flaggedSwaps === 1 ? "dish" : "dishes"}</div>
+                <div class="hero-sub">${m.flaggedSwaps ? "Ready for ChatGPT or Claude swap" : "Tap ↻ Swap on any dish to replace"}</div>
+              </div>
+
+              <div class="hero-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <span class="hero-lbl">Kitchen Setup</span>
+                  <button class="btn btn-sm" id="btn-hero-prefs" type="button">Rules (${(d.guardrails || []).length})</button>
+                </div>
+                <div class="hero-val">${Number(proj.servings) || 2} servings</div>
+                <div class="hero-sub">${m.itemsLeftToBuy} market items · ${m.prepRemainingMin}m prep left</div>
+              </div>
+            </section>
+
+            <section class="macro-viz-card" aria-label="Daily macro and budget visualizer">
+              <div class="macro-viz-head">
+                <div>
+                  <div class="macro-viz-title">Daily Macro &amp; Budget Pulse</div>
+                  <div class="macro-viz-readout" id="macro-viz-readout">Click any day column to highlight below · Tap ↻ Swap on any dish to flag</div>
+                </div>
+                <div class="macro-viz-legend">
+                  <span class="legend-chip"><span class="legend-swatch" style="background:var(--accent);"></span>Cost vs Share</span>
+                  <span class="legend-chip"><span class="legend-swatch" style="background:var(--sage);"></span>Protein vs ${getProteinGoal()}g Goal</span>
+                  <span class="legend-chip"><span class="legend-line"></span>Target Lines</span>
+                  <button class="btn btn-sm" id="btn-clear-day-focus" type="button" style="display:${state.focusedDayId ? "inline-flex" : "none"};">Clear Focus</button>
+                </div>
+              </div>
+              <div class="macro-canvas-wrap">
+                <canvas id="macro-canvas" aria-label="5-day cost, protein, and calorie chart"></canvas>
+              </div>
+            </section>
+
+            <div class="board-header">
+              <div>
+                <h2 class="serif" style="margin:0;font-size:20px;">5-Day Kitchen Menu Board</h2>
+                <div style="font-size:12.5px;color:var(--muted);">${esc((d.overview && d.overview.headline) || "Tap Swap on any meal or jot a kitchen note right on the day card.")}</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-sm" id="btn-goto-market" type="button">🧺 Market Bag (${m.itemsLeftToBuy})</button>
+                <button class="btn btn-sm" id="btn-goto-prep" type="button">🥣 Sunday Prep (${m.prepRemainingMin}m)</button>
+              </div>
+            </div>
+
+            <section class="menu-board" id="menu-board" aria-label="5-day horizontal menu board">
+              ${days.map((day) => {
+                const tot = dayTotals(day);
+                const noteOpen = state.openNotes.has(day.id);
+                const hasNote = !!(day.humanNote || "").trim();
+                const isFocused = state.focusedDayId === day.id;
+                return `
+                  <article class="day-col ${tot.swaps ? "has-swap" : ""} ${isFocused ? "is-focused" : ""}" data-day-col="${esc(day.id)}">
+                    <header class="day-col-head">
+                      <div class="day-title-row">
+                        <span class="day-name">${esc(day.dayName)}</span>
+                        <span class="day-abbr">${esc(day.dayName.slice(0, 3))}</span>
+                      </div>
+                      <div class="day-theme">${esc(day.theme)}</div>
+                      <div class="day-macros-line">
+                        <span>${tot.calories} kcal · <strong style="color:var(--sage);">${tot.proteinG}g P</strong></span>
+                        <span>${tot.prepMin}m · ${fmtMoney(tot.estCost)}</span>
+                      </div>
+                    </header>
+
+                    <div style="display:grid;gap:8px;">
+                      ${(day.meals || []).map((meal) => {
+                        const slotCls = (meal.slot || "").toLowerCase();
+                        return `
+                          <div class="dish-card ${meal.swapFlag ? "flagged" : ""}">
+                            <div class="dish-top">
+                              <span class="slot-tag ${esc(slotCls)}">${esc(meal.slot)}</span>
+                              <button
+                                type="button"
+                                class="swap-btn ${meal.swapFlag ? "active" : ""}"
+                                data-swap-meal="${esc(day.id)}:${esc(meal.id)}"
+                                title="Flag this meal for an AI swap"
+                              >${meal.swapFlag ? "↻ Swapping" : "↻ Swap"}</button>
+                            </div>
+                            <div class="dish-title">${esc(meal.title)}</div>
+                            <div class="dish-pills">
+                              <span class="micro-pill">${Number(meal.prepMin) || 0}m</span>
+                              <span class="micro-pill protein">${Number(meal.proteinG) || 0}g P</span>
+                              <span class="micro-pill">${Number(meal.calories) || 0} kcal</span>
+                              <span class="micro-pill">${fmtMoney(meal.estCost)}</span>
+                            </div>
+                            ${meal.notes ? `<div class="dish-note">${esc(meal.notes)}</div>` : ""}
+                          </div>
+                        `;
+                      }).join("")}
+                    </div>
+
+                    <div>
+                      <button type="button" class="day-note-chip ${hasNote ? "has-note" : ""}" data-toggle-note="${esc(day.id)}">
+                        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${hasNote ? "📝 " + esc(day.humanNote) : "+ Add kitchen note"}</span>
+                        <span>${noteOpen ? "▲" : "✎"}</span>
+                      </button>
+                      ${noteOpen ? `
+                        <textarea
+                          class="textarea"
+                          data-day-note="${esc(day.id)}"
+                          style="width:100%;min-height:64px;margin-top:6px;font-size:12px;"
+                          placeholder="Leftovers, swap hints, or schedule notes for ${esc(day.dayName)}…"
+                        >${esc(day.humanNote || "")}</textarea>
+                      ` : ""}
+                    </div>
+                  </article>
+                `;
+              }).join("")}
+            </section>
+          `;
+
+          if ($("btn-hero-swap")) $("btn-hero-swap").onclick = () => { state.promptMode = "swap-meals"; openAiModal(true); };
+          $("btn-hero-prefs").onclick = () => openSettings(true);
+          $("btn-goto-market").onclick = () => setTab("groceries");
+          $("btn-goto-prep").onclick = () => setTab("prep");
+          if ($("btn-clear-day-focus")) {
+            $("btn-clear-day-focus").onclick = () => {
+              state.focusedDayId = null;
+              renderMain();
+            };
+          }
+          bindMacroCanvasEvents();
+          drawMacroCanvas();
+        } else if (state.tab === "groceries") {
+          const filters = ["All", ...AISLES];
+          const extraAisles = Array.from(new Set(groceries.map((g) => g.aisle || "Pantry"))).filter((a) => !AISLES.includes(a));
+          const displayAisles = state.aisleFilter === "All" ? [...AISLES, ...extraAisles] : [state.aisleFilter];
+          const underBudget = m.netSpend <= m.budget;
+
+          host.innerHTML = `
+            <section class="checkout-bar" aria-label="Live market checkout summary">
+              <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+                <div>
+                  <div class="hero-lbl">Live Checkout Total</div>
+                  <div style="display:flex;align-items:baseline;gap:8px;">
+                    <span class="checkout-total" style="color:${underBudget ? "var(--sage)" : "var(--red)"};">${fmtMoney(m.netSpend)}</span>
+                    <span style="font-size:12.5px;color:var(--muted);">/ ${fmtMoney(m.budget)} budget</span>
+                  </div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:7px;">
+                  <span class="pill pill-sage">In Pantry Savings: −${fmtMoney(m.pantrySavings)}</span>
+                  <span class="pill">${m.itemsLeftToBuy} items left (${fmtMoney(m.remainingToBuyCost)})</span>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-sm" id="btn-gr-clear-bought" type="button">Uncheck Bought</button>
+                <button class="btn btn-terracotta btn-sm" id="btn-gr-ai" type="button">✦ Recompute with AI</button>
+              </div>
+            </section>
+
+            <div class="market-controls">
+              <div class="aisle-pills" id="aisle-filters">
+                ${filters.map((a) => {
+                  const cnt = a === "All"
+                    ? groceries.filter((g) => !g.inPantry && !g.bought).length
+                    : groceries.filter((g) => g.aisle === a && !g.inPantry && !g.bought).length;
+                  return `<button type="button" class="aisle-pill ${state.aisleFilter === a ? "active" : ""}" data-aisle="${esc(a)}">${a === "All" ? "All Aisles" : (AISLE_ICONS[a] || "🛒") + " " + esc(a)} (${cnt})</button>`;
+                }).join("")}
+              </div>
+
+              <form id="form-add-grocery" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                <input id="add-g-item" class="input" placeholder="+ Add grocery item…" required style="width:175px;" />
+                <select id="add-g-aisle" class="select">
+                  ${AISLES.map((a) => `<option value="${esc(a)}">${esc(a)}</option>`).join("")}
+                </select>
+                <input id="add-g-qty" class="input" placeholder="Qty" style="width:82px;" />
+                <input id="add-g-cost" type="number" step="0.25" min="0" class="input" placeholder="$" style="width:76px;" />
+                <button type="submit" class="btn btn-sage btn-sm">Add Item</button>
+              </form>
+            </div>
+
+            <section class="market-board" id="market-board" aria-label="2-column aisle market checklist">
+              ${displayAisles.map((aisle) => {
+                const items = groceries.filter((g) => (g.aisle || "Pantry") === aisle);
+                if (!items.length) return "";
+                const aisleCost = items.filter((g) => !g.inPantry).reduce((s, g) => s + (Number(g.estCost) || 0), 0);
+                const leftCount = items.filter((g) => !g.inPantry && !g.bought).length;
+                return `
+                  <div class="aisle-card">
+                    <div class="aisle-head">
+                      <span class="aisle-title">
+                        <span>${AISLE_ICONS[aisle] || "🛒"}</span>
+                        <span>${esc(aisle)}</span>
+                        <span style="font-family:var(--font-sans);font-size:12px;color:var(--faint);font-weight:600;">${leftCount}/${items.length}</span>
+                      </span>
+                      <span class="pill">${fmtMoney(aisleCost)}</span>
+                    </div>
+                    <div>
+                      ${items.map((g) => {
+                        const muted = g.bought || g.inPantry;
+                        return `
+                          <div class="market-row ${muted ? "is-muted" : ""}">
+                            <input type="checkbox" class="chk" title="Mark bought" data-toggle-bought="${esc(g.id)}" ${g.bought ? "checked" : ""} ${g.inPantry ? "disabled" : ""} />
+                            <div style="min-width:0;">
+                              <div class="g-name" style="font-weight:600;font-size:13px;">${esc(g.item)}</div>
+                              <div style="font-size:11.5px;color:var(--faint);">${esc(g.qty || "1")}</div>
+                            </div>
+                            <span style="font-size:12px;font-weight:600;color:var(--muted);${g.inPantry ? "text-decoration:line-through;opacity:0.55;" : ""}">${fmtMoney(g.estCost)}</span>
+                            <button type="button" class="pantry-toggle ${g.inPantry ? "on" : ""}" data-toggle-pantry="${esc(g.id)}" title="Deduct from checkout total">
+                              ${g.inPantry ? "In Pantry ✓" : "In Pantry"}
+                            </button>
+                            <button type="button" class="btn btn-sm" title="Remove item" data-del-grocery="${esc(g.id)}" style="padding:2px 7px;color:var(--faint);">×</button>
+                          </div>
+                        `;
+                      }).join("")}
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </section>
+          `;
+
+          $("btn-gr-ai").onclick = () => { state.promptMode = "build-grocery"; openAiModal(true); };
+          $("btn-gr-clear-bought").onclick = () => {
+            groceries.forEach((g) => { g.bought = false; });
+            markDirty(true); renderCounts(); renderMain();
+            toast("Cleared Bought checkmarks");
+          };
+          $("aisle-filters").onclick = (e) => {
+            const b = e.target.closest("[data-aisle]");
+            if (!b) return;
+            state.aisleFilter = b.getAttribute("data-aisle");
+            renderMain();
+          };
+          $("form-add-grocery").onsubmit = (e) => {
+            e.preventDefault();
+            const item = $("add-g-item").value.trim();
+            if (!item) return;
+            const aisle = $("add-g-aisle").value || "Pantry";
+            const qty = $("add-g-qty").value.trim() || "1";
+            const estCost = Math.max(0, Number($("add-g-cost").value) || 0);
+            const id = "GRO-" + String(Date.now()).slice(-4);
+            groceries.push({ id, item, aisle, qty, estCost, inPantry: false, bought: false });
+            markDirty(true); renderCounts(); renderMain(); syncPromptOutput();
+            toast(`Added ${item}`);
+          };
+        } else if (state.tab === "prep") {
+          syncPrepTimers();
+          const tStats = prepTimerStats();
+          const pct = m.prepTotalMin ? Math.round(((m.prepTotalMin - m.prepRemainingMin) / m.prepTotalMin) * 100) : 0;
+          const activeSteps = prep
+            .map((p, idx) => ({ p, idx, t: state.prepTimers[p.id] }))
+            .filter((x) => x.t && (x.t.running || x.t.finished || x.t.remainingSec < x.t.totalSec));
+
+          host.innerHTML = `
+            <section class="prep-hero">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                <div>
+                  <h2 class="serif" style="margin:0;font-size:20px;">Sunday Batch-Prep Timeline</h2>
+                  <div style="font-size:13px;color:var(--muted);margin-top:3px;">
+                    <strong>${m.prepDoneCount}/${m.prepTotalCount}</strong> steps done ·
+                    <strong style="color:var(--sage);">${m.prepRemainingMin} min remaining</strong> of ${m.prepTotalMin} min total
+                  </div>
+                </div>
+                <button class="btn btn-terracotta btn-sm" id="btn-prep-ai" type="button">✦ Optimize Prep Order</button>
+              </div>
+              <div class="budget-track" style="margin-top:12px;">
+                <div class="budget-fill" style="width:${pct}%;background:var(--sage);"></div>
+              </div>
+            </section>
+
+            <section class="prep-timer-panel" id="prep-timer-panel" aria-label="Parallel batch prep Gantt and live timers">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                <div>
+                  <div class="serif" style="font-size:16px;font-weight:700;">Parallel Batch Prep Gantt &amp; Cooking Timers</div>
+                  <div id="prep-timer-summary" style="font-size:12px;color:var(--muted);margin-top:2px;">
+                    ${tStats.runningCount} running · ${formatMMSS(tStats.elapsedSec)} elapsed · ${Math.round(tStats.totalSec / 60)} min total batch
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm ${state.prepSoundOn ? "btn-sage" : ""}" id="btn-prep-sound" title="Toggle Web Audio kitchen chime">${state.prepSoundOn ? "🔊 Chime On" : "🔇 Muted"}</button>
+                  <button type="button" class="btn btn-sm" id="btn-prep-pause-all" ${tStats.runningCount ? "" : "disabled"}>⏸ Pause All</button>
+                  <button type="button" class="btn btn-sm" id="btn-prep-reset-all">↺ Reset Timers</button>
+                </div>
+              </div>
+
+              <div class="prep-gantt-track" aria-label="Proportional prep step timeline">
+                ${prep.map((p, idx) => {
+                  const t = state.prepTimers[p.id] || { totalSec: (Number(p.estMin) || 1) * 60, remainingSec: (Number(p.estMin) || 1) * 60, running: false, finished: false };
+                  const fillPct = p.done ? 100 : (t.totalSec ? Math.min(100, Math.round(((t.totalSec - t.remainingSec) / t.totalSec) * 100)) : 0);
+                  const cls = [
+                    "gantt-seg",
+                    t.running ? "is-running" : "",
+                    t.finished ? "is-finished" : "",
+                    p.done ? "is-done" : ""
+                  ].filter(Boolean).join(" ");
+                  const subTxt = t.running ? formatMMSS(t.remainingSec) : (t.finished ? "Done!" : `${Number(p.estMin) || 0}m`);
+                  return `
+                    <button
+                      type="button"
+                      class="${cls}"
+                      style="flex:${Math.max(5, Number(p.estMin) || 5)};"
+                      data-gantt-step="${esc(p.id)}"
+                      title="Click to start/pause Step ${idx + 1}: ${esc(p.step)}"
+                    >
+                      <span class="gantt-fill" data-gantt-fill="${esc(p.id)}" style="width:${fillPct}%;"></span>
+                      <span class="gantt-seg-lbl">${p.done ? "✓ " : ""}Step ${idx + 1}</span>
+                      <span class="gantt-seg-sub" data-gantt-sub="${esc(p.id)}">${subTxt}</span>
+                    </button>
+                  `;
+                }).join("") || `<div style="font-size:12px;color:var(--faint);padding:6px 8px;">Add prep steps below to build your batch Gantt.</div>`}
+              </div>
+
+              <div class="prep-active-strip">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  ${activeSteps.length ? activeSteps.map(({ idx, p, t }) => `
+                    <span class="pill ${t.running ? "pill-accent" : t.finished ? "pill-sage" : ""}" data-strip-clock="${esc(p.id)}">
+                      ${t.running ? "● " : t.finished ? "🔔 " : ""}Step ${idx + 1}: ${formatMMSS(t.remainingSec)}
+                    </span>
+                  `).join("") : `<span>Tap any Gantt segment or press <strong>▶ Start</strong> on a step below to run parallel timers with a kitchen chime.</span>`}
+                </div>
+                <span style="font-size:11.5px;color:var(--faint);">Web Audio harmonic bell at 00:00</span>
+              </div>
+            </section>
+
+            <section class="prep-list" id="prep-board">
+              ${prep.map((p, idx) => {
+                const t = state.prepTimers[p.id] || { remainingSec: (Number(p.estMin) || 1) * 60, running: false, finished: false };
+                const cardCls = ["prep-card", p.done ? "is-done" : "", t.running ? "is-running" : "", t.finished ? "is-finished" : ""].filter(Boolean).join(" ");
+                const clockCls = ["timer-clock", t.running ? "running" : "", t.finished ? "finished" : ""].filter(Boolean).join(" ");
+                return `
+                  <div class="${cardCls}">
+                    <input type="checkbox" class="chk" data-toggle-prep="${esc(p.id)}" ${p.done ? "checked" : ""} />
+                    <span class="pill">Step ${idx + 1}</span>
+                    <div class="p-step" style="font-size:13.5px;font-weight:500;">${esc(p.step)}</div>
+                    <div class="prep-timer-controls">
+                      <span class="pill pill-sage">${Number(p.estMin) || 0} min</span>
+                      <span class="${clockCls}" data-timer-clock="${esc(p.id)}">${formatMMSS(t.remainingSec)}</span>
+                      <button type="button" class="btn btn-sm ${t.running ? "btn-terracotta" : ""}" data-timer-toggle="${esc(p.id)}">${t.running ? "⏸ Pause" : (t.finished ? "↻ Restart" : "▶ Start")}</button>
+                      <button type="button" class="btn btn-sm" data-timer-reset="${esc(p.id)}" title="Reset timer" style="padding:4px 8px;">↺</button>
+                    </div>
+                    <button type="button" class="btn btn-sm" data-del-prep="${esc(p.id)}" title="Remove step" style="padding:2px 7px;color:var(--faint);">×</button>
+                  </div>
+                `;
+              }).join("") || `<div class="hero-card" style="color:var(--faint);">No Sunday prep steps yet — add one below or ask AI to build a timeline.</div>`}
+            </section>
+
+            <div class="hero-card">
+              <form id="form-add-prep" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <input id="add-prep-step" class="input" style="flex:1;min-width:220px;" placeholder="Add a Sunday batch-prep step…" required />
+                <input id="add-prep-min" type="number" min="1" class="input" style="width:95px;" placeholder="Min" value="15" />
+                <button type="submit" class="btn btn-sage">+ Add Step</button>
+              </form>
+            </div>
+          `;
+
+          $("btn-prep-ai").onclick = () => { state.promptMode = "batch-prep"; openAiModal(true); };
+          $("btn-prep-sound").onclick = () => {
+            state.prepSoundOn = !state.prepSoundOn;
+            if (state.prepSoundOn) { unlockAudioCtx(); playKitchenChime(); }
+            renderMain();
+            toast(state.prepSoundOn ? "Kitchen chime enabled" : "Kitchen chime muted");
+          };
+          $("btn-prep-pause-all").onclick = () => {
+            Object.values(state.prepTimers).forEach((t) => { t.running = false; });
+            ensurePrepInterval();
+            renderMain();
+            toast("Paused all timers");
+          };
+          $("btn-prep-reset-all").onclick = () => {
+            Object.values(state.prepTimers).forEach((t) => {
+              t.running = false;
+              t.finished = false;
+              t.remainingSec = t.totalSec;
+            });
+            ensurePrepInterval();
+            renderMain();
+            toast("Reset all prep timers");
+          };
+          $("form-add-prep").onsubmit = (e) => {
+            e.preventDefault();
+            const step = $("add-prep-step").value.trim();
+            if (!step) return;
+            const estMin = Math.max(1, Number($("add-prep-min").value) || 15);
+            prep.push({ id: "PREP-" + String(Date.now()).slice(-4), step, estMin, done: false });
+            syncPrepTimers();
+            markDirty(true); renderCounts(); renderMain(); syncPromptOutput();
+            toast("Added prep step");
+          };
+        }
+      }
+
+      function renderSettingsPanel() {
+        const d = state.data || {};
+        const proj = d.project || {};
+        const ui = mergedUi();
+
+        $("cfg-currency-lbl").textContent = proj.currency || "USD";
+        $("cfg-budget").value = Number(proj.weeklyBudget) || 135;
+        $("cfg-servings").value = Number(proj.servings) || 2;
+        $("cfg-plan-name").value = proj.name || "";
+
+        $("rules-list").innerHTML = (d.guardrails || []).map((g) => `
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);font-size:12px;">
+            <div>
+              <strong>${esc(g.area)}:</strong> ${esc(g.rule)}
+            </div>
+            <button type="button" class="btn btn-sm" data-del-rule="${esc(g.id)}" style="padding:1px 7px;color:var(--faint);" title="Remove preference">×</button>
+          </div>
+        `).join("") || `<div style="font-size:12px;color:var(--faint);">No preferences set yet.</div>`;
+
+        $("ui-presets").innerHTML = UI_PRESETS.map((p, idx) => `<button class="btn btn-sm" type="button" data-ui-preset="${idx}">${esc(p.name)}</button>`).join("");
+        $("ui-title").value = ui.title || proj.name || "";
+        $("ui-tab").value = ui.browserTabTitle || "";
+        $("ui-badge").value = ui.badgeText || "";
+        $("ui-tint").value = ui.surfaceTint || "warm";
+        $("ui-mode").value = ui.defaultMode || "light";
+        $("ui-density").value = ui.density || "comfortable";
+        $("ui-accent").value = /^#[0-9a-f]{6}$/i.test(ui.accentColor || "") ? ui.accentColor : "#c85a32";
+        $("ui-sage").value = /^#[0-9a-f]{6}$/i.test(ui.secondaryColor || "") ? ui.secondaryColor : "#3d7a5a";
+
+        const p = state.data.project = state.data.project || {};
+        p.ui = p.ui || {};
+        $("ui-json-preview").textContent = JSON.stringify({ ui: p.ui }, null, 2);
+      }
+
+      function buildInstallPrompt() {
+        return `Read \`meal-slate.html\` (\`<script id="llm-install-instructions">\`) and follow \`## INSTALL\`: populate \`meal-slate.js\` with a 5-day meal plan, aisle grocery list, and Sunday batch prep, validate JSON, and return a clickable \`file://\` link.`;
+      }
+
+      function compilePrompt() {
+        const d = state.data;
+        const proj = d.project || {};
+        const m = computeMetrics();
+        const flagged = collectFlaggedMeals();
+        const chosenDays = state.selected.size ? (d.days || []).filter((x) => state.selected.has(x.id)) : (d.days || []);
+        const lines = [];
+
+        if (state.promptMode === "chat-app") {
+          lines.push(`# ${proj.name || "Kitchen Counter Menu"} — ChatGPT / Claude Update`, "");
+          lines.push(`Household: **${proj.servings || 2} servings** · Weekly Grocery Budget: **${fmtMoney(m.budget)}** (current net list: **${fmtMoney(m.netSpend)}**)`);
+          lines.push("Help me refresh my 5-day weeknight meal plan and grocery list:");
+          lines.push("1. Replace any meals with `\"swapFlag\": true` (or any preferences below) and keep matching day/meal `id`s with `\"swapFlag\": false`.");
+          lines.push("2. Update `groceries` so ingredients match the updated meals, keeping existing `inPantry: true` staples.");
+          lines.push("3. End your reply with ONE fenced `json` code block containing `{ \"days\": [...], \"groceries\": [...] }` so I can click **Paste AI Reply** in my browser app.");
+          if (state.extraNote.trim()) lines.push("", "## My Requests / Cravings", state.extraNote.trim());
+          if (flagged.length) {
+            lines.push("", "## Currently Flagged Meals");
+            flagged.forEach((f) => lines.push(`- **${f.dayName} (${f.meal.slot}) — ${f.meal.title}**: ${f.meal.notes || "Swap requested"}`));
+          }
+          lines.push("", "## Current Plan & Groceries (JSON)", "```json", JSON.stringify({ days: chosenDays, groceries: d.groceries }, null, 2), "```");
+        } else if (state.promptMode === "swap-meals") {
+          lines.push(`# Swap Flagged Meals & Recalculate Grocery List — ${proj.name || "Kitchen Counter Menu"}`, "");
+          lines.push(`Servings: **${proj.servings || 2}** · Budget ceiling: **${fmtMoney(m.budget)}**.`);
+          lines.push("Replace every meal marked `swapFlag: true` with realistic high-protein, budget-friendly alternatives, set `swapFlag: false`, and recalculate affected `groceries` items.");
+          lines.push("End with ONE fenced `json` code block containing updated `days` and `groceries` (preserving matching `id`s and `inPantry` flags) so I can click **Paste AI Reply**.");
+          if (state.extraNote.trim()) lines.push("", "## Extra Preferences", state.extraNote.trim());
+          lines.push("", "## Flagged Meals");
+          if (flagged.length) flagged.forEach((f) => lines.push(`- **${f.dayId} / ${f.meal.id} (${f.dayName} ${f.meal.slot}):** ${f.meal.title} — ${f.meal.notes || "Swap requested"}`));
+          else lines.push("- No individual meals flagged; suggest fresh high-protein options for the week below.");
+          lines.push("", "## Days & Groceries (JSON)", "```json", JSON.stringify({ days: chosenDays, groceries: d.groceries }, null, 2), "```");
+        } else if (state.promptMode === "build-grocery") {
+          lines.push(`# Rebuild & Budget-Optimize Grocery List — ${proj.name || "Kitchen Counter Menu"}`, "");
+          lines.push(`Audit the 5-day meals for **${proj.servings || 2} servings** and produce a consolidated, aisle-grouped \`groceries\` array (\`Produce\`, \`Proteins\`, \`Pantry\`, \`Dairy\`) under **${fmtMoney(m.budget)}**.`);
+          lines.push("Keep any item with `inPantry: true`, consolidate overlapping ingredients across days, and end with ONE fenced `json` block containing `{ \"groceries\": [...] }`.");
+          if (state.extraNote.trim()) lines.push("", "## Store / Pantry Notes", state.extraNote.trim());
+          lines.push("", "## Meals & Current Groceries (JSON)", "```json", JSON.stringify({ days: chosenDays, groceries: d.groceries }, null, 2), "```");
+        } else {
+          lines.push(`# Optimize Sunday Batch-Prep Order — ${proj.name || "Kitchen Counter Menu"}`, "");
+          lines.push("Create an efficient 60–90 minute Sunday prep sequence (`prepSteps`) that covers the 5-day meals below so weeknight dinners stay quick.");
+          lines.push("End with ONE fenced `json` code block containing `{ \"prepSteps\": [...] }`.");
+          if (state.extraNote.trim()) lines.push("", "## Kitchen Equipment / Time Notes", state.extraNote.trim());
+          lines.push("", "## Current Meals & Prep Steps (JSON)", "```json", JSON.stringify({ days: chosenDays, prepSteps: d.prepSteps }, null, 2), "```");
+        }
+
+        if (state.includeGuardrails && (d.guardrails || []).length) {
+          lines.push("", "## Dietary & Time Preferences");
+          d.guardrails.forEach((g) => lines.push(`- **${g.id} [${g.area}]:** ${g.rule}`));
+        }
+        return lines.join("\n");
+      }
+
+      function syncPromptOutput() {
+        const text = compilePrompt();
+        $("prompt-output").value = text;
+        const flagged = collectFlaggedMeals().length;
+        $("prompt-stats").textContent = `${flagged ? flagged + " flagged" : "All 5 days"} · ${text.length.toLocaleString()} chars`;
+      }
+
+      function openAiModal(open) {
+        state.aiOpen = !!open;
+        if (open) openSettings(false);
+        $("ai-modal").classList.toggle("open", state.aiOpen);
+        if (state.aiOpen) {
+          $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => {
+            x.classList.toggle("active", x.dataset.mode === state.promptMode);
+          });
+          syncPromptOutput();
+        }
+      }
+
+      function openSettings(open) {
+        state.settingsOpen = !!open;
+        if (open) openAiModal(false);
+        $("settings-backdrop").classList.toggle("open", state.settingsOpen);
+        if (state.settingsOpen) renderSettingsPanel();
+      }
+
+      function openPasteModal() {
+        $("paste-input").value = "";
+        state.parsedPaste = null;
+        $("paste-preview").textContent = "Waiting for JSON reply…";
+        $("paste-preview").className = "pill";
+        $("btn-apply-paste").disabled = true;
+        $("paste-modal").classList.add("open");
+        setTimeout(() => $("paste-input").focus(), 20);
+      }
+
+      function renderCmdResults(q) {
+        const d = state.data;
+        const term = String(q || "").trim().toLowerCase();
+        const entries = [
+          { label: "Action: Ask AI to Swap Meals & Update List", kind: "action", act: "swap" },
+          { label: "Action: Paste AI Reply (ChatGPT / Claude)", kind: "action", act: "paste" },
+          { label: "Action: Open Preferences & Theme Customizer", kind: "action", act: "settings" },
+          { label: "Action: Save meal-slate.js", kind: "action", act: "save" },
+          { label: "Action: Open Market List", kind: "action", act: "groceries" },
+          { label: "Action: Open Sunday Prep", kind: "action", act: "prep" },
+          { label: "Action: Toggle Light / Dark Mode", kind: "action", act: "theme" },
+          { label: "Action: Start Help Tour (?)", kind: "action", act: "tour" }
+        ];
+        (d.days || []).forEach((day) => entries.push({ label: `${day.dayName} — ${day.theme}`, kind: "day", id: day.id }));
+        (d.groceries || []).forEach((g) => entries.push({ label: `${g.item} (${g.aisle} · ${fmtMoney(g.estCost)})`, kind: "grocery", id: g.id }));
+        const list = term ? entries.filter((x) => x.label.toLowerCase().includes(term)) : entries.slice(0, 10);
+        $("cmd-results").innerHTML = list.slice(0, 12).map((x) => `
+          <div class="cmd-item" data-cmd-kind="${esc(x.kind)}" data-cmd-id="${esc(x.id || "")}" data-cmd-act="${esc(x.act || "")}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.label)}</span>
+            <span class="pill">${esc(x.kind)}</span>
+          </div>
+        `).join("") || `<div style="padding:14px;color:var(--faint);">No matches</div>`;
+      }
+      function openCmd() {
+        renderCmdResults("");
+        $("cmd-modal").classList.add("open");
+        $("cmd-input").value = "";
+        setTimeout(() => $("cmd-input").focus(), 20);
+      }
+
+      function renderAll() {
+        $("demo-banner").classList.toggle("visible", state.isDemo);
+        syncPrepTimers();
+        applyBranding();
+        renderCounts();
+        renderMain();
+        if (state.aiOpen) syncPromptOutput();
+        if (state.settingsOpen) renderSettingsPanel();
+      }
+
+      // Event Delegation
+      document.addEventListener("click", (e) => {
+        const tabBtn = e.target.closest(".pill-tab[data-tab]");
+        if (tabBtn) { setTab(tabBtn.dataset.tab); return; }
+
+        const swapBtn = e.target.closest("[data-swap-meal]");
+        if (swapBtn) {
+          const [did, mid] = swapBtn.getAttribute("data-swap-meal").split(":");
+          const day = (state.data.days || []).find((x) => x.id === did);
+          const meal = day && (day.meals || []).find((x) => x.id === mid);
+          if (meal) {
+            meal.swapFlag = !meal.swapFlag;
+            if (meal.swapFlag) state.selected.add(did);
+            else if (!dayTotals(day).swaps) state.selected.delete(did);
+            markDirty(true);
+            renderCounts();
+            renderMain();
+            triggerCanvasSwapPulse(did);
+            toast(meal.swapFlag ? `Flagged ${meal.title} for swap` : `Kept ${meal.title}`);
+          }
+          return;
+        }
+
+        const noteToggle = e.target.closest("[data-toggle-note]");
+        if (noteToggle) {
+          const did = noteToggle.getAttribute("data-toggle-note");
+          if (state.openNotes.has(did)) state.openNotes.delete(did);
+          else state.openNotes.add(did);
+          renderMain();
+          if (state.openNotes.has(did)) {
+            const ta = document.querySelector(`[data-day-note="${did}"]`);
+            if (ta) ta.focus();
+          }
+          return;
+        }
+
+        const pantryBtn = e.target.closest("[data-toggle-pantry]");
+        if (pantryBtn) {
+          const gid = pantryBtn.getAttribute("data-toggle-pantry");
+          const g = (state.data.groceries || []).find((x) => x.id === gid);
+          if (g) {
+            g.inPantry = !g.inPantry;
+            if (g.inPantry) g.bought = false;
+            markDirty(true);
+            renderCounts();
+            renderMain();
+          }
+          return;
+        }
+
+        const boughtChk = e.target.closest("[data-toggle-bought]");
+        if (boughtChk) {
+          const gid = boughtChk.getAttribute("data-toggle-bought");
+          const g = (state.data.groceries || []).find((x) => x.id === gid);
+          if (g) {
+            g.bought = boughtChk.checked;
+            markDirty(true);
+            renderCounts();
+            renderMain();
+          }
+          return;
+        }
+
+        const delGro = e.target.closest("[data-del-grocery]");
+        if (delGro) {
+          const gid = delGro.getAttribute("data-del-grocery");
+          state.data.groceries = (state.data.groceries || []).filter((x) => x.id !== gid);
+          markDirty(true);
+          renderCounts();
+          renderMain();
+          return;
+        }
+
+        const prepChk = e.target.closest("[data-toggle-prep]");
+        if (prepChk) {
+          const pid = prepChk.getAttribute("data-toggle-prep");
+          const p = (state.data.prepSteps || []).find((x) => x.id === pid);
+          if (p) {
+            p.done = prepChk.checked;
+            if (p.done && state.prepTimers[pid]) {
+              state.prepTimers[pid].running = false;
+              ensurePrepInterval();
+            }
+            markDirty(true);
+            renderCounts();
+            renderMain();
+          }
+          return;
+        }
+
+        const timerToggle = e.target.closest("[data-timer-toggle]");
+        if (timerToggle) {
+          togglePrepStepTimer(timerToggle.getAttribute("data-timer-toggle"));
+          return;
+        }
+
+        const timerReset = e.target.closest("[data-timer-reset]");
+        if (timerReset) {
+          resetPrepStepTimer(timerReset.getAttribute("data-timer-reset"));
+          return;
+        }
+
+        const ganttSeg = e.target.closest("[data-gantt-step]");
+        if (ganttSeg) {
+          togglePrepStepTimer(ganttSeg.getAttribute("data-gantt-step"));
+          return;
+        }
+
+        const delPrep = e.target.closest("[data-del-prep]");
+        if (delPrep) {
+          const pid = delPrep.getAttribute("data-del-prep");
+          state.data.prepSteps = (state.data.prepSteps || []).filter((x) => x.id !== pid);
+          delete state.prepTimers[pid];
+          ensurePrepInterval();
+          markDirty(true);
+          renderCounts();
+          renderMain();
+          return;
+        }
+
+        const delRule = e.target.closest("[data-del-rule]");
+        if (delRule) {
+          const rid = delRule.getAttribute("data-del-rule");
+          state.data.guardrails = (state.data.guardrails || []).filter((x) => x.id !== rid);
+          markDirty(true);
+          renderSettingsPanel();
+          if (state.tab === "planner") renderMain();
+          return;
+        }
+
+        const presetBtn = e.target.closest("[data-ui-preset]");
+        if (presetBtn) {
+          const p = UI_PRESETS[Number(presetBtn.dataset.uiPreset)];
+          if (p) {
+            const cur = (state.data.project = state.data.project || {}).ui = state.data.project.ui || {};
+            Object.assign(cur, {
+              accentColor: p.accentColor,
+              headerAccent: p.accentColor,
+              faviconColor: p.accentColor,
+              secondaryColor: p.secondaryColor,
+              surfaceColor: p.surfaceColor,
+              surfaceTint: p.surfaceTint,
+              defaultMode: p.defaultMode
+            });
+            try { localStorage.removeItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+            markDirty(true);
+            applyBranding(p.defaultMode);
+            renderSettingsPanel();
+          }
+          return;
+        }
+
+        const cmd = e.target.closest(".cmd-item");
+        if (cmd) {
+          $("cmd-modal").classList.remove("open");
+          const kind = cmd.dataset.cmdKind;
+          if (kind === "action") {
+            const act = cmd.dataset.cmdAct;
+            if (act === "swap") { state.promptMode = collectFlaggedMeals().length ? "swap-meals" : "chat-app"; openAiModal(true); }
+            else if (act === "paste") openPasteModal();
+            else if (act === "settings") openSettings(true);
+            else if (act === "save") saveSlateJs();
+            else if (act === "groceries") setTab("groceries");
+            else if (act === "prep") setTab("prep");
+            else if (act === "theme") $("btn-theme").click();
+            else if (act === "tour") startTour();
+          } else if (kind === "day") { setTab("planner"); }
+          else if (kind === "grocery") { state.aisleFilter = "All"; setTab("groceries"); }
+        }
+      });
+
+      document.addEventListener("input", (e) => {
+        const noteTa = e.target.closest("[data-day-note]");
+        if (noteTa) {
+          const did = noteTa.getAttribute("data-day-note");
+          const day = (state.data.days || []).find((x) => x.id === did);
+          if (day) {
+            day.humanNote = noteTa.value;
+            markDirty(true);
+          }
+        }
+      });
+
+      // Topbar & Modals Wiring
+      $("btn-ask-ai").onclick = () => {
+        state.promptMode = collectFlaggedMeals().length ? "swap-meals" : "chat-app";
+        openAiModal(true);
+      };
+      $("btn-close-ai").onclick = () => openAiModal(false);
+      $("ai-modal").onclick = (e) => { if (e.target === $("ai-modal")) openAiModal(false); };
+      $("prompt-modes").onclick = (e) => {
+        const b = e.target.closest("[data-mode]");
+        if (!b) return;
+        state.promptMode = b.dataset.mode;
+        $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x === b));
+        syncPromptOutput();
+      };
+      $("chk-include-guardrails").onchange = (e) => { state.includeGuardrails = e.target.checked; syncPromptOutput(); };
+      $("prompt-extra").oninput = (e) => { state.extraNote = e.target.value; syncPromptOutput(); };
+      $("btn-select-prompt").onclick = () => $("prompt-output").select();
+      $("btn-copy-prompt").onclick = () => copyText($("prompt-output").value, "Prompt copied");
+
+      $("btn-paste-reply").onclick = openPasteModal;
+      $("btn-close-paste").onclick = $("btn-cancel-paste").onclick = () => $("paste-modal").classList.remove("open");
+      $("paste-modal").onclick = (e) => { if (e.target === $("paste-modal")) $("paste-modal").classList.remove("open"); };
+      $("paste-input").oninput = (e) => {
+        const obj = extractJsonFromReply(e.target.value);
+        if (!obj) {
+          state.parsedPaste = null;
+          $("paste-preview").textContent = "No valid JSON object found yet…";
+          $("paste-preview").className = "pill pill-amber";
+          $("btn-apply-paste").disabled = true;
+          return;
+        }
+        const merged = mergeIncomingPatch(state.data, obj);
+        state.parsedPaste = merged;
+        $("paste-preview").textContent = `Valid JSON detected · ${merged.summary}`;
+        $("paste-preview").className = "pill pill-sage";
+        $("btn-apply-paste").disabled = false;
+      };
+      $("btn-apply-paste").onclick = () => {
+        if (!state.parsedPaste) return;
+        state.data = state.parsedPaste.nextData;
+        markDirty(true);
+        $("paste-modal").classList.remove("open");
+        openAiModal(false);
+        renderAll();
+        toast(`Applied (${state.parsedPaste.summary})`);
+      };
+
+      // Settings Drawer Wiring
+      $("btn-open-settings").onclick = () => openSettings(true);
+      $("draft-pill").onclick = () => openSettings(true);
+      $("btn-close-settings").onclick = () => openSettings(false);
+      $("settings-backdrop").onclick = (e) => { if (e.target === $("settings-backdrop")) openSettings(false); };
+
+      $("btn-theme").onclick = () => {
+        const dark = document.documentElement.classList.toggle("dark");
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, dark ? "dark" : "light"); } catch {}
+        applyBranding(dark ? "dark" : "light");
+      };
+      $("btn-reload").onclick = () => {
+        const s = document.createElement("script");
+        s.src = `./meal-slate.js?t=${Date.now()}`;
+        s.onload = () => { loadInitialData(); renderAll(); toast("Reloaded meal-slate.js"); };
+        s.onerror = () => toast("No ./meal-slate.js found (Sample Menu)");
+        document.body.appendChild(s);
+      };
+      $("btn-save-js").onclick = saveSlateJs;
+      $("btn-open-file").onclick = openSlateFile;
+      $("btn-reset-draft").onclick = () => { clearBrowserDraft(); loadInitialData(); renderAll(); toast("Draft cleared"); };
+      $("btn-copy-install").onclick = $("btn-banner-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      $("btn-export").onclick = () => {
+        const blob = new Blob([JSON.stringify(state.data, null, 2) + "\n"], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "meal-slate.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      };
+      $("file-import").onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => loadFileText(r.result, f.name, null);
+        r.readAsText(f);
+        e.target.value = "";
+      };
+
+      $("cfg-budget").oninput = (e) => {
+        state.data.project = state.data.project || {};
+        state.data.project.weeklyBudget = Math.max(1, Number(e.target.value) || 135);
+        markDirty(true);
+        renderMain();
+      };
+      $("cfg-servings").oninput = (e) => {
+        state.data.project = state.data.project || {};
+        state.data.project.servings = Math.max(1, Number(e.target.value) || 2);
+        markDirty(true);
+        renderMain();
+      };
+      $("cfg-plan-name").oninput = (e) => {
+        state.data.project = state.data.project || {};
+        state.data.project.name = e.target.value;
+        markDirty(true);
+        applyBranding();
+      };
+      $("form-add-rule").onsubmit = (e) => {
+        e.preventDefault();
+        const area = $("add-rule-area").value.trim();
+        const rule = $("add-rule-text").value.trim();
+        if (!area || !rule) return;
+        state.data.guardrails = state.data.guardrails || [];
+        state.data.guardrails.push({ id: "GR-" + String(Date.now()).slice(-4), area, rule, why: "Household preference" });
+        $("add-rule-area").value = "";
+        $("add-rule-text").value = "";
+        markDirty(true);
+        renderSettingsPanel();
+        if (state.tab === "planner") renderMain();
+        toast("Added preference");
+      };
+
+      const setUiKey = (key, val, overrideMode) => {
+        state.data.project = state.data.project || {};
+        state.data.project.ui = state.data.project.ui || {};
+        state.data.project.ui[key] = val;
+        if (key === "accentColor") {
+          state.data.project.ui.headerAccent = val;
+          state.data.project.ui.faviconColor = val;
+        }
+        markDirty(true);
+        applyBranding(overrideMode);
+        $("ui-json-preview").textContent = JSON.stringify({ ui: state.data.project.ui }, null, 2);
+      };
+      $("ui-title").oninput = (e) => setUiKey("title", e.target.value);
+      $("ui-tab").oninput = (e) => setUiKey("browserTabTitle", e.target.value);
+      $("ui-badge").oninput = (e) => setUiKey("badgeText", e.target.value);
+      $("ui-tint").onchange = (e) => setUiKey("surfaceTint", e.target.value);
+      $("ui-mode").onchange = (e) => {
+        try { localStorage.removeItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        setUiKey("defaultMode", e.target.value, e.target.value);
+      };
+      $("ui-density").onchange = (e) => {
+        state._densityTouched = false;
+        setUiKey("density", e.target.value);
+        renderMain();
+      };
+      $("ui-accent").oninput = (e) => setUiKey("accentColor", e.target.value);
+      $("ui-sage").oninput = (e) => setUiKey("secondaryColor", e.target.value);
+      $("btn-copy-ui-json").onclick = () => copyText($("ui-json-preview").textContent, "Theme JSON copied");
+
+      $("cmd-modal").onclick = (e) => { if (e.target === $("cmd-modal")) $("cmd-modal").classList.remove("open"); };
+      $("cmd-input").oninput = (e) => renderCmdResults(e.target.value);
+
+      // 6-Step Guided Tour
+      const TOUR_STEPS = [
+        {
+          title: "Welcome to Kitchen Counter Menu",
+          body: "Your warm, offline 5-day meal counter, aisle-sorted market bag, and Sunday prep companion for ChatGPT or Claude Desktop.",
+          tip: "Replay anytime via ? Tour or by pressing ?.",
+          target: null,
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Daily Macro & Budget Canvas",
+          body: "Compare Monday–Friday daily cost against your budget share alongside protein-goal bars and calorie balance meters on a live HiDPI canvas.",
+          tip: "Click any day column to highlight that day below on #menu-board.",
+          tab: "planner",
+          target: "#macro-canvas",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Flag Any Meal to Swap",
+          body: "Tired of a dish? Click ↻ Swap directly on any meal card to flag it for AI replacement and pulse that day on the chart.",
+          tip: "Wednesday and Thursday dinners are flagged in this sample week.",
+          tab: "planner",
+          target: "[data-swap-meal]",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Sunday Prep Gantt & Audio Timers",
+          body: "See your proportional batch-prep timeline and run parallel step countdowns with a gentle Web Audio kitchen chime when any timer hits 00:00.",
+          tip: "Tap any Gantt block or ▶ Start on a step; Market List is also one tab over.",
+          tab: "prep",
+          target: "#prep-timer-panel",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Ask AI to Rebalance Dinners & List",
+          body: "Open ✦ Ask AI to pick a plain-English goal, copy a tailored prompt into ChatGPT or Claude, and paste the reply back in.",
+          tip: "Merges updated dishes, groceries (with In Pantry deductions), and prep steps safely by ID.",
+          target: "#btn-ask-ai",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Themes, Budget Rules & Direct Save",
+          body: "Switch color presets, edit weekly budget or dietary preferences, and save directly to meal-slate.js from Preferences.",
+          tip: "Press Done or Esc to finish this tour.",
+          settings: true,
+          target: "#ui-presets",
+          ai: false
+        }
+      ];
+
+      function initTourBadge() {
+        let seen = false;
+        try { seen = localStorage.getItem(TOUR_KEY) === "1"; } catch {}
+        const dot = $("tour-dot");
+        if (dot) dot.classList.toggle("seen", seen);
+      }
+
+      function positionTourCard(rect, hasSpot) {
+        const card = $("tour-card");
+        const cw = card.offsetWidth || 350;
+        const ch = card.offsetHeight || 190;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let top, left;
+        if (hasSpot) {
+          const pad = 12;
+          const below = vh - (rect.bottom + pad);
+          const above = rect.top - pad;
+          top = below >= ch || below >= above ? rect.bottom + pad : rect.top - ch - pad;
+          left = rect.left;
+        } else {
+          top = Math.round((vh - ch) / 2);
+          left = Math.round((vw - cw) / 2);
+        }
+        top = Math.max(12, Math.min(vh - ch - 12, top));
+        left = Math.max(12, Math.min(vw - cw - 12, left));
+        card.style.top = `${top}px`;
+        card.style.left = `${left}px`;
+      }
+
+      function renderTourStep() {
+        if (!state.tourOpen) return;
+        const step = TOUR_STEPS[state.tourIdx] || TOUR_STEPS[0];
+        if (step.tab && state.tab !== step.tab) setTab(step.tab);
+        openSettings(!!step.settings);
+        openAiModal(!!step.ai);
+
+        const targetEl = step.target ? document.querySelector(step.target) : null;
+        if (targetEl && typeof targetEl.scrollIntoView === "function") {
+          targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+        const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+        const hasSpot = !!(rect && rect.width > 0 && rect.height > 0);
+
+        const backdrop = $("tour-backdrop");
+        const spot = $("tour-spotlight");
+        const card = $("tour-card");
+        backdrop.classList.add("open");
+        backdrop.classList.toggle("has-spot", hasSpot);
+
+        if (hasSpot) {
+          const pad = 5;
+          spot.style.top = `${Math.max(2, rect.top - pad)}px`;
+          spot.style.left = `${Math.max(2, rect.left - pad)}px`;
+          spot.style.width = `${rect.width + pad * 2}px`;
+          spot.style.height = `${rect.height + pad * 2}px`;
+          spot.classList.add("open");
+        } else {
+          spot.classList.remove("open");
+        }
+
+        $("tour-step-lbl").textContent = `Step ${state.tourIdx + 1} of ${TOUR_STEPS.length}`;
+        $("tour-title").textContent = step.title;
+        $("tour-body").textContent = step.body;
+        $("tour-tip").textContent = step.tip || "";
+        $("tour-tip").style.display = step.tip ? "block" : "none";
+        $("tour-dots").innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-pip ${i === state.tourIdx ? "active" : ""}"></span>`).join("");
+        $("tour-prev").disabled = state.tourIdx === 0;
+        $("tour-next").textContent = state.tourIdx === TOUR_STEPS.length - 1 ? "Done" : "Next";
+
+        card.classList.add("open");
+        positionTourCard(rect, hasSpot);
+      }
+
+      function startTour() {
+        $("cmd-modal").classList.remove("open");
+        $("paste-modal").classList.remove("open");
+        state.tourOpen = true;
+        state.tourIdx = 0;
+        renderTourStep();
+      }
+
+      function endTour(markSeen) {
+        state.tourOpen = false;
+        $("tour-backdrop").classList.remove("open", "has-spot");
+        $("tour-spotlight").classList.remove("open");
+        $("tour-card").classList.remove("open");
+        openSettings(false);
+        openAiModal(false);
+        if (markSeen) {
+          try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+          initTourBadge();
+        }
+      }
+
+      $("btn-start-tour").onclick = startTour;
+      $("btn-banner-tour").onclick = startTour;
+      $("tour-close").onclick = () => endTour(true);
+      $("tour-skip").onclick = () => endTour(true);
+      $("tour-backdrop").onclick = () => endTour(true);
+      $("tour-prev").onclick = () => { if (state.tourIdx > 0) { state.tourIdx -= 1; renderTourStep(); } };
+      $("tour-next").onclick = () => {
+        if (state.tourIdx < TOUR_STEPS.length - 1) { state.tourIdx += 1; renderTourStep(); }
+        else { endTour(true); toast("Tour complete — press ? anytime to replay"); }
+      };
+      window.addEventListener("resize", () => {
+        if (state.tab === "planner") drawMacroCanvas();
+        if (state.tourOpen) renderTourStep();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const activeTag = (document.activeElement && document.activeElement.tagName) || "";
+        const inField = /INPUT|TEXTAREA|SELECT/.test(activeTag);
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          endTour(false);
+          openCmd();
+          return;
+        }
+        if (state.tourOpen) {
+          if (e.key === "Escape") { e.preventDefault(); endTour(true); return; }
+          if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("tour-next").click(); return; }
+          if (e.key === "ArrowLeft") { e.preventDefault(); $("tour-prev").click(); return; }
+        }
+        if (e.key === "/" && !inField) { e.preventDefault(); openCmd(); }
+        else if (e.key === "?" && !inField) { e.preventDefault(); startTour(); }
+        else if (e.key === "Escape") {
+          $("cmd-modal").classList.remove("open");
+          $("paste-modal").classList.remove("open");
+          openAiModal(false);
+          openSettings(false);
+        }
+      });
+
+      loadInitialData();
+      initTourBadge();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

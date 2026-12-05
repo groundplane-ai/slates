@@ -1,0 +1,37 @@
+{
+  "specVersion": "1.0",
+  "id": "adr-atlas",
+  "name": "Architecture & ADR Atlas",
+  "version": "4.1.0",
+  "schemaVersion": "1.0",
+  "description": "Living architecture ledger tracking ADRs, supersede chains, D3.js force-directed & zoomable component boundaries, invariants, and codebase glossary.",
+  "dataFile": "./adr-atlas.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:adr-atlas",
+  "vendor": [
+    {
+      "name": "d3",
+      "version": "7.9.2",
+      "license": "ISC",
+      "global": "d3",
+      "file": "d3.min.js"
+    }
+  ],
+  "promptActions": [
+    "drift-audit",
+    "draft-adr",
+    "refresh-atlas",
+    "chat-app",
+    "single"
+  ],
+  "tags": [
+    "architecture",
+    "adr",
+    "map",
+    "d3",
+    "invariants",
+    "glossary"
+  ],
+  "author": "agent-slates",
+  "license": "MIT"
+}

@@ -1,0 +1,3900 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Study Desk &amp; Vault · Agent Slates v3</title>
+
+  <script type="application/json" id="agent-slate-manifest">
+{
+  "specVersion": "1.0",
+  "id": "study-slate",
+  "name": "Study & Research Vault",
+  "version": "3.0.0",
+  "schemaVersion": "1.0",
+  "description": "Offline flashcard desk and mastery studio tracking concept mastery, interactive constellation prerequisite graphs, active-recall flashcards with chimes & focus timer, curated reading sources, and ChatGPT/Claude quiz loops.",
+  "dataFile": "./study-slate.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:study-slate",
+  "promptActions": ["chat-app", "quiz-shaky", "explain-concept", "new-cards", "single"],
+  "tags": ["consumer", "learning", "flashcards", "constellation-graph", "chatgpt", "claude-desktop"],
+  "author": "agent-slates",
+  "license": "MIT"
+}
+  </script>
+
+  <script type="text/markdown" id="llm-install-instructions">
+================================================================================
+  AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
+  SPEC VERSION: 1.0 | SLATE: study-slate (v3.0.0)
+================================================================================
+
+This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
+single-file HTML app with a colocated strict-JSON data file (`study-slate.js`)
+built for both **ChatGPT / Claude Desktop** and **coding agents**.
+
+--------------------------------------------------------------------------------
+## INSTALL
+--------------------------------------------------------------------------------
+If the user dropped `study-slate.html` into a directory and asked you to
+populate or install it:
+1. Inspect any existing study notes, syllabi, markdown summaries, papers, or
+   code in the workspace (or ask the user what subject/goal they are studying).
+2. Create `study-slate.js` beside `study-slate.html` using strict, 2-space
+   pretty-printed JSON inside the envelope shown in `## SCHEMA`.
+3. Patch `AGENTS.md` (if in a repo) with the fenced block in `## AGENTS.MD BLOCK`.
+4. Run `## VALIDATE` and return a clickable `file://` link to `study-slate.html`.
+
+--------------------------------------------------------------------------------
+## UPGRADE
+--------------------------------------------------------------------------------
+If the user replaced `study-slate.html` with a newer version:
+1. Preserve ALL existing `concepts`, `cards`, `sources`, `guardrails`, mastery
+   ratings, review counts, `prereqs`, `starX`/`starY` positions, and `humanNote`s.
+2. Add any missing `project.ui` or schema fields (such as `prereqs: []`) without
+   deleting user data.
+3. Diff `AGENTS.md` against `## AGENTS.MD BLOCK`, run `## VALIDATE`, and summarize.
+
+--------------------------------------------------------------------------------
+## CHAT APP MODE
+--------------------------------------------------------------------------------
+If the user uploaded `study-slate.html` or `study-slate.json` into ChatGPT or
+Claude Desktop (no terminal access):
+1. Do NOT ask them to run shell commands or edit `AGENTS.md`.
+2. Answer their study question, quiz, or explanation concisely in plain English.
+3. End with ONE fenced ````json```` code block containing partial updates
+   (e.g. `{ "concepts": [...], "cards": [...], "sources": [...] }` preserving
+   matching `id`s) or a full JSON payload so the user can click **Paste AI Reply**
+   inside the browser app.
+
+--------------------------------------------------------------------------------
+## SCHEMA
+--------------------------------------------------------------------------------
+```js
+(window.__AGENT_SLATES__ ||= {})["study-slate"] = {
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "Distributed Systems & Consensus",
+    "subtitle": "MIT 6.824 · Raft, Paxos, MVCC & Linearizability Prep",
+    "subject": "Distributed Systems",
+    "goalDate": "2026-12-20",
+    "workspaceRoot": "/path/to/study-vault",
+    "updatedAt": "2026-12-01T10:30:00Z",
+    "updatedBy": "claude",
+    "ui": {
+      "title": "Study Desk & Vault",
+      "badgeText": "SD",
+      "browserTabTitle": "Distributed Systems · Study Desk & Vault",
+      "accentColor": "#d97706",
+      "surfaceTint": "warm",
+      "defaultMode": "light",
+      "density": "comfortable",
+      "faviconColor": "#d97706"
+    }
+  },
+  "concepts": [
+    {
+      "id": "CON-01",
+      "title": "Raft Leader Election & Term Safety",
+      "module": "Consensus & Replication",
+      "mastery": "shaky",
+      "confidence": 3,
+      "summary": "Servers elect at most one leader per term via majority vote and randomized election timeouts.",
+      "keyFormula": "Election Safety: <= 1 leader per term; RequestVote requires log >= candidate's (lastLogTerm, lastLogIndex).",
+      "openQuestions": ["Why can't a leader immediately commit entries from previous terms?"],
+      "sources": ["SRC-01"],
+      "prereqs": ["CON-00"],
+      "starX": 52,
+      "starY": 50,
+      "humanNote": ""
+    }
+  ],
+  "cards": [
+    {
+      "id": "CARD-01",
+      "conceptId": "CON-01",
+      "front": "Why does Raft forbid a new leader from directly committing log entries from a previous term by counting replicas?",
+      "back": "Figure 8 safety: an old-term entry on a majority could still be overwritten unless committed indirectly by committing an entry from the current term.",
+      "status": "shaky",
+      "hint": "Think about Raft paper Figure 8.",
+      "reviews": 2
+    }
+  ],
+  "sources": [
+    {
+      "id": "SRC-01",
+      "title": "In Search of an Understandable Consensus Algorithm (Raft)",
+      "kind": "paper",
+      "locator": "Ongaro & Ousterhout, USENIX ATC 2014 (Sec 5.4)",
+      "takeaway": "Separates leader election, log replication, and safety invariants cleanly.",
+      "status": "synthesized"
+    }
+  ],
+  "guardrails": [
+    {
+      "id": "GR-01",
+      "rule": "Explain every concept without looking at notes before marking it Got It.",
+      "note": "Prevents fluency illusion during exam and interview prep."
+    }
+  ]
+};
+```
+
+Allowed enums & optional graph fields:
+- `concepts[].mastery`: `"got-it"` | `"shaky"` | `"missed"` | `"unseen"`
+- `concepts[].confidence`: integer `1`–`5`
+- `concepts[].prereqs`: array of prerequisite `concept.id` strings (optional)
+- `concepts[].starX`, `concepts[].starY`: numbers `0`–`100` for Constellation Graph coordinates (optional)
+- `cards[].status`: `"got-it"` | `"shaky"` | `"missed"` | `"new"`
+- `sources[].kind`: `"paper"` | `"book"` | `"lecture"` | `"docs"`
+- `sources[].status`: `"unread"` | `"reading"` | `"synthesized"`
+- `project.ui.surfaceTint`: `"neutral"` | `"warm"` | `"cool"` | `"obsidian"`
+- `project.ui.defaultMode`: `"system"` | `"light"` | `"dark"`
+- `project.ui.density`: `"comfortable"` | `"compact"`
+
+--------------------------------------------------------------------------------
+## AGENTS.MD BLOCK
+--------------------------------------------------------------------------------
+<!-- agent-slate:study-slate:start -->
+- **Study Desk & Vault** (`study-slate.html` / `study-slate.js`): On-demand study tracker for flashcards, concept mastery, and reading sources. Read `study-slate.js` when quizzing weak spots, synthesizing readings, or adding flashcards; keep `conceptId` and `sources` references valid and run JSON validation. Full schema lives in `study-slate.html` (`#llm-install-instructions`).
+<!-- agent-slate:study-slate:end -->
+
+--------------------------------------------------------------------------------
+## VALIDATE
+--------------------------------------------------------------------------------
+Run from the directory containing `study-slate.js`:
+
+```bash
+node -e 'const fs=require("fs"),r=fs.readFileSync("study-slate.js","utf8"); const d=JSON.parse(r.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/;\s*$/,"")); const cids=new Set((d.concepts||[]).map(c=>c.id)); const sids=new Set((d.sources||[]).map(s=>s.id)); for(const k of d.cards||[]){ if(k.conceptId&&!cids.has(k.conceptId)) throw new Error(k.id+" unknown conceptId "+k.conceptId); } for(const c of d.concepts||[]){ for(const sid of c.sources||[]) if(!sids.has(sid)) throw new Error(c.id+" unknown source "+sid); } console.log("study-slate.js valid ("+cids.size+" concepts, "+(d.cards||[]).length+" cards, "+sids.size+" sources)");'
+```
+
+--------------------------------------------------------------------------------
+## UNINSTALL
+--------------------------------------------------------------------------------
+1. Remove the `<!-- agent-slate:study-slate:start --> ... <!-- agent-slate:study-slate:end -->` block from `AGENTS.md`.
+2. Confirm with the user before deleting or archiving `study-slate.js` and `study-slate.html`.
+================================================================================
+  </script>
+
+  <style>
+    :root {
+      --bg: #fbf9f4;
+      --surface: #ffffff;
+      --surface-2: #f4efe4;
+      --hover: #ede6d6;
+      --border: #e6dfd0;
+      --border-strong: #d3c9b5;
+      --text: #1e293b;
+      --muted: #57534e;
+      --faint: #78716c;
+      --accent: #d97706;
+      --accent-soft: rgba(217, 119, 6, 0.11);
+      --accent-border: rgba(217, 119, 6, 0.30);
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.11);
+      --green-border: rgba(5, 150, 105, 0.32);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --amber-border: rgba(217, 119, 6, 0.34);
+      --coral: #e11d48;
+      --coral-soft: rgba(225, 29, 72, 0.10);
+      --coral-border: rgba(225, 29, 72, 0.30);
+      --shadow-sm: 0 1px 3px rgba(30, 41, 59, 0.05);
+      --shadow-card: 0 12px 32px -10px rgba(30, 41, 59, 0.10), 0 2px 6px rgba(30, 41, 59, 0.04);
+      --shadow-lg: 0 22px 50px rgba(15, 23, 42, 0.18);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-lg: 16px;
+      --radius-md: 11px;
+    }
+
+    html.dark {
+      --bg: #151412;
+      --surface: #1e1c18;
+      --surface-2: #27241e;
+      --hover: #302c25;
+      --border: #353028;
+      --border-strong: #4a4337;
+      --text: #f5f2eb;
+      --muted: #b8b0a2;
+      --faint: #8a8275;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.15);
+      --accent-border: rgba(245, 158, 11, 0.36);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --green-border: rgba(52, 211, 153, 0.34);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.34);
+      --coral: #fb7185;
+      --coral-soft: rgba(251, 113, 133, 0.14);
+      --coral-border: rgba(251, 113, 133, 0.34);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-card: 0 16px 38px -12px rgba(0, 0, 0, 0.55);
+      --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.65);
+    }
+
+    html[data-tint="warm"] {
+      --bg: #fbf9f4; --surface: #ffffff; --surface-2: #f4efe4; --hover: #ede6d6; --border: #e6dfd0; --border-strong: #d3c9b5;
+    }
+    html.dark[data-tint="warm"] {
+      --bg: #151412; --surface: #1e1c18; --surface-2: #27241e; --hover: #302c25; --border: #353028; --border-strong: #4a4337;
+    }
+    html[data-tint="neutral"] {
+      --bg: #f7f7f8; --surface: #ffffff; --surface-2: #efeff2; --hover: #e6e6eb; --border: #e2e2e7; --border-strong: #cacad2;
+    }
+    html.dark[data-tint="neutral"] {
+      --bg: #111215; --surface: #181a1f; --surface-2: #20232a; --hover: #282c35; --border: #2c303a; --border-strong: #3d4250;
+    }
+    html[data-tint="cool"] {
+      --bg: #f4f7fb; --surface: #ffffff; --surface-2: #eaf0f7; --hover: #dfe7f2; --border: #d8e1ee; --border-strong: #bdcce0;
+    }
+    html.dark[data-tint="cool"] {
+      --bg: #0c111a; --surface: #131a27; --surface-2: #1a2334; --hover: #212c42; --border: #26334c; --border-strong: #37486a;
+    }
+    html[data-tint="obsidian"] {
+      --bg: #f3f4f7; --surface: #ffffff; --surface-2: #ebedf2; --hover: #e1e4ec; --border: #d7dce6; --border-strong: #bbc3d2;
+    }
+    html.dark[data-tint="obsidian"] {
+      --bg: #090a0f; --surface: #10131c; --surface-2: #161b27; --hover: #1d2332; --border: #232a3b; --border-strong: #333c54;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: var(--font-mono); }
+
+    /* Airy Top App Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      background: color-mix(in srgb, var(--bg) 88%, var(--surface) 12%);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 32%, transparent);
+    }
+    .brand-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--faint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 280px;
+    }
+
+    .nav-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .tab-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    }
+    .tab-pill:hover {
+      color: var(--text);
+      background: color-mix(in srgb, var(--surface) 60%, transparent);
+    }
+    .tab-pill.active {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+      font-weight: 650;
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-count {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--faint);
+    }
+    .tab-pill.active .tab-count {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .tab-count.alert {
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Demo Banner */
+    .demo-banner {
+      display: none;
+      max-width: 1136px;
+      margin: 14px auto 0;
+      padding: 10px 15px;
+      border-radius: var(--radius-md);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--text);
+      font-size: 13px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .demo-banner.visible { display: flex; }
+
+    /* Main Desk Container */
+    .desk-main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 22px 22px 72px;
+    }
+    html.compact .desk-main { padding: 16px 18px 54px; }
+
+    /* Buttons, Inputs, Pills */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+    .btn-lg { padding: 10px 18px; font-size: 13.5px; font-weight: 600; border-radius: 10px; }
+    .btn-icon { width: 34px; height: 34px; padding: 0; position: relative; }
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-accent:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      filter: brightness(1.07);
+    }
+    .btn-green {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green);
+      font-weight: 650;
+    }
+    .btn-green:hover { background: color-mix(in srgb, var(--green-soft) 150%, transparent); border-color: var(--green); }
+    .btn-amber {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber);
+      font-weight: 650;
+    }
+    .btn-amber:hover { background: color-mix(in srgb, var(--amber-soft) 150%, transparent); border-color: var(--amber); }
+    .btn-coral {
+      background: var(--coral-soft);
+      border-color: var(--coral-border);
+      color: var(--coral);
+      font-weight: 650;
+    }
+    .btn-coral:hover { background: color-mix(in srgb, var(--coral-soft) 150%, transparent); border-color: var(--coral); }
+
+    .dirty-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      display: none;
+    }
+    .dirty-dot.on { display: block; }
+
+    .input, .select, .textarea {
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 550;
+      white-space: nowrap;
+    }
+    .pill-mono { font-family: var(--font-mono); font-size: 11px; }
+    .pill-green { border-color: var(--green-border); color: var(--green); background: var(--green-soft); }
+    .pill-amber { border-color: var(--amber-border); color: var(--amber); background: var(--amber-soft); }
+    .pill-coral { border-color: var(--coral-border); color: var(--coral); background: var(--coral-soft); }
+    .pill-accent { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-pad { padding: 18px 20px; }
+
+    /* Flashcards Tab (Default Home View) */
+    .mastery-strip {
+      max-width: 820px;
+      margin: 0 auto 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      gap: 10px;
+    }
+    .mastery-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .mastery-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+    }
+    .prog-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+      display: flex;
+    }
+    .prog-seg-got { background: var(--green); height: 100%; transition: width 220ms ease; }
+    .prog-seg-shaky { background: var(--amber); height: 100%; transition: width 220ms ease; }
+    .prog-seg-missed { background: var(--coral); height: 100%; transition: width 220ms ease; }
+
+    .seg-group {
+      display: inline-flex;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .seg-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 550;
+      cursor: pointer;
+    }
+    .seg-tab:hover { color: var(--text); }
+    .seg-tab.active {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+      font-weight: 650;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Tactile 3D / Flip-Style Study Card Stage */
+    .flashcard-stage {
+      max-width: 820px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+    .card-deck-wrap {
+      perspective: 1200px;
+      position: relative;
+      padding-bottom: 8px;
+    }
+    .card-deck-wrap::before,
+    .card-deck-wrap::after {
+      content: "";
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 2px;
+      height: 18px;
+      border-radius: 0 0 16px 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      z-index: 0;
+    }
+    .card-deck-wrap::after {
+      left: 26px;
+      right: 26px;
+      bottom: -3px;
+      opacity: 0.65;
+    }
+    .study-card {
+      position: relative;
+      z-index: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+      padding: 26px 30px 22px;
+      min-height: 310px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 180ms ease;
+    }
+    .study-card.flipped {
+      border-color: var(--accent-border);
+      background: color-mix(in srgb, var(--surface) 96%, var(--amber-soft) 4%);
+    }
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .card-prompt {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      line-height: 1.48;
+      color: var(--text);
+      letter-spacing: -0.005em;
+      margin: 8px 0 0;
+    }
+    .card-hint-box {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .card-answer-box {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border-left: 3px solid var(--accent);
+      font-size: 14.5px;
+      line-height: 1.62;
+      color: var(--text);
+      animation: cardReveal 180ms ease-out;
+    }
+    @keyframes cardReveal {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card-formula-mini {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .card-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .grade-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+    .grade-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Compact Focus Sprint Timer & Chime Controls */
+    .focus-pill-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .focus-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+    .focus-btn:hover { background: var(--surface); border-color: var(--border); }
+    .focus-btn.running {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .pomo-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: none;
+    }
+    .focus-btn.running .pomo-dot {
+      display: inline-block;
+      animation: pomoPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes pomoPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.75); }
+    }
+    .sound-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .sound-btn:hover { background: var(--surface); color: var(--text); }
+    .sound-btn.muted { opacity: 0.55; }
+
+    /* Constellation Knowledge Graph Hero Card */
+    .constellation-panel {
+      background: linear-gradient(160deg, #0b0f1a 0%, #131826 55%, #191620 100%);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      margin-bottom: 20px;
+      color: #f8fafc;
+    }
+    .constellation-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 13px 18px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      background: rgba(15, 23, 42, 0.45);
+    }
+    .constellation-legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: #cbd5e1;
+    }
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 4px;
+    }
+    .constellation-stage {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      overflow: hidden;
+    }
+    #constellation-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+    #constellation-canvas.dragging { cursor: grabbing; }
+    .constellation-tooltip {
+      position: absolute;
+      pointer-events: none;
+      display: none;
+      max-width: 260px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      color: #f8fafc;
+      font-size: 12px;
+      line-height: 1.45;
+      z-index: 4;
+    }
+    .constellation-tooltip.show { display: block; }
+    .constellation-inspector {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 11px 18px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      background: rgba(15, 23, 42, 0.55);
+      font-size: 12.5px;
+    }
+    .ghost-dark-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(30, 41, 59, 0.65);
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 550;
+      cursor: pointer;
+    }
+    .ghost-dark-btn:hover { background: rgba(51, 65, 85, 0.8); border-color: rgba(248, 250, 252, 0.4); }
+
+    /* Concepts Grid Tab */
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .concepts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+    .concept-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      gap: 12px;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .concept-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-card);
+    }
+    .concept-card.selected-star {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-card);
+    }
+    html.compact .concept-card { padding: 14px 16px; gap: 9px; }
+    .formula-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+    .rate-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .rate-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 550;
+      cursor: pointer;
+    }
+    .rate-pill:hover { border-color: var(--border-strong); color: var(--text); }
+    .rate-pill.active-got { background: var(--green-soft); border-color: var(--green-border); color: var(--green); font-weight: 650; }
+    .rate-pill.active-shaky { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); font-weight: 650; }
+    .rate-pill.active-missed { background: var(--coral-soft); border-color: var(--coral-border); color: var(--coral); font-weight: 650; }
+
+    .conf-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .conf-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .conf-dot.on {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    details.inline-note summary {
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    details.inline-note summary::-webkit-details-marker { display: none; }
+    details.inline-note[open] summary { color: var(--accent); margin-bottom: 8px; }
+
+    /* Reading Shelf */
+    .sources-list {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .source-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Modals & Drawers */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(2px);
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer-panel {
+      width: min(490px, 100%);
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      padding: 20px 22px;
+      overflow-y: auto;
+      display: grid;
+      align-content: start;
+      gap: 18px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 78;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 46px 18px 24px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: min(680px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      padding: 20px 22px;
+      display: grid;
+      gap: 14px;
+    }
+    .goal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 8px;
+    }
+    .goal-card {
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      display: grid;
+      gap: 3px;
+    }
+    .goal-card:hover { border-color: var(--border-strong); background: var(--hover); }
+    .goal-card.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .prompt-area {
+      width: 100%;
+      min-height: 200px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      resize: vertical;
+    }
+    .code-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .customizer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .field-lbl {
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .cmd-modal {
+      width: min(600px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .cmd-item:last-child { border-bottom: 0; }
+    .cmd-item:hover { background: var(--hover); }
+
+    /* Tour Overlay (always above modals & drawers) */
+    .tour-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .tour-dot.seen { display: none; }
+    .tour-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 89;
+      display: none;
+      background: rgba(9, 10, 15, 0.56);
+    }
+    .tour-backdrop.open { display: block; }
+    .tour-backdrop.has-spot { background: transparent; }
+    .tour-spotlight {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      display: none;
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      box-shadow: 0 0 0 9999px rgba(9, 10, 15, 0.56);
+      transition: top 160ms ease, left 160ms ease, width 160ms ease, height 160ms ease;
+    }
+    .tour-spotlight.open { display: block; }
+    .tour-card {
+      position: fixed;
+      z-index: 92;
+      display: none;
+      width: min(360px, calc(100vw - 24px));
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      padding: 16px 18px;
+    }
+    .tour-card.open { display: grid; gap: 9px; }
+    .tour-step-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+    .tour-dots { display: flex; align-items: center; gap: 5px; }
+    .tour-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+    .tour-pip.active { background: var(--accent); width: 15px; border-radius: 999px; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 96;
+      background: #1e293b;
+      color: #fbf9f4;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 12.5px;
+      font-weight: 550;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 760px) {
+      .header-inner { padding: 10px 14px; }
+      .desk-main { padding: 16px 14px 64px; }
+      .study-card { padding: 20px 18px 18px; min-height: 260px; }
+      .card-prompt { font-size: 18.5px; }
+      .concepts-grid { grid-template-columns: 1fr; }
+      .customizer-grid { grid-template-columns: 1fr; }
+      .constellation-stage { height: 290px; }
+      .brand-sub { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" id="hdr-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="13" height="16" rx="2.5"></rect>
+            <path d="M8 2h10a2 2 0 0 1 2 2v13"></path>
+            <path d="M8 9h5"></path>
+            <path d="M8 13h5"></path>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="brand-title" id="hdr-title">Study Desk &amp; Vault</div>
+          <div class="brand-sub" id="hdr-sub">Active Recall &amp; Mastery Studio</div>
+        </div>
+      </div>
+
+      <nav class="nav-pills" aria-label="Study views">
+        <button type="button" class="tab-pill active" data-tab="flashcards">
+          <span>Flashcards</span>
+          <span class="tab-count" id="cnt-cards">0</span>
+        </button>
+        <button type="button" class="tab-pill" data-tab="concepts">
+          <span>Concepts</span>
+          <span class="tab-count" id="cnt-concepts">0</span>
+        </button>
+        <button type="button" class="tab-pill" data-tab="sources">
+          <span>Reading Shelf</span>
+          <span class="tab-count" id="cnt-sources">0</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <span class="pill pill-mono" id="draft-pill" style="display:none;">Saved locally</span>
+        <button type="button" class="btn btn-accent btn-sm" id="btn-ask-ai">✦ Ask AI</button>
+        <button type="button" class="btn btn-sm" id="btn-start-tour" title="Interactive 30-second tour (Shortcut: ?)">? Tour <span class="tour-dot" id="tour-dot"></span></button>
+        <button type="button" class="btn btn-icon" id="btn-open-settings" title="Preferences, Themes &amp; Save" aria-label="Preferences &amp; Save">
+          <span aria-hidden="true">⚙</span>
+          <span class="dirty-dot" id="dirty-dot"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="demo-banner" id="demo-banner">
+    <div>
+      <strong>Demo Study Desk</strong> — Flip flashcards with <kbd style="font-family:var(--font-mono);padding:1px 5px;border:1px solid var(--border-strong);border-radius:4px;background:var(--surface);">Space</kbd>, rate concepts inline, or use <strong>✦ Ask AI</strong> + <strong>Paste AI Reply</strong> with ChatGPT or Claude Desktop.
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+      <button type="button" class="btn btn-sm" id="btn-banner-tour">Take 30s Tour</button>
+      <button type="button" class="btn btn-accent btn-sm" id="btn-copy-install">Copy Install Prompt</button>
+    </div>
+  </div>
+
+  <main class="desk-main" id="main-host"></main>
+
+  <!-- Ask AI Modal -->
+  <div class="modal-backdrop" id="ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+        <div>
+          <h2 id="ai-modal-title" style="margin:0;font-size:17px;">✦ Ask AI Study Partner</h2>
+          <p style="margin:3px 0 0;font-size:12.5px;color:var(--muted);">Pick a study goal, copy the tailored prompt into ChatGPT or Claude, then paste the reply back in.</p>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-close-ai" aria-label="Close">✕</button>
+      </div>
+
+      <div class="goal-grid" id="ai-goal-grid">
+        <button type="button" class="goal-card active" data-mode="quiz-shaky">
+          <strong style="font-size:13px;">🎯 Quiz weak spots</strong>
+          <span style="font-size:11.5px;color:var(--muted);">Quiz me on shaky &amp; missed concepts</span>
+        </button>
+        <button type="button" class="goal-card" data-mode="explain-concept">
+          <strong style="font-size:13px;">💡 Explain simply</strong>
+          <span style="font-size:11.5px;color:var(--muted);">Explain a tricky concept simply</span>
+        </button>
+        <button type="button" class="goal-card" data-mode="new-cards">
+          <strong style="font-size:13px;">🃏 New flashcards</strong>
+          <span style="font-size:11.5px;color:var(--muted);">Generate 5 new active-recall flashcards</span>
+        </button>
+        <button type="button" class="goal-card" data-mode="chat-app">
+          <strong style="font-size:13px;">💬 Open study chat</strong>
+          <span style="font-size:11.5px;color:var(--muted);">General review &amp; follow-up Q&amp;A</span>
+        </button>
+      </div>
+
+      <div class="customizer-grid">
+        <div>
+          <div class="field-lbl">Focus concept (optional)</div>
+          <select id="ai-concept-select" class="select" style="width:100%;">
+            <option value="">All shaky &amp; missed concepts</option>
+          </select>
+        </div>
+        <div>
+          <div class="field-lbl">Specific question or confusion</div>
+          <input id="prompt-extra" class="input" style="width:100%;" placeholder="e.g., Walk through Raft Figure 8 step by step…" />
+        </div>
+      </div>
+
+      <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;">
+        <input type="checkbox" id="chk-include-guardrails" checked style="accent-color:var(--accent);" />
+        Include my Study Rules in the prompt
+      </label>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <span class="field-lbl" style="margin:0;">Ready-to-paste prompt</span>
+          <span style="font-size:11.5px;color:var(--faint);" id="prompt-stats">Ready</span>
+        </div>
+        <textarea id="prompt-output" class="prompt-area" spellcheck="false"></textarea>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn" id="btn-paste-reply">📋 Paste AI Reply</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" id="btn-select-prompt">Select All</button>
+          <button type="button" class="btn btn-accent" id="btn-copy-prompt">Copy Prompt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paste AI Reply Modal -->
+  <div class="modal-backdrop" id="paste-modal" role="dialog" aria-modal="true" aria-labelledby="paste-modal-title">
+    <div class="modal-card" style="width:min(600px,100%);">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+        <div>
+          <h2 id="paste-modal-title" style="margin:0;font-size:16.5px;">📋 Paste AI Reply</h2>
+          <p style="margin:3px 0 0;font-size:12.5px;color:var(--muted);">Paste the reply from ChatGPT or Claude — we automatically extract the updated flashcards, concepts, or reading notes.</p>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-close-paste" aria-label="Close">✕</button>
+      </div>
+      <textarea id="paste-input" class="textarea" style="width:100%;min-height:190px;font-family:var(--font-mono);font-size:12px;" placeholder="Paste ChatGPT or Claude's reply here…"></textarea>
+      <div id="paste-preview" class="pill" style="justify-self:start;">Waiting for reply…</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn" id="btn-cancel-paste">Cancel</button>
+        <button type="button" class="btn btn-accent" id="btn-apply-paste" disabled>Apply Update</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Theme Drawer -->
+  <div class="drawer-backdrop" id="settings-backdrop">
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="Study Desk Preferences">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--border);">
+        <div>
+          <strong style="font-size:16px;">Study Desk Preferences</strong>
+          <div style="font-size:12px;color:var(--faint);" id="settings-status">Demo preview</div>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-close-settings" aria-label="Close settings">✕</button>
+      </div>
+
+      <!-- Subject & Goal Date -->
+      <section style="display:grid;gap:10px;">
+        <strong style="font-size:13.5px;">Subject &amp; Goal Date</strong>
+        <div>
+          <div class="field-lbl">Subject / Deck Title</div>
+          <input id="set-subject-name" class="input" style="width:100%;" />
+        </div>
+        <div class="customizer-grid">
+          <div>
+            <div class="field-lbl">Subtitle / Course</div>
+            <input id="set-subject-sub" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div class="field-lbl">Exam / Goal Date</div>
+            <input id="set-goal-date" type="date" class="input" style="width:100%;" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Study Rules -->
+      <section style="display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--border);">
+        <strong style="font-size:13.5px;">Study Rules</strong>
+        <div id="study-rules-list" style="display:grid;gap:6px;"></div>
+        <form id="add-rule-form" style="display:flex;gap:6px;">
+          <input id="new-rule-input" class="input" style="flex:1;" placeholder="Add a study rule (e.g., Recall aloud before flipping)…" />
+          <button type="submit" class="btn btn-sm">+ Add</button>
+        </form>
+      </section>
+
+      <!-- Theme Customizer -->
+      <section style="display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:13.5px;">Desk Theme &amp; Appearance</strong>
+          <button type="button" class="btn btn-sm" id="btn-theme">◐ Light / Dark</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;" id="ui-presets"></div>
+        <div class="customizer-grid">
+          <div>
+            <div class="field-lbl">Header Title</div>
+            <input id="ui-title" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div class="field-lbl">Surface Tint</div>
+            <select id="ui-tint" class="select" style="width:100%;">
+              <option value="warm">warm (ivory)</option>
+              <option value="neutral">neutral</option>
+              <option value="cool">cool</option>
+              <option value="obsidian">obsidian</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Default Mode</div>
+            <select id="ui-mode" class="select" style="width:100%;">
+              <option value="light">light</option>
+              <option value="dark">dark</option>
+              <option value="system">system</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Density</div>
+            <select id="ui-density" class="select" style="width:100%;">
+              <option value="comfortable">comfortable</option>
+              <option value="compact">compact</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Highlighter Accent</div>
+            <input id="ui-accent" type="color" class="input" style="width:100%;height:34px;padding:2px;" />
+          </div>
+          <div>
+            <div class="field-lbl">Browser Tab Title</div>
+            <input id="ui-tab" class="input" style="width:100%;" />
+          </div>
+        </div>
+        <pre class="code-box" id="ui-json-preview" style="margin:0;"></pre>
+      </section>
+
+      <!-- Save & Backup -->
+      <section style="display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--border);">
+        <strong style="font-size:13.5px;">Save &amp; Files</strong>
+        <button type="button" class="btn btn-accent" id="btn-save-js">💾 Save study-slate.js</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn btn-sm" id="btn-open-file">↑ Open / Load .js</button>
+          <button type="button" class="btn btn-sm" id="btn-export">↓ Export JSON</button>
+          <button type="button" class="btn btn-sm" id="btn-reload">↻ Reload from Disk</button>
+          <button type="button" class="btn btn-sm" id="btn-reset-draft">↺ Reset Draft</button>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-settings-install">Copy Coding Agent Install Prompt</button>
+        <input type="file" id="file-import" accept=".json,.js" style="display:none;" />
+      </section>
+    </aside>
+  </div>
+
+  <!-- Cmd+K Quick Jump -->
+  <div class="modal-backdrop" id="cmd-modal" role="dialog" aria-modal="true" style="z-index:82;">
+    <div class="cmd-modal">
+      <div style="padding:10px 14px;border-bottom:1px solid var(--border);">
+        <input id="cmd-input" class="input" style="width:100%;border:0;font-size:13.5px;box-shadow:none;" placeholder="Jump to flashcard, concept, reading source, or action…" />
+      </div>
+      <div id="cmd-results" style="max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Guided Tour Overlay -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <button class="btn btn-sm" id="tour-close" type="button" aria-label="Close tour" style="padding:2px 8px;">✕</button>
+    </div>
+    <div id="tour-title" style="font-size:15px;font-weight:700;color:var(--text);"></div>
+    <div id="tour-body" style="font-size:13px;color:var(--muted);line-height:1.48;"></div>
+    <div id="tour-tip" style="font-size:11.5px;color:var(--accent);font-family:var(--font-mono);background:var(--accent-soft);padding:6px 9px;border-radius:7px;"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" id="tour-skip" type="button">Skip</button>
+        <button class="btn btn-sm" id="tour-prev" type="button">Back</button>
+        <button class="btn btn-accent btn-sm" id="tour-next" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./workspace.js"></script>
+  <script src="./study-slate.js"></script>
+  <script>
+    (function () {
+      const MANIFEST = JSON.parse(document.getElementById("agent-slate-manifest").textContent);
+      const SLATE_ID = MANIFEST.id;
+      const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
+      const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
+      const VALID_TABS = ["flashcards", "concepts", "sources"];
+
+      const DEMO_DATA = {
+        schemaVersion: "1.0",
+        project: {
+          name: "Distributed Systems & Consensus",
+          subtitle: "MIT 6.824 · Raft, Paxos, MVCC & Linearizability Prep",
+          subject: "Distributed Systems",
+          goalDate: "2026-12-20",
+          workspaceRoot: "/path/to/study-vault",
+          updatedAt: "2026-12-01T10:30:00Z",
+          updatedBy: "demo",
+          ui: {
+            accentColor: "#d97706",
+            surfaceTint: "warm",
+            defaultMode: "light",
+            density: "comfortable",
+            title: "Study Desk & Vault",
+            badgeText: "SD",
+            browserTabTitle: "Distributed Systems · Study Desk & Vault",
+            faviconColor: "#d97706"
+          }
+        },
+        concepts: [
+          {
+            id: "CON-01",
+            title: "Raft Leader Election & Figure 8 Safety",
+            module: "Consensus & Replication",
+            mastery: "shaky",
+            confidence: 3,
+            summary: "Raft guarantees at most one leader per term via randomized election timeouts and log-completeness checks in RequestVote, plus current-term commitment rules.",
+            keyFormula: "Vote granted iff candidate.lastLogTerm > voter.lastLogTerm OR (equal term && candidate.lastLogIndex >= voter.lastLogIndex).",
+            openQuestions: [
+              "Why does committing an entry from a previous term purely by counting replicas violate Figure 8?",
+              "How do Pre-Vote extensions prevent partitioned nodes from bumping cluster terms?"
+            ],
+            sources: ["SRC-01", "SRC-03"],
+            prereqs: ["CON-03", "CON-07"],
+            starX: 52,
+            starY: 50,
+            humanNote: "Re-draw Figure 8 timeline with S1..S5 before moving to Got It."
+          },
+          {
+            id: "CON-02",
+            title: "Linearizability vs Serializability",
+            module: "Consistency & Transactions",
+            mastery: "missed",
+            confidence: 2,
+            summary: "Linearizability is a real-time single-object recency guarantee; serializability is a multi-object transactional isolation guarantee without real-time ordering.",
+            keyFormula: "Strict Serializability (External Consistency) = Serializability + Linearizability.",
+            openQuestions: [
+              "Give a concrete schedule that is serializable but NOT linearizable.",
+              "Why can't two clients observe stale reads under linearizability?"
+            ],
+            sources: ["SRC-02", "SRC-04"],
+            prereqs: ["CON-03", "CON-07"],
+            starX: 43,
+            starY: 77,
+            humanNote: "Keep mixing up causal consistency vs linearizability on multi-key writes."
+          },
+          {
+            id: "CON-03",
+            title: "Lamport Clocks & Vector Clocks",
+            module: "Time & Ordering",
+            mastery: "got-it",
+            confidence: 5,
+            summary: "Lamport timestamps capture happened-before (a -> b => L(a) < L(b)), while vector clocks establish an exact iff equivalence for causality and detect concurrent events.",
+            keyFormula: "a -> b <=> VC(a) < VC(b); concurrent a || b iff !(VC(a) <= VC(b)) && !(VC(b) <= VC(a)).",
+            openQuestions: [],
+            sources: ["SRC-02", "SRC-05"],
+            prereqs: [],
+            starX: 16,
+            starY: 32,
+            humanNote: "Solid — remember Lamport converse does NOT hold!"
+          },
+          {
+            id: "CON-04",
+            title: "Chandy-Lamport Distributed Snapshots",
+            module: "Time & Ordering",
+            mastery: "got-it",
+            confidence: 4,
+            summary: "Captures a consistent global cut across FIFO channels using marker messages without halting the system.",
+            keyFormula: "On first marker on channel c: record local state, broadcast markers on all outgoing channels, record incoming messages on other channels until their markers arrive.",
+            openQuestions: [],
+            sources: ["SRC-05"],
+            prereqs: ["CON-03"],
+            starX: 19,
+            starY: 72,
+            humanNote: "Relies strictly on FIFO point-to-point channels."
+          },
+          {
+            id: "CON-05",
+            title: "Two-Phase Commit (2PC) & Coordinator Blocking",
+            module: "Consistency & Transactions",
+            mastery: "shaky",
+            confidence: 3,
+            summary: "Atomic commit protocol across shards using prepare/vote and commit/abort phases; blocks participants if the coordinator crashes after collecting YES votes.",
+            keyFormula: "Participant in PREPARED state cannot unilaterally abort or commit until coordinator recovers.",
+            openQuestions: [
+              "How does Raft-replicated coordinator state eliminate 2PC blocking in Spanner?"
+            ],
+            sources: ["SRC-02", "SRC-03"],
+            prereqs: ["CON-01", "CON-02"],
+            starX: 74,
+            starY: 32,
+            humanNote: "Review participant log flush points before sending YES."
+          },
+          {
+            id: "CON-06",
+            title: "TrueTime & External Consistency (Spanner)",
+            module: "Consistency & Transactions",
+            mastery: "unseen",
+            confidence: 1,
+            summary: "Uses GPS + atomic clocks with bounded uncertainty [earliest, latest] and commit-wait to order distributed transactions in real time.",
+            keyFormula: "Commit wait: wait until TT.now().earliest > s_commit (sleep 2*epsilon) before releasing locks / making commit visible.",
+            openQuestions: [
+              "What happens if clock drift exceeds epsilon?"
+            ],
+            sources: ["SRC-04"],
+            prereqs: ["CON-02", "CON-05"],
+            starX: 84,
+            starY: 68,
+            humanNote: ""
+          },
+          {
+            id: "CON-07",
+            title: "Quorum Reads/Writes & Sloppy Quorums (Dynamo)",
+            module: "Consensus & Replication",
+            mastery: "got-it",
+            confidence: 4,
+            summary: "Strict quorums satisfy R + W > N so read and write sets intersect, though concurrent writers still require vector clocks or LWW.",
+            keyFormula: "Strict overlap: R + W > N (sloppy quorums with hinted handoff relax this during partitions).",
+            openQuestions: [],
+            sources: ["SRC-02", "SRC-06"],
+            prereqs: ["CON-03"],
+            starX: 40,
+            starY: 22,
+            humanNote: "Remember R + W > N alone does not guarantee linearizability without read-repair / coordinator ordering."
+          }
+        ],
+        cards: [
+          {
+            id: "CARD-01",
+            conceptId: "CON-01",
+            front: "In Raft, why can't a new leader immediately commit a log entry from a previous term just because it is replicated on a majority?",
+            back: "Figure 8 safety: an entry from an older term on a majority could still be overwritten by a future leader with a higher-term entry at the same index unless a current-term entry is committed first.",
+            status: "shaky",
+            hint: "Recall Figure 8 of the Raft paper (S1 crashes, S5 wins with higher term).",
+            reviews: 3
+          },
+          {
+            id: "CARD-02",
+            conceptId: "CON-02",
+            front: "What is the exact difference between Linearizability and Serializability?",
+            back: "Linearizability is a real-time recency guarantee on single objects (if op B starts after op A finishes, B must see A). Serializability guarantees multi-object transactions execute as if in some serial order, without real-time ordering constraints.",
+            status: "missed",
+            hint: "Single-object real-time vs multi-object equivalent serial order.",
+            reviews: 4
+          },
+          {
+            id: "CARD-03",
+            conceptId: "CON-02",
+            front: "What guarantee do you get when you combine Serializability + Linearizability?",
+            back: "Strict Serializability (also called External Consistency): transactions appear to execute atomically in a serial order that respects real-time wall-clock precedence.",
+            status: "shaky",
+            hint: "Spanner's flagship isolation level.",
+            reviews: 2
+          },
+          {
+            id: "CARD-04",
+            conceptId: "CON-03",
+            front: "Given Lamport timestamps L(a) < L(b), can you conclude that event a happened-before event b?",
+            back: "No. L(a) < L(b) is necessary for a -> b, not sufficient. Events a and b might be concurrent; Vector Clocks are needed for the bidirectional iff test.",
+            status: "got-it",
+            hint: "Direction of implication: a -> b => L(a) < L(b).",
+            reviews: 5
+          },
+          {
+            id: "CARD-05",
+            conceptId: "CON-04",
+            front: "What channel assumption does the Chandy-Lamport snapshot algorithm require, and what does it record for in-flight messages?",
+            back: "It requires FIFO point-to-point channels. After recording its local state on receiving the first marker, a process records all incoming messages on other channels until each channel delivers its marker.",
+            status: "got-it",
+            hint: "Think about message overtaking a marker.",
+            reviews: 3
+          },
+          {
+            id: "CARD-06",
+            conceptId: "CON-05",
+            front: "In Two-Phase Commit (2PC), when is a participant blocked if the coordinator crashes, and why?",
+            back: "When the participant has logged and sent YES (entering PREPARED state). It cannot unilaterally abort (others may have committed) or commit (another participant may have voted NO).",
+            status: "shaky",
+            hint: "Uncertainty window after voting YES.",
+            reviews: 2
+          },
+          {
+            id: "CARD-07",
+            conceptId: "CON-06",
+            front: "Why does Google Spanner perform a 'commit wait' before releasing locks or returning to the client?",
+            back: "To guarantee that TrueTime's uncertainty window [earliest, latest] has strictly passed (TT.now().earliest > s_commit), ensuring any subsequent transaction picks a strictly greater timestamp.",
+            status: "new",
+            hint: "Sleep for 2 * epsilon so real time overtakes s_commit.",
+            reviews: 0
+          },
+          {
+            id: "CARD-08",
+            conceptId: "CON-07",
+            front: "If N=3, W=2, R=2, do quorum reads and writes automatically guarantee linearizable reads?",
+            back: "No. Without read-repair or a single-leader/Paxos ordering step, a read might hit an older replica during an incomplete concurrent write, or two readers might observe alternating values.",
+            status: "got-it",
+            hint: "Consider a write reaching 1 of 2 nodes when a read overlaps.",
+            reviews: 4
+          },
+          {
+            id: "CARD-09",
+            conceptId: "CON-01",
+            front: "What two conditions must a follower check before granting its vote in Raft's RequestVote RPC?",
+            back: "1) Candidate's term >= voter's currentTerm (and voter hasn't voted for another candidate in this term), and 2) Candidate's log is at least as up-to-date as the voter's log (comparing lastLogTerm, then lastLogIndex).",
+            status: "got-it",
+            hint: "Term + vote availability + log up-to-date check.",
+            reviews: 4
+          },
+          {
+            id: "CARD-10",
+            conceptId: "CON-05",
+            front: "How can a system avoid the blocking problem of single-node 2PC coordinators?",
+            back: "Replicate the coordinator's state machine using Paxos or Raft across multiple nodes (as in Spanner or CockroachDB) so coordinator failover preserves commit decisions.",
+            status: "missed",
+            hint: "Combine consensus with atomic commit.",
+            reviews: 1
+          }
+        ],
+        sources: [
+          {
+            id: "SRC-01",
+            title: "In Search of an Understandable Consensus Algorithm (Raft)",
+            kind: "paper",
+            locator: "Ongaro & Ousterhout, USENIX ATC 2014 (Sec 5–7)",
+            takeaway: "Decomposes consensus into leader election, log replication, and safety with clear Figure 8 commitment rules.",
+            status: "synthesized"
+          },
+          {
+            id: "SRC-02",
+            title: "Designing Data-Intensive Applications",
+            kind: "book",
+            locator: "Martin Kleppmann · Ch. 7 (Transactions) & Ch. 9 (Consistency & Consensus)",
+            takeaway: "Sharp mental models distinguishing isolation anomalies, linearizability, total order broadcast, and 2PC.",
+            status: "synthesized"
+          },
+          {
+            id: "SRC-03",
+            title: "MIT 6.824 Distributed Systems Lectures",
+            kind: "lecture",
+            locator: "Lectures 6–8 (Raft & Fault Tolerance) & Lecture 13 (Spanner)",
+            takeaway: "Walkthroughs of split-vote edge cases, RPC timeouts, and 2PC-over-Paxos.",
+            status: "reading"
+          },
+          {
+            id: "SRC-04",
+            title: "Spanner: Google's Globally-Distributed Database",
+            kind: "paper",
+            locator: "Corbett et al., OSDI 2012 (Sec 3–4 TrueTime)",
+            takeaway: "Bounded clock uncertainty enables lock-free consistent snapshot reads and external consistency.",
+            status: "unread"
+          },
+          {
+            id: "SRC-05",
+            title: "Time, Clocks, and the Ordering of Events in a Distributed System",
+            kind: "paper",
+            locator: "Leslie Lamport, CACM 1978",
+            takeaway: "Defines the happened-before partial order and logical clocks without physical synchronization.",
+            status: "synthesized"
+          },
+          {
+            id: "SRC-06",
+            title: "Dynamo: Amazon's Highly Available Key-value Store",
+            kind: "docs",
+            locator: "DeCandia et al., SOSP 2007 (Sec 4.4–4.8)",
+            takeaway: "Consistent hashing, sloppy quorums, hinted handoff, and Merkle-tree anti-entropy.",
+            status: "reading"
+          }
+        ],
+        guardrails: [
+          {
+            id: "GR-01",
+            rule: "Active recall before grading: state the invariant and edge case aloud before flipping a card.",
+            note: "Never mark a concept 'got-it' purely from recognition."
+          },
+          {
+            id: "GR-02",
+            rule: "Every AI explanation must tie back to a concrete failure mode (network partition, crash-recovery, or stale read).",
+            note: "Keeps study concrete for systems interviews and 6.824 labs."
+          },
+          {
+            id: "GR-03",
+            rule: "Keep new flashcards atomic (one question, one core invariant per card).",
+            note: "Avoid multi-part essay flashcards."
+          }
+        ]
+      };
+
+      const UI_PRESETS = [
+        { name: "Study Ivory", accentColor: "#d97706", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Warm Terracotta", accentColor: "#c25934", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Emerald Desk", accentColor: "#059669", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Indigo Focus", accentColor: "#4f46e5", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Midnight Desk", accentColor: "#f59e0b", surfaceTint: "warm", defaultMode: "dark" },
+        { name: "Obsidian Cyan", accentColor: "#0891b2", surfaceTint: "obsidian", defaultMode: "dark" }
+      ];
+
+      const MASTERY_META = {
+        "got-it": { label: "Got it", cls: "pill-green" },
+        "shaky": { label: "Shaky", cls: "pill-amber" },
+        "missed": { label: "Missed", cls: "pill-coral" },
+        "unseen": { label: "Unseen", cls: "" }
+      };
+
+      const CARD_STATUS_META = {
+        "got-it": { label: "Got it", cls: "pill-green" },
+        "shaky": { label: "Shaky", cls: "pill-amber" },
+        "missed": { label: "Missed", cls: "pill-coral" },
+        "new": { label: "New", cls: "pill-accent" }
+      };
+
+      const SOURCE_STATUS_META = {
+        "unread": { label: "Unread", cls: "" },
+        "reading": { label: "Reading", cls: "pill-amber" },
+        "synthesized": { label: "Synthesized", cls: "pill-green" }
+      };
+
+      const state = {
+        data: null,
+        isDemo: false,
+        hasDraft: false,
+        fileHandle: null,
+        dirty: false,
+        tab: "flashcards",
+        conceptsView: "constellation",
+        selectedConceptId: "",
+        conceptFilter: "all",
+        conceptSearch: "",
+        cardDeckFilter: "all",
+        cardConceptFilter: "",
+        cardIdx: 0,
+        cardFlipped: false,
+        cardHintShown: false,
+        soundOn: true,
+        pomoSeconds: 25 * 60,
+        pomoRunning: false,
+        pomoInterval: null,
+        density: "comfortable",
+        aiOpen: false,
+        settingsOpen: false,
+        promptMode: "quiz-shaky",
+        aiConceptId: "",
+        includeGuardrails: true,
+        extraNote: "",
+        parsedPaste: null,
+        tourOpen: false,
+        tourIdx: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function esc(v) {
+        return String(v ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2300);
+      }
+
+      async function copyText(text, okMsg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          toast(okMsg || "Copied");
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          toast(okMsg || "Copied");
+        }
+      }
+
+      function stripEnvelope(raw) {
+        return String(raw || "").trim()
+          .replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/, "")
+          .replace(/;\s*$/, "");
+      }
+
+      function extractJsonFromReply(rawText) {
+        const src = String(rawText || "").trim();
+        if (!src) return null;
+        const blocks = [...src.matchAll(/```(?:json|js|javascript)?\s*([\s\S]*?)```/gi)].map((m) => m[1]);
+        for (const c of blocks.concat([src])) {
+          try {
+            const p = JSON.parse(stripEnvelope(c));
+            if (p && typeof p === "object" && !Array.isArray(p)) return p;
+          } catch {}
+        }
+        const f = src.indexOf("{");
+        const l = src.lastIndexOf("}");
+        if (f >= 0 && l > f) {
+          try {
+            const p = JSON.parse(src.slice(f, l + 1));
+            if (p && typeof p === "object" && !Array.isArray(p)) return p;
+          } catch {}
+        }
+        return null;
+      }
+
+      function mergeById(existingArr, patchArr) {
+        const list = (existingArr || []).map((x) => Object.assign({}, x));
+        const idxById = new Map(list.map((x, i) => [x.id, i]));
+        let added = 0;
+        let updated = 0;
+        for (const inc of patchArr || []) {
+          if (!inc || typeof inc !== "object") continue;
+          if (inc.id && idxById.has(inc.id)) {
+            const idx = idxById.get(inc.id);
+            list[idx] = Object.assign({}, list[idx], inc);
+            updated++;
+          } else {
+            list.push(inc);
+            if (inc.id) idxById.set(inc.id, list.length - 1);
+            added++;
+          }
+        }
+        return { list, added, updated };
+      }
+
+      function mergeIncomingPatch(currentData, incoming) {
+        const cur = JSON.parse(JSON.stringify(currentData || {}));
+        const isFull = Boolean(incoming.schemaVersion || (incoming.project && Array.isArray(incoming.concepts) && Array.isArray(incoming.cards)));
+        let added = 0;
+        let updated = 0;
+        if (isFull) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          const next = JSON.parse(JSON.stringify(incoming));
+          next.project = next.project || {};
+          if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
+          next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+          return { nextData: next, summary: `Full update (${(next.concepts || []).length} concepts, ${(next.cards || []).length} cards)` };
+        }
+        if (incoming.project) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          cur.project = Object.assign({}, cur.project || {}, incoming.project);
+          if (!incoming.project.ui && Object.keys(prevUi).length) cur.project.ui = prevUi;
+        }
+        for (const key of ["concepts", "cards", "sources", "guardrails"]) {
+          if (Array.isArray(incoming[key])) {
+            const res = mergeById(cur[key], incoming[key]);
+            cur[key] = res.list;
+            added += res.added;
+            updated += res.updated;
+          }
+        }
+        cur.project = cur.project || {};
+        cur.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        return { nextData: cur, summary: `+${added} added, ${updated} updated` };
+      }
+
+      function saveBrowserDraft() {
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), data: state.data }));
+          state.hasDraft = true;
+          $("draft-pill").style.display = "inline-flex";
+        } catch {}
+      }
+
+      function clearBrowserDraft() {
+        try { localStorage.removeItem(DRAFT_KEY); } catch {}
+        state.hasDraft = false;
+        $("draft-pill").style.display = "none";
+      }
+
+      function serializeSlateJs(data) {
+        return `(window.__AGENT_SLATES__ ||= {})[${JSON.stringify(SLATE_ID)}] = ${JSON.stringify(data, null, 2)};\n`;
+      }
+
+      function markDirty(on) {
+        state.dirty = !!on;
+        $("dirty-dot").classList.toggle("on", state.dirty);
+        if (on) saveBrowserDraft();
+      }
+
+      async function saveSlateJs() {
+        state.data.project = state.data.project || {};
+        state.data.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        const content = serializeSlateJs(state.data);
+        const fileName = `${SLATE_ID}.js`;
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          try {
+            const w = await state.fileHandle.createWritable();
+            await w.write(content);
+            await w.close();
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${state.fileHandle.name || fileName}`);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        if (typeof window.showSaveFilePicker === "function") {
+          try {
+            const h = await window.showSaveFilePicker({
+              suggestedName: fileName,
+              types: [{ description: "Agent Slate Data (.js)", accept: { "application/javascript": [".js"] } }]
+            });
+            const w = await h.createWritable();
+            await w.write(content);
+            await w.close();
+            state.fileHandle = h;
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${h.name || fileName}`);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        const blob = new Blob([content], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+        markDirty(false);
+        toast(`Downloaded ${fileName}`);
+      }
+
+      async function openSlateFile() {
+        if (typeof window.showOpenFilePicker === "function") {
+          try {
+            const [h] = await window.showOpenFilePicker({
+              types: [{ description: "Slate Data (.js / .json)", accept: { "application/javascript": [".js"], "application/json": [".json"] } }],
+              multiple: false
+            });
+            const f = await h.getFile();
+            loadFileText(await f.text(), f.name, /\.js$/i.test(f.name) ? h : null);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        $("file-import").click();
+      }
+
+      function loadFileText(text, fileName, handle) {
+        try {
+          state.data = JSON.parse(stripEnvelope(text));
+          state.isDemo = false;
+          state.fileHandle = handle || null;
+          markDirty(false);
+          clearBrowserDraft();
+          renderAll();
+          toast(handle ? `Connected ${fileName}` : `Loaded ${fileName}`);
+        } catch (err) {
+          toast("Invalid file: " + err.message);
+        }
+      }
+
+      function loadInitialData() {
+        const live = (window.__AGENT_SLATES__ || {})[SLATE_ID];
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch {}
+        if (live && typeof live === "object") {
+          const diskTime = Date.parse((live.project && live.project.updatedAt) || 0) || 0;
+          if (draft && draft.data && draft.savedAt > diskTime) {
+            state.data = draft.data;
+            state.isDemo = false;
+            state.hasDraft = true;
+          } else {
+            state.data = live;
+            state.isDemo = false;
+            if (draft) clearBrowserDraft();
+          }
+        } else if (draft && draft.data) {
+          state.data = draft.data;
+          state.isDemo = true;
+          state.hasDraft = true;
+        } else {
+          state.data = JSON.parse(JSON.stringify(DEMO_DATA));
+          state.isDemo = true;
+          state.hasDraft = false;
+        }
+        $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
+      }
+
+      function hexToRgb(hex) {
+        const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || "").trim());
+        return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
+      }
+
+      function updateFavicon(bg) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${bg || "#d97706"}"/><rect x="16" y="14" width="26" height="34" rx="4" fill="none" stroke="#fff" stroke-width="4"/><path d="M24 10h20a4 4 0 0 1 4 4v28" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>`;
+        let link = document.querySelector("link[rel='icon']");
+        if (!link) {
+          link = document.createElement("link");
+          link.rel = "icon";
+          document.head.appendChild(link);
+        }
+        link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+
+      function mergedUi() {
+        const wsUi = (window.__AGENT_SLATES__ && window.__AGENT_SLATES__.workspace && window.__AGENT_SLATES__.workspace.ui) || {};
+        const proj = (state.data && state.data.project) || {};
+        return Object.assign({}, wsUi, proj.ui || {});
+      }
+
+      function applyBranding(overrideMode) {
+        const proj = (state.data && state.data.project) || {};
+        const ui = mergedUi();
+        const root = document.documentElement;
+        let savedMode = null;
+        try { savedMode = localStorage.getItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        const mode = overrideMode || savedMode || ui.defaultMode || "light";
+        const isDark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.toggle("dark", isDark);
+        root.setAttribute("data-tint", ["neutral", "warm", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "warm");
+        if (!state._densityTouched && (ui.density === "compact" || ui.density === "comfortable")) {
+          state.density = ui.density;
+        }
+        root.classList.toggle("compact", state.density === "compact");
+
+        const accent = ui.accentColor || ui.headerAccent || "";
+        const rgb = hexToRgb(accent);
+        if (rgb) {
+          root.style.setProperty("--accent", accent);
+          root.style.setProperty("--accent-soft", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.16 : 0.11})`);
+          root.style.setProperty("--accent-border", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.36 : 0.30})`);
+        } else {
+          root.style.removeProperty("--accent");
+          root.style.removeProperty("--accent-soft");
+          root.style.removeProperty("--accent-border");
+        }
+
+        $("hdr-title").textContent = ui.title || proj.name || "Study Desk & Vault";
+        const goalTxt = proj.goalDate ? ` · Goal ${proj.goalDate}` : "";
+        $("hdr-sub").textContent = `${proj.name || proj.subject || "Study Vault"}${goalTxt}`;
+        document.title = ui.browserTabTitle || `${ui.title || "Study Desk & Vault"} · ${proj.name || "Study"}`;
+        updateFavicon(ui.faviconColor || accent || "#d97706");
+      }
+
+      let _audioCtx = null;
+      function playRecallChime(kind) {
+        if (!state.soundOn) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!_audioCtx) _audioCtx = new Ctx();
+          if (_audioCtx.state === "suspended") _audioCtx.resume();
+          const now = _audioCtx.currentTime;
+          const notes = kind === "timer-done"
+            ? [392.0, 493.88, 587.33, 783.99]
+            : [523.25, 659.25, 783.99];
+          notes.forEach((freq, idx) => {
+            const osc = _audioCtx.createOscillator();
+            const gain = _audioCtx.createGain();
+            osc.type = kind === "timer-done" ? "triangle" : "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.075);
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.075);
+            gain.gain.exponentialRampToValueAtTime(kind === "timer-done" ? 0.09 : 0.07, now + idx * 0.075 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.075 + 0.42);
+            osc.connect(gain);
+            gain.connect(_audioCtx.destination);
+            osc.start(now + idx * 0.075);
+            osc.stop(now + idx * 0.075 + 0.45);
+          });
+        } catch {}
+      }
+
+      function formatTimer(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const mm = String(Math.floor(s / 60)).padStart(2, "0");
+        const ss = String(s % 60).padStart(2, "0");
+        return `${mm}:${ss}`;
+      }
+
+      function updateFocusTimerUi() {
+        const btn = $("btn-pomo-toggle");
+        if (btn) {
+          btn.classList.toggle("running", state.pomoRunning);
+          const lbl = state.pomoRunning
+            ? `⏱ ${formatTimer(state.pomoSeconds)}`
+            : state.pomoSeconds < 25 * 60
+              ? `⏱ ${formatTimer(state.pomoSeconds)} Paused`
+              : "⏱ 25:00 Focus";
+          btn.innerHTML = `<span class="pomo-dot"></span><span>${lbl}</span>`;
+        }
+        const rst = $("btn-pomo-reset");
+        if (rst) {
+          rst.style.display = state.pomoSeconds < 25 * 60 || state.pomoRunning ? "inline-grid" : "none";
+        }
+        const snd = $("btn-sound-toggle");
+        if (snd) {
+          snd.textContent = state.soundOn ? "🔊" : "🔇";
+          snd.classList.toggle("muted", !state.soundOn);
+          snd.title = state.soundOn ? "Recall chimes ON (click to mute)" : "Recall chimes muted (click to unmute)";
+        }
+      }
+
+      function toggleFocusTimer() {
+        if (state.pomoRunning) {
+          clearInterval(state.pomoInterval);
+          state.pomoInterval = null;
+          state.pomoRunning = false;
+          updateFocusTimerUi();
+          return;
+        }
+        if (state.pomoSeconds <= 0) state.pomoSeconds = 25 * 60;
+        state.pomoRunning = true;
+        updateFocusTimerUi();
+        state.pomoInterval = setInterval(() => {
+          if (state.pomoSeconds > 1) {
+            state.pomoSeconds -= 1;
+            updateFocusTimerUi();
+          } else {
+            state.pomoSeconds = 0;
+            clearInterval(state.pomoInterval);
+            state.pomoInterval = null;
+            state.pomoRunning = false;
+            updateFocusTimerUi();
+            playRecallChime("timer-done");
+            toast("25:00 Focus Sprint complete — take a 5-min break!");
+          }
+        }, 1000);
+      }
+
+      function resetFocusTimer() {
+        clearInterval(state.pomoInterval);
+        state.pomoInterval = null;
+        state.pomoRunning = false;
+        state.pomoSeconds = 25 * 60;
+        updateFocusTimerUi();
+      }
+
+      function activeDeckCards() {
+        let cards = (state.data && state.data.cards) || [];
+        if (state.cardConceptFilter) {
+          cards = cards.filter((c) => c.conceptId === state.cardConceptFilter);
+        }
+        if (state.cardDeckFilter === "shaky") {
+          return cards.filter((c) => c.status === "shaky" || c.status === "missed");
+        }
+        return cards;
+      }
+
+      function filteredConcepts() {
+        const concepts = (state.data && state.data.concepts) || [];
+        const q = state.conceptSearch.trim().toLowerCase();
+        return concepts.filter((c) => {
+          if (state.conceptFilter === "weak" && c.mastery !== "shaky" && c.mastery !== "missed") return false;
+          if (state.conceptFilter === "got-it" && c.mastery !== "got-it") return false;
+          if (state.conceptFilter === "unseen" && c.mastery !== "unseen") return false;
+          if (q) {
+            const hay = `${c.id} ${c.title} ${c.module} ${c.summary} ${c.keyFormula || ""} ${c.humanNote || ""}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderCounts() {
+        const d = state.data || {};
+        const concepts = d.concepts || [];
+        const cards = d.cards || [];
+        const sources = d.sources || [];
+        const weakCards = cards.filter((c) => c.status === "shaky" || c.status === "missed").length;
+
+        const cardBadge = $("cnt-cards");
+        cardBadge.textContent = weakCards ? `${weakCards} shaky` : String(cards.length);
+        cardBadge.className = "tab-count" + (weakCards ? " alert" : "");
+        $("cnt-concepts").textContent = String(concepts.length);
+        $("cnt-sources").textContent = String(sources.length);
+        document.querySelectorAll(".tab-pill[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+      }
+
+      function syncUrlHash() {
+        try {
+          const target = `#tab=${encodeURIComponent(state.tab)}`;
+          if (location.hash !== target) history.replaceState(null, "", target);
+        } catch {}
+      }
+
+      function readHashTab() {
+        const m = String(location.hash || "").match(/tab=([a-z0-9-]+)/i);
+        return m && VALID_TABS.includes(m[1]) ? m[1] : null;
+      }
+
+      function setTab(tab) {
+        if (!VALID_TABS.includes(tab)) tab = "flashcards";
+        state.tab = tab;
+        syncUrlHash();
+        renderCounts();
+        renderMain();
+      }
+
+      function renderFlashcardsTab(host) {
+        const allCards = (state.data && state.data.cards) || [];
+        const total = allCards.length;
+        const gotCount = allCards.filter((c) => c.status === "got-it").length;
+        const shakyCount = allCards.filter((c) => c.status === "shaky").length;
+        const missedCount = allCards.filter((c) => c.status === "missed").length;
+        const gotPct = total ? Math.round((gotCount / total) * 100) : 0;
+        const shakyPct = total ? Math.round((shakyCount / total) * 100) : 0;
+        const missedPct = total ? Math.round((missedCount / total) * 100) : 0;
+
+        const deck = activeDeckCards();
+        const conceptsById = new Map(((state.data && state.data.concepts) || []).map((c) => [c.id, c]));
+        const focusConcept = state.cardConceptFilter ? conceptsById.get(state.cardConceptFilter) : null;
+
+        let stageHtml = "";
+        if (!deck.length) {
+          stageHtml = `
+            <div class="panel panel-pad" style="text-align:center;padding:42px 24px;">
+              <div style="font-size:28px;margin-bottom:8px;">✓</div>
+              <h2 style="margin:0 0 6px;font-size:18px;color:var(--green);">${focusConcept ? `No Cards Match "${esc(focusConcept.title)}"` : "Zero Shaky or Missed Cards!"}</h2>
+              <p style="margin:0 auto 18px;max-width:440px;color:var(--muted);">Every card in this filter is already marked Got it or New. Review the full deck or ask AI for fresh active-recall cards.</p>
+              <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+                <button type="button" class="btn" id="btn-deck-all-empty">Switch to All Cards</button>
+                <button type="button" class="btn btn-accent" id="btn-gen-more-cards">✦ Generate 5 New Cards</button>
+              </div>
+            </div>
+          `;
+        } else {
+          if (state.cardIdx >= deck.length) state.cardIdx = 0;
+          if (state.cardIdx < 0) state.cardIdx = deck.length - 1;
+          const card = deck[state.cardIdx];
+          const concept = conceptsById.get(card.conceptId);
+          const sm = CARD_STATUS_META[card.status] || CARD_STATUS_META.new;
+
+          stageHtml = `
+            <div class="card-deck-wrap">
+              <div class="study-card ${state.cardFlipped ? "flipped" : ""}">
+                <div>
+                  <div class="card-meta-row">
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                      ${concept ? `<span class="pill pill-accent">${esc(concept.module || "General")}</span>` : ""}
+                      ${concept ? `<span class="pill" title="${esc(concept.title)}">${esc(concept.title.length > 36 ? concept.title.slice(0, 36) + "…" : concept.title)}</span>` : ""}
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <span class="pill pill-mono">Card ${state.cardIdx + 1} of ${deck.length}</span>
+                      <span class="pill ${sm.cls}">${esc(sm.label)}</span>
+                      <span class="pill pill-mono">${Number(card.reviews) || 0}×</span>
+                    </div>
+                  </div>
+
+                  <div class="card-prompt">${esc(card.front)}</div>
+
+                  ${state.cardHintShown && card.hint ? `
+                    <div class="card-hint-box"><strong>Hint:</strong> ${esc(card.hint)}</div>
+                  ` : ""}
+
+                  ${state.cardFlipped ? `
+                    <div class="card-answer-box">
+                      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);margin-bottom:6px;">Answer</div>
+                      <div>${esc(card.back)}</div>
+                      ${concept && concept.keyFormula ? `<div class="card-formula-mini">${esc(concept.keyFormula)}</div>` : ""}
+                    </div>
+                  ` : ""}
+                </div>
+
+                <div class="card-controls-row">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-accent btn-lg" id="btn-flip-card">
+                      ${state.cardFlipped ? "Hide Answer" : "Flip Card / Show Answer"}
+                    </button>
+                    ${card.hint ? `
+                      <button type="button" class="btn" id="btn-toggle-hint">${state.cardHintShown ? "Hide Hint" : "Show Hint"}</button>
+                    ` : ""}
+                  </div>
+                  <span style="font-size:12px;color:var(--faint);">Shortcut: <kbd style="font-family:var(--font-mono);padding:1px 6px;border:1px solid var(--border);border-radius:5px;background:var(--surface-2);">Space</kbd></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="grade-bar">
+              <span style="font-size:13px;color:var(--muted);">How well did you recall this?</span>
+              <div class="grade-btns">
+                <button type="button" class="btn btn-coral" data-rate-card="missed">✕ Missed</button>
+                <button type="button" class="btn btn-amber" data-rate-card="shaky">~ Shaky</button>
+                <button type="button" class="btn btn-green" data-rate-card="got-it">Got it ✓</button>
+              </div>
+            </div>
+          `;
+        }
+
+        host.innerHTML = `
+          <div class="mastery-strip">
+            <div class="mastery-top">
+              <div class="mastery-stats">
+                <strong style="font-size:13.5px;color:var(--green);">${gotPct}% Got it</strong>
+                <span class="pill pill-amber">${shakyCount} Shaky</span>
+                <span class="pill pill-coral">${missedCount} Missed</span>
+                ${focusConcept ? `<button type="button" class="pill pill-accent" id="btn-clear-card-concept" style="cursor:pointer;" title="Clear concept focus">Topic: ${esc(focusConcept.id)} ✕</button>` : ""}
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div class="focus-pill-group">
+                  <button type="button" class="focus-btn" id="btn-pomo-toggle" title="Start or pause a 25-minute focus sprint">⏱ 25:00 Focus</button>
+                  <button type="button" class="sound-btn" id="btn-pomo-reset" style="display:none;font-size:11.5px;" title="Reset 25:00 timer">↺</button>
+                  <button type="button" class="sound-btn" id="btn-sound-toggle" title="Toggle recall chimes">🔊</button>
+                </div>
+                <div class="seg-group" id="deck-filter-tabs">
+                  <button type="button" class="seg-tab ${state.cardDeckFilter === "all" ? "active" : ""}" data-deck="all">All Cards (${total})</button>
+                  <button type="button" class="seg-tab ${state.cardDeckFilter === "shaky" ? "active" : ""}" data-deck="shaky">Shaky &amp; Missed Only (${shakyCount + missedCount})</button>
+                </div>
+                <div style="display:flex;gap:4px;">
+                  <button type="button" class="btn btn-sm" id="btn-card-prev" ${!deck.length ? "disabled" : ""} aria-label="Previous card">←</button>
+                  <button type="button" class="btn btn-sm" id="btn-card-next" ${!deck.length ? "disabled" : ""} aria-label="Next card">→</button>
+                </div>
+              </div>
+            </div>
+            <div class="prog-track" aria-label="Deck mastery progress">
+              <div class="prog-seg-got" style="width:${gotPct}%;"></div>
+              <div class="prog-seg-shaky" style="width:${shakyPct}%;"></div>
+              <div class="prog-seg-missed" style="width:${missedPct}%;"></div>
+            </div>
+          </div>
+
+          <div class="flashcard-stage" id="flashcard-stage">${stageHtml}</div>
+        `;
+
+        updateFocusTimerUi();
+        $("btn-pomo-toggle").onclick = toggleFocusTimer;
+        $("btn-pomo-reset").onclick = resetFocusTimer;
+        $("btn-sound-toggle").onclick = () => {
+          state.soundOn = !state.soundOn;
+          updateFocusTimerUi();
+          if (state.soundOn) playRecallChime("got-it");
+          toast(state.soundOn ? "Recall chimes enabled" : "Recall chimes muted");
+        };
+        if ($("btn-clear-card-concept")) {
+          $("btn-clear-card-concept").onclick = () => {
+            state.cardConceptFilter = "";
+            state.cardIdx = 0;
+            state.cardFlipped = false;
+            state.cardHintShown = false;
+            renderFlashcardsTab(host);
+          };
+        }
+
+        $("deck-filter-tabs").onclick = (e) => {
+          const b = e.target.closest("[data-deck]");
+          if (!b) return;
+          state.cardDeckFilter = b.dataset.deck;
+          state.cardIdx = 0;
+          state.cardFlipped = false;
+          state.cardHintShown = false;
+          renderFlashcardsTab(host);
+        };
+
+        if ($("btn-deck-all-empty")) {
+          $("btn-deck-all-empty").onclick = () => {
+            state.cardConceptFilter = "";
+            state.cardDeckFilter = "all";
+            state.cardIdx = 0;
+            state.cardFlipped = false;
+            state.cardHintShown = false;
+            renderFlashcardsTab(host);
+          };
+          $("btn-gen-more-cards").onclick = () => {
+            state.promptMode = "new-cards";
+            openAiModal(true, state.cardConceptFilter || "");
+          };
+          return;
+        }
+
+        const card = deck[state.cardIdx];
+        $("btn-flip-card").onclick = () => {
+          state.cardFlipped = !state.cardFlipped;
+          renderFlashcardsTab(host);
+        };
+        if ($("btn-toggle-hint")) {
+          $("btn-toggle-hint").onclick = () => {
+            state.cardHintShown = !state.cardHintShown;
+            renderFlashcardsTab(host);
+          };
+        }
+        $("btn-card-prev").onclick = () => {
+          state.cardIdx = (state.cardIdx - 1 + deck.length) % deck.length;
+          state.cardFlipped = false;
+          state.cardHintShown = false;
+          renderFlashcardsTab(host);
+        };
+        $("btn-card-next").onclick = () => {
+          state.cardIdx = (state.cardIdx + 1) % deck.length;
+          state.cardFlipped = false;
+          state.cardHintShown = false;
+          renderFlashcardsTab(host);
+        };
+
+        host.querySelectorAll("[data-rate-card]").forEach((btn) => {
+          btn.onclick = () => {
+            const rating = btn.getAttribute("data-rate-card");
+            card.status = rating;
+            card.reviews = (Number(card.reviews) || 0) + 1;
+            if (rating === "got-it") playRecallChime("got-it");
+            markDirty(true);
+            renderCounts();
+            const nextDeck = activeDeckCards();
+            if (state.cardDeckFilter === "shaky" && rating === "got-it") {
+              if (state.cardIdx >= nextDeck.length) state.cardIdx = 0;
+            } else if (nextDeck.length > 0) {
+              state.cardIdx = (state.cardIdx + 1) % nextDeck.length;
+            }
+            state.cardFlipped = false;
+            state.cardHintShown = false;
+            toast(`Marked ${CARD_STATUS_META[rating].label}`);
+            renderFlashcardsTab(host);
+          };
+        });
+      }
+
+      const STAR_PALETTE = {
+        "got-it": { core: "#fbbf24", glow: "rgba(251, 191, 36, 0.55)", ring: "#fde68a", label: "Gold · Got it" },
+        "shaky": { core: "#fb923c", glow: "rgba(251, 146, 60, 0.50)", ring: "#fed7aa", label: "Amber · Shaky" },
+        "missed": { core: "#fb7185", glow: "rgba(251, 113, 133, 0.55)", ring: "#fecdd3", label: "Coral · Missed" },
+        "unseen": { core: "#94a3b8", glow: "rgba(148, 163, 184, 0.35)", ring: "#cbd5e1", label: "Slate · Unseen" }
+      };
+
+      let _constellationRaf = null;
+      const _bgStars = Array.from({ length: 58 }, (_, i) => ({
+        x: ((i * 73 + 19) % 100) / 100,
+        y: ((i * 41 + 37) % 100) / 100,
+        r: (i % 3 === 0 ? 1.5 : 0.9),
+        phase: i * 0.7
+      }));
+
+      function stopConstellationLoop() {
+        if (_constellationRaf) {
+          cancelAnimationFrame(_constellationRaf);
+          _constellationRaf = null;
+        }
+      }
+
+      function computeFallbackCoords(concepts, forceAll) {
+        const list = concepts || [];
+        const n = list.length || 1;
+        const byId = new Map(list.map((c) => [c.id, c]));
+        const depthMemo = new Map();
+        const visiting = new Set();
+        function depthOf(id) {
+          if (depthMemo.has(id)) return depthMemo.get(id);
+          if (visiting.has(id)) return 0;
+          visiting.add(id);
+          const c = byId.get(id);
+          const prs = (c && Array.isArray(c.prereqs)) ? c.prereqs.filter((p) => byId.has(p)) : [];
+          const d = prs.length ? 1 + Math.max(...prs.map(depthOf)) : 0;
+          visiting.delete(id);
+          depthMemo.set(id, d);
+          return d;
+        }
+        const layers = new Map();
+        list.forEach((c) => {
+          const d = depthOf(c.id);
+          if (!layers.has(d)) layers.set(d, []);
+          layers.get(d).push(c);
+        });
+        const maxLayer = Math.max(0, ...layers.keys());
+        const coords = new Map();
+        if (maxLayer === 0) {
+          list.forEach((c, idx) => {
+            const angle = (idx / n) * Math.PI * 2 - Math.PI / 2;
+            const rx = n === 1 ? 0 : 32;
+            const ry = n === 1 ? 0 : 30;
+            coords.set(c.id, {
+              x: Math.round(50 + Math.cos(angle) * rx),
+              y: Math.round(50 + Math.sin(angle) * ry)
+            });
+          });
+        } else {
+          for (const [layer, items] of layers.entries()) {
+            const lx = 14 + (layer / maxLayer) * 72;
+            items.forEach((c, idx) => {
+              const ly = items.length === 1 ? 50 : 18 + (idx / (items.length - 1)) * 64;
+              coords.set(c.id, { x: Math.round(lx), y: Math.round(ly) });
+            });
+          }
+        }
+        return list.map((c) => {
+          const hasXY = !forceAll && typeof c.starX === "number" && typeof c.starY === "number" && Number.isFinite(c.starX) && Number.isFinite(c.starY);
+          const fb = coords.get(c.id) || { x: 50, y: 50 };
+          return { concept: c, xPct: hasXY ? c.starX : fb.x, yPct: hasXY ? c.starY : fb.y };
+        });
+      }
+
+      function launchConceptQuiz(conceptId) {
+        state.cardConceptFilter = conceptId || "";
+        state.cardDeckFilter = "all";
+        state.cardIdx = 0;
+        state.cardFlipped = false;
+        state.cardHintShown = false;
+        setTab("flashcards");
+      }
+
+      function updateConstellationInspector() {
+        const bar = $("constellation-inspector");
+        if (!bar) return;
+        const concepts = (state.data && state.data.concepts) || [];
+        const cards = (state.data && state.data.cards) || [];
+        const sel = concepts.find((c) => c.id === state.selectedConceptId);
+        if (!sel) {
+          bar.innerHTML = `
+            <div style="color:#cbd5e1;">
+              <strong style="color:#f8fafc;">Constellation Map:</strong> Click any star to inspect &amp; highlight its card, or drag stars to arrange your knowledge graph.
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:11.5px;color:#94a3b8;">Edges point from prerequisite → concept</span>
+            </div>
+          `;
+          return;
+        }
+        const mm = MASTERY_META[sel.mastery] || MASTERY_META.unseen;
+        const cardCount = cards.filter((k) => k.conceptId === sel.id).length;
+        const prereqList = Array.isArray(sel.prereqs) ? sel.prereqs : [];
+        bar.innerHTML = `
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;">
+            <span class="pill ${mm.cls}">${esc(mm.label)}</span>
+            <strong style="color:#f8fafc;font-size:13px;">${esc(sel.id)} · ${esc(sel.title)}</strong>
+            <span style="font-size:11.5px;color:#94a3b8;">${cardCount} card${cardCount === 1 ? "" : "s"}${prereqList.length ? ` · Prereqs: ${esc(prereqList.join(", "))}` : " · Foundational"}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-accent btn-sm" id="btn-quiz-selected-star">Quiz This Concept →</button>
+            <button type="button" class="ghost-dark-btn" id="btn-ask-selected-star">✦ Ask AI</button>
+            <button type="button" class="ghost-dark-btn" id="btn-clear-selected-star">Clear</button>
+          </div>
+        `;
+        $("btn-quiz-selected-star").onclick = () => launchConceptQuiz(sel.id);
+        $("btn-ask-selected-star").onclick = () => {
+          state.promptMode = "explain-concept";
+          openAiModal(true, sel.id);
+        };
+        $("btn-clear-selected-star").onclick = () => {
+          state.selectedConceptId = "";
+          updateConstellationInspector();
+          renderConceptsGrid();
+        };
+      }
+
+      function initConstellationCanvas() {
+        stopConstellationLoop();
+        const canvas = $("constellation-canvas");
+        const stage = $("constellation-stage");
+        const tooltip = $("constellation-tooltip");
+        if (!canvas || !stage) return;
+
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        let width = stage.clientWidth || 720;
+        let height = stage.clientHeight || 360;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        function resizeCanvas() {
+          if (!canvas.isConnected) return;
+          width = stage.clientWidth || 720;
+          height = stage.clientHeight || 360;
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+        }
+        resizeCanvas();
+
+        const concepts = (state.data && state.data.concepts) || [];
+        const cards = (state.data && state.data.cards) || [];
+        const cardCountByConcept = new Map();
+        for (const k of cards) {
+          cardCountByConcept.set(k.conceptId, (cardCountByConcept.get(k.conceptId) || 0) + 1);
+        }
+
+        let nodes = computeFallbackCoords(concepts, false);
+        let hoveredId = "";
+        let draggingNode = null;
+        let dragStartPt = null;
+        let dragMoved = false;
+
+        function nodeScreenPos(n) {
+          return {
+            x: (n.xPct / 100) * width,
+            y: (n.yPct / 100) * height,
+            r: 8 + Math.min(5, (Number(n.concept.confidence) || 1)) + Math.min(3, cardCountByConcept.get(n.concept.id) || 0)
+          };
+        }
+
+        function pointerToLocal(e) {
+          const rect = canvas.getBoundingClientRect();
+          return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        }
+
+        function hitTest(pt) {
+          for (let i = nodes.length - 1; i >= 0; i--) {
+            const n = nodes[i];
+            const p = nodeScreenPos(n);
+            const dx = pt.x - p.x;
+            const dy = pt.y - p.y;
+            if (dx * dx + dy * dy <= (p.r + 10) * (p.r + 10)) return n;
+          }
+          return null;
+        }
+
+        function showTooltip(n, pt) {
+          if (!tooltip) return;
+          if (!n) {
+            tooltip.classList.remove("show");
+            return;
+          }
+          const c = n.concept;
+          const mm = MASTERY_META[c.mastery] || MASTERY_META.unseen;
+          const count = cardCountByConcept.get(c.id) || 0;
+          const prereqs = (c.prereqs || []).length;
+          tooltip.innerHTML = `
+            <div style="font-weight:700;color:#f8fafc;margin-bottom:3px;">${esc(c.title)}</div>
+            <div style="color:#cbd5e1;font-size:11.5px;">${esc(c.module || "General")} · <strong style="color:#fbbf24;">${esc(mm.label)}</strong> (${Number(c.confidence) || 1}/5)</div>
+            <div style="color:#94a3b8;font-size:11px;margin-top:3px;">${count} flashcard${count === 1 ? "" : "s"} · ${prereqs} prereq${prereqs === 1 ? "" : "s"} · Click to focus</div>
+          `;
+          tooltip.classList.add("show");
+          const tw = tooltip.offsetWidth || 230;
+          const th = tooltip.offsetHeight || 68;
+          const tx = Math.max(8, Math.min(width - tw - 8, pt.x + 14));
+          const ty = Math.max(8, Math.min(height - th - 8, pt.y - th - 10));
+          tooltip.style.left = `${tx}px`;
+          tooltip.style.top = `${ty}px`;
+        }
+
+        canvas.onpointerdown = (e) => {
+          const pt = pointerToLocal(e);
+          const hit = hitTest(pt);
+          if (!hit) return;
+          draggingNode = hit;
+          dragStartPt = pt;
+          dragMoved = false;
+          canvas.classList.add("dragging");
+          try { canvas.setPointerCapture(e.pointerId); } catch {}
+        };
+
+        canvas.onpointermove = (e) => {
+          const pt = pointerToLocal(e);
+          if (draggingNode) {
+            const dist = Math.hypot(pt.x - dragStartPt.x, pt.y - dragStartPt.y);
+            if (dist > 4) dragMoved = true;
+            draggingNode.xPct = Math.max(6, Math.min(94, (pt.x / width) * 100));
+            draggingNode.yPct = Math.max(10, Math.min(88, (pt.y / height) * 100));
+            draggingNode.concept.starX = Math.round(draggingNode.xPct * 10) / 10;
+            draggingNode.concept.starY = Math.round(draggingNode.yPct * 10) / 10;
+            showTooltip(draggingNode, pt);
+            return;
+          }
+          const hit = hitTest(pt);
+          hoveredId = hit ? hit.concept.id : "";
+          canvas.style.cursor = hit ? "pointer" : "grab";
+          showTooltip(hit, pt);
+        };
+
+        canvas.onpointerup = (e) => {
+          if (!draggingNode) return;
+          const released = draggingNode;
+          draggingNode = null;
+          canvas.classList.remove("dragging");
+          try { canvas.releasePointerCapture(e.pointerId); } catch {}
+          if (dragMoved) {
+            markDirty(true);
+            toast(`Saved position for ${released.concept.id}`);
+          } else {
+            state.selectedConceptId = state.selectedConceptId === released.concept.id ? "" : released.concept.id;
+            updateConstellationInspector();
+            renderConceptsGrid();
+            const cardEl = document.querySelector(`.concept-card[data-concept-id="${CSS.escape ? CSS.escape(released.concept.id) : released.concept.id}"]`);
+            if (cardEl && state.selectedConceptId) {
+              cardEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+          }
+        };
+
+        canvas.onpointerleave = () => {
+          if (!draggingNode) {
+            hoveredId = "";
+            showTooltip(null, { x: 0, y: 0 });
+          }
+        };
+
+        if ($("btn-reset-constellation")) {
+          $("btn-reset-constellation").onclick = () => {
+            nodes = computeFallbackCoords(concepts, true);
+            nodes.forEach((n) => {
+              n.concept.starX = n.xPct;
+              n.concept.starY = n.yPct;
+            });
+            markDirty(true);
+            toast("Auto-arranged constellation stars");
+          };
+        }
+
+        function drawFrame(nowMs) {
+          if (state.tab !== "concepts" || !canvas.isConnected) {
+            stopConstellationLoop();
+            return;
+          }
+          if (stage.clientWidth && (stage.clientWidth !== width || stage.clientHeight !== height)) {
+            resizeCanvas();
+          }
+
+          const t = nowMs * 0.001;
+          ctx.save();
+          ctx.scale(dpr, dpr);
+
+          // Deep cosmic backdrop
+          const bgGrad = ctx.createRadialGradient(width * 0.45, height * 0.45, 20, width * 0.5, height * 0.5, Math.max(width, height) * 0.72);
+          bgGrad.addColorStop(0, "rgba(30, 41, 59, 0.55)");
+          bgGrad.addColorStop(0.55, "rgba(15, 23, 42, 0.85)");
+          bgGrad.addColorStop(1, "#090d16");
+          ctx.fillStyle = "#090d16";
+          ctx.fillRect(0, 0, width, height);
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, width, height);
+
+          // Subtle background starfield
+          for (const s of _bgStars) {
+            const alpha = 0.2 + 0.32 * (0.5 + 0.5 * Math.sin(t * 1.4 + s.phase));
+            ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          const posById = new Map(nodes.map((n) => [n.concept.id, nodeScreenPos(n)]));
+          const focusId = hoveredId || state.selectedConceptId;
+
+          // Prerequisite edges
+          for (const n of nodes) {
+            const to = posById.get(n.concept.id);
+            const prereqs = Array.isArray(n.concept.prereqs) ? n.concept.prereqs : [];
+            for (const pid of prereqs) {
+              const from = posById.get(pid);
+              if (!from || !to) continue;
+              const isFocusEdge = focusId && (focusId === n.concept.id || focusId === pid);
+              const dx = to.x - from.x;
+              const dy = to.y - from.y;
+              const len = Math.hypot(dx, dy) || 1;
+              const ux = dx / len;
+              const uy = dy / len;
+              const sx = from.x + ux * (from.r + 3);
+              const sy = from.y + uy * (from.r + 3);
+              const ex = to.x - ux * (to.r + 5);
+              const ey = to.y - uy * (to.r + 5);
+
+              ctx.strokeStyle = isFocusEdge ? "rgba(251, 191, 36, 0.72)" : "rgba(148, 163, 184, 0.28)";
+              ctx.lineWidth = isFocusEdge ? 2 : 1.25;
+              ctx.beginPath();
+              ctx.moveTo(sx, sy);
+              ctx.lineTo(ex, ey);
+              ctx.stroke();
+
+              // Small directional arrowhead
+              const aSize = isFocusEdge ? 6 : 4.5;
+              ctx.fillStyle = isFocusEdge ? "rgba(251, 191, 36, 0.85)" : "rgba(148, 163, 184, 0.42)";
+              ctx.beginPath();
+              ctx.moveTo(ex, ey);
+              ctx.lineTo(ex - ux * aSize - uy * (aSize * 0.55), ey - uy * aSize + ux * (aSize * 0.55));
+              ctx.lineTo(ex - ux * aSize + uy * (aSize * 0.55), ey - uy * aSize - ux * (aSize * 0.55));
+              ctx.closePath();
+              ctx.fill();
+
+              // Flowing starlight packet along focused edges
+              if (isFocusEdge) {
+                const prog = (t * 0.55) % 1;
+                const px = sx + (ex - sx) * prog;
+                const py = sy + (ey - sy) * prog;
+                ctx.fillStyle = "#fde68a";
+                ctx.beginPath();
+                ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          }
+
+          // Concept Star Nodes
+          nodes.forEach((n, idx) => {
+            const c = n.concept;
+            const p = posById.get(c.id);
+            const pal = STAR_PALETTE[c.mastery] || STAR_PALETTE.unseen;
+            const isSelected = state.selectedConceptId === c.id;
+            const isHovered = hoveredId === c.id;
+
+            let pulseScale = 1;
+            if (c.mastery === "missed") {
+              pulseScale = 1 + 0.18 * Math.sin(t * 3.8 + idx);
+              const waveR = p.r + 4 + ((t * 14 + idx * 5) % 16);
+              const waveAlpha = Math.max(0, 0.48 * (1 - ((t * 14 + idx * 5) % 16) / 16));
+              ctx.strokeStyle = `rgba(251, 113, 133, ${waveAlpha.toFixed(3)})`;
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, waveR, 0, Math.PI * 2);
+              ctx.stroke();
+            } else if (c.mastery === "shaky") {
+              pulseScale = 0.94 + 0.10 * Math.sin(t * 6.5 + idx * 1.9);
+            } else if (c.mastery === "got-it") {
+              pulseScale = 1 + 0.05 * Math.sin(t * 1.8 + idx);
+            }
+
+            const r = p.r * pulseScale + (isSelected || isHovered ? 2 : 0);
+
+            // Outer aura
+            const aura = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, r * 2.7);
+            aura.addColorStop(0, pal.glow);
+            aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+            ctx.fillStyle = aura;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r * 2.7, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Selection / hover halo
+            if (isSelected || isHovered) {
+              ctx.strokeStyle = isSelected ? "#ffffff" : pal.ring;
+              ctx.lineWidth = isSelected ? 2 : 1.4;
+              ctx.setLineDash(isSelected ? [] : [3, 3]);
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, r + 6, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+
+            // Star core
+            ctx.fillStyle = pal.core;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = pal.ring;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+
+            // Bright specular center
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(p.x - r * 0.25, p.y - r * 0.25, Math.max(1.8, r * 0.26), 0, Math.PI * 2);
+            ctx.fill();
+
+            // Label
+            const shortTitle = c.title.length > 24 ? c.title.slice(0, 23) + "…" : c.title;
+            ctx.font = isSelected || isHovered ? "600 11.5px Inter, -apple-system, sans-serif" : "500 11px Inter, -apple-system, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "top";
+            const labelY = Math.min(height - 16, p.y + r + 7);
+            ctx.fillStyle = "rgba(9, 13, 22, 0.78)";
+            const tw = ctx.measureText(shortTitle).width;
+            ctx.fillRect(p.x - tw / 2 - 5, labelY - 2, tw + 10, 15);
+            ctx.fillStyle = isSelected || isHovered ? "#ffffff" : "#e2e8f0";
+            ctx.fillText(shortTitle, p.x, labelY);
+          });
+
+          ctx.restore();
+          _constellationRaf = requestAnimationFrame(drawFrame);
+        }
+
+        _constellationRaf = requestAnimationFrame(drawFrame);
+      }
+
+      function renderConceptsGrid() {
+        const grid = $("concepts-grid");
+        if (!grid) return;
+        const list = filteredConcepts();
+        const sourceMap = new Map(((state.data && state.data.sources) || []).map((s) => [s.id, s]));
+        const cardsByConcept = new Map();
+        for (const k of (state.data && state.data.cards) || []) {
+          if (!cardsByConcept.has(k.conceptId)) cardsByConcept.set(k.conceptId, []);
+          cardsByConcept.get(k.conceptId).push(k);
+        }
+
+        if (!list.length) {
+          grid.innerHTML = `<div class="panel panel-pad" style="grid-column:1/-1;text-align:center;color:var(--faint);padding:36px;">No concepts match your current filter.</div>`;
+          return;
+        }
+
+        grid.innerHTML = list.map((c) => {
+          const openQ = c.openQuestions || [];
+          const linkedCards = cardsByConcept.get(c.id) || [];
+          const linkedSources = (c.sources || []).map((sid) => sourceMap.get(sid)).filter(Boolean);
+          const prereqs = Array.isArray(c.prereqs) ? c.prereqs : [];
+          const isSelected = state.selectedConceptId === c.id;
+          return `
+            <article class="concept-card ${isSelected ? "selected-star" : ""}" data-concept-id="${esc(c.id)}">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+                <span class="pill pill-accent">${esc(c.module || "General")}</span>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm" data-quiz-concept="${esc(c.id)}" title="Practice flashcards for this concept">${linkedCards.length} cards →</button>
+                  <button type="button" class="btn btn-sm" data-ask-concept="${esc(c.id)}" title="Explain or quiz this concept with AI">✦ Ask AI</button>
+                </div>
+              </div>
+
+              <div>
+                <h3 style="margin:0 0 5px;font-size:16px;line-height:1.3;">${esc(c.title)}</h3>
+                <p style="margin:0;font-size:13px;color:var(--muted);line-height:1.5;">${esc(c.summary)}</p>
+              </div>
+
+              ${c.keyFormula ? `<div class="formula-box">${esc(c.keyFormula)}</div>` : ""}
+
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div class="rate-pills" role="group" aria-label="Mastery status">
+                  <button type="button" class="rate-pill ${c.mastery === "got-it" ? "active-got" : ""}" data-rate-concept="${esc(c.id)}:got-it">Got it</button>
+                  <button type="button" class="rate-pill ${c.mastery === "shaky" ? "active-shaky" : ""}" data-rate-concept="${esc(c.id)}:shaky">Shaky</button>
+                  <button type="button" class="rate-pill ${c.mastery === "missed" ? "active-missed" : ""}" data-rate-concept="${esc(c.id)}:missed">Missed</button>
+                </div>
+                <div class="conf-dots" title="Confidence 1–5">
+                  ${[1, 2, 3, 4, 5].map((n) => `
+                    <button type="button" class="conf-dot ${Number(c.confidence) >= n ? "on" : ""}" data-conf-concept="${esc(c.id)}:${n}">${n}</button>
+                  `).join("")}
+                </div>
+              </div>
+
+              ${prereqs.length ? `
+                <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                  <span style="font-size:11px;font-weight:650;color:var(--faint);">Prereqs:</span>
+                  ${prereqs.map((pid) => `<span class="pill pill-mono">${esc(pid)}</span>`).join("")}
+                </div>
+              ` : ""}
+
+              ${openQ.length ? `
+                <div style="background:var(--surface-2);border-radius:9px;padding:9px 12px;">
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--amber);margin-bottom:4px;">Open Questions (${openQ.length})</div>
+                  <ul style="margin:0;padding-left:16px;display:grid;gap:4px;font-size:12.5px;color:var(--text);">
+                    ${openQ.map((q) => `<li>${esc(q)}</li>`).join("")}
+                  </ul>
+                </div>
+              ` : ""}
+
+              ${linkedSources.length ? `
+                <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                  ${linkedSources.map((s) => `<span class="pill" title="${esc(s.locator || "")}">${esc(s.title.length > 32 ? s.title.slice(0, 32) + "…" : s.title)}</span>`).join("")}
+                </div>
+              ` : ""}
+
+              <details class="inline-note" ${c.humanNote ? "open" : ""}>
+                <summary>✎ Study Note ${c.humanNote ? "· saved" : "(add mnemonic or doubt)"}</summary>
+                <textarea class="textarea concept-note-input" data-note-id="${esc(c.id)}" style="width:100%;min-height:64px;font-size:12.5px;" placeholder="Write a mnemonic, edge case, or question…">${esc(c.humanNote || "")}</textarea>
+              </details>
+            </article>
+          `;
+        }).join("");
+
+        grid.querySelectorAll(".concept-note-input").forEach((ta) => {
+          ta.oninput = () => {
+            const c = (state.data.concepts || []).find((x) => x.id === ta.dataset.noteId);
+            if (c) {
+              c.humanNote = ta.value;
+              markDirty(true);
+            }
+          };
+        });
+      }
+
+      function renderConceptsTab(host) {
+        stopConstellationLoop();
+        const concepts = (state.data && state.data.concepts) || [];
+        const gotCount = concepts.filter((c) => c.mastery === "got-it").length;
+        const weakCount = concepts.filter((c) => c.mastery === "shaky" || c.mastery === "missed").length;
+        const unseenCount = concepts.filter((c) => c.mastery === "unseen").length;
+        const showGraph = state.conceptsView !== "cards";
+
+        host.innerHTML = `
+          <div class="toolbar-row" style="margin-bottom:14px;">
+            <div class="seg-group" id="concepts-view-tabs">
+              <button type="button" class="seg-tab ${showGraph ? "active" : ""}" data-cview="constellation">✦ Constellation Graph</button>
+              <button type="button" class="seg-tab ${!showGraph ? "active" : ""}" data-cview="cards">Concept Cards</button>
+            </div>
+            <span style="font-size:12.5px;color:var(--muted);">${concepts.length} concepts · ${gotCount} mastered · ${weakCount} to reinforce</span>
+          </div>
+
+          ${showGraph ? `
+            <section class="constellation-panel" aria-label="Concept Constellation Knowledge Graph">
+              <div class="constellation-head">
+                <div>
+                  <strong style="font-size:14.5px;color:#f8fafc;">✦ Concept Constellation Graph</strong>
+                  <div style="font-size:11.5px;color:#94a3b8;">Drag stars to rearrange · Click any star to focus or quiz its flashcards</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                  <div class="constellation-legend">
+                    <span><span class="legend-dot" style="background:#fbbf24;"></span>Got it</span>
+                    <span><span class="legend-dot" style="background:#fb923c;"></span>Shaky</span>
+                    <span><span class="legend-dot" style="background:#fb7185;"></span>Missed</span>
+                    <span><span class="legend-dot" style="background:#94a3b8;"></span>Unseen</span>
+                  </div>
+                  <button type="button" class="ghost-dark-btn" id="btn-reset-constellation" title="Auto-arrange star positions">↺ Auto-Layout</button>
+                </div>
+              </div>
+              <div class="constellation-stage" id="constellation-stage">
+                <canvas id="constellation-canvas"></canvas>
+                <div class="constellation-tooltip" id="constellation-tooltip"></div>
+              </div>
+              <div class="constellation-inspector" id="constellation-inspector"></div>
+            </section>
+          ` : ""}
+
+          <div class="toolbar-row">
+            <div class="seg-group" id="concept-filter-tabs">
+              <button type="button" class="seg-tab ${state.conceptFilter === "all" ? "active" : ""}" data-cf="all">All (${concepts.length})</button>
+              <button type="button" class="seg-tab ${state.conceptFilter === "weak" ? "active" : ""}" data-cf="weak">Shaky &amp; Missed (${weakCount})</button>
+              <button type="button" class="seg-tab ${state.conceptFilter === "got-it" ? "active" : ""}" data-cf="got-it">Got it (${gotCount})</button>
+              <button type="button" class="seg-tab ${state.conceptFilter === "unseen" ? "active" : ""}" data-cf="unseen">Unseen (${unseenCount})</button>
+            </div>
+            <input id="concept-search" class="input" style="min-width:220px;flex:1;max-width:320px;" placeholder="Filter concepts, modules, formulas…" value="${esc(state.conceptSearch)}" />
+          </div>
+          <div class="concepts-grid" id="concepts-grid"></div>
+        `;
+
+        renderConceptsGrid();
+        if (showGraph) {
+          updateConstellationInspector();
+          initConstellationCanvas();
+        }
+
+        $("concepts-view-tabs").onclick = (e) => {
+          const b = e.target.closest("[data-cview]");
+          if (!b) return;
+          state.conceptsView = b.dataset.cview;
+          renderConceptsTab(host);
+        };
+
+        $("concept-filter-tabs").onclick = (e) => {
+          const b = e.target.closest("[data-cf]");
+          if (!b) return;
+          state.conceptFilter = b.dataset.cf;
+          $("concept-filter-tabs").querySelectorAll("[data-cf]").forEach((x) => x.classList.toggle("active", x === b));
+          renderConceptsGrid();
+        };
+        $("concept-search").oninput = (e) => {
+          state.conceptSearch = e.target.value;
+          renderConceptsGrid();
+        };
+      }
+
+      function renderSourcesTab(host) {
+        const sources = (state.data && state.data.sources) || [];
+        const synthCount = sources.filter((s) => s.status === "synthesized").length;
+
+        host.innerHTML = `
+          <div class="toolbar-row">
+            <div>
+              <h2 style="margin:0;font-size:18px;">Reading Shelf</h2>
+              <div style="font-size:13px;color:var(--muted);">${synthCount} of ${sources.length} sources synthesized into notes and flashcards</div>
+            </div>
+          </div>
+
+          <div class="sources-list">
+            ${sources.map((s) => `
+              <div class="source-card">
+                <div style="min-width:0;flex:1 1 360px;">
+                  <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:5px;">
+                    <span class="pill pill-accent">${esc(s.kind || "docs")}</span>
+                    <span style="font-size:12px;color:var(--faint);">${esc(s.locator || "")}</span>
+                  </div>
+                  <div style="font-size:15.5px;font-weight:650;color:var(--text);margin-bottom:4px;">${esc(s.title)}</div>
+                  <div style="font-size:13px;color:var(--muted);">${esc(s.takeaway || "")}</div>
+                </div>
+                <div class="seg-group" data-source-pills="${esc(s.id)}">
+                  ${["unread", "reading", "synthesized"].map((st) => `
+                    <button type="button" class="seg-tab ${s.status === st ? "active" : ""}" data-source-status="${esc(s.id)}:${st}">
+                      ${esc(SOURCE_STATUS_META[st].label)}
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="panel panel-pad">
+            <h3 style="margin:0 0 12px;font-size:15px;">+ Add Source to Reading Shelf</h3>
+            <form id="add-source-form" style="display:grid;gap:10px;">
+              <div class="customizer-grid">
+                <div>
+                  <div class="field-lbl">Title</div>
+                  <input id="src-new-title" class="input" style="width:100%;" placeholder="e.g., Paxos Made Simple" required />
+                </div>
+                <div>
+                  <div class="field-lbl">Kind</div>
+                  <select id="src-new-kind" class="select" style="width:100%;">
+                    <option value="paper">paper</option>
+                    <option value="book">book</option>
+                    <option value="lecture">lecture</option>
+                    <option value="docs">docs</option>
+                  </select>
+                </div>
+                <div>
+                  <div class="field-lbl">Chapter / Section / Locator</div>
+                  <input id="src-new-locator" class="input" style="width:100%;" placeholder="e.g., Lamport 2001, Sec 2" />
+                </div>
+                <div>
+                  <div class="field-lbl">Status</div>
+                  <select id="src-new-status" class="select" style="width:100%;">
+                    <option value="unread">Unread</option>
+                    <option value="reading">Reading</option>
+                    <option value="synthesized">Synthesized</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <div class="field-lbl">Key Takeaway</div>
+                <input id="src-new-takeaway" class="input" style="width:100%;" placeholder="One-sentence summary of what this source clarifies…" />
+              </div>
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="submit" class="btn btn-accent">+ Add Source</button>
+              </div>
+            </form>
+          </div>
+        `;
+
+        host.querySelectorAll("[data-source-status]").forEach((btn) => {
+          btn.onclick = () => {
+            const [sid, st] = btn.getAttribute("data-source-status").split(":");
+            const src = (state.data.sources || []).find((x) => x.id === sid);
+            if (!src) return;
+            src.status = st;
+            markDirty(true);
+            renderCounts();
+            renderSourcesTab(host);
+            toast(`Marked ${SOURCE_STATUS_META[st].label}`);
+          };
+        });
+
+        $("add-source-form").onsubmit = (e) => {
+          e.preventDefault();
+          const title = $("src-new-title").value.trim();
+          if (!title) return;
+          state.data.sources = state.data.sources || [];
+          let nextNum = state.data.sources.length + 1;
+          const existing = new Set(state.data.sources.map((x) => x.id));
+          let id = `SRC-${String(nextNum).padStart(2, "0")}`;
+          while (existing.has(id)) {
+            nextNum++;
+            id = `SRC-${String(nextNum).padStart(2, "0")}`;
+          }
+          state.data.sources.push({
+            id,
+            title,
+            kind: $("src-new-kind").value,
+            locator: $("src-new-locator").value.trim() || "Study reference",
+            takeaway: $("src-new-takeaway").value.trim() || "Added for follow-up reading.",
+            status: $("src-new-status").value
+          });
+          markDirty(true);
+          renderCounts();
+          renderSourcesTab(host);
+          toast(`Added "${title}" to Reading Shelf`);
+        };
+      }
+
+      function renderMain() {
+        const host = $("main-host");
+        if (state.tab === "flashcards") renderFlashcardsTab(host);
+        else if (state.tab === "concepts") renderConceptsTab(host);
+        else renderSourcesTab(host);
+      }
+
+      function buildInstallPrompt() {
+        return `Read \`study-slate.html\` (\`<script id="llm-install-instructions">\`) and follow \`## INSTALL\`: populate \`study-slate.js\` with real concepts, flashcards, and sources, validate JSON, and return a clickable \`file://\` link.`;
+      }
+
+      function compilePrompt() {
+        const d = state.data || {};
+        const concepts = d.concepts || [];
+        const cards = d.cards || [];
+        const sources = d.sources || [];
+        const chosenConcepts = state.aiConceptId
+          ? concepts.filter((c) => c.id === state.aiConceptId)
+          : concepts;
+        const weakConcepts = chosenConcepts.filter((c) => c.mastery === "shaky" || c.mastery === "missed" || c.mastery === "unseen");
+        const targetConcepts = weakConcepts.length ? weakConcepts : chosenConcepts;
+        const targetIds = new Set(targetConcepts.map((c) => c.id));
+        const shakyCards = cards.filter((k) => (k.status === "shaky" || k.status === "missed") && (!state.aiConceptId || targetIds.has(k.conceptId)));
+        const lines = [];
+
+        if (state.promptMode === "quiz-shaky") {
+          lines.push(`# Active-Recall Quiz — ${(d.project && d.project.name) || "Study Desk"}`, "");
+          lines.push("Quiz me interactively on my shaky and missed concepts below. Ask 3–4 targeted scenario questions first and wait for my answers before revealing full explanations.");
+          lines.push("When updating my study deck after grading me, end with ONE fenced `json` code block containing updated `concepts` (`mastery`, `confidence`, `openQuestions`) and `cards` (`status`, `reviews`) preserving matching `id`s.");
+          if (state.extraNote.trim()) lines.push("", "## Extra Focus", state.extraNote.trim());
+          lines.push("", "## Concepts to Quiz");
+          targetConcepts.forEach((c) => {
+            lines.push(`- **${c.id}: ${c.title}** [${c.mastery}, confidence ${c.confidence}/5] — ${c.summary}`);
+            if ((c.openQuestions || []).length) lines.push(`  - Open questions: ${c.openQuestions.join(" | ")}`);
+            if (c.humanNote) lines.push(`  - My note: ${c.humanNote}`);
+          });
+          if (shakyCards.length) {
+            lines.push("", "## Shaky / Missed Flashcards", "```json", JSON.stringify({ cards: shakyCards }, null, 2), "```");
+          }
+        } else if (state.promptMode === "explain-concept") {
+          lines.push(`# Explain Simply + Exact Invariant — ${(d.project && d.project.name) || "Study Desk"}`, "");
+          lines.push("Explain the concepts below clearly from first principles: (1) intuitive mental model, (2) concrete failure mode or edge case, and (3) answers to every open question.");
+          lines.push("End with ONE fenced `json` code block updating `concepts` (`summary`, `keyFormula`, `openQuestions`, `humanNote`) preserving matching `id`s so I can click **Paste AI Reply**.");
+          if (state.extraNote.trim()) lines.push("", "## What's Confusing Me", state.extraNote.trim());
+          lines.push("", "## Target Concepts (JSON)", "```json", JSON.stringify({ concepts: chosenConcepts }, null, 2), "```");
+        } else if (state.promptMode === "new-cards") {
+          lines.push(`# Generate 5 Active-Recall Flashcards — ${(d.project && d.project.name) || "Study Desk"}`, "");
+          lines.push("Create 5 atomic active-recall flashcards targeting my weak concepts and open questions below.");
+          lines.push("Use unique IDs continuing after existing card IDs, valid `conceptId` values matching existing concepts, `status: \"new\"`, and `reviews: 0`.");
+          lines.push("End with ONE fenced `json` code block shaped as `{ \"cards\": [ ... ] }` so I can click **Paste AI Reply**.");
+          if (state.extraNote.trim()) lines.push("", "## Card Focus", state.extraNote.trim());
+          lines.push("", "## Concepts & Existing Card IDs (JSON)", "```json", JSON.stringify({ existingCardIds: cards.map((k) => k.id), concepts: targetConcepts }, null, 2), "```");
+        } else {
+          lines.push(`# ${(d.project && d.project.name) || "Study Desk"} — ChatGPT / Claude Study Check-In`, "");
+          lines.push("Help me review the concepts and open questions below in plain English.");
+          lines.push("End with ONE fenced `json` code block containing any updated `concepts`, `cards`, or `sources` (preserving matching `id`s) so I can click **Paste AI Reply**.");
+          if (state.extraNote.trim()) lines.push("", "## My Question", state.extraNote.trim());
+          lines.push("", "## Current Study State (JSON)", "```json", JSON.stringify({ concepts: chosenConcepts, shakyCards, sources }, null, 2), "```");
+        }
+
+        if (state.includeGuardrails && (d.guardrails || []).length) {
+          lines.push("", "## Study Rules");
+          d.guardrails.forEach((g) => lines.push(`- **${g.id}:** ${g.rule}${g.note ? ` (${g.note})` : ""}`));
+        }
+        return lines.join("\n");
+      }
+
+      function syncAiModal() {
+        const concepts = (state.data && state.data.concepts) || [];
+        const sel = $("ai-concept-select");
+        sel.innerHTML = `<option value="">All shaky &amp; missed concepts</option>` +
+          concepts.map((c) => `<option value="${esc(c.id)}" ${state.aiConceptId === c.id ? "selected" : ""}>${esc(c.title)} (${esc(c.mastery)})</option>`).join("");
+        $("ai-goal-grid").querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.promptMode));
+        const text = compilePrompt();
+        $("prompt-output").value = text;
+        $("prompt-stats").textContent = `${text.length.toLocaleString()} chars`;
+      }
+
+      function openAiModal(open, conceptId) {
+        if (typeof conceptId === "string") state.aiConceptId = conceptId;
+        state.aiOpen = !!open;
+        $("ai-modal").classList.toggle("open", state.aiOpen);
+        if (state.aiOpen) {
+          openSettings(false);
+          syncAiModal();
+        }
+      }
+
+      function renderSettingsDrawer() {
+        const d = state.data || {};
+        const proj = d.project || {};
+        const ui = mergedUi();
+        $("settings-status").textContent = state.isDemo ? "Demo preview · edits saved in browser" : `Connected · ${SLATE_ID}.js`;
+        $("set-subject-name").value = proj.name || "";
+        $("set-subject-sub").value = proj.subtitle || "";
+        $("set-goal-date").value = proj.goalDate || "";
+
+        const rules = d.guardrails || [];
+        $("study-rules-list").innerHTML = rules.length
+          ? rules.map((g, idx) => `
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);font-size:12.5px;">
+              <div>
+                <div>${esc(g.rule)}</div>
+                ${g.note ? `<div style="font-size:11.5px;color:var(--faint);margin-top:2px;">${esc(g.note)}</div>` : ""}
+              </div>
+              <button type="button" class="btn btn-sm" data-del-rule="${idx}" style="padding:2px 7px;" aria-label="Remove rule">✕</button>
+            </div>
+          `).join("")
+          : `<div style="font-size:12.5px;color:var(--faint);">No study rules yet.</div>`;
+
+        $("ui-presets").innerHTML = UI_PRESETS.map((p, idx) => `
+          <button type="button" class="btn btn-sm" data-ui-preset="${idx}">${esc(p.name)}</button>
+        `).join("");
+
+        $("ui-title").value = ui.title || "Study Desk & Vault";
+        $("ui-tint").value = ["neutral", "warm", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "warm";
+        $("ui-mode").value = ["light", "dark", "system"].includes(ui.defaultMode) ? ui.defaultMode : "light";
+        $("ui-density").value = ui.density === "compact" ? "compact" : "comfortable";
+        $("ui-accent").value = /^#[0-9a-f]{6}$/i.test(ui.accentColor || "") ? ui.accentColor : "#d97706";
+        $("ui-tab").value = ui.browserTabTitle || "";
+        $("ui-json-preview").textContent = JSON.stringify({ ui: proj.ui || {} }, null, 2);
+      }
+
+      function openSettings(open) {
+        state.settingsOpen = !!open;
+        $("settings-backdrop").classList.toggle("open", state.settingsOpen);
+        if (state.settingsOpen) {
+          openAiModal(false);
+          renderSettingsDrawer();
+        }
+      }
+
+      function openPasteModal() {
+        openAiModal(false);
+        $("paste-input").value = "";
+        state.parsedPaste = null;
+        $("paste-preview").textContent = "Waiting for reply…";
+        $("paste-preview").className = "pill";
+        $("btn-apply-paste").disabled = true;
+        $("paste-modal").classList.add("open");
+        setTimeout(() => $("paste-input").focus(), 20);
+      }
+
+      function renderCmdResults(q) {
+        const d = state.data || {};
+        const term = String(q || "").trim().toLowerCase();
+        const entries = [
+          { label: "Action: Ask AI to Quiz Weak Spots", kind: "action", act: "quiz" },
+          { label: "Action: Practice Flashcards", kind: "action", act: "flashcards" },
+          { label: "Action: Paste AI Reply", kind: "action", act: "paste" },
+          { label: "Action: Save study-slate.js", kind: "action", act: "save" },
+          { label: "Action: Open Preferences & Themes", kind: "action", act: "settings" },
+          { label: "Action: Start 30s Guided Tour (?)", kind: "action", act: "tour" }
+        ];
+        (d.cards || []).forEach((k) => entries.push({ label: `${k.id} — ${k.front}`, kind: "card", id: k.id }));
+        (d.concepts || []).forEach((c) => entries.push({ label: `${c.title} [${c.mastery}]`, kind: "concept", id: c.id }));
+        (d.sources || []).forEach((s) => entries.push({ label: `${s.title}`, kind: "source", id: s.id }));
+        const list = term ? entries.filter((x) => x.label.toLowerCase().includes(term)) : entries.slice(0, 10);
+        $("cmd-results").innerHTML = list.slice(0, 12).map((x) => `
+          <div class="cmd-item" data-cmd-kind="${esc(x.kind)}" data-cmd-id="${esc(x.id || "")}" data-cmd-act="${esc(x.act || "")}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.label)}</span>
+            <span class="pill">${esc(x.kind)}</span>
+          </div>
+        `).join("") || `<div style="padding:14px;color:var(--faint);">No matches</div>`;
+      }
+
+      function openCmd() {
+        renderCmdResults("");
+        $("cmd-modal").classList.add("open");
+        $("cmd-input").value = "";
+        setTimeout(() => $("cmd-input").focus(), 20);
+      }
+
+      function renderAll() {
+        $("demo-banner").classList.toggle("visible", state.isDemo);
+        applyBranding();
+        renderCounts();
+        renderMain();
+        if (state.aiOpen) syncAiModal();
+        if (state.settingsOpen) renderSettingsDrawer();
+      }
+
+      // Click Delegation
+      document.addEventListener("click", (e) => {
+        const nav = e.target.closest(".tab-pill[data-tab]");
+        if (nav) {
+          setTab(nav.dataset.tab);
+          return;
+        }
+
+        const rateConcept = e.target.closest("[data-rate-concept]");
+        if (rateConcept) {
+          const [cid, mastery] = rateConcept.getAttribute("data-rate-concept").split(":");
+          const c = (state.data.concepts || []).find((x) => x.id === cid);
+          if (c) {
+            c.mastery = mastery;
+            if (mastery === "got-it" && (Number(c.confidence) || 0) < 4) c.confidence = 4;
+            if (mastery === "shaky" && (Number(c.confidence) || 0) > 3) c.confidence = 3;
+            if (mastery === "missed") c.confidence = 1;
+            markDirty(true);
+            renderCounts();
+            renderConceptsTab($("main-host"));
+            toast(`${c.title.slice(0, 28)}… marked ${MASTERY_META[mastery].label}`);
+          }
+          return;
+        }
+
+        const confBtn = e.target.closest("[data-conf-concept]");
+        if (confBtn) {
+          const [cid, val] = confBtn.getAttribute("data-conf-concept").split(":");
+          const c = (state.data.concepts || []).find((x) => x.id === cid);
+          if (c) {
+            c.confidence = Number(val);
+            markDirty(true);
+            renderConceptsGrid();
+          }
+          return;
+        }
+
+        const askConcept = e.target.closest("[data-ask-concept]");
+        if (askConcept) {
+          state.promptMode = "explain-concept";
+          openAiModal(true, askConcept.getAttribute("data-ask-concept"));
+          return;
+        }
+
+        const quizConcept = e.target.closest("[data-quiz-concept]");
+        if (quizConcept) {
+          launchConceptQuiz(quizConcept.getAttribute("data-quiz-concept"));
+          return;
+        }
+
+        const delRule = e.target.closest("[data-del-rule]");
+        if (delRule) {
+          const idx = Number(delRule.getAttribute("data-del-rule"));
+          if (Array.isArray(state.data.guardrails)) {
+            state.data.guardrails.splice(idx, 1);
+            markDirty(true);
+            renderSettingsDrawer();
+          }
+          return;
+        }
+
+        const cmd = e.target.closest(".cmd-item");
+        if (cmd) {
+          $("cmd-modal").classList.remove("open");
+          const kind = cmd.dataset.cmdKind;
+          if (kind === "action") {
+            if (cmd.dataset.cmdAct === "quiz") { state.promptMode = "quiz-shaky"; openAiModal(true, ""); }
+            else if (cmd.dataset.cmdAct === "flashcards") setTab("flashcards");
+            else if (cmd.dataset.cmdAct === "paste") openPasteModal();
+            else if (cmd.dataset.cmdAct === "save") saveSlateJs();
+            else if (cmd.dataset.cmdAct === "settings") openSettings(true);
+            else if (cmd.dataset.cmdAct === "tour") startTour();
+          } else if (kind === "card") {
+            const idx = (state.data.cards || []).findIndex((k) => k.id === cmd.dataset.cmdId);
+            state.cardDeckFilter = "all";
+            state.cardIdx = idx >= 0 ? idx : 0;
+            state.cardFlipped = false;
+            state.cardHintShown = false;
+            setTab("flashcards");
+          } else if (kind === "concept") {
+            state.conceptFilter = "all";
+            setTab("concepts");
+          } else if (kind === "source") {
+            setTab("sources");
+          }
+        }
+      });
+
+      // Header & Modal Wire-up
+      $("btn-ask-ai").onclick = () => openAiModal(true);
+      $("btn-close-ai").onclick = () => openAiModal(false);
+      $("ai-modal").onclick = (e) => { if (e.target === $("ai-modal")) openAiModal(false); };
+      $("ai-goal-grid").onclick = (e) => {
+        const b = e.target.closest("[data-mode]");
+        if (!b) return;
+        state.promptMode = b.dataset.mode;
+        syncAiModal();
+      };
+      $("ai-concept-select").onchange = (e) => { state.aiConceptId = e.target.value; syncAiModal(); };
+      $("prompt-extra").oninput = (e) => { state.extraNote = e.target.value; syncAiModal(); };
+      $("chk-include-guardrails").onchange = (e) => { state.includeGuardrails = e.target.checked; syncAiModal(); };
+      $("btn-select-prompt").onclick = () => $("prompt-output").select();
+      $("btn-copy-prompt").onclick = () => copyText($("prompt-output").value, "Prompt copied — paste into ChatGPT or Claude");
+
+      $("btn-paste-reply").onclick = openPasteModal;
+      $("btn-close-paste").onclick = $("btn-cancel-paste").onclick = () => $("paste-modal").classList.remove("open");
+      $("paste-modal").onclick = (e) => { if (e.target === $("paste-modal")) $("paste-modal").classList.remove("open"); };
+      $("paste-input").oninput = (e) => {
+        const obj = extractJsonFromReply(e.target.value);
+        if (!obj) {
+          state.parsedPaste = null;
+          $("paste-preview").textContent = "No structured JSON update found yet…";
+          $("paste-preview").className = "pill pill-amber";
+          $("btn-apply-paste").disabled = true;
+          return;
+        }
+        const merged = mergeIncomingPatch(state.data, obj);
+        state.parsedPaste = merged;
+        $("paste-preview").textContent = `Ready to apply · ${merged.summary}`;
+        $("paste-preview").className = "pill pill-green";
+        $("btn-apply-paste").disabled = false;
+      };
+      $("btn-apply-paste").onclick = () => {
+        if (!state.parsedPaste) return;
+        state.data = state.parsedPaste.nextData;
+        markDirty(true);
+        $("paste-modal").classList.remove("open");
+        renderAll();
+        toast(`Updated (${state.parsedPaste.summary})`);
+      };
+
+      // Settings Drawer Wire-up
+      $("btn-open-settings").onclick = () => openSettings(true);
+      $("btn-close-settings").onclick = () => openSettings(false);
+      $("settings-backdrop").onclick = (e) => { if (e.target === $("settings-backdrop")) openSettings(false); };
+
+      $("set-subject-name").oninput = (e) => {
+        state.data.project = state.data.project || {};
+        state.data.project.name = e.target.value;
+        markDirty(true);
+        applyBranding();
+      };
+      $("set-subject-sub").oninput = (e) => {
+        state.data.project = state.data.project || {};
+        state.data.project.subtitle = e.target.value;
+        markDirty(true);
+      };
+      $("set-goal-date").onchange = (e) => {
+        state.data.project = state.data.project || {};
+        state.data.project.goalDate = e.target.value;
+        markDirty(true);
+        applyBranding();
+      };
+
+      $("add-rule-form").onsubmit = (e) => {
+        e.preventDefault();
+        const rule = $("new-rule-input").value.trim();
+        if (!rule) return;
+        state.data.guardrails = state.data.guardrails || [];
+        let num = state.data.guardrails.length + 1;
+        const used = new Set(state.data.guardrails.map((g) => g.id));
+        let id = `GR-${String(num).padStart(2, "0")}`;
+        while (used.has(id)) { num++; id = `GR-${String(num).padStart(2, "0")}`; }
+        state.data.guardrails.push({ id, rule, note: "" });
+        $("new-rule-input").value = "";
+        markDirty(true);
+        renderSettingsDrawer();
+      };
+
+      function setUiKey(key, val, overrideMode) {
+        state.data.project = state.data.project || {};
+        state.data.project.ui = state.data.project.ui || {};
+        state.data.project.ui[key] = val;
+        if (key === "accentColor") {
+          state.data.project.ui.headerAccent = val;
+          state.data.project.ui.faviconColor = val;
+        }
+        markDirty(true);
+        applyBranding(overrideMode);
+        $("ui-json-preview").textContent = JSON.stringify({ ui: state.data.project.ui }, null, 2);
+      }
+
+      $("ui-title").oninput = (e) => setUiKey("title", e.target.value);
+      $("ui-tab").oninput = (e) => setUiKey("browserTabTitle", e.target.value);
+      $("ui-tint").onchange = (e) => setUiKey("surfaceTint", e.target.value);
+      $("ui-mode").onchange = (e) => setUiKey("defaultMode", e.target.value, e.target.value);
+      $("ui-density").onchange = (e) => { state._densityTouched = false; setUiKey("density", e.target.value); };
+      $("ui-accent").oninput = (e) => setUiKey("accentColor", e.target.value);
+      $("ui-presets").onclick = (e) => {
+        const b = e.target.closest("[data-ui-preset]");
+        if (!b) return;
+        const p = UI_PRESETS[Number(b.dataset.uiPreset)];
+        if (!p) return;
+        state.data.project = state.data.project || {};
+        state.data.project.ui = state.data.project.ui || {};
+        Object.assign(state.data.project.ui, {
+          accentColor: p.accentColor,
+          headerAccent: p.accentColor,
+          faviconColor: p.accentColor,
+          surfaceTint: p.surfaceTint,
+          defaultMode: p.defaultMode
+        });
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, p.defaultMode); } catch {}
+        markDirty(true);
+        applyBranding(p.defaultMode);
+        renderSettingsDrawer();
+        toast(`Applied ${p.name}`);
+      };
+
+      $("btn-theme").onclick = () => {
+        const dark = document.documentElement.classList.toggle("dark");
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, dark ? "dark" : "light"); } catch {}
+        applyBranding(dark ? "dark" : "light");
+      };
+      $("btn-save-js").onclick = saveSlateJs;
+      $("btn-open-file").onclick = openSlateFile;
+      $("btn-reload").onclick = () => {
+        const s = document.createElement("script");
+        s.src = `./study-slate.js?t=${Date.now()}`;
+        s.onload = () => { loadInitialData(); renderAll(); toast("Reloaded from disk"); };
+        s.onerror = () => toast("No ./study-slate.js found yet (Demo mode)");
+        document.body.appendChild(s);
+      };
+      $("btn-reset-draft").onclick = () => { clearBrowserDraft(); loadInitialData(); renderAll(); toast("Local draft cleared"); };
+      $("btn-copy-install").onclick = $("btn-settings-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      $("btn-export").onclick = () => {
+        const blob = new Blob([JSON.stringify(state.data, null, 2) + "\n"], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "study-slate.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      };
+      $("file-import").onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => loadFileText(r.result, f.name, null);
+        r.readAsText(f);
+        e.target.value = "";
+      };
+
+      $("cmd-modal").onclick = (e) => { if (e.target === $("cmd-modal")) $("cmd-modal").classList.remove("open"); };
+      $("cmd-input").oninput = (e) => renderCmdResults(e.target.value);
+
+      // Guided Tour (6 steps)
+      const TOUR_STEPS = [
+        {
+          title: "Welcome to Study Desk",
+          body: "A calm, offline study desk for active-recall flashcards, visual concept mastery cards, reading notes, and ChatGPT/Claude quiz loops.",
+          tip: "Replay anytime via ? Tour or pressing ?.",
+          target: null,
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Distraction-Free Flashcard Stage",
+          body: "Your default home view puts one card front-and-center with a slim mastery progress bar and a quick switch between All Cards and Shaky & Missed Only.",
+          tip: "Use ← and → or Space to move through the deck.",
+          tab: "flashcards",
+          target: "#flashcard-stage",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Flip Card & Grade Recall",
+          body: "Reveal an optional hint, flip the card (or press Space), and grade yourself Missed, Shaky, or Got it ✓ to log reviews and advance automatically.",
+          tip: "All ratings auto-save locally in your browser.",
+          tab: "flashcards",
+          target: "#btn-flip-card",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Interactive Concept Constellation",
+          body: "Explore how concepts build on prerequisites in an Obsidian-style star map. Gold stars are Got it, flickering Amber are Shaky, and pulsing Coral are Missed. Drag stars to arrange, or click any star to focus & quiz.",
+          tip: "Click any star to highlight its card or jump straight into Flashcards.",
+          tab: "concepts",
+          target: "#constellation-canvas",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Ask AI to Quiz Weak Spots",
+          body: "Open Ask AI to generate a ready-to-paste prompt for ChatGPT or Claude (quiz weak spots, explain simply, or generate 5 new flashcards), then Paste AI Reply back in.",
+          tip: "Works 100% offline with zero API keys.",
+          target: "#btn-ask-ai",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Themes, Subject & Direct Save",
+          body: "Pick a study desk theme preset, update your subject or goal date, edit Study Rules, or save straight back to study-slate.js.",
+          tip: "Press Done or Esc to finish this tour.",
+          settings: true,
+          target: "#ui-presets",
+          ai: false
+        }
+      ];
+
+      function initTourBadge() {
+        let seen = false;
+        try { seen = localStorage.getItem(TOUR_KEY) === "1"; } catch {}
+        const dot = $("tour-dot");
+        if (dot) dot.classList.toggle("seen", seen);
+      }
+
+      function positionTourCard(rect, hasSpot) {
+        const card = $("tour-card");
+        const cw = card.offsetWidth || 350;
+        const ch = card.offsetHeight || 195;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let top;
+        let left;
+        if (hasSpot) {
+          const pad = 12;
+          const below = vh - (rect.bottom + pad);
+          const above = rect.top - pad;
+          top = below >= ch || below >= above ? rect.bottom + pad : rect.top - ch - pad;
+          left = rect.left;
+        } else {
+          top = Math.round((vh - ch) / 2);
+          left = Math.round((vw - cw) / 2);
+        }
+        top = Math.max(12, Math.min(vh - ch - 12, top));
+        left = Math.max(12, Math.min(vw - cw - 12, left));
+        card.style.top = `${top}px`;
+        card.style.left = `${left}px`;
+      }
+
+      function renderTourStep() {
+        if (!state.tourOpen) return;
+        const step = TOUR_STEPS[state.tourIdx] || TOUR_STEPS[0];
+        if (step.target === "#constellation-canvas" && state.conceptsView !== "constellation") {
+          state.conceptsView = "constellation";
+          if (state.tab === "concepts") renderMain();
+        }
+        if (step.tab && state.tab !== step.tab) setTab(step.tab);
+        openSettings(!!step.settings);
+        openAiModal(!!step.ai);
+
+        const targetEl = step.target ? document.querySelector(step.target) : null;
+        if (targetEl && typeof targetEl.scrollIntoView === "function") {
+          targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+        const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+        const hasSpot = !!(rect && rect.width > 0 && rect.height > 0);
+
+        const backdrop = $("tour-backdrop");
+        const spot = $("tour-spotlight");
+        const card = $("tour-card");
+        backdrop.classList.add("open");
+        backdrop.classList.toggle("has-spot", hasSpot);
+
+        if (hasSpot) {
+          const pad = 5;
+          spot.style.top = `${Math.max(2, rect.top - pad)}px`;
+          spot.style.left = `${Math.max(2, rect.left - pad)}px`;
+          spot.style.width = `${rect.width + pad * 2}px`;
+          spot.style.height = `${rect.height + pad * 2}px`;
+          spot.classList.add("open");
+        } else {
+          spot.classList.remove("open");
+        }
+
+        $("tour-step-lbl").textContent = `Step ${state.tourIdx + 1} of ${TOUR_STEPS.length}`;
+        $("tour-title").textContent = step.title;
+        $("tour-body").textContent = step.body;
+        $("tour-tip").textContent = step.tip || "";
+        $("tour-tip").style.display = step.tip ? "block" : "none";
+        $("tour-dots").innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-pip ${i === state.tourIdx ? "active" : ""}"></span>`).join("");
+        $("tour-prev").disabled = state.tourIdx === 0;
+        $("tour-next").textContent = state.tourIdx === TOUR_STEPS.length - 1 ? "Done" : "Next";
+
+        card.classList.add("open");
+        positionTourCard(rect, hasSpot);
+      }
+
+      function startTour() {
+        $("cmd-modal").classList.remove("open");
+        $("paste-modal").classList.remove("open");
+        state.tourOpen = true;
+        state.tourIdx = 0;
+        renderTourStep();
+      }
+
+      function endTour(markSeen) {
+        state.tourOpen = false;
+        openSettings(false);
+        openAiModal(false);
+        $("tour-backdrop").classList.remove("open", "has-spot");
+        $("tour-spotlight").classList.remove("open");
+        $("tour-card").classList.remove("open");
+        if (markSeen) {
+          try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+          initTourBadge();
+        }
+      }
+
+      $("btn-start-tour").onclick = startTour;
+      $("btn-banner-tour").onclick = startTour;
+      $("tour-close").onclick = () => endTour(true);
+      $("tour-skip").onclick = () => endTour(true);
+      $("tour-backdrop").onclick = () => endTour(true);
+      $("tour-prev").onclick = () => { if (state.tourIdx > 0) { state.tourIdx -= 1; renderTourStep(); } };
+      $("tour-next").onclick = () => {
+        if (state.tourIdx < TOUR_STEPS.length - 1) { state.tourIdx += 1; renderTourStep(); }
+        else { endTour(true); toast("Tour complete — press ? anytime to replay"); }
+      };
+
+      window.addEventListener("resize", () => { if (state.tourOpen) renderTourStep(); });
+      window.addEventListener("hashchange", () => {
+        const ht = readHashTab();
+        if (ht && ht !== state.tab) setTab(ht);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = document.activeElement ? document.activeElement.tagName : "";
+        const inField = /INPUT|TEXTAREA|SELECT/.test(tag);
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          endTour(false);
+          openCmd();
+          return;
+        }
+        if (state.tourOpen) {
+          if (e.key === "Escape") { e.preventDefault(); endTour(true); return; }
+          if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("tour-next").click(); return; }
+          if (e.key === "ArrowLeft") { e.preventDefault(); $("tour-prev").click(); return; }
+        }
+        if (e.key === "/" && !inField) { e.preventDefault(); openCmd(); return; }
+        if (e.key === "?" && !inField) { e.preventDefault(); startTour(); return; }
+        if (e.key === "Escape") {
+          $("cmd-modal").classList.remove("open");
+          $("paste-modal").classList.remove("open");
+          openAiModal(false);
+          openSettings(false);
+          return;
+        }
+        const modalOpen = state.aiOpen || state.settingsOpen || $("paste-modal").classList.contains("open") || $("cmd-modal").classList.contains("open");
+        if (state.tab === "flashcards" && !inField && !modalOpen && !state.tourOpen) {
+          if (e.code === "Space" && tag !== "BUTTON") {
+            const flipBtn = $("btn-flip-card");
+            if (flipBtn) { e.preventDefault(); flipBtn.click(); }
+          } else if (e.key === "ArrowRight") {
+            const nextBtn = $("btn-card-next");
+            if (nextBtn && !nextBtn.disabled) { e.preventDefault(); nextBtn.click(); }
+          } else if (e.key === "ArrowLeft") {
+            const prevBtn = $("btn-card-prev");
+            if (prevBtn && !prevBtn.disabled) { e.preventDefault(); prevBtn.click(); }
+          }
+        }
+      });
+
+      loadInitialData();
+      const initialHashTab = readHashTab();
+      if (initialHashTab) state.tab = initialHashTab;
+      initTourBadge();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

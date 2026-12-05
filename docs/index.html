@@ -1,0 +1,2266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; frame-src 'self' file:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Agent Slates — Offline single-file HTML tools for coding agents</title>
+  <style>
+    :root {
+      --bg: #fafaf9;
+      --surface: #ffffff;
+      --surface-2: #f4f4f2;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --text: #111827;
+      --muted: #4b5563;
+      --faint: #6b7280;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.08);
+      --accent-border: rgba(37, 99, 235, 0.28);
+      --shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    html.dark {
+      --bg: #0e1014;
+      --surface: #161920;
+      --surface-2: #1f242e;
+      --border: #262c38;
+      --border-strong: #374151;
+      --text: #f3f4f6;
+      --muted: #b4bcc8;
+      --faint: #848d9e;
+      --accent: #60a5fa;
+      --accent-hover: #93c5fd;
+      --accent-soft: rgba(96, 165, 250, 0.12);
+      --accent-border: rgba(96, 165, 250, 0.34);
+      --shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: var(--font-sans); font-size: 14.5px; line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    code, pre { font-family: var(--font-mono); }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--bg); border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1120px; margin: 0 auto; padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .wordmark {
+      display: flex; align-items: baseline; gap: 10px;
+      font-weight: 700; font-size: 15px; letter-spacing: -0.015em;
+    }
+    .wordmark-tag {
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 500;
+      color: var(--faint);
+    }
+    .nav-links { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .nav-link { font-size: 13px; font-weight: 500; color: var(--muted); }
+    .nav-link:hover { color: var(--text); }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 36px 20px 72px; display: grid; gap: 52px; }
+
+    .hero { display: grid; gap: 18px; }
+    .hero h1 {
+      margin: 0; font-size: clamp(26px, 3.6vw, 38px); line-height: 1.15;
+      letter-spacing: -0.03em; font-weight: 750; max-width: 24ch;
+    }
+    .hero-sub { margin: 0; color: var(--muted); font-size: 16px; max-width: 66ch; }
+    .hero-sub code {
+      font-size: 0.88em; background: var(--surface-2); border: 1px solid var(--border);
+      padding: 1px 5px; border-radius: 4px;
+    }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 2px; }
+
+    .mechanism-strip {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+      margin-top: 8px;
+    }
+    .mech-cell {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px 14px; box-shadow: var(--shadow);
+    }
+    .mech-file { font-family: var(--font-mono); font-size: 12.5px; font-weight: 650; color: var(--accent); }
+    .mech-desc { margin-top: 4px; font-size: 13px; color: var(--muted); }
+
+    .section { display: grid; gap: 16px; }
+    .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    .section-head h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .section-note { font-size: 13px; color: var(--faint); margin: 0; }
+
+    .featured-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .catalog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: visible;
+    }
+    .preview-frame {
+      position: relative; aspect-ratio: 16 / 10; width: 100%;
+      background: var(--surface-2); border-bottom: 1px solid var(--border);
+      border-radius: 9px 9px 0 0; overflow: hidden; cursor: pointer;
+    }
+    .preview-frame img {
+      width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block;
+      transition: transform 180ms ease;
+    }
+    .preview-frame:hover img { transform: scale(1.015); }
+    .preview-fallback {
+      width: 100%; height: 100%; padding: 14px 16px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      background: var(--surface-2);
+    }
+    .preview-fallback-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-family: var(--font-mono); font-size: 11px; color: var(--faint);
+    }
+    .preview-fallback-title { font-size: 14px; font-weight: 650; color: var(--text); }
+    .preview-fallback-hint { font-size: 12px; color: var(--accent); font-weight: 600; }
+
+    .card-body { padding: 14px 15px 15px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+    .card-meta { font-family: var(--font-mono); font-size: 11.5px; color: var(--faint); white-space: nowrap; }
+    .card-desc { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.48; }
+    .card-submeta { font-family: var(--font-mono); font-size: 11.5px; color: var(--faint); }
+
+    .card-actions {
+      margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      border-radius: 6px; padding: 6px 10px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+      line-height: 1.2;
+    }
+    .btn:hover { background: var(--surface-2); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-quiet { padding: 5px 9px; font-size: 12px; color: var(--muted); background: var(--surface-2); }
+
+    .prompt-menu { position: relative; margin-left: auto; }
+    .prompt-menu summary {
+      list-style: none; cursor: pointer; user-select: none;
+      display: inline-flex; align-items: center; gap: 4px;
+      border-radius: 6px; padding: 5px 9px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--muted);
+    }
+    .prompt-menu summary::-webkit-details-marker { display: none; }
+    .prompt-menu summary:hover { color: var(--text); }
+    .prompt-popover {
+      position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 25;
+      min-width: 190px; background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 4px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      display: grid; gap: 2px;
+    }
+    .prompt-item {
+      width: 100%; text-align: left; border: 0; background: transparent; color: var(--text);
+      padding: 7px 9px; border-radius: 5px; font-size: 12.5px; font-weight: 500; cursor: pointer;
+    }
+    .prompt-item:hover { background: var(--surface-2); }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      border-radius: 6px; padding: 5px 10px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .pill-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+    .input {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 6px; padding: 7px 11px; font-size: 13px; min-width: 220px; width: 280px;
+    }
+
+    .anatomy {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+    }
+    .anatomy h3 { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+    .anatomy pre {
+      margin: 0; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 7px; padding: 12px; overflow-x: auto; font-size: 12px; line-height: 1.5;
+    }
+    .footer-links {
+      display: flex; flex-wrap: wrap; gap: 16px; padding-top: 12px;
+      border-top: 1px solid var(--border); font-size: 13px; color: var(--muted);
+    }
+    .footer-links a:hover { color: var(--text); text-decoration: underline; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.7);
+      display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-shell {
+      width: min(1320px, 96vw); height: min(860px, 92vh);
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: 10px; overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+    }
+    .modal-bar {
+      padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--surface);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .modal-title { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+    .modal-iframe { width: 100%; flex: 1; border: 0; background: #fff; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 80;
+      background: #111827; color: #f9fafb; padding: 8px 13px; border-radius: 7px;
+      font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 150ms ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 960px) {
+      .featured-grid, .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .anatomy { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .mechanism-strip, .featured-grid, .catalog-grid { grid-template-columns: 1fr; }
+      .input { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="wordmark">
+        <span>Agent Slates</span>
+        <span class="wordmark-tag" id="hdr-count">Spec v1.0</span>
+      </div>
+      <nav class="nav-links">
+        <a class="nav-link" href="#featured">Featured</a>
+        <a class="nav-link" href="#catalog">All Slates</a>
+        <a class="nav-link" href="#how-it-works">How it works</a>
+        <a class="nav-link" href="../SPEC.md">SPEC.md</a>
+        
+        <button class="btn btn-quiet" id="btn-theme" type="button">Theme</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Offline single-file HTML tools that coding agents install and maintain.</h1>
+      <p class="hero-sub">
+        Drop one <code>.html</code> file into a repository and tell Claude Code, Codex, or Cursor to install it. The app runs over <code>file://</code> under <code>connect-src 'none'</code>, reads a plain <code>.js</code> data file without CORS, and compiles your selections back into a prompt.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#featured">Browse live demos ↓</a>
+        <a class="btn" href="../starter-slate.html" download="starter-slate.html">Download starter-slate.html</a>
+        <a class="btn" href="../SPEC.md">Read SPEC.md</a>
+      </div>
+
+      <div class="mechanism-strip">
+        <div class="mech-cell">
+          <div class="mech-file">adr-atlas.html</div>
+          <div class="mech-desc">Read-only viewer + embedded <code>#llm-install-instructions</code> manual.</div>
+        </div>
+        <div class="mech-cell">
+          <div class="mech-file">adr-atlas.js</div>
+          <div class="mech-desc">Pretty-printed JSON inside <code>window.__AGENT_SLATES__</code> for CORS-free <code>file://</code> reloads.</div>
+        </div>
+        <div class="mech-cell">
+          <div class="mech-file">AGENTS.md</div>
+          <div class="mech-desc">2-line <code>on-demand</code> pointer so agent sessions load schemas only when asked.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="featured">
+      <div class="section-head">
+        <h2>Start Here — 6 Representative Slates</h2>
+        <p class="section-note">Click any preview to run its built-in Demo Mode inside the browser.</p>
+      </div>
+      <div class="featured-grid" id="featured-grid"></div>
+    </section>
+
+    <section class="section" id="catalog">
+      <div class="section-head">
+        <h2 id="catalog-heading">All Slates</h2>
+        <p class="section-note">Zero backend, strict offline CSP, works in coding agents and ChatGPT/Claude Desktop.</p>
+      </div>
+      <div class="toolbar">
+        <div class="pills" id="cat-pills"></div>
+        <input class="input" id="search-input" type="search" placeholder="Filter by name, library, or tag…" />
+      </div>
+      <div class="catalog-grid" id="slate-grid"></div>
+    </section>
+
+    <section class="section" id="how-it-works">
+      <div class="section-head">
+        <h2>Under the Hood</h2>
+        <p class="section-note">Why 2 files instead of localhost, and why vendored libs stay editable by LLMs.</p>
+      </div>
+      <div class="anatomy">
+        <div>
+          <h3>Why .js instead of fetch() on data.json</h3>
+          <pre>&lt;!-- &lt;id&gt;.js loads cleanly over file:// with zero server --&gt;
+(window.__AGENT_SLATES__ ||= {})["adr-atlas"] = {
+  "schemaVersion": "1.0",
+  "project": { "name": "Core Platform", "updatedBy": "codex" },
+  "adrs": [ ... ]
+};
+
+&lt;!-- Strict CSP embedded in every slate head --&gt;
+connect-src 'none'; form-action 'none'; object-src 'none';</pre>
+        </div>
+        <div>
+          <h3>Authoring, Validation &amp; Wait-Time CLI</h3>
+          <pre># Validate all standalone slates + vendor SHA-256 hashes
+node scripts/validate-slate.mjs starter-slate.html slates/*.html
+
+# Scaffold, add an npm/local vendor lib, and pack cleanly
+node scripts/pack-slate.mjs --init src/my-slate --id my-slate
+node scripts/pack-slate.mjs src/my-slate --out slates/my-slate.html
+
+# Seed quiz or puzzle data before a &gt;2m agent run
+node skills/wait-time-slates/scripts/seed-wait-slate.mjs --help
+
+# Run 7 cross-harness compatibility suites
+node scripts/test-harness-compat.mjs</pre>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <a href="../SPEC.md">SPEC.md</a>
+        <a href="./VENDORING.md">docs/VENDORING.md</a>
+        <a href="./HARNESS-COMPATIBILITY.md">docs/HARNESS-COMPATIBILITY.md</a>
+        <a href="../PLAN.md">PLAN.md</a>
+        
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="preview-modal" role="dialog" aria-modal="true" aria-labelledby="modal-slate-title">
+    <div class="modal-shell">
+      <div class="modal-bar">
+        <div class="modal-title">
+          <span id="modal-slate-title">Preview</span>
+          <span class="card-meta" id="modal-slate-meta"></span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <a class="btn btn-quiet" id="modal-newtab" href="#" target="_blank" rel="noopener">Open in new tab ↗</a>
+          <a class="btn btn-quiet" id="modal-download" href="#" download>Download .html</a>
+          <button class="btn btn-quiet" id="modal-copy-install" type="button">Copy install prompt</button>
+          <button class="btn btn-primary" id="modal-close" type="button">Close (Esc)</button>
+        </div>
+      </div>
+      <iframe class="modal-iframe" id="modal-iframe" title="Slate interactive demo preview"></iframe>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    window.__GALLERY_SLATES__ = {
+  "specVersion": "1.0",
+  "generatedAt": "2026-12-04T13:09:54.860Z",
+  "baseHref": "..",
+  "heroPreview": null,
+  "count": 35,
+  "slates": [
+    {
+      "id": "adr-atlas",
+      "name": "Architecture & ADR Atlas",
+      "version": "4.1.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Living architecture ledger tracking ADRs, supersede chains, D3.js force-directed & zoomable component boundaries, invariants, and codebase glossary.",
+      "shortSummary": "Force-directed D3 architecture map, ADR supersede chains, and drift flags.",
+      "stackLabel": "D3.js · Canvas + SVG",
+      "featured": true,
+      "featuredOrder": 0,
+      "activation": "on-demand",
+      "dataFile": "./adr-atlas.js",
+      "vendor": [
+        {
+          "name": "d3",
+          "version": "7.9.2",
+          "license": "ISC",
+          "global": "d3",
+          "bytes": 280621
+        }
+      ],
+      "promptActions": [
+        "drift-audit",
+        "draft-adr",
+        "refresh-atlas",
+        "chat-app",
+        "single"
+      ],
+      "tags": [
+        "architecture",
+        "adr",
+        "map",
+        "d3",
+        "invariants",
+        "glossary"
+      ],
+      "category": "Engineering",
+      "repoPath": "slates/adr-atlas.html",
+      "fileName": "adr-atlas.html",
+      "href": "../slates/adr-atlas.html",
+      "preview": null,
+      "sizeKb": 438,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": true
+      },
+      "codingAgentPrompt": "Read adr-atlas.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching adr-atlas.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize adr-atlas.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, #llm-install-instructions, and the read-only vendor zone (d3 -> window.d3).\n2. Make UI, styling, or behavior edits strictly inside the clearly marked HTML/CSS/JS zones (<!-- agent-slate:body:start -->, <!-- agent-slate:styles:start -->, <!-- agent-slate:app:start -->), keeping window.__AGENT_SLATES__[\"adr-atlas\"] intact (if in a source-backed repo under src/adr-atlas/, edit src/ and run node scripts/pack-slate.mjs src/adr-atlas).\n\nHere is what I want to change:"
+    },
+    {
+      "id": "api-contracts",
+      "name": "API & Contract Diff Explorer",
+      "version": "3.1.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Interactive contract registry with Cytoscape.js blast-radius dependency graph (Breadthfirst, Concentric, Cose, Circle layouts + PNG export), schema diffs, OpenAPI/SDK drift, and breaking-change windows.",
+      "shortSummary": "Cytoscape producer-to-consumer blast-radius graph, schema diffs, and SDK drift.",
+      "stackLabel": "Cytoscape.js",
+      "featured": true,
+      "featuredOrder": 1,
+      "activation": "on-demand",
+      "dataFile": "./api-contracts.js",
+      "vendor": [
+        {
+          "name": "cytoscape",
+          "version": "3.35.0",
+          "license": "MIT",
+          "global": "cytoscape",
+          "bytes": 442751
+        }
+      ],
+      "promptActions": [
+        "sync-contracts",
+        "breaking-check",
+        "update-sdks",
+        "single",
+        "chat-app"
+      ],
+      "tags": [
+        "api",
+        "openapi",
+        "contracts",
+        "cytoscape",
+        "webhooks",
+        "sdk"
+      ],
+      "category": "Engineering",
+      "repoPath": "slates/api-contracts.html",
+      "fileName": "api-contracts.html",
+      "href": "../slates/api-contracts.html",
+      "preview": null,
+      "sizeKb": 572,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": true
+      },
+      "codingAgentPrompt": "Read api-contracts.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching api-contracts.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize api-contracts.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, #llm-install-instructions, and the read-only vendor zone (cytoscape -> window.cytoscape).\n2. Make UI, styling, or behavior edits strictly inside the clearly marked HTML/CSS/JS zones (<!-- agent-slate:body:start -->, <!-- agent-slate:styles:start -->, <!-- agent-slate:app:start -->), keeping window.__AGENT_SLATES__[\"api-contracts\"] intact (if in a source-backed repo under src/api-contracts/, edit src/ and run node scripts/pack-slate.mjs src/api-contracts).\n\nHere is what I want to change:"
+    },
+    {
+      "id": "audit-board",
+      "name": "Audit & Tech-Debt Triage",
+      "version": "2.1.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Codebase audit, interactive squarified severity treemap, remediation wave planner, and expiring accepted-risk registry.",
+      "shortSummary": "Codebase audit, interactive squarified severity treemap, remediation wave planner, and expiring accepted-risk registry.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./audit-board.js",
+      "vendor": [],
+      "promptActions": [
+        "fix-wave",
+        "reverify",
+        "promote-tracker",
+        "single",
+        "swarm",
+        "chat-app"
+      ],
+      "tags": [
+        "audit",
+        "security",
+        "tech-debt",
+        "triage",
+        "remediation"
+      ],
+      "category": "Engineering",
+      "repoPath": "slates/audit-board.html",
+      "fileName": "audit-board.html",
+      "href": "../slates/audit-board.html",
+      "preview": null,
+      "sizeKb": 144,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read audit-board.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching audit-board.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize audit-board.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"audit-board\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs audit-board.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "book-vault",
+      "name": "Literary Shelf & Recipe Box",
+      "version": "2.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Personal reading tracker, weeknight cookbook organizer, highlight notebook, and ChatGPT/Claude recommendation studio.",
+      "shortSummary": "Personal reading tracker, weeknight cookbook organizer, highlight notebook, and ChatGPT/Claude recommendation studio.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./book-vault.js",
+      "vendor": [],
+      "promptActions": [
+        "chat-app",
+        "next-reads",
+        "book-club-qs",
+        "weeknight-recipes",
+        "single"
+      ],
+      "tags": [
+        "consumer",
+        "non-dev",
+        "books",
+        "recipes",
+        "reading",
+        "chatgpt",
+        "claude-desktop"
+      ],
+      "category": "Personal & Everyday",
+      "repoPath": "slates/book-vault.html",
+      "fileName": "book-vault.html",
+      "href": "../slates/book-vault.html",
+      "preview": null,
+      "sizeKb": 131,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read book-vault.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching book-vault.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize book-vault.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"book-vault\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs book-vault.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "budget-slate",
+      "name": "Personal Money & Subscription Auditor",
+      "version": "3.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Zero-dependency personal money & subscription auditor, monthly spending envelopes, savings goals, and ChatGPT/Claude Desktop round-trip planner.",
+      "shortSummary": "Zero-dependency personal money & subscription auditor, monthly spending envelopes, savings goals, and ChatGPT/Claude Desktop round-trip planner.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./budget-slate.js",
+      "vendor": [],
+      "promptActions": [
+        "chat-app",
+        "cut-plan",
+        "cancel-scripts",
+        "payoff-model",
+        "single"
+      ],
+      "tags": [
+        "consumer",
+        "non-dev",
+        "finance",
+        "budget",
+        "subscriptions",
+        "chatgpt",
+        "claude-desktop"
+      ],
+      "category": "Personal & Everyday",
+      "repoPath": "slates/budget-slate.html",
+      "fileName": "budget-slate.html",
+      "href": "../slates/budget-slate.html",
+      "preview": null,
+      "sizeKb": 162,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read budget-slate.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching budget-slate.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize budget-slate.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"budget-slate\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs budget-slate.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "codebase-quiz",
+      "name": "While You Wait · Project Revision Quiz",
+      "version": "1.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Offline micro-quiz studio populated by your coding agent or ChatGPT/Claude from the active codebase so you can stay sharp during long runs and flag assumptions back to the agent.",
+      "shortSummary": "Interactive quizzes seeded by your agent before a 5-minute run so you stay calibrated with the code.",
+      "stackLabel": "Zero-dep · Wait-Time",
+      "featured": true,
+      "featuredOrder": 3,
+      "activation": "on-demand",
+      "dataFile": "./codebase-quiz.js",
+      "vendor": [],
+      "promptActions": [
+        "seed-quiz",
+        "send-flags",
+        "chat-app",
+        "deep-dive",
+        "single"
+      ],
+      "tags": [
+        "quiz",
+        "revision",
+        "wait-time",
+        "onboarding",
+        "codebase",
+        "interactive",
+        "consumer",
+        "chatgpt",
+        "claude-desktop"
+      ],
+      "category": "Interactive & Wait-Time",
+      "repoPath": "slates/codebase-quiz.html",
+      "fileName": "codebase-quiz.html",
+      "href": "../slates/codebase-quiz.html",
+      "preview": null,
+      "sizeKb": 128,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read codebase-quiz.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching codebase-quiz.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize codebase-quiz.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"codebase-quiz\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs codebase-quiz.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "content-studio",
+      "name": "Creator Desk & Hook Lab",
+      "version": "2.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Offline creator editorial desk & hook lab with 4-column Kanban pipeline, clickable A/B/C social hook previews, cross-channel repurposing cards, brand voice rules, and ChatGPT/Claude round-trip drafting.",
+      "shortSummary": "Offline creator editorial desk & hook lab with 4-column Kanban pipeline, clickable A/B/C social hook previews, cross-channel repurposing cards, brand voice rules, and ChatGPT/Claude round-trip drafting.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./content-studio.js",
+      "vendor": [],
+      "promptActions": [
+        "chat-app",
+        "draft-thread",
+        "ab-hooks",
+        "repurpose",
+        "single"
+      ],
+      "tags": [
+        "consumer",
+        "content",
+        "marketing",
+        "launch",
+        "chatgpt",
+        "claude-desktop"
+      ],
+      "category": "Personal & Everyday",
+      "repoPath": "slates/content-studio.html",
+      "fileName": "content-studio.html",
+      "href": "../slates/content-studio.html",
+      "preview": null,
+      "sizeKb": 128,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read content-studio.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching content-studio.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize content-studio.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"content-studio\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs content-studio.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "cost-compare",
+      "name": "Cost Comparison Studio",
+      "version": "1.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Interactive financial comparison & TCO analysis slate powered by Chart.js (cumulative spend trajectories, stacked monthly cost breakdowns, volume/growth sensitivity sliders, and break-even payback).",
+      "shortSummary": "Interactive financial comparison & TCO analysis slate powered by Chart.js (cumulative spend trajectories, stacked monthly cost breakdowns, volume/growth sensitivity sliders, and break-even payback).",
+      "stackLabel": "chart.js 4.6.2",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./cost-compare.js",
+      "vendor": [
+        {
+          "name": "chart.js",
+          "version": "4.6.2",
+          "license": "MIT",
+          "global": "Chart",
+          "bytes": 212618
+        }
+      ],
+      "promptActions": [
+        "stress-test",
+        "add-option",
+        "update-assumptions",
+        "single",
+        "chat-app"
+      ],
+      "tags": [
+        "finance",
+        "cost",
+        "tco",
+        "comparison",
+        "chartjs",
+        "charts",
+        "economics"
+      ],
+      "category": "Personal & Everyday",
+      "repoPath": "slates/cost-compare.html",
+      "fileName": "cost-compare.html",
+      "href": "../slates/cost-compare.html",
+      "preview": null,
+      "sizeKb": 316,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": true
+      },
+      "codingAgentPrompt": "Read cost-compare.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching cost-compare.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize cost-compare.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, #llm-install-instructions, and the read-only vendor zone (chart.js -> window.Chart).\n2. Make UI, styling, or behavior edits strictly inside the clearly marked HTML/CSS/JS zones (<!-- agent-slate:body:start -->, <!-- agent-slate:styles:start -->, <!-- agent-slate:app:start -->), keeping window.__AGENT_SLATES__[\"cost-compare\"] intact (if in a source-backed repo under src/cost-compare/, edit src/ and run node scripts/pack-slate.mjs src/cost-compare).\n\nHere is what I want to change:"
+    },
+    {
+      "id": "decision-matrix",
+      "name": "Decision Playground",
+      "version": "2.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Interactive comparison playground with live priority sliders, real-time winner podium, research-gap tracking, and ChatGPT/Claude Desktop round-trip updates.",
+      "shortSummary": "Interactive comparison playground with live priority sliders, real-time winner podium, research-gap tracking, and ChatGPT/Claude Desktop round-trip updates.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./decision-matrix.js",
+      "vendor": [],
+      "promptActions": [
+        "chat-app",
+        "research-gaps",
+        "challenge-winner",
+        "single"
+      ],
+      "tags": [
+        "comparison",
+        "decisions",
+        "chatgpt",
+        "claude-desktop",
+        "consumer"
+      ],
+      "category": "Personal & Everyday",
+      "repoPath": "slates/decision-matrix.html",
+      "fileName": "decision-matrix.html",
+      "href": "../slates/decision-matrix.html",
+      "preview": null,
+      "sizeKb": 109,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read decision-matrix.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching decision-matrix.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize decision-matrix.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"decision-matrix\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs decision-matrix.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "deps-radar",
+      "name": "Dependency & Env-Var Radar",
+      "version": "1.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Polyrepo dependency drift, CVE triage, deprecation countdowns, and secret/env-var rotation metadata radar.",
+      "shortSummary": "Polyrepo dependency drift, CVE triage, deprecation countdowns, and secret/env-var rotation metadata radar.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./deps-radar.js",
+      "vendor": [],
+      "promptActions": [
+        "upgrade-safe",
+        "patch-cves",
+        "env-audit",
+        "single",
+        "chat-app"
+      ],
+      "tags": [
+        "dependencies",
+        "cve",
+        "env-vars",
+        "security",
+        "polyrepo"
+      ],
+      "category": "Engineering",
+      "repoPath": "slates/deps-radar.html",
+      "fileName": "deps-radar.html",
+      "href": "../slates/deps-radar.html",
+      "preview": null,
+      "sizeKb": 115,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read deps-radar.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching deps-radar.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize deps-radar.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"deps-radar\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs deps-radar.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "eval-scorecard",
+      "name": "Eval & Experiment Scorecard",
+      "version": "3.1.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Interactive LLM eval & experiment scorecard powered by Chart.js (Pareto frontier scatter, grouped suite breakdown bars, capability radar), side-by-side diffs, failure clusters, and prompt compilation.",
+      "shortSummary": "Chart.js Pareto frontier, suite breakdowns, and side-by-side failure diffs for LLM evals.",
+      "stackLabel": "Chart.js",
+      "featured": true,
+      "featuredOrder": 2,
+      "activation": "on-demand",
+      "dataFile": "./eval-scorecard.js",
+      "vendor": [
+        {
+          "name": "chart.js",
+          "version": "4.6.2",
+          "license": "MIT",
+          "global": "Chart",
+          "bytes": 212618
+        }
+      ],
+      "promptActions": [
+        "analyze-failures",
+        "propose-fix",
+        "add-eval-cases",
+        "single",
+        "chat-app"
+      ],
+      "tags": [
+        "evals",
+        "ai",
+        "benchmarks",
+        "chartjs",
+        "charts",
+        "prompts",
+        "experiments"
+      ],
+      "category": "Engineering",
+      "repoPath": "slates/eval-scorecard.html",
+      "fileName": "eval-scorecard.html",
+      "href": "../slates/eval-scorecard.html",
+      "preview": null,
+      "sizeKb": 347,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": true
+      },
+      "codingAgentPrompt": "Read eval-scorecard.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching eval-scorecard.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize eval-scorecard.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, #llm-install-instructions, and the read-only vendor zone (chart.js -> window.Chart).\n2. Make UI, styling, or behavior edits strictly inside the clearly marked HTML/CSS/JS zones (<!-- agent-slate:body:start -->, <!-- agent-slate:styles:start -->, <!-- agent-slate:app:start -->), keeping window.__AGENT_SLATES__[\"eval-scorecard\"] intact (if in a source-backed repo under src/eval-scorecard/, edit src/ and run node scripts/pack-slate.mjs src/eval-scorecard).\n\nHere is what I want to change:"
+    },
+    {
+      "id": "event-slate",
+      "name": "Event & Celebration Atelier",
+      "version": "3.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Offline-first editorial wedding and event planner with an interactive 2D ballroom seating floorplan canvas, visual table cards, one-click RSVPs, run-of-show timeline, vendor payment tracking, and ChatGPT/Claude Desktop round-trip updates.",
+      "shortSummary": "Offline-first editorial wedding and event planner with an interactive 2D ballroom seating floorplan canvas, visual table cards, one-click RSVPs, run-of-show timeline, vendor payment tracking, and ChatGPT/Claude Desktop round-trip updates.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./event-slate.js",
+      "vendor": [],
+      "promptActions": [
+        "chat-app",
+        "rebalance-timeline",
+        "seating-help",
+        "vendor-reminders",
+        "single"
+      ],
+      "tags": [
+        "consumer",
+        "non-dev",
+        "events",
+        "wedding",
+        "chatgpt",
+        "claude-desktop"
+      ],
+      "category": "Personal & Everyday",
+      "repoPath": "slates/event-slate.html",
+      "fileName": "event-slate.html",
+      "href": "../slates/event-slate.html",
+      "preview": null,
+      "sizeKb": 196,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read event-slate.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching event-slate.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize event-slate.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"event-slate\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs event-slate.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "family-care",
+      "name": "Family Care & Pet Health Binder",
+      "version": "2.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Offline family medical & pet care binder with allergy alerts, medication refill tracking, checkup timeline, and a 1-page sitter handoff sheet.",
+      "shortSummary": "Offline family medical & pet care binder with allergy alerts, medication refill tracking, checkup timeline, and a 1-page sitter handoff sheet.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./family-care.js",
+      "vendor": [],
+      "promptActions": [
+        "chat-app",
+        "sitter-brief",
+        "vet-doctor-qs",
+        "refill-check",
+        "single"
+      ],
+      "tags": [
+        "consumer",
+        "non-dev",
+        "family",
+        "pets",
+        "care",
+        "chatgpt",
+        "claude-desktop"
+      ],
+      "category": "Personal & Everyday",
+      "repoPath": "slates/family-care.html",
+      "fileName": "family-care.html",
+      "href": "../slates/family-care.html",
+      "preview": null,
+      "sizeKb": 126,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read family-care.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching family-care.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize family-care.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"family-care\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs family-care.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "floorplan-studio",
+      "name": "Room & Floorplan Sketchpad",
+      "version": "2.1.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Interactive 2D architectural canvas with Rough.js hand-drawn Sketch Mode & Blueprint Mode, furniture clearance checks, sunbeam simulation, alternate floorplans, and ChatGPT/Claude optimization.",
+      "shortSummary": "2D architectural room sketchpad with Rough.js hand-drawn and CAD blueprint modes.",
+      "stackLabel": "Rough.js · Canvas",
+      "featured": true,
+      "featuredOrder": 4,
+      "activation": "on-demand",
+      "dataFile": "./floorplan-studio.js",
+      "vendor": [
+        {
+          "name": "roughjs",
+          "version": "4.6.6",
+          "license": "MIT",
+          "global": "rough",
+          "bytes": 27761
+        }
+      ],
+      "promptActions": [
+        "chat-app",
+        "optimize-flow",
+        "alt-layout",
+        "shopping-list",
+        "single"
+      ],
+      "tags": [
+        "canvas",
+        "interactive",
+        "floorplan",
+        "roughjs",
+        "design",
+        "consumer",
+        "non-dev",
+        "chatgpt",
+        "claude-desktop"
+      ],
+      "category": "Interactive & Wait-Time",
+      "repoPath": "slates/floorplan-studio.html",
+      "fileName": "floorplan-studio.html",
+      "href": "../slates/floorplan-studio.html",
+      "preview": null,
+      "sizeKb": 181,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": true
+      },
+      "codingAgentPrompt": "Read floorplan-studio.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching floorplan-studio.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize floorplan-studio.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, #llm-install-instructions, and the read-only vendor zone (roughjs -> window.rough).\n2. Make UI, styling, or behavior edits strictly inside the clearly marked HTML/CSS/JS zones (<!-- agent-slate:body:start -->, <!-- agent-slate:styles:start -->, <!-- agent-slate:app:start -->), keeping window.__AGENT_SLATES__[\"floorplan-studio\"] intact (if in a source-backed repo under src/floorplan-studio/, edit src/ and run node scripts/pack-slate.mjs src/floorplan-studio).\n\nHere is what I want to change:"
+    },
+    {
+      "id": "garden-slate",
+      "name": "Garden & Houseplant Care Log",
+      "version": "3.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Offline-first botanical greenhouse almanac with visual moisture countdowns, one-tap watering, leaf symptom tracking, seasonal checklists, an interactive 2D sun-arc light & companion-planting simulator, and ChatGPT/Claude round-trip diagnosis.",
+      "shortSummary": "Offline-first botanical greenhouse almanac with visual moisture countdowns, one-tap watering, leaf symptom tracking, seasonal checklists, an interactive 2D sun-arc light & companion-planting simulator, and ChatGPT/Claude round-trip diagnosis.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./garden-slate.js",
+      "vendor": [],
+      "promptActions": [
+        "chat-app",
+        "diagnose-plants",
+        "seasonal-schedule",
+        "companion-plan",
+        "single"
+      ],
+      "tags": [
+        "consumer",
+        "non-dev",
+        "garden",
+        "houseplants",
+        "chatgpt",
+        "claude-desktop"
+      ],
+      "category": "Personal & Everyday",
+      "repoPath": "slates/garden-slate.html",
+      "fileName": "garden-slate.html",
+      "href": "../slates/garden-slate.html",
+      "preview": null,
+      "sizeKb": 172,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read garden-slate.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching garden-slate.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize garden-slate.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"garden-slate\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs garden-slate.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "gift-slate",
+      "name": "Celebration & Gift Box",
+      "version": "2.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Warm celebration gift box, past-gifts archive, status-tracked wrapping station, and occasion countdown planner with ChatGPT/Claude Desktop round-trip updates.",
+      "shortSummary": "Warm celebration gift box, past-gifts archive, status-tracked wrapping station, and occasion countdown planner with ChatGPT/Claude Desktop round-trip updates.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./gift-slate.js",
+      "vendor": [],
+      "promptActions": [
+        "chat-app",
+        "brainstorm-gifts",
+        "budget-balance",
+        "card-messages",
+        "single"
+      ],
+      "tags": [
+        "consumer",
+        "non-dev",
+        "gifts",
+        "holidays",
+        "birthdays",
+        "chatgpt",
+        "claude-desktop"
+      ],
+      "category": "Personal & Everyday",
+      "repoPath": "slates/gift-slate.html",
+      "fileName": "gift-slate.html",
+      "href": "../slates/gift-slate.html",
+      "preview": null,
+      "sizeKb": 135,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read gift-slate.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching gift-slate.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize gift-slate.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"gift-slate\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs gift-slate.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "goal-slate",
+      "name": "Life Project & Goal Tracker",
+      "version": "2.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Calm personal milestones, directly checkable sub-tasks, project budget breakdown, and weekly reflection journal with ChatGPT/Claude Desktop re-planning.",
+      "shortSummary": "Calm personal milestones, directly checkable sub-tasks, project budget breakdown, and weekly reflection journal with ChatGPT/Claude Desktop re-planning.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./goal-slate.js",
+      "vendor": [],
+      "promptActions": [
+        "chat-app",
+        "replan-week",
+        "unblock-goal",
+        "weekly-review",
+        "single"
+      ],
+      "tags": [
+        "consumer",
+        "goals",
+        "personal",
+        "planning",
+        "chatgpt",
+        "claude-desktop"
+      ],
+      "category": "Personal & Everyday",
+      "repoPath": "slates/goal-slate.html",
+      "fileName": "goal-slate.html",
+      "href": "../slates/goal-slate.html",
+      "preview": null,
+      "sizeKb": 129,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read goal-slate.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching goal-slate.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize goal-slate.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"goal-slate\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs goal-slate.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "home-hunt",
+      "name": "Home Match Finder",
+      "version": "2.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Visual property gallery & live weighted match finder with priority sliders, tour walk-through checklists, red-flag tracking, and ChatGPT/Claude Desktop round-trip updates.",
+      "shortSummary": "Visual property gallery & live weighted match finder with priority sliders, tour walk-through checklists, red-flag tracking, and ChatGPT/Claude Desktop round-trip updates.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./home-hunt.js",
+      "vendor": [],
+      "promptActions": [
+        "chat-app",
+        "rank-homes",
+        "tour-questions",
+        "negotiation-draft",
+        "single"
+      ],
+      "tags": [
+        "consumer",
+        "non-dev",
+        "housing",
+        "real-estate",
+        "chatgpt",
+        "claude-desktop"
+      ],
+      "category": "Personal & Everyday",
+      "repoPath": "slates/home-hunt.html",
+      "fileName": "home-hunt.html",
+      "href": "../slates/home-hunt.html",
+      "preview": null,
+      "sizeKb": 136,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read home-hunt.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching home-hunt.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize home-hunt.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"home-hunt\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs home-hunt.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "incidents",
+      "name": "Incident & Override Ledger",
+      "version": "1.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Interactive postmortem ledger (timeline, 5-Whys, follow-ups) and temporary production override / feature-flag expiry tracker with safe cleanup prompt compilation.",
+      "shortSummary": "Interactive postmortem ledger (timeline, 5-Whys, follow-ups) and temporary production override / feature-flag expiry tracker with safe cleanup prompt compilation.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./incidents.js",
+      "vendor": [],
+      "promptActions": [
+        "cleanup-overrides",
+        "postmortem-actions",
+        "hardening-plan",
+        "single",
+        "chat-app"
+      ],
+      "tags": [
+        "incidents",
+        "postmortem",
+        "overrides",
+        "feature-flags",
+        "ops"
+      ],
+      "category": "Engineering",
+      "repoPath": "slates/incidents.html",
+      "fileName": "incidents.html",
+      "href": "../slates/incidents.html",
+      "preview": null,
+      "sizeKb": 119,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read incidents.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching incidents.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize incidents.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"incidents\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs incidents.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "meal-slate",
+      "name": "Kitchen Counter Menu & Market Bag",
+      "version": "3.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Warm offline 5-day horizontal kitchen menu board with interactive 2D macro/budget canvas, 2-column aisle market checklist with live In-Pantry budget deductions, Sunday batch-prep Gantt with Web Audio cooking timers, and 1-click ChatGPT/Claude meal swaps.",
+      "shortSummary": "Warm offline 5-day horizontal kitchen menu board with interactive 2D macro/budget canvas, 2-column aisle market checklist with live In-Pantry budget deductions, Sunday batch-prep Gantt with Web Audio cooking timers, and 1-click ChatGPT/Claude meal swaps.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./meal-slate.js",
+      "vendor": [],
+      "promptActions": [
+        "chat-app",
+        "swap-meals",
+        "build-grocery",
+        "batch-prep",
+        "single"
+      ],
+      "tags": [
+        "consumer",
+        "non-dev",
+        "meals",
+        "groceries",
+        "chatgpt",
+        "claude-desktop"
+      ],
+      "category": "Personal & Everyday",
+      "repoPath": "slates/meal-slate.html",
+      "fileName": "meal-slate.html",
+      "href": "../slates/meal-slate.html",
+      "preview": null,
+      "sizeKb": 159,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read meal-slate.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching meal-slate.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize meal-slate.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"meal-slate\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs meal-slate.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "orbit-arcade",
+      "name": "Starlight Drift · Gravity Arcade",
+      "version": "1.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "WebGL GLSL cosmic shader and 60fps 2D Canvas Newtonian gravity slingshot arcade with a visual Level Lab, 3-star progression, and ChatGPT/Claude Desktop AI level pack creation.",
+      "shortSummary": "WebGL nebula shader and 60fps gravity slingshot game with a built-in Level Lab, in one offline HTML file.",
+      "stackLabel": "Zero-dep · WebGL + 2D Canvas",
+      "featured": true,
+      "featuredOrder": 5,
+      "activation": "on-demand",
+      "dataFile": "./orbit-arcade.js",
+      "vendor": [],
+      "promptActions": [
+        "chat-app",
+        "new-levels",
+        "tune-difficulty",
+        "physics-remix",
+        "single"
+      ],
+      "tags": [
+        "game",
+        "webgl",
+        "canvas",
+        "interactive",
+        "arcade",
+        "consumer",
+        "non-dev",
+        "chatgpt",
+        "claude-desktop"
+      ],
+      "category": "Interactive & Wait-Time",
+      "repoPath": "slates/orbit-arcade.html",
+      "fileName": "orbit-arcade.html",
+      "href": "../slates/orbit-arcade.html",
+      "preview": null,
+      "sizeKb": 142,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read orbit-arcade.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching orbit-arcade.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize orbit-arcade.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"orbit-arcade\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs orbit-arcade.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "pipeline-slate",
+      "name": "Career & Client Board",
+      "version": "2.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Calm personal career and freelance client board with a 4-stage visual Kanban pipeline, follow-up checklist, interview prep sheets, and ChatGPT/Claude round-trip prompts.",
+      "shortSummary": "Calm personal career and freelance client board with a 4-stage visual Kanban pipeline, follow-up checklist, interview prep sheets, and ChatGPT/Claude round-trip prompts.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./pipeline-slate.js",
+      "vendor": [],
+      "promptActions": [
+        "chat-app",
+        "interview-prep",
+        "followup-email",
+        "tailor-resume",
+        "single"
+      ],
+      "tags": [
+        "consumer",
+        "jobs",
+        "freelance",
+        "crm",
+        "chatgpt",
+        "claude-desktop"
+      ],
+      "category": "Personal & Everyday",
+      "repoPath": "slates/pipeline-slate.html",
+      "fileName": "pipeline-slate.html",
+      "href": "../slates/pipeline-slate.html",
+      "preview": null,
+      "sizeKb": 132,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read pipeline-slate.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching pipeline-slate.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize pipeline-slate.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"pipeline-slate\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs pipeline-slate.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "qa-matrix",
+      "name": "QA, Flake & Perf Matrix",
+      "version": "1.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Interactive QA matrix for test coverage layers, quarantined flaky tests, performance budgets, and release UAT checklists.",
+      "shortSummary": "Interactive QA matrix for test coverage layers, quarantined flaky tests, performance budgets, and release UAT checklists.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./qa-matrix.js",
+      "vendor": [],
+      "promptActions": [
+        "write-tests",
+        "deflake",
+        "perf-investigate",
+        "single",
+        "swarm",
+        "chat-app"
+      ],
+      "tags": [
+        "qa",
+        "testing",
+        "flakes",
+        "performance",
+        "uat"
+      ],
+      "category": "Engineering",
+      "repoPath": "slates/qa-matrix.html",
+      "fileName": "qa-matrix.html",
+      "href": "../slates/qa-matrix.html",
+      "preview": null,
+      "sizeKb": 119,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read qa-matrix.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching qa-matrix.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize qa-matrix.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"qa-matrix\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs qa-matrix.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "reno-slate",
+      "name": "Home Remodel Studio",
+      "version": "2.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Architectural blueprint & room remodel studio with live spend tracking, side-by-side contractor bid comparisons, permit & lead-time tracking, and ChatGPT/Claude Desktop round-trip updates.",
+      "shortSummary": "Architectural blueprint & room remodel studio with live spend tracking, side-by-side contractor bid comparisons, permit & lead-time tracking, and ChatGPT/Claude Desktop round-trip updates.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./reno-slate.js",
+      "vendor": [],
+      "promptActions": [
+        "chat-app",
+        "compare-bids",
+        "contractor-questions",
+        "rebalance-budget",
+        "single"
+      ],
+      "tags": [
+        "consumer",
+        "non-dev",
+        "home",
+        "renovation",
+        "chatgpt",
+        "claude-desktop"
+      ],
+      "category": "Personal & Everyday",
+      "repoPath": "slates/reno-slate.html",
+      "fileName": "reno-slate.html",
+      "href": "../slates/reno-slate.html",
+      "preview": null,
+      "sizeKb": 136,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read reno-slate.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching reno-slate.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize reno-slate.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"reno-slate\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs reno-slate.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "review-deck",
+      "name": "Guided Change Walkthrough",
+      "version": "1.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Risk-ordered PR and branch walkthrough grouping diffs by intent, touched invariants, test proofs, and inline reviewer verdicts.",
+      "shortSummary": "Risk-ordered PR and branch walkthrough grouping diffs by intent, touched invariants, test proofs, and inline reviewer verdicts.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./review-deck.js",
+      "vendor": [],
+      "promptActions": [
+        "address-feedback",
+        "add-tests",
+        "verify-claims",
+        "single",
+        "chat-app"
+      ],
+      "tags": [
+        "code-review",
+        "pr-walkthrough",
+        "diffs",
+        "verification",
+        "testing"
+      ],
+      "category": "Engineering",
+      "repoPath": "slates/review-deck.html",
+      "fileName": "review-deck.html",
+      "href": "../slates/review-deck.html",
+      "preview": null,
+      "sizeKb": 125,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read review-deck.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching review-deck.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize review-deck.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"review-deck\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs review-deck.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "rollout-tracker",
+      "name": "Migration & Rollout Runbook",
+      "version": "1.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Zero-downtime migration and cutover runbook for phased rollouts, soak telemetry, dev/stg/prod parity, and rollback drills.",
+      "shortSummary": "Zero-downtime migration and cutover runbook for phased rollouts, soak telemetry, dev/stg/prod parity, and rollback drills.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./rollout-tracker.js",
+      "vendor": [],
+      "promptActions": [
+        "preflight-check",
+        "execute-phase",
+        "rollback-plan",
+        "single",
+        "chat-app"
+      ],
+      "tags": [
+        "migration",
+        "rollout",
+        "cutover",
+        "ops",
+        "runbook"
+      ],
+      "category": "Engineering",
+      "repoPath": "slates/rollout-tracker.html",
+      "fileName": "rollout-tracker.html",
+      "href": "../slates/rollout-tracker.html",
+      "preview": null,
+      "sizeKb": 118,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read rollout-tracker.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching rollout-tracker.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize rollout-tracker.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"rollout-tracker\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs rollout-tracker.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "slate-hub",
+      "name": "Workspace Hub",
+      "version": "2.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Unified multi-slate launcher with 32-slate Tiers 1–6 catalog, live .js auto-discovery, vendor awareness, and cross-slate attention triage.",
+      "shortSummary": "Unified multi-slate launcher with 32-slate Tiers 1–6 catalog, live .js auto-discovery, vendor awareness, and cross-slate attention triage.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./slate-hub.js",
+      "vendor": [],
+      "promptActions": [
+        "triage-all",
+        "sync-hub",
+        "install-slate",
+        "chat-app",
+        "single"
+      ],
+      "tags": [
+        "hub",
+        "launcher",
+        "workspace",
+        "triage",
+        "multi-slate",
+        "catalog"
+      ],
+      "category": "Engineering",
+      "repoPath": "slates/slate-hub.html",
+      "fileName": "slate-hub.html",
+      "href": "../slates/slate-hub.html",
+      "preview": null,
+      "sizeKb": 136,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read slate-hub.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching slate-hub.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize slate-hub.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"slate-hub\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs slate-hub.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "spec-studio",
+      "name": "Spec & Decision Studio",
+      "version": "2.1.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Interactive visual /grill-me studio with rich Marked GFM Markdown rendering, live human note preview, decision tradeoffs, risks, and compiled implementation specs.",
+      "shortSummary": "Interactive visual /grill-me studio with rich Marked GFM Markdown rendering, live human note preview, decision tradeoffs, risks, and compiled implementation specs.",
+      "stackLabel": "marked 18.4.0",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./spec-studio.js",
+      "vendor": [
+        {
+          "name": "marked",
+          "version": "18.4.0",
+          "license": "MIT",
+          "global": "marked",
+          "bytes": 57463
+        }
+      ],
+      "promptActions": [
+        "compile-spec",
+        "grill-me",
+        "chat-app",
+        "single",
+        "swarm"
+      ],
+      "tags": [
+        "spec",
+        "rfc",
+        "decisions",
+        "grill-me",
+        "marked",
+        "markdown",
+        "planning"
+      ],
+      "category": "Engineering",
+      "repoPath": "slates/spec-studio.html",
+      "fileName": "spec-studio.html",
+      "href": "../slates/spec-studio.html",
+      "preview": null,
+      "sizeKb": 166,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": true
+      },
+      "codingAgentPrompt": "Read spec-studio.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching spec-studio.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize spec-studio.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, #llm-install-instructions, and the read-only vendor zone (marked -> window.marked).\n2. Make UI, styling, or behavior edits strictly inside the clearly marked HTML/CSS/JS zones (<!-- agent-slate:body:start -->, <!-- agent-slate:styles:start -->, <!-- agent-slate:app:start -->), keeping window.__AGENT_SLATES__[\"spec-studio\"] intact (if in a source-backed repo under src/spec-studio/, edit src/ and run node scripts/pack-slate.mjs src/spec-studio).\n\nHere is what I want to change:"
+    },
+    {
+      "id": "status-tracker",
+      "name": "Status Tracker",
+      "version": "2.3.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Workspace-wide ledger tracking plans, tickets, zero-base reviews, changelog, suggestions, cross-agent notes, and invariants.",
+      "shortSummary": "Workspace-wide ledger tracking plans, tickets, zero-base reviews, changelog, suggestions, cross-agent notes, and invariants.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "always",
+      "dataFile": "./status-tracker.js",
+      "vendor": [],
+      "promptActions": [
+        "single",
+        "swarm",
+        "cross-harness",
+        "audit",
+        "clean-review",
+        "chat-app"
+      ],
+      "tags": [
+        "tracking",
+        "tickets",
+        "plans",
+        "reviews",
+        "changelog"
+      ],
+      "category": "Engineering",
+      "repoPath": "slates/status-tracker.html",
+      "fileName": "status-tracker.html",
+      "href": "../slates/status-tracker.html",
+      "preview": null,
+      "sizeKb": 176,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read status-tracker.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching status-tracker.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize status-tracker.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"status-tracker\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs status-tracker.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "study-slate",
+      "name": "Study & Research Vault",
+      "version": "3.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Offline flashcard desk and mastery studio tracking concept mastery, interactive constellation prerequisite graphs, active-recall flashcards with chimes & focus timer, curated reading sources, and ChatGPT/Claude quiz loops.",
+      "shortSummary": "Offline flashcard desk and mastery studio tracking concept mastery, interactive constellation prerequisite graphs, active-recall flashcards with chimes & focus timer, curated reading sources, and ChatGPT/Claude quiz loops.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./study-slate.js",
+      "vendor": [],
+      "promptActions": [
+        "chat-app",
+        "quiz-shaky",
+        "explain-concept",
+        "new-cards",
+        "single"
+      ],
+      "tags": [
+        "consumer",
+        "learning",
+        "flashcards",
+        "constellation-graph",
+        "chatgpt",
+        "claude-desktop"
+      ],
+      "category": "Personal & Everyday",
+      "repoPath": "slates/study-slate.html",
+      "fileName": "study-slate.html",
+      "href": "../slates/study-slate.html",
+      "preview": null,
+      "sizeKb": 162,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read study-slate.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching study-slate.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize study-slate.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"study-slate\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs study-slate.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "trip-slate",
+      "name": "Trip & Itinerary Planner",
+      "version": "3.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Day-by-day trip itinerary with offline 2D neighborhood route map, live budget tracker, hotel/flight shortlist, packing checklist, and ChatGPT/Claude Desktop round-trip planner.",
+      "shortSummary": "Day-by-day trip itinerary with offline 2D neighborhood route map, live budget tracker, hotel/flight shortlist, packing checklist, and ChatGPT/Claude Desktop round-trip planner.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./trip-slate.js",
+      "vendor": [],
+      "promptActions": [
+        "chat-app",
+        "rebalance-day",
+        "budget-swap",
+        "packing-check",
+        "single"
+      ],
+      "tags": [
+        "consumer",
+        "travel",
+        "itinerary",
+        "map",
+        "chatgpt",
+        "claude-desktop"
+      ],
+      "category": "Personal & Everyday",
+      "repoPath": "slates/trip-slate.html",
+      "fileName": "trip-slate.html",
+      "href": "../slates/trip-slate.html",
+      "preview": null,
+      "sizeKb": 166,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read trip-slate.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching trip-slate.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize trip-slate.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"trip-slate\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs trip-slate.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "ui-review",
+      "name": "Visual / UI Review & Design Deck",
+      "version": "2.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Before/after visual QA deck with split-slider comparison, 2D canvas annotation pins/boxes, 2x pixel-grid loupe, responsive light/dark matrix, design token drift audit, and AI fix compilation.",
+      "shortSummary": "Before/after visual QA deck with split-slider comparison, 2D canvas annotation pins/boxes, 2x pixel-grid loupe, responsive light/dark matrix, design token drift audit, and AI fix compilation.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./ui-review.js",
+      "vendor": [],
+      "promptActions": [
+        "fix-flagged",
+        "capture-screenshots",
+        "token-audit",
+        "chat-app",
+        "single"
+      ],
+      "tags": [
+        "ui",
+        "visual-review",
+        "screenshots",
+        "annotations",
+        "design-tokens",
+        "qa"
+      ],
+      "category": "Engineering",
+      "repoPath": "slates/ui-review.html",
+      "fileName": "ui-review.html",
+      "href": "../slates/ui-review.html",
+      "preview": null,
+      "sizeKb": 154,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read ui-review.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching ui-review.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize ui-review.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"ui-review\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs ui-review.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "wait-puzzle",
+      "name": "Idle Break · Agent Wait-Time Puzzles",
+      "version": "1.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "NYT-Games-inspired interactive puzzle slate (Connections, Word Drop, and Logic Riddles) with a live agent wait-time status bar to keep humans entertained while an LLM works on a longer task.",
+      "shortSummary": "NYT-Games-inspired interactive puzzle slate (Connections, Word Drop, and Logic Riddles) with a live agent wait-time status bar to keep humans entertained while an LLM works on a longer task.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./wait-puzzle.js",
+      "vendor": [],
+      "promptActions": [
+        "pre-task-seed",
+        "chat-app",
+        "themed-pack",
+        "harder-riddle",
+        "single"
+      ],
+      "tags": [
+        "game",
+        "puzzle",
+        "wait-time",
+        "connections",
+        "wordle",
+        "interactive",
+        "consumer",
+        "non-dev",
+        "chatgpt",
+        "claude-desktop"
+      ],
+      "category": "Interactive & Wait-Time",
+      "repoPath": "slates/wait-puzzle.html",
+      "fileName": "wait-puzzle.html",
+      "href": "../slates/wait-puzzle.html",
+      "preview": null,
+      "sizeKb": 128,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read wait-puzzle.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching wait-puzzle.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize wait-puzzle.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"wait-puzzle\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs wait-puzzle.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "wellness-slate",
+      "name": "Athletic Studio & Habits",
+      "version": "3.0.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Athletic studio weekly workout cards, interactive body recovery map, Web Audio rest timer, 7-day habit rings, Canvas PR sparkline, and ChatGPT/Claude Desktop round-trip adjustments.",
+      "shortSummary": "Athletic studio weekly workout cards, interactive body recovery map, Web Audio rest timer, 7-day habit rings, Canvas PR sparkline, and ChatGPT/Claude Desktop round-trip adjustments.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./wellness-slate.js",
+      "vendor": [],
+      "promptActions": [
+        "chat-app",
+        "adjust-volume",
+        "physio-summary",
+        "habit-reset",
+        "single"
+      ],
+      "tags": [
+        "consumer",
+        "non-dev",
+        "fitness",
+        "habits",
+        "health",
+        "chatgpt",
+        "claude-desktop"
+      ],
+      "category": "Personal & Everyday",
+      "repoPath": "slates/wellness-slate.html",
+      "fileName": "wellness-slate.html",
+      "href": "../slates/wellness-slate.html",
+      "preview": null,
+      "sizeKb": 160,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read wellness-slate.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching wellness-slate.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize wellness-slate.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"wellness-slate\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs wellness-slate.html.\n\nHere is what I want to change:"
+    },
+    {
+      "id": "starter-slate",
+      "name": "Starter Slate",
+      "version": "1.6.0",
+      "specVersion": "1.0",
+      "schemaVersion": "1.0",
+      "description": "Reusable Agent Slates v1 template with Linear Quiet + Consumer Mini-App/Canvas/WebGL/Vendored-Lib builder guidance, Guided Tour, Prompt Studio, Cmd+K palette, Chat App mode, Paste AI Reply, session diffing, Remix prompts, drafts, and themes.",
+      "shortSummary": "Reusable Agent Slates v1 template with Linear Quiet + Consumer Mini-App/Canvas/WebGL/Vendored-Lib builder guidance, Guided Tour, Prompt Studio, Cmd+K palette, Chat App mode, Paste AI Reply, session diffing, Remix prompts, drafts, and themes.",
+      "stackLabel": "zero-dep",
+      "featured": false,
+      "featuredOrder": 999,
+      "activation": "on-demand",
+      "dataFile": "./starter-slate.js",
+      "vendor": [],
+      "promptActions": [
+        "single",
+        "swarm",
+        "cross-harness",
+        "audit",
+        "chat-app"
+      ],
+      "tags": [
+        "template",
+        "starter",
+        "meta-builder"
+      ],
+      "category": "Starter",
+      "repoPath": "starter-slate.html",
+      "fileName": "starter-slate.html",
+      "href": "../starter-slate.html",
+      "preview": null,
+      "sizeKb": 106,
+      "features": {
+        "hasTour": true,
+        "hasChatApp": true,
+        "hasPasteReply": true,
+        "hasThemePresets": true,
+        "isVendored": false
+      },
+      "codingAgentPrompt": "Read starter-slate.html and install it into this repository following #llm-install-instructions.",
+      "chatAppPrompt": "I'm attaching starter-slate.html. Help me populate or update it with our details: summarize concisely, then end with ONE fenced json block preserving ids so I can click Paste AI Reply.",
+      "remixPrompt": "Customize starter-slate.html directly (single-file Agent Slate, Spec v1.0).\n\nRules:\n1. Preserve the offline CSP, #agent-slate-manifest, and #llm-install-instructions.\n2. Keep the window.__AGENT_SLATES__[\"starter-slate\"] data schema and Offline CSP intact, then run node scripts/validate-slate.mjs starter-slate.html.\n\nHere is what I want to change:"
+    }
+  ]
+};
+  </script>
+  <script>
+    (function () {
+      const DATA = window.__GALLERY_SLATES__;
+      const SLATES = DATA.slates || [];
+      const CATEGORIES = ["All", "Engineering", "Interactive & Wait-Time", "Personal & Everyday", "Vendored Libs", "Starter"];
+      const state = { category: "All", q: "" };
+
+      function esc(v) {
+        return String(v == null ? "" : v)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      async function copyText(text, msg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          toast(msg);
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          toast(msg);
+        }
+      }
+
+      document.getElementById("hdr-count").textContent = "Spec v1.0 · " + SLATES.length + " slates";
+      document.getElementById("catalog-heading").textContent = "All Slates (" + SLATES.length + ")";
+
+      function renderPreviewBlock(s, includeHint) {
+        if (s.preview) {
+          return '<div class="preview-frame" data-open-preview="' + esc(s.id) + '" title="Open interactive demo for ' + esc(s.name) + '">' +
+            '<img src="' + esc(s.preview) + '" alt="' + esc(s.name) + ' preview" loading="lazy" />' +
+          '</div>';
+        }
+        return '<div class="preview-frame" data-open-preview="' + esc(s.id) + '" title="Open interactive demo for ' + esc(s.name) + '">' +
+          '<div class="preview-fallback">' +
+            '<div class="preview-fallback-top"><span>' + esc(s.fileName) + '</span><span>' + esc(s.sizeKb) + ' KB</span></div>' +
+            '<div class="preview-fallback-title">' + esc(s.name) + '</div>' +
+            '<div class="preview-fallback-hint">' + (includeHint ? 'Click to launch live demo →' : esc(s.stackLabel)) + '</div>' +
+          '</div>' +
+        '</div>';
+      }
+
+      function renderCard(s, isFeatured) {
+        const desc = isFeatured ? s.shortSummary : s.description;
+        const previewHtml = (isFeatured || s.preview) ? renderPreviewBlock(s, isFeatured) : "";
+        return '<article class="card">' +
+          previewHtml +
+          '<div class="card-body">' +
+            '<div class="card-top">' +
+              '<h3 class="card-title">' + esc(s.name) + '</h3>' +
+              '<span class="card-meta">' + esc(s.sizeKb) + ' KB</span>' +
+            '</div>' +
+            '<p class="card-desc">' + esc(desc) + '</p>' +
+            '<div class="card-submeta">' + esc(s.fileName) + ' · v' + esc(s.version) + ' · ' + esc(s.stackLabel) + '</div>' +
+            '<div class="card-actions">' +
+              '<button type="button" class="btn btn-primary" data-open-preview="' + esc(s.id) + '">Live Demo</button>' +
+              '<a class="btn" href="' + esc(s.href) + '" download="' + esc(s.fileName) + '">Download</a>' +
+              '<details class="prompt-menu">' +
+                '<summary>Prompts ▾</summary>' +
+                '<div class="prompt-popover">' +
+                  '<button type="button" class="prompt-item" data-copy-agent="' + esc(s.id) + '">Copy agent install prompt</button>' +
+                  '<button type="button" class="prompt-item" data-copy-chat="' + esc(s.id) + '">Copy ChatGPT / Claude prompt</button>' +
+                  '<button type="button" class="prompt-item" data-copy-remix="' + esc(s.id) + '">Copy direct-edit remix prompt</button>' +
+                '</div>' +
+              '</details>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+      }
+
+      function renderFeatured() {
+        const featured = SLATES
+          .filter((s) => s.featured)
+          .sort((a, b) => a.featuredOrder - b.featuredOrder);
+        document.getElementById("featured-grid").innerHTML = featured.map((s) => renderCard(s, true)).join("");
+      }
+
+      function countForCategory(cat) {
+        if (cat === "All") return SLATES.length;
+        if (cat === "Vendored Libs") return SLATES.filter((s) => s.vendor && s.vendor.length > 0).length;
+        return SLATES.filter((s) => s.category === cat).length;
+      }
+
+      function renderFilters() {
+        document.getElementById("cat-pills").innerHTML = CATEGORIES.map((c) => {
+          const active = state.category === c ? " active" : "";
+          return '<button type="button" class="pill-btn' + active + '" data-cat="' + esc(c) + '">' + esc(c) + ' (' + countForCategory(c) + ')</button>';
+        }).join("");
+      }
+
+      function renderCatalog() {
+        const q = state.q.trim().toLowerCase();
+        const filtered = SLATES.filter((s) => {
+          if (state.category === "Vendored Libs") {
+            if (!s.vendor || !s.vendor.length) return false;
+          } else if (state.category !== "All" && s.category !== state.category) {
+            return false;
+          }
+          if (!q) return true;
+          const hay = [s.id, s.name, s.description, s.stackLabel, s.category]
+            .concat(s.tags || [], s.promptActions || [])
+            .join(" ")
+            .toLowerCase();
+          return hay.includes(q);
+        });
+
+        const host = document.getElementById("slate-grid");
+        if (!filtered.length) {
+          host.innerHTML = '<div class="card"><div class="card-body" style="color:var(--faint);">No slates matched that filter.</div></div>';
+          return;
+        }
+        host.innerHTML = filtered.map((s) => renderCard(s, false)).join("");
+      }
+
+      function openPreviewModal(id) {
+        const s = SLATES.find((x) => x.id === id);
+        if (!s) return;
+        const modal = document.getElementById("preview-modal");
+        document.getElementById("modal-slate-title").textContent = s.name;
+        document.getElementById("modal-slate-meta").textContent = s.fileName + " · " + s.sizeKb + " KB";
+        document.getElementById("modal-newtab").href = s.href;
+        const dl = document.getElementById("modal-download");
+        dl.href = s.href;
+        dl.setAttribute("download", s.fileName);
+        document.getElementById("modal-copy-install").onclick = () => copyText(s.codingAgentPrompt, "Copied install prompt for " + s.id);
+        document.getElementById("modal-iframe").src = s.href;
+        modal.classList.add("open");
+      }
+
+      function closePreviewModal() {
+        const modal = document.getElementById("preview-modal");
+        modal.classList.remove("open");
+        document.getElementById("modal-iframe").src = "about:blank";
+      }
+
+      document.getElementById("modal-close").onclick = closePreviewModal;
+      document.getElementById("preview-modal").onclick = (e) => {
+        if (e.target.id === "preview-modal") closePreviewModal();
+      };
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closePreviewModal();
+      });
+
+      document.addEventListener("click", (e) => {
+        document.querySelectorAll("details.prompt-menu[open]").forEach((d) => {
+          if (!d.contains(e.target)) d.removeAttribute("open");
+        });
+
+        const openPrev = e.target.closest("[data-open-preview]");
+        if (openPrev) {
+          openPreviewModal(openPrev.getAttribute("data-open-preview"));
+          return;
+        }
+        const cat = e.target.closest("[data-cat]");
+        if (cat) {
+          state.category = cat.getAttribute("data-cat");
+          renderFilters();
+          renderCatalog();
+          return;
+        }
+        const copyAgent = e.target.closest("[data-copy-agent]");
+        if (copyAgent) {
+          const s = SLATES.find((x) => x.id === copyAgent.getAttribute("data-copy-agent"));
+          if (s) copyText(s.codingAgentPrompt, "Copied coding agent install prompt for " + s.id);
+          return;
+        }
+        const copyChat = e.target.closest("[data-copy-chat]");
+        if (copyChat) {
+          const s = SLATES.find((x) => x.id === copyChat.getAttribute("data-copy-chat"));
+          if (s) copyText(s.chatAppPrompt, "Copied ChatGPT/Claude prompt for " + s.id);
+          return;
+        }
+        const copyRemix = e.target.closest("[data-copy-remix]");
+        if (copyRemix) {
+          const s = SLATES.find((x) => x.id === copyRemix.getAttribute("data-copy-remix"));
+          if (s) copyText(s.remixPrompt, "Copied remix prompt for " + s.id);
+        }
+      });
+
+      document.getElementById("search-input").oninput = (e) => {
+        state.q = e.target.value;
+        renderCatalog();
+      };
+
+      document.getElementById("btn-theme").onclick = () => {
+        const dark = document.documentElement.classList.toggle("dark");
+        try { localStorage.setItem("agent-slates-gallery-theme", dark ? "dark" : "light"); } catch {}
+      };
+
+      try {
+        if (localStorage.getItem("agent-slates-gallery-theme") === "dark") {
+          document.documentElement.classList.add("dark");
+        }
+      } catch {}
+
+      renderFeatured();
+      renderFilters();
+      renderCatalog();
+    })();
+  </script>
+</body>
+</html>

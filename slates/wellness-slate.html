@@ -1,0 +1,3759 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Athletic Studio &amp; Habits · Agent Slates v3</title>
+
+  <script type="application/json" id="agent-slate-manifest">
+{
+  "specVersion": "1.0",
+  "id": "wellness-slate",
+  "name": "Athletic Studio & Habits",
+  "version": "3.0.0",
+  "schemaVersion": "1.0",
+  "description": "Athletic studio weekly workout cards, interactive body recovery map, Web Audio rest timer, 7-day habit rings, Canvas PR sparkline, and ChatGPT/Claude Desktop round-trip adjustments.",
+  "dataFile": "./wellness-slate.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:wellness-slate",
+  "promptActions": ["chat-app", "adjust-volume", "physio-summary", "habit-reset", "single"],
+  "tags": ["consumer", "non-dev", "fitness", "habits", "health", "chatgpt", "claude-desktop"],
+  "author": "agent-slates",
+  "license": "MIT"
+}
+  </script>
+
+  <script type="text/markdown" id="llm-install-instructions">
+================================================================================
+  AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
+  SPEC VERSION: 1.0 | SLATE: wellness-slate (v3.0.0)
+================================================================================
+
+This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
+single-file HTML app with a colocated strict-JSON data file (`wellness-slate.js`)
+built for both **ChatGPT / Claude Desktop** and **coding agents**.
+
+--------------------------------------------------------------------------------
+## INSTALL
+--------------------------------------------------------------------------------
+If the user dropped `wellness-slate.html` into a directory and asked you to
+populate or install it:
+1. Inspect any existing training logs, nutrition targets, habit notes, or PRs
+   in the workspace (or ask the user about their current split and targets).
+2. Create `wellness-slate.js` beside `wellness-slate.html` using strict,
+   2-space pretty-printed JSON inside the envelope shown in `## SCHEMA`.
+3. Patch `AGENTS.md` (if in a repo) with the fenced block in `## AGENTS.MD BLOCK`.
+4. Run `## VALIDATE` and return a clickable `file://` link to `wellness-slate.html`.
+
+--------------------------------------------------------------------------------
+## UPGRADE
+--------------------------------------------------------------------------------
+If the user replaced `wellness-slate.html` with a newer version:
+1. Preserve ALL existing `sessions`, `exercises`, `rpe`, `sorenessNote`,
+   `humanNote`, `sorenessMap`, `habits`, `daysDone`, `prs`, and `guardrails`.
+2. Add any missing `project.ui`, `sorenessMap`, or `prs[].history` fields
+   without deleting user data.
+3. Diff `AGENTS.md` against `## AGENTS.MD BLOCK`, run `## VALIDATE`, and summarize.
+
+--------------------------------------------------------------------------------
+## CHAT APP MODE
+--------------------------------------------------------------------------------
+If the user uploaded `wellness-slate.html` or `wellness-slate.json` into
+ChatGPT or Claude Desktop (no terminal access):
+1. Do NOT ask them to run shell commands or edit `AGENTS.md`.
+2. Give concise, plain-English coaching tailored to their RPE, body recovery
+   soreness map, habit compliance, and recovery rules.
+3. End with ONE fenced ````json```` code block containing partial updates (such as
+   `{ "sessions": [...], "habits": [...], "sorenessMap": {...} }`, preserving
+   matching `id`s) or the full JSON payload so the user can click **Paste AI Reply**.
+
+--------------------------------------------------------------------------------
+## SCHEMA
+--------------------------------------------------------------------------------
+```js
+(window.__AGENT_SLATES__ ||= {})["wellness-slate"] = {
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "Lean Strength & Energy Block",
+    "subtitle": "4-day upper/lower + zone-2 cardio & daily nutrition",
+    "ownerName": "Alex",
+    "weekLabel": "Week 6 · Accumulation",
+    "proteinTargetG": 145,
+    "stepsTarget": 9000,
+    "updatedAt": "2026-12-01T00:00:00Z",
+    "updatedBy": "claude",
+    "ui": {
+      "title": "Athletic Studio & Habits",
+      "badgeText": "AS",
+      "browserTabTitle": "Athletic Studio & Habits · Agent Slates",
+      "accentColor": "#2563eb",
+      "coralColor": "#f97316",
+      "mintColor": "#10b981",
+      "surfaceTint": "cool",
+      "defaultMode": "light",
+      "density": "comfortable",
+      "faviconColor": "#2563eb"
+    }
+  },
+  "sorenessMap": {
+    "shoulders": 0,
+    "chest": 0,
+    "core": 0,
+    "upperBack": 1,
+    "lowerBack": 1,
+    "quads": 1,
+    "hamstrings": 2,
+    "calves": 0
+  },
+  "sessions": [
+    {
+      "id": "SES-MON",
+      "day": "Monday",
+      "focus": "Lower Strength & Hinge",
+      "status": "done",
+      "rpe": 8,
+      "sorenessNote": "Mild quad tightness on final warm-up.",
+      "exercises": [
+        { "id": "EX-01", "name": "Barbell Back Squat", "setsReps": "4x5 @ 110 kg", "done": true },
+        { "id": "EX-02", "name": "Romanian Deadlift", "setsReps": "3x8 @ 95 kg", "done": true }
+      ],
+      "humanNote": "Felt strong after extra carbs at lunch."
+    }
+  ],
+  "habits": [
+    {
+      "id": "HAB-PRO",
+      "name": "Protein Target",
+      "targetLabel": "145g / day",
+      "daysDone": [true, true, true, true, true, false, false],
+      "streak": 5
+    }
+  ],
+  "prs": [
+    {
+      "id": "PR-01",
+      "liftOrGoal": "Barbell Back Squat",
+      "value": "115 kg x 5",
+      "date": "2026-11-24",
+      "trend": "up",
+      "history": [
+        { "date": "2026-09-20", "val": 100, "label": "100 kg" },
+        { "date": "2026-11-24", "val": 115, "label": "115 kg" }
+      ]
+    }
+  ],
+  "guardrails": [
+    {
+      "id": "GR-01",
+      "area": "Lower Back",
+      "rule": "Cap hinge volume at RPE 8.5 if lumbar fatigue persists >48h.",
+      "why": "Protects lumbar recovery across heavy squat and RDL days."
+    }
+  ]
+};
+```
+
+Allowed enums:
+- `sessions[].status`: `"done"` | `"planned"` | `"skipped"` | `"modified"`
+- `sessions[].rpe`: integer `1`–`10`
+- `sorenessMap.<zone>`: integer `0` (`Fresh`), `1` (`Tight`), `2` (`Sore`), `3` (`Rest Needed`)
+- `habits[].daysDone`: 7 booleans (`[Mon, Tue, Wed, Thu, Fri, Sat, Sun]`)
+- `prs[].trend`: `"up"` | `"steady"` | `"milestone"`
+- `project.ui.surfaceTint`: `"neutral"` | `"warm"` | `"cool"` | `"obsidian"`
+- `project.ui.defaultMode`: `"system"` | `"light"` | `"dark"`
+- `project.ui.density`: `"comfortable"` | `"compact"`
+
+--------------------------------------------------------------------------------
+## AGENTS.MD BLOCK
+--------------------------------------------------------------------------------
+<!-- agent-slate:wellness-slate:start -->
+- **Athletic Studio & Habits** (`wellness-slate.html` / `wellness-slate.js`): On-demand weekly workout, body recovery map, habit ring, and PR tracker. Read `wellness-slate.js` before adjusting training volume or nutrition targets; keep session IDs, sorenessMap (0–3), RPE bounds, and 7-day habit arrays valid. Full schema lives in `wellness-slate.html` (`#llm-install-instructions`).
+<!-- agent-slate:wellness-slate:end -->
+
+--------------------------------------------------------------------------------
+## VALIDATE
+--------------------------------------------------------------------------------
+Run from the directory containing `wellness-slate.js`:
+
+```bash
+node -e 'const fs=require("fs"),r=fs.readFileSync("wellness-slate.js","utf8"); const d=JSON.parse(r.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/;\s*$/,"")); const st=new Set(["done","planned","skipped","modified"]); for(const s of d.sessions||[]){ if(!st.has(s.status)) throw new Error(s.id+" invalid status "+s.status); } for(const h of d.habits||[]){ if(!Array.isArray(h.daysDone)||h.daysDone.length!==7) throw new Error(h.id+" daysDone must have 7 booleans"); } console.log("wellness-slate.js valid ("+(d.sessions||[]).length+" sessions, "+(d.habits||[]).length+" habits, "+(d.prs||[]).length+" PRs)");'
+```
+
+--------------------------------------------------------------------------------
+## UNINSTALL
+--------------------------------------------------------------------------------
+1. Remove the `<!-- agent-slate:wellness-slate:start --> ... <!-- agent-slate:wellness-slate:end -->` block from `AGENTS.md`.
+2. Confirm with the user before deleting or archiving `wellness-slate.js` and `wellness-slate.html`.
+================================================================================
+  </script>
+
+  <style>
+    :root {
+      --bg: #f7f9fc;
+      --surface: #ffffff;
+      --surface-2: #eff3f8;
+      --hover: #e6ecf5;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --faint: #64748b;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --accent-border: rgba(37, 99, 235, 0.28);
+      --coral: #f97316;
+      --coral-soft: rgba(249, 115, 22, 0.12);
+      --coral-border: rgba(249, 115, 22, 0.30);
+      --mint: #10b981;
+      --mint-soft: rgba(16, 185, 129, 0.12);
+      --mint-border: rgba(16, 185, 129, 0.30);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.10);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.18);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html.dark {
+      --bg: #0f141e;
+      --surface: #161d2b;
+      --surface-2: #1d2638;
+      --hover: #253147;
+      --border: #263248;
+      --border-strong: #374764;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --faint: #64748b;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --accent-border: rgba(59, 130, 246, 0.36);
+      --coral: #fb923c;
+      --coral-soft: rgba(251, 146, 60, 0.15);
+      --coral-border: rgba(251, 146, 60, 0.36);
+      --mint: #34d399;
+      --mint-soft: rgba(52, 211, 153, 0.15);
+      --mint-border: rgba(52, 211, 153, 0.36);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.15);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.65);
+    }
+
+    html[data-tint="neutral"] { --bg: #f8fafc; --surface: #ffffff; --surface-2: #f1f5f9; --hover: #e2e8f0; }
+    html.dark[data-tint="neutral"] { --bg: #111318; --surface: #181b22; --surface-2: #21252f; --hover: #2a303d; }
+    html[data-tint="warm"] { --bg: #fbf9f5; --surface: #ffffff; --surface-2: #f4f0e8; --hover: #ebe4d7; --border: #e6dfd2; --border-strong: #d3c9b6; }
+    html.dark[data-tint="warm"] { --bg: #161412; --surface: #1f1c18; --surface-2: #28241e; --hover: #322d25; --border: #332e27; --border-strong: #494137; }
+    html[data-tint="cool"] { --bg: #f7f9fc; --surface: #ffffff; --surface-2: #eff3f8; --hover: #e6ecf5; --border: #e2e8f0; --border-strong: #cbd5e1; }
+    html.dark[data-tint="cool"] { --bg: #0f141e; --surface: #161d2b; --surface-2: #1d2638; --hover: #253147; --border: #263248; --border-strong: #374764; }
+    html[data-tint="obsidian"] { --bg: #f4f6f9; --surface: #ffffff; --surface-2: #ebeff5; --hover: #e1e6ef; }
+    html.dark[data-tint="obsidian"] { --bg: #080b12; --surface: #101521; --surface-2: #171e2f; --hover: #1f283e; --border: #20293d; --border-strong: #313f5c; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    code, pre { font-family: var(--font-mono); }
+
+    /* Airy Top App Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    html.dark .app-header {
+      background: rgba(22, 29, 43, 0.88);
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent-soft), var(--mint-soft));
+      border: 1px solid var(--accent-border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pill-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .tab-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    }
+    .tab-pill:hover { color: var(--text); }
+    .tab-pill.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .tab-pill.active .tab-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn:active { transform: translateY(1px); }
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-accent:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      filter: brightness(1.07);
+    }
+    .btn-coral {
+      background: var(--coral);
+      border-color: var(--coral);
+      color: #fff;
+    }
+    .btn-coral:hover { filter: brightness(1.07); background: var(--coral); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-icon { width: 34px; height: 34px; padding: 0; position: relative; border-radius: 10px; }
+
+    .dirty-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--coral);
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      display: none;
+    }
+    .dirty-dot.on { display: block; }
+
+    .draft-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--mint-soft);
+      border: 1px solid var(--mint-border);
+      color: var(--mint);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .draft-pill button {
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 11px;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 0 2px;
+    }
+
+    /* Main Container */
+    .page-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 24px 64px;
+    }
+
+    .demo-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      background: var(--coral-soft);
+      border: 1px solid var(--coral-border);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .demo-banner.visible { display: flex; }
+
+    /* Cards & Surfaces */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+    .card-pad { padding: 18px 20px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill-accent { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+    .pill-mint { background: var(--mint-soft); border-color: var(--mint-border); color: var(--mint); }
+    .pill-coral { background: var(--coral-soft); border-color: var(--coral-border); color: var(--coral); }
+    .pill-red { background: var(--red-soft); border-color: rgba(239, 68, 68, 0.32); color: var(--red); }
+
+    .input, .select, .textarea {
+      padding: 8px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      transition: border-color 120ms ease;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Interactive Habit Strip (Tab 1 Top) */
+    .habit-hero {
+      display: grid;
+      grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 22px;
+      padding: 18px 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+    .ring-panel {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-right: 16px;
+      border-right: 1px solid var(--border);
+    }
+    .ring-wrap {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      flex-shrink: 0;
+    }
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .ring-pct {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .ring-sub {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--faint);
+      margin-top: 3px;
+    }
+    .studio-stats {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+    .stat-line {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .stat-line strong { font-size: 15px; font-weight: 800; }
+
+    .dot-strip-wrap { min-width: 0; }
+    .dot-strip-head {
+      display: grid;
+      grid-template-columns: minmax(140px, 1fr) repeat(7, 34px) 68px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--faint);
+    }
+    .dot-strip-row {
+      display: grid;
+      grid-template-columns: minmax(140px, 1fr) repeat(7, 34px) 68px;
+      gap: 6px;
+      align-items: center;
+      padding: 5px 0;
+      border-top: 1px solid var(--border);
+    }
+    .habit-dot-btn {
+      width: 30px;
+      height: 30px;
+      margin: 0 auto;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      background: var(--surface-2);
+      color: transparent;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+      transition: transform 110ms ease, background 120ms ease, border-color 120ms ease;
+    }
+    .habit-dot-btn:hover { border-color: var(--accent); transform: scale(1.07); }
+    .habit-dot-btn.done {
+      background: var(--mint);
+      border-color: var(--mint);
+      color: #ffffff;
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    /* Workout Session Cards Grid */
+    .workouts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 16px;
+    }
+    .workout-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .workout-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+    .workout-card.status-done { border-top: 3px solid var(--mint); }
+    .workout-card.status-modified { border-top: 3px solid var(--coral); }
+    .workout-card.status-planned { border-top: 3px solid var(--accent); }
+    .workout-card.status-skipped { border-top: 3px solid var(--red); opacity: 0.86; }
+
+    .wc-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .day-tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .wc-title {
+      margin: 2px 0 0;
+      font-size: 15.5px;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+    }
+
+    .status-seg {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+    .st-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 650;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .st-btn:hover { color: var(--text); }
+    .st-btn.active[data-st="done"] { background: var(--mint); color: #fff; }
+    .st-btn.active[data-st="planned"] { background: var(--accent); color: #fff; }
+    .st-btn.active[data-st="modified"] { background: var(--coral); color: #fff; }
+    .st-btn.active[data-st="skipped"] { background: var(--red); color: #fff; }
+
+    .ex-list { display: grid; gap: 6px; }
+    .ex-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 100ms ease, border-color 100ms ease;
+    }
+    .ex-item:hover { background: var(--hover); border-color: var(--border); }
+    .ex-item.done { opacity: 0.72; }
+    .ex-item.done .ex-name { text-decoration: line-through; color: var(--muted); }
+    .ex-chk { width: 16px; height: 16px; accent-color: var(--mint); cursor: pointer; margin: 0; flex-shrink: 0; }
+
+    .rpe-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: var(--surface-2);
+    }
+    .rpe-slider { flex: 1; accent-color: var(--accent); cursor: pointer; }
+
+    .note-field {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      resize: vertical;
+      min-height: 36px;
+    }
+    .note-field:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+    .note-field.has-soreness { border-color: var(--coral-border); background: var(--coral-soft); }
+
+    html[data-density="compact"] .workout-card { padding: 12px 14px; gap: 9px; }
+    html[data-density="compact"] .ex-item { padding: 5px 8px; }
+
+    /* Habit Grid Table (Tab 2) */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--mint)); transition: width 180ms ease; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--faint);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: 0; }
+
+    /* Body Recovery & Soreness Silhouette */
+    .recovery-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: minmax(290px, 380px) minmax(0, 1fr);
+      gap: 20px;
+      align-items: center;
+    }
+    .body-svg-wrap {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px 6px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    #body-map-svg {
+      width: 100%;
+      max-width: 350px;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+    .body-base {
+      fill: var(--surface);
+      stroke: var(--border-strong);
+      stroke-width: 1.5;
+    }
+    .muscle-zone {
+      cursor: pointer;
+      transition: fill 140ms ease, stroke 140ms ease, filter 120ms ease;
+    }
+    .muscle-zone:hover, .muscle-zone:focus-visible {
+      filter: brightness(1.06);
+      stroke-width: 2.2;
+      outline: none;
+    }
+    .muscle-zone[data-heat="0"] {
+      fill: rgba(148, 163, 184, 0.22);
+      stroke: var(--border-strong);
+      stroke-width: 1.4;
+    }
+    .muscle-zone[data-heat="1"] {
+      fill: rgba(245, 158, 11, 0.40);
+      stroke: #d97706;
+      stroke-width: 1.7;
+    }
+    .muscle-zone[data-heat="2"] {
+      fill: rgba(249, 115, 22, 0.56);
+      stroke: #ea580c;
+      stroke-width: 1.8;
+    }
+    .muscle-zone[data-heat="3"] {
+      fill: rgba(225, 29, 72, 0.66);
+      stroke: #be123c;
+      stroke-width: 2;
+    }
+    .zone-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .zone-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 90ms ease, border-color 120ms ease, background 120ms ease;
+    }
+    .zone-chip:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .zone-chip[data-heat="1"] { background: rgba(245, 158, 11, 0.14); border-color: rgba(217, 119, 6, 0.42); }
+    .zone-chip[data-heat="2"] { background: rgba(249, 115, 22, 0.16); border-color: rgba(234, 88, 12, 0.46); }
+    .zone-chip[data-heat="3"] { background: rgba(225, 29, 72, 0.16); border-color: rgba(190, 18, 60, 0.52); }
+    .zone-chip-name { font-size: 12px; font-weight: 700; }
+    .zone-chip-lvl { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+    .zone-chip[data-heat="1"] .zone-chip-lvl { color: #b45309; }
+    .zone-chip[data-heat="2"] .zone-chip-lvl { color: #c2410c; }
+    .zone-chip[data-heat="3"] .zone-chip-lvl { color: #be123c; }
+    html.dark .zone-chip[data-heat="1"] .zone-chip-lvl { color: #fbbf24; }
+    html.dark .zone-chip[data-heat="2"] .zone-chip-lvl { color: #fb923c; }
+    html.dark .zone-chip[data-heat="3"] .zone-chip-lvl { color: #fda4af; }
+
+    /* Rest / HIIT Interval Timer Bar */
+    .rest-timer-bar {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 10px 16px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .rest-timer-bar.running { border-color: var(--accent-border); }
+    .rest-timer-presets {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+    .timer-preset-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .timer-preset-btn:hover { color: var(--text); }
+    .timer-preset-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+    .timer-readout {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      min-width: 72px;
+      text-align: center;
+      color: var(--text);
+    }
+    .rest-timer-bar.running .timer-readout { color: var(--accent); }
+    .timer-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      background: var(--surface-2);
+    }
+    .timer-track-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--mint));
+      transition: width 220ms linear;
+    }
+
+    /* PR Wall Grid & Canvas Sparkline (Tab 3) */
+    .pr-chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .pr-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 215px;
+      margin-top: 8px;
+    }
+    #pr-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+    .pr-tooltip {
+      position: absolute;
+      z-index: 12;
+      pointer-events: none;
+      display: none;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: var(--text);
+      color: var(--bg);
+      font-size: 11.5px;
+      line-height: 1.35;
+      box-shadow: var(--shadow-md);
+      white-space: nowrap;
+    }
+    .pr-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pr-legend-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .pr-legend-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .prs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .pr-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+    .pr-val {
+      font-size: 24px;
+      font-weight: 850;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    /* Modals & Drawers */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(2px);
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer-panel {
+      width: min(500px, 100%);
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: rgba(15, 23, 42, 0.50);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 48px 18px 24px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    #paste-modal { z-index: 80; }
+    #cmd-modal { z-index: 84; }
+
+    .modal-card {
+      width: min(640px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .goal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .goal-card {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+    .goal-card:hover { background: var(--hover); }
+    .goal-card.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .prompt-area {
+      width: 100%;
+      min-height: 190px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      resize: vertical;
+    }
+
+    .preset-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .customizer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .field-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--faint);
+      margin-bottom: 4px;
+    }
+    .code-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+    }
+    .cmd-item:last-child { border-bottom: 0; }
+    .cmd-item:hover { background: var(--hover); }
+
+    /* Tour Overlay (Highest Layer) */
+    .tour-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--coral);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .tour-dot.seen { display: none; }
+    .tour-backdrop { position: fixed; inset: 0; z-index: 89; display: none; background: rgba(15, 23, 42, 0.58); }
+    .tour-backdrop.open { display: block; }
+    .tour-backdrop.has-spot { background: transparent; }
+    .tour-spotlight {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      display: none;
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.58);
+      transition: top 160ms ease, left 160ms ease, width 160ms ease, height 160ms ease;
+    }
+    .tour-spotlight.open { display: block; }
+    .tour-card {
+      position: fixed;
+      z-index: 92;
+      display: none;
+      width: min(360px, calc(100vw - 24px));
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      padding: 16px 18px;
+    }
+    .tour-card.open { display: grid; gap: 8px; }
+    .tour-step-lbl { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+    .tour-dots { display: flex; align-items: center; gap: 5px; }
+    .tour-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+    .tour-pip.active { background: var(--accent); width: 16px; border-radius: 999px; }
+
+    .toast {
+      position: fixed;
+      top: 66px;
+      right: 22px;
+      z-index: 96;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 900px) {
+      .habit-hero { grid-template-columns: 1fr; }
+      .recovery-card { grid-template-columns: 1fr; }
+      .ring-panel { padding-right: 0; padding-bottom: 14px; border-right: 0; border-bottom: 1px solid var(--border); }
+      .workouts-grid { grid-template-columns: 1fr; }
+      .goal-grid, .customizer-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .header-inner { padding: 10px 14px; }
+      .page-wrap { padding: 14px 14px 56px; }
+      .zone-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dot-strip-head, .dot-strip-row { grid-template-columns: minmax(105px, 1fr) repeat(7, 26px) 54px; gap: 4px; }
+      .habit-dot-btn { width: 24px; height: 24px; font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" id="hdr-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="var(--accent)" stroke-width="2.2" stroke-opacity="0.25" />
+            <path d="M12 3a9 9 0 1 1-6.36 2.64" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M7.5 12.5h2.3l1.4-3.2 2.1 5.4 1.4-2.2h2" stroke="var(--mint)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="brand-title" id="hdr-title">Athletic Studio &amp; Habits</div>
+          <div class="brand-sub" id="hdr-sub">Week 6 · Accumulation</div>
+        </div>
+      </div>
+
+      <nav class="pill-nav" aria-label="Primary views">
+        <button class="tab-pill active" data-tab="week" type="button">
+          <span>This Week</span>
+          <span class="tab-badge" id="cnt-week">0/6</span>
+        </button>
+        <button class="tab-pill" data-tab="habits" type="button">
+          <span>Habit Grid</span>
+          <span class="tab-badge" id="cnt-habits">0%</span>
+        </button>
+        <button class="tab-pill" data-tab="prs" type="button">
+          <span>PR Wall</span>
+          <span class="tab-badge" id="cnt-prs">0</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <span class="draft-pill" id="draft-pill">
+          Saved locally
+          <button type="button" id="btn-reset-draft">Reset</button>
+        </span>
+        <button class="btn btn-accent btn-sm" id="btn-ask-ai" type="button">✦ Ask AI</button>
+        <button class="btn btn-sm" id="btn-start-tour" type="button" title="Take a 30-second tour (Shortcut: ?)">
+          ? Tour <span class="tour-dot" id="tour-dot"></span>
+        </button>
+        <button class="btn btn-icon" id="btn-open-settings" type="button" title="Preferences, Targets &amp; Save" aria-label="Preferences and Save">
+          <span aria-hidden="true">⚙</span>
+          <span class="dirty-dot" id="dirty-dot"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <div class="demo-banner" id="demo-banner">
+      <div>
+        <strong>Sample Week Loaded</strong> — Check off today's habits, log sets &amp; RPE directly on each card (saved in your browser), or copy a prompt for ChatGPT / Claude.
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+        <button class="btn btn-sm" id="btn-banner-tour" type="button">Take 30s Tour</button>
+        <button class="btn btn-coral btn-sm" id="btn-copy-install" type="button">Copy Install Prompt</button>
+      </div>
+    </div>
+
+    <div id="main-host"></div>
+  </main>
+
+  <!-- Ask AI Modal -->
+  <div class="modal-backdrop" id="ai-modal" role="dialog" aria-modal="true" aria-label="Ask AI Coach">
+    <div class="modal-card" style="padding:18px 20px;display:grid;gap:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+        <div>
+          <strong style="font-size:16.5px;">Ask AI Coach (ChatGPT or Claude)</strong>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Pick a goal below, copy the tailored check-in, then paste the AI's reply back in to update your week.</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-ai" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="goal-grid" id="ai-goals">
+        <button class="goal-card active" data-mode="adjust-volume" type="button">
+          <div style="font-weight:700;font-size:13px;">⚖️ Adjust next week's volume around soreness</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Balances sets &amp; intensity from your RPE and body notes.</div>
+        </button>
+        <button class="goal-card" data-mode="physio-summary" type="button">
+          <div style="font-weight:700;font-size:13px;">🩺 Write physio / coach summary</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Highlights soreness spots, swaps &amp; recovery questions.</div>
+        </button>
+        <button class="goal-card" data-mode="habit-reset" type="button">
+          <div style="font-weight:700;font-size:13px;">🔁 Reset weekly habit targets</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Refines protein, steps, hydration &amp; sleep streaks.</div>
+        </button>
+        <button class="goal-card" data-mode="chat-app" type="button">
+          <div style="font-weight:700;font-size:13px;">💬 Full weekly coaching check-in</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Complete review of workouts, habits &amp; recent PRs.</div>
+        </button>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;">
+          <input type="checkbox" id="chk-include-guardrails" checked style="accent-color:var(--accent);width:15px;height:15px;" />
+          Include my recovery rules
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--faint);cursor:pointer;">
+          <input type="checkbox" id="chk-coding-agent" style="accent-color:var(--accent);" />
+          Local coding agent mode (.js)
+        </label>
+      </div>
+
+      <input id="prompt-extra" class="input" style="width:100%;" placeholder="Add a quick note (e.g., knee felt tight on Thursday lunges, traveling Saturday)…" />
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <span class="field-lbl" style="margin:0;">Ready-to-paste prompt</span>
+          <span style="font-size:11.5px;color:var(--faint);" id="prompt-stats">Ready</span>
+        </div>
+        <textarea id="prompt-output" class="prompt-area" spellcheck="false"></textarea>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <button class="btn" id="btn-paste-reply" type="button">📋 Paste AI Reply</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" id="btn-select-prompt" type="button">Select All</button>
+          <button class="btn btn-accent" id="btn-copy-prompt" type="button">Copy Prompt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paste AI Reply Modal -->
+  <div class="modal-backdrop" id="paste-modal" role="dialog" aria-modal="true" aria-label="Paste AI Reply">
+    <div class="modal-card" style="padding:18px 20px;display:grid;gap:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <strong style="font-size:16px;">Paste AI Reply</strong>
+          <div style="font-size:12.5px;color:var(--muted);">Paste ChatGPT or Claude's response — your workouts, habits, and PRs update automatically.</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-paste" type="button">✕</button>
+      </div>
+      <textarea id="paste-input" class="textarea" style="width:100%;min-height:190px;font-family:var(--font-mono);font-size:12px;" placeholder="Paste ChatGPT or Claude's reply here…"></textarea>
+      <div id="paste-preview" class="pill" style="justify-self:start;">Waiting for JSON…</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" id="btn-cancel-paste" type="button">Cancel</button>
+        <button class="btn btn-accent" id="btn-apply-paste" type="button" disabled>Apply Update</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preferences & Save Drawer -->
+  <div class="drawer-backdrop" id="settings-backdrop">
+    <aside class="drawer-panel" id="settings-drawer" role="dialog" aria-modal="true" aria-label="Preferences and Save">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+        <div>
+          <strong style="font-size:16px;">Preferences &amp; Data</strong>
+          <div style="font-size:12px;color:var(--muted);" id="settings-status-lbl">Sample Week · Saved in browser</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-settings" type="button">✕</button>
+      </div>
+
+      <!-- Save & File Controls -->
+      <div class="card card-pad" style="display:grid;gap:8px;">
+        <div class="field-lbl">Save &amp; File Actions</div>
+        <button class="btn btn-accent" id="btn-save-js" type="button" style="width:100%;justify-content:center;">💾 Save wellness-slate.js</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn btn-sm" id="btn-open-file" type="button">↑ Open / Load .js</button>
+          <button class="btn btn-sm" id="btn-export" type="button">↓ Export JSON</button>
+          <button class="btn btn-sm" id="btn-theme" type="button">◐ Light / Dark</button>
+          <button class="btn btn-sm" id="btn-reload" type="button">↻ Reload from disk</button>
+        </div>
+        <input type="file" id="file-import" accept=".json,.js" style="display:none;" />
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm" id="btn-settings-reset" type="button" style="flex:1;">Reset Browser Draft</button>
+          <button class="btn btn-sm" id="btn-settings-install" type="button" style="flex:1;">Copy Agent Install Prompt</button>
+        </div>
+      </div>
+
+      <!-- Daily Targets -->
+      <div class="card card-pad" style="display:grid;gap:10px;">
+        <div class="field-lbl" style="margin:0;">Weekly Targets &amp; Profile</div>
+        <div class="customizer-grid">
+          <div>
+            <div class="field-lbl">Athlete Name</div>
+            <input id="tgt-owner" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div class="field-lbl">Block / Week</div>
+            <input id="tgt-week" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div class="field-lbl">Protein Target (g)</div>
+            <input id="tgt-protein" type="number" min="40" max="400" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div class="field-lbl">Steps Target</div>
+            <input id="tgt-steps" type="number" min="1000" max="30000" step="500" class="input" style="width:100%;" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Recovery Preferences -->
+      <div class="card card-pad" style="display:grid;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="field-lbl" style="margin:0;">Recovery Preferences</div>
+          <span class="pill" id="guardrail-count">0 rules</span>
+        </div>
+        <div id="guardrails-list" style="display:grid;gap:7px;"></div>
+        <form id="guardrail-add-form" style="display:grid;gap:6px;margin-top:4px;">
+          <div style="display:grid;grid-template-columns:120px 1fr;gap:6px;">
+            <input id="gr-area" class="input" placeholder="Area (e.g. Knee)" />
+            <input id="gr-rule" class="input" placeholder="Rule (e.g. Cap lunges if ache > 3/10)" />
+          </div>
+          <button class="btn btn-sm" type="submit" style="justify-self:start;">+ Add Recovery Rule</button>
+        </form>
+      </div>
+
+      <!-- Theme Customizer (#ui-presets) -->
+      <div class="card card-pad" style="display:grid;gap:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="field-lbl" style="margin:0;">Studio Theme Presets</div>
+          <button class="btn btn-sm" id="btn-copy-ui-json" type="button">Copy Theme JSON</button>
+        </div>
+        <div class="preset-grid" id="ui-presets"></div>
+        <div class="customizer-grid">
+          <div>
+            <div class="field-lbl">App Title</div>
+            <input id="ui-title" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div class="field-lbl">Browser Tab</div>
+            <input id="ui-tab" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div class="field-lbl">Surface Tint</div>
+            <select id="ui-tint" class="select" style="width:100%;">
+              <option value="cool">Studio Cool</option>
+              <option value="neutral">Crisp Neutral</option>
+              <option value="warm">Warm Sand</option>
+              <option value="obsidian">Obsidian</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Appearance</div>
+            <select id="ui-mode" class="select" style="width:100%;">
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="system">System</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Card Density</div>
+            <select id="ui-density" class="select" style="width:100%;">
+              <option value="comfortable">Comfortable</option>
+              <option value="compact">Compact</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Accent Color</div>
+            <input id="ui-accent" type="color" class="input" style="width:100%;height:36px;padding:3px;" />
+          </div>
+        </div>
+        <pre class="code-box" id="ui-json-preview"></pre>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Cmd+K Quick Jump -->
+  <div class="modal-backdrop" id="cmd-modal" role="dialog" aria-modal="true" aria-label="Quick Jump">
+    <div class="modal-card">
+      <div style="padding:12px 16px;border-bottom:1px solid var(--border);">
+        <input id="cmd-input" class="input" style="width:100%;border:0;font-size:14px;" placeholder="Jump to workout, habit, PR, or action (ask ai, paste, save, theme, tour)…" />
+      </div>
+      <div id="cmd-results" style="max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Native Guided Help Tour -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <button class="btn btn-sm" id="tour-close" type="button" aria-label="Close tour" style="padding:2px 8px;">✕</button>
+    </div>
+    <div id="tour-title" style="font-size:15px;font-weight:750;color:var(--text);"></div>
+    <div id="tour-body" style="font-size:13px;color:var(--muted);line-height:1.45;"></div>
+    <div id="tour-tip" style="font-size:11.5px;color:var(--accent);font-family:var(--font-mono);background:var(--accent-soft);padding:6px 9px;border-radius:8px;"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" id="tour-skip" type="button">Skip</button>
+        <button class="btn btn-sm" id="tour-prev" type="button">Back</button>
+        <button class="btn btn-accent btn-sm" id="tour-next" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./workspace.js"></script>
+  <script src="./wellness-slate.js"></script>
+  <script>
+    (function () {
+      const MANIFEST = JSON.parse(document.getElementById("agent-slate-manifest").textContent);
+      const SLATE_ID = MANIFEST.id;
+      const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
+      const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
+      const VALID_TABS = ["week", "habits", "prs"];
+      const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      const DAY_SHORT = ["M", "T", "W", "T", "F", "S", "S"];
+      const STATUS_LABELS = { done: "Done ✓", planned: "Planned", modified: "Modified", skipped: "Skipped" };
+      const MUSCLE_ZONES = [
+        { key: "shoulders", label: "Shoulders", side: "Front" },
+        { key: "chest", label: "Chest", side: "Front" },
+        { key: "core", label: "Core", side: "Front" },
+        { key: "quads", label: "Quads", side: "Front" },
+        { key: "upperBack", label: "Upper Back", side: "Back" },
+        { key: "lowerBack", label: "Lower Back", side: "Back" },
+        { key: "hamstrings", label: "Hamstrings", side: "Back" },
+        { key: "calves", label: "Calves", side: "Back" }
+      ];
+      const SORENESS_LEVELS = ["Fresh", "Tight", "Sore", "Rest Needed"];
+      const PR_COLORS = ["#2563eb", "#10b981", "#f97316", "#8b5cf6", "#e11d48", "#06b6d4"];
+
+      const DEMO_DATA = {
+        schemaVersion: "1.0",
+        project: {
+          name: "Lean Strength & Energy Block",
+          subtitle: "4-day upper/lower + zone-2 cardio & daily nutrition",
+          ownerName: "Alex",
+          weekLabel: "Week 6 · Accumulation",
+          proteinTargetG: 145,
+          stepsTarget: 9000,
+          updatedAt: "2026-12-01T09:00:00Z",
+          updatedBy: "demo",
+          ui: {
+            accentColor: "#2563eb",
+            coralColor: "#f97316",
+            mintColor: "#10b981",
+            surfaceTint: "cool",
+            defaultMode: "light",
+            density: "comfortable",
+            title: "Athletic Studio & Habits",
+            badgeText: "AS",
+            browserTabTitle: "Athletic Studio & Habits · Agent Slates",
+            faviconColor: "#2563eb"
+          }
+        },
+        sorenessMap: {
+          shoulders: 0,
+          chest: 0,
+          core: 0,
+          upperBack: 1,
+          lowerBack: 1,
+          quads: 1,
+          hamstrings: 2,
+          calves: 0
+        },
+        sessions: [
+          {
+            id: "SES-MON",
+            day: "Monday",
+            focus: "Lower Strength & Hinge",
+            status: "done",
+            rpe: 8,
+            sorenessNote: "Left hamstring felt slightly tight on set 3 of RDLs; eased off depth.",
+            exercises: [
+              { id: "EX-MON-1", name: "Barbell Back Squat", setsReps: "4x5 @ 105 kg", done: true },
+              { id: "EX-MON-2", name: "Romanian Deadlift", setsReps: "3x8 @ 90 kg", done: true },
+              { id: "EX-MON-3", name: "Bulgarian Split Squat", setsReps: "3x10 / side @ 20 kg", done: true },
+              { id: "EX-MON-4", name: "Hanging Knee Raises", setsReps: "3x12", done: true }
+            ],
+            humanNote: "Sleep was 7.5h; squats moved fast on reps 1–4."
+          },
+          {
+            id: "SES-TUE",
+            day: "Tuesday",
+            focus: "Upper Push & Pull",
+            status: "done",
+            rpe: 7,
+            sorenessNote: "",
+            exercises: [
+              { id: "EX-TUE-1", name: "Incline Dumbbell Press", setsReps: "4x8 @ 32.5 kg", done: true },
+              { id: "EX-TUE-2", name: "Weighted Pull-Ups", setsReps: "4x6 @ +10 kg", done: true },
+              { id: "EX-TUE-3", name: "Cable Lateral Raises", setsReps: "3x15 @ 7.5 kg", done: true },
+              { id: "EX-TUE-4", name: "Face Pulls", setsReps: "3x15 @ 22.5 kg", done: true }
+            ],
+            humanNote: "Clean reps with 90s rests; shoulders felt great."
+          },
+          {
+            id: "SES-WED",
+            day: "Wednesday",
+            focus: "Zone-2 Erg & Core Mobility",
+            status: "modified",
+            rpe: 6,
+            sorenessNote: "Lower back mild stiffness after Monday hinge; swapped rowing for upright bike.",
+            exercises: [
+              { id: "EX-WED-1", name: "Stationary Bike Zone 2", setsReps: "35 min @ 132 bpm", done: true },
+              { id: "EX-WED-2", name: "Dead Bug + Pallof Press", setsReps: "3x10 / side", done: true },
+              { id: "EX-WED-3", name: "90/90 Hip Switches", setsReps: "2x8 min flow", done: false }
+            ],
+            humanNote: "Bike swap kept HR in Zone 2 without aggravating lower back."
+          },
+          {
+            id: "SES-THU",
+            day: "Thursday",
+            focus: "Lower Power & Posterior Chain",
+            status: "done",
+            rpe: 9,
+            sorenessNote: "Right patellar tendon 3/10 ache during lunges — monitor before next week.",
+            exercises: [
+              { id: "EX-THU-1", name: "Trap Bar Deadlift", setsReps: "4x4 @ 135 kg", done: true },
+              { id: "EX-THU-2", name: "Walking Lunges", setsReps: "3x12 / leg @ 16 kg", done: true },
+              { id: "EX-THU-3", name: "Seated Leg Curl", setsReps: "3x12 @ 55 kg", done: true },
+              { id: "EX-THU-4", name: "Standing Calf Raises", setsReps: "4x12 @ 70 kg", done: true }
+            ],
+            humanNote: "Hit Trap Bar PR, though RPE 9 felt close to redline."
+          },
+          {
+            id: "SES-FRI",
+            day: "Friday",
+            focus: "Upper Volume & Arms",
+            status: "planned",
+            rpe: 7,
+            sorenessNote: "",
+            exercises: [
+              { id: "EX-FRI-1", name: "Overhead Barbell Press", setsReps: "4x6 @ 52.5 kg", done: false },
+              { id: "EX-FRI-2", name: "Chest-Supported Row", setsReps: "4x10 @ 60 kg", done: false },
+              { id: "EX-FRI-3", name: "Dips (Bodyweight)", setsReps: "3x10", done: false },
+              { id: "EX-FRI-4", name: "EZ-Bar Curl + Rope Pushdown", setsReps: "3x12 superset", done: false }
+            ],
+            humanNote: "Aim for smooth tempo and leave 2 reps in reserve."
+          },
+          {
+            id: "SES-SAT",
+            day: "Saturday",
+            focus: "Outdoor 5K Tempo / Easy Run",
+            status: "planned",
+            rpe: 6,
+            sorenessNote: "",
+            exercises: [
+              { id: "EX-SAT-1", name: "5K Easy Aerobic Run", setsReps: "30 min @ 5:45/km", done: false },
+              { id: "EX-SAT-2", name: "Ankle & Thoracic Mobility", setsReps: "12 min cooldown", done: false }
+            ],
+            humanNote: "Keep easy if right knee still feels tender from Thursday."
+          }
+        ],
+        habits: [
+          { id: "HAB-PRO", name: "Protein Target", targetLabel: "145g / day", daysDone: [true, true, true, true, false, false, false], streak: 4 },
+          { id: "HAB-STP", name: "Daily Steps", targetLabel: "9,000+ steps", daysDone: [true, true, false, true, true, false, false], streak: 2 },
+          { id: "HAB-H2O", name: "Hydration", targetLabel: "2.5 L water", daysDone: [true, true, true, true, true, false, false], streak: 5 },
+          { id: "HAB-SLP", name: "Sleep Window", targetLabel: ">= 7.5 hrs", daysDone: [true, false, true, true, false, false, false], streak: 2 },
+          { id: "HAB-MOB", name: "Mobility / Stretch", targetLabel: "10 min daily", daysDone: [true, true, true, false, true, false, false], streak: 1 },
+          { id: "HAB-SUP", name: "Creatine + Electrolytes", targetLabel: "5g daily", daysDone: [true, true, true, true, true, false, false], streak: 5 }
+        ],
+        prs: [
+          {
+            id: "PR-01",
+            liftOrGoal: "Trap Bar Deadlift",
+            value: "135 kg x 4",
+            date: "2026-11-28",
+            trend: "up",
+            history: [
+              { date: "2026-09-20", val: 115, label: "115 kg x 4" },
+              { date: "2026-10-12", val: 122.5, label: "122.5 kg x 4" },
+              { date: "2026-11-04", val: 130, label: "130 kg x 4" },
+              { date: "2026-11-28", val: 135, label: "135 kg x 4" }
+            ]
+          },
+          {
+            id: "PR-02",
+            liftOrGoal: "Barbell Back Squat",
+            value: "105 kg x 5",
+            date: "2026-11-25",
+            trend: "up",
+            history: [
+              { date: "2026-09-18", val: 90, label: "90 kg x 5" },
+              { date: "2026-10-10", val: 95, label: "95 kg x 5" },
+              { date: "2026-11-02", val: 100, label: "100 kg x 5" },
+              { date: "2026-11-25", val: 105, label: "105 kg x 5" }
+            ]
+          },
+          {
+            id: "PR-03",
+            liftOrGoal: "Weighted Pull-Up",
+            value: "+10 kg x 6",
+            date: "2026-11-26",
+            trend: "steady",
+            history: [
+              { date: "2026-09-24", val: 4, label: "+4 kg x 6" },
+              { date: "2026-10-18", val: 6, label: "+6 kg x 6" },
+              { date: "2026-11-08", val: 8, label: "+8 kg x 6" },
+              { date: "2026-11-26", val: 10, label: "+10 kg x 6" }
+            ]
+          },
+          {
+            id: "PR-04",
+            liftOrGoal: "5K Zone-2 Pace",
+            value: "28:40 (5:44/km)",
+            date: "2026-11-22",
+            trend: "up",
+            history: [
+              { date: "2026-09-21", val: 100, label: "31:20 (6:16/km)" },
+              { date: "2026-10-14", val: 103.8, label: "30:10 (6:02/km)" },
+              { date: "2026-11-06", val: 107.2, label: "29:15 (5:51/km)" },
+              { date: "2026-11-22", val: 109.3, label: "28:40 (5:44/km)" }
+            ]
+          },
+          { id: "PR-05", liftOrGoal: "14-Day Hydration Streak", value: "2.5L x 14 days", date: "2026-11-20", trend: "milestone" }
+        ],
+        guardrails: [
+          { id: "GR-01", area: "Patellar Tendon", rule: "Skip plyometrics and cap single-leg knee flexion at RPE 7 if knee ache exceeds 3/10.", why: "Prevents patellar flare-ups during accumulation weeks." },
+          { id: "GR-02", area: "Lumbar Recovery", rule: "Keep total heavy hinge sets <= 7 per week and swap rowing for bike if lower back is tight.", why: "Preserves squat mechanics and avoids lower-back overload." },
+          { id: "GR-03", area: "Deload Trigger", rule: "If weekly average RPE >= 8.5 or sleep drops below 6.5h for 3 nights, cut next week volume by 25%.", why: "Sustains long-term consistency without burnout." }
+        ]
+      };
+
+      const UI_PRESETS = [
+        { name: "Studio Cobalt", accentColor: "#2563eb", surfaceTint: "cool", defaultMode: "light" },
+        { name: "Energy Coral", accentColor: "#f97316", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Mint Pulse", accentColor: "#10b981", surfaceTint: "cool", defaultMode: "light" },
+        { name: "Linear Indigo", accentColor: "#4f46e5", surfaceTint: "neutral", defaultMode: "system" },
+        { name: "Obsidian Volt", accentColor: "#3b82f6", surfaceTint: "obsidian", defaultMode: "dark" },
+        { name: "Crimson Track", accentColor: "#e11d48", surfaceTint: "neutral", defaultMode: "light" }
+      ];
+
+      const state = {
+        data: null,
+        isDemo: false,
+        hasDraft: false,
+        fileHandle: null,
+        dirty: false,
+        tab: "week",
+        density: "comfortable",
+        aiOpen: false,
+        settingsOpen: false,
+        promptMode: "adjust-volume",
+        includeGuardrails: true,
+        extraNote: "",
+        parsedPaste: null,
+        tourOpen: false,
+        tourIdx: 0,
+        prFocusId: null,
+        prPointsCache: [],
+        restTimer: {
+          duration: 90,
+          remaining: 90,
+          running: false,
+          muted: false,
+          intervalId: null,
+          audioCtx: null
+        }
+      };
+
+      const $ = (id) => document.getElementById(id);
+      function esc(v) {
+        return String(v ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+      async function copyText(text, okMsg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          toast(okMsg || "Copied");
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          toast(okMsg || "Copied");
+        }
+      }
+
+      function stripEnvelope(raw) {
+        return String(raw || "")
+          .trim()
+          .replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/, "")
+          .replace(/^\s*window\.STATUS_TRACKER_DATA\s*=\s*/, "")
+          .replace(/;\s*$/, "");
+      }
+
+      function extractJsonFromReply(rawText) {
+        const src = String(rawText || "").trim();
+        if (!src) return null;
+        const blocks = [...src.matchAll(/```(?:json|js|javascript)?\s*([\s\S]*?)```/gi)].map((m) => m[1]);
+        for (const c of blocks.concat([src])) {
+          try {
+            const p = JSON.parse(stripEnvelope(c));
+            if (p && typeof p === "object" && !Array.isArray(p)) return p;
+          } catch {}
+        }
+        const f = src.indexOf("{");
+        const l = src.lastIndexOf("}");
+        if (f >= 0 && l > f) {
+          try {
+            const p = JSON.parse(src.slice(f, l + 1));
+            if (p && typeof p === "object" && !Array.isArray(p)) return p;
+          } catch {}
+        }
+        return null;
+      }
+
+      function computeStreak(daysDone) {
+        const arr = Array.isArray(daysDone) ? daysDone : [];
+        let lastTrue = -1;
+        for (let i = arr.length - 1; i >= 0; i--) {
+          if (arr[i]) { lastTrue = i; break; }
+        }
+        if (lastTrue === -1) return 0;
+        let streak = 0;
+        for (let i = lastTrue; i >= 0 && arr[i]; i--) streak++;
+        return streak;
+      }
+
+      function normalizeHabit(h) {
+        const days = Array.isArray(h.daysDone) ? h.daysDone.slice(0, 7).map(Boolean) : [];
+        while (days.length < 7) days.push(false);
+        return Object.assign({}, h, { daysDone: days, streak: computeStreak(days) });
+      }
+
+      function normalizeSorenessMap(raw) {
+        const out = {};
+        const src = raw && typeof raw === "object" ? raw : {};
+        for (const z of MUSCLE_ZONES) {
+          const n = Number(src[z.key]);
+          out[z.key] = Number.isFinite(n) ? Math.max(0, Math.min(3, Math.round(n))) : 0;
+        }
+        return out;
+      }
+
+      function mergeById(existingArr, patchArr, kind) {
+        const list = (existingArr || []).map((x) => Object.assign({}, x));
+        const idxById = new Map(list.map((x, i) => [x.id, i]));
+        let added = 0;
+        let updated = 0;
+        for (const inc of patchArr || []) {
+          if (!inc || typeof inc !== "object") continue;
+          if (inc.id && idxById.has(inc.id)) {
+            const idx = idxById.get(inc.id);
+            const merged = Object.assign({}, list[idx], inc);
+            list[idx] = kind === "habits" ? normalizeHabit(merged) : merged;
+            updated++;
+          } else {
+            const item = kind === "habits" ? normalizeHabit(inc) : Object.assign({}, inc);
+            list.push(item);
+            if (item.id) idxById.set(item.id, list.length - 1);
+            added++;
+          }
+        }
+        return { list, added, updated };
+      }
+
+      function mergeIncomingPatch(currentData, incoming) {
+        const cur = JSON.parse(JSON.stringify(currentData || {}));
+        const isFull = Boolean(incoming.schemaVersion || (incoming.project && Array.isArray(incoming.sessions) && Array.isArray(incoming.habits)));
+        let added = 0;
+        let updated = 0;
+        if (isFull) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          const next = JSON.parse(JSON.stringify(incoming));
+          next.project = next.project || {};
+          if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
+          if (Array.isArray(next.habits)) next.habits = next.habits.map(normalizeHabit);
+          next.sorenessMap = normalizeSorenessMap(next.sorenessMap || cur.sorenessMap);
+          next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+          return { nextData: next, summary: `Full update (${(next.sessions || []).length} sessions, ${(next.habits || []).length} habits)` };
+        }
+        if (incoming.project) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          cur.project = Object.assign({}, cur.project || {}, incoming.project);
+          if (!incoming.project.ui && Object.keys(prevUi).length) cur.project.ui = prevUi;
+        }
+        if (incoming.sorenessMap && typeof incoming.sorenessMap === "object") {
+          cur.sorenessMap = normalizeSorenessMap(Object.assign({}, cur.sorenessMap || {}, incoming.sorenessMap));
+          updated++;
+        }
+        for (const key of ["sessions", "habits", "prs", "guardrails"]) {
+          if (Array.isArray(incoming[key])) {
+            const res = mergeById(cur[key], incoming[key], key);
+            cur[key] = res.list;
+            added += res.added;
+            updated += res.updated;
+          }
+        }
+        cur.project = cur.project || {};
+        cur.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        return { nextData: cur, summary: `+${added} added, ${updated} updated` };
+      }
+
+      function saveBrowserDraft() {
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), data: state.data }));
+          state.hasDraft = true;
+          $("draft-pill").style.display = "inline-flex";
+        } catch {}
+      }
+      function clearBrowserDraft() {
+        try { localStorage.removeItem(DRAFT_KEY); } catch {}
+        state.hasDraft = false;
+        $("draft-pill").style.display = "none";
+      }
+      function serializeSlateJs(data) {
+        return `(window.__AGENT_SLATES__ ||= {})[${JSON.stringify(SLATE_ID)}] = ${JSON.stringify(data, null, 2)};\n`;
+      }
+      function markDirty(on) {
+        state.dirty = !!on;
+        $("dirty-dot").classList.toggle("on", state.dirty);
+        if (on) saveBrowserDraft();
+      }
+
+      async function saveSlateJs() {
+        state.data.project = state.data.project || {};
+        state.data.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        const content = serializeSlateJs(state.data);
+        const fileName = `${SLATE_ID}.js`;
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          try {
+            const w = await state.fileHandle.createWritable();
+            await w.write(content);
+            await w.close();
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${state.fileHandle.name || fileName}`);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        if (typeof window.showSaveFilePicker === "function") {
+          try {
+            const h = await window.showSaveFilePicker({
+              suggestedName: fileName,
+              types: [{ description: "Agent Slate Data (.js)", accept: { "application/javascript": [".js"] } }]
+            });
+            const w = await h.createWritable();
+            await w.write(content);
+            await w.close();
+            state.fileHandle = h;
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${h.name || fileName}`);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        const blob = new Blob([content], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+        markDirty(false);
+        toast(`Downloaded ${fileName}`);
+      }
+
+      async function openSlateFile() {
+        if (typeof window.showOpenFilePicker === "function") {
+          try {
+            const [h] = await window.showOpenFilePicker({
+              types: [{ description: "Slate Data (.js / .json)", accept: { "application/javascript": [".js"], "application/json": [".json"] } }],
+              multiple: false
+            });
+            const f = await h.getFile();
+            loadFileText(await f.text(), f.name, /\.js$/i.test(f.name) ? h : null);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        $("file-import").click();
+      }
+
+      function loadFileText(text, fileName, handle) {
+        try {
+          const parsed = JSON.parse(stripEnvelope(text));
+          if (Array.isArray(parsed.habits)) parsed.habits = parsed.habits.map(normalizeHabit);
+          parsed.sorenessMap = normalizeSorenessMap(parsed.sorenessMap);
+          state.data = parsed;
+          state.isDemo = false;
+          state.fileHandle = handle || null;
+          markDirty(false);
+          clearBrowserDraft();
+          renderAll();
+          toast(handle ? `Connected ${fileName}` : `Loaded ${fileName}`);
+        } catch (err) {
+          toast("Invalid file: " + err.message);
+        }
+      }
+
+      function loadInitialData() {
+        const live = (window.__AGENT_SLATES__ || {})[SLATE_ID];
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch {}
+        if (live && typeof live === "object") {
+          const diskTime = Date.parse((live.project && live.project.updatedAt) || 0) || 0;
+          if (draft && draft.data && draft.savedAt > diskTime) {
+            state.data = draft.data;
+            state.isDemo = false;
+            state.hasDraft = true;
+          } else {
+            state.data = live;
+            state.isDemo = false;
+            if (draft) clearBrowserDraft();
+          }
+        } else if (draft && draft.data) {
+          state.data = draft.data;
+          state.isDemo = true;
+          state.hasDraft = true;
+        } else {
+          state.data = JSON.parse(JSON.stringify(DEMO_DATA));
+          state.isDemo = true;
+          state.hasDraft = false;
+        }
+        if (Array.isArray(state.data.habits)) state.data.habits = state.data.habits.map(normalizeHabit);
+        state.data.sorenessMap = normalizeSorenessMap(state.data.sorenessMap);
+        $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
+      }
+
+      function hexToRgb(hex) {
+        const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || "").trim());
+        return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
+      }
+      function updateFavicon(text, bg) {
+        const label = (text || "AS").slice(0, 3).toUpperCase();
+        const fs = label.length === 1 ? 34 : label.length === 2 ? 26 : 20;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${bg || "#2563eb"}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-weight="900" font-size="${fs}">${esc(label)}</text></svg>`;
+        let link = document.querySelector("link[rel='icon']");
+        if (!link) {
+          link = document.createElement("link");
+          link.rel = "icon";
+          document.head.appendChild(link);
+        }
+        link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+      function mergedUi() {
+        const wsUi = (window.__AGENT_SLATES__ && window.__AGENT_SLATES__.workspace && window.__AGENT_SLATES__.workspace.ui) || {};
+        const proj = (state.data && state.data.project) || {};
+        return Object.assign({}, wsUi, proj.ui || {});
+      }
+      function applyBranding(overrideMode) {
+        const proj = (state.data && state.data.project) || {};
+        const ui = mergedUi();
+        const root = document.documentElement;
+        let savedMode = null;
+        try { savedMode = localStorage.getItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        const mode = overrideMode || savedMode || ui.defaultMode || "light";
+        const isDark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.toggle("dark", isDark);
+        root.setAttribute("data-tint", ["neutral", "warm", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "cool");
+        if (ui.density === "compact" || ui.density === "comfortable") state.density = ui.density;
+        root.setAttribute("data-density", state.density || "comfortable");
+        const accent = ui.accentColor || ui.headerAccent || "#2563eb";
+        const rgb = hexToRgb(accent);
+        if (rgb) {
+          root.style.setProperty("--accent", accent);
+          root.style.setProperty("--accent-soft", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.16 : 0.10})`);
+          root.style.setProperty("--accent-border", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.36 : 0.28})`);
+        } else {
+          root.style.removeProperty("--accent");
+          root.style.removeProperty("--accent-soft");
+          root.style.removeProperty("--accent-border");
+        }
+        const badge = (ui.badgeText || "AS").slice(0, 3).toUpperCase();
+        $("hdr-title").textContent = ui.title || proj.name || MANIFEST.name;
+        $("hdr-sub").textContent = `${proj.weekLabel ? proj.weekLabel + " · " : ""}${proj.subtitle || MANIFEST.description}`;
+        $("settings-status-lbl").textContent = state.isDemo ? `Sample Week · v${MANIFEST.version}` : `Connected (${MANIFEST.id}) · v${MANIFEST.version}`;
+        document.title = ui.browserTabTitle || `${ui.title || "Athletic Studio & Habits"} · Agent Slates`;
+        updateFavicon(badge, ui.faviconColor || accent || "#2563eb");
+      }
+
+      function computeMetrics() {
+        const d = state.data;
+        const sessions = d.sessions || [];
+        const habits = d.habits || [];
+        const prs = d.prs || [];
+
+        const doneCount = sessions.filter((s) => s.status === "done").length;
+        const modifiedCount = sessions.filter((s) => s.status === "modified").length;
+        const loggedRpe = sessions.filter((s) => (s.status === "done" || s.status === "modified") && typeof s.rpe === "number");
+        const avgRpe = loggedRpe.length
+          ? (loggedRpe.reduce((acc, s) => acc + Number(s.rpe), 0) / loggedRpe.length).toFixed(1)
+          : "—";
+
+        let totalChecks = 0;
+        const totalSlots = habits.length * 7;
+        for (const h of habits) {
+          for (const v of h.daysDone || []) if (v) totalChecks++;
+        }
+        const habitPct = totalSlots > 0 ? Math.round((totalChecks / totalSlots) * 100) : 0;
+        const bestStreak = habits.length ? Math.max(...habits.map((h) => h.streak || 0)) : 0;
+
+        return { sessions, habits, prs, doneCount, modifiedCount, avgRpe, totalChecks, totalSlots, habitPct, bestStreak };
+      }
+
+      function rpePillClass(rpe) {
+        const n = Number(rpe) || 7;
+        if (n >= 8) return "pill-coral";
+        if (n <= 5) return "pill-mint";
+        return "pill-accent";
+      }
+
+      function renderCounts() {
+        const m = computeMetrics();
+        $("cnt-week").textContent = `${m.doneCount}/${m.sessions.length}`;
+        $("cnt-habits").textContent = `${m.habitPct}%`;
+        $("cnt-prs").textContent = String(m.prs.length);
+        document.querySelectorAll(".tab-pill[data-tab]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === state.tab);
+        });
+      }
+
+      function setTab(tab) {
+        if (!VALID_TABS.includes(tab)) tab = "week";
+        state.tab = tab;
+        renderCounts();
+        renderMain();
+      }
+
+      function renderRingSvg(pct) {
+        const r = 38;
+        const circ = 2 * Math.PI * r;
+        const offset = circ - (Math.max(0, Math.min(100, pct)) / 100) * circ;
+        return `
+          <svg width="92" height="92" viewBox="0 0 92 92" style="transform:rotate(-90deg);">
+            <circle cx="46" cy="46" r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="9" />
+            <circle cx="46" cy="46" r="${r}" fill="none" stroke="var(--mint)" stroke-width="9" stroke-linecap="round"
+              stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" id="hero-ring-arc" />
+          </svg>
+        `;
+      }
+
+      // Web Audio Rest / HIIT Interval Timer
+      function playTimerTone(kind) {
+        if (state.restTimer.muted) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!state.restTimer.audioCtx) state.restTimer.audioCtx = new Ctx();
+          const ctx = state.restTimer.audioCtx;
+          if (ctx.state === "suspended") ctx.resume();
+          const now = ctx.currentTime;
+          const beep = (freq, startOffset, dur, vol, type) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type || "sine";
+            osc.frequency.setValueAtTime(freq, now + startOffset);
+            gain.gain.setValueAtTime(0.0001, now + startOffset);
+            gain.gain.exponentialRampToValueAtTime(vol, now + startOffset + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + startOffset);
+            osc.stop(now + startOffset + dur + 0.02);
+          };
+          if (kind === "done") {
+            beep(587.33, 0, 0.14, 0.16, "triangle");
+            beep(880, 0.15, 0.34, 0.18, "triangle");
+          } else if (kind === "pip") {
+            beep(698.46, 0, 0.085, 0.12, "sine");
+          } else if (kind === "start") {
+            beep(440, 0, 0.055, 0.07, "sine");
+          }
+        } catch {}
+      }
+
+      function formatTimerClock(sec) {
+        const s = Math.max(0, Math.round(sec));
+        const mm = String(Math.floor(s / 60)).padStart(2, "0");
+        const ss = String(s % 60).padStart(2, "0");
+        return `${mm}:${ss}`;
+      }
+
+      function syncRestTimerDom() {
+        const t = state.restTimer;
+        const bar = $("rest-timer-bar");
+        if (!bar) return;
+        bar.classList.toggle("running", t.running);
+        const clk = $("timer-clock");
+        if (clk) clk.textContent = formatTimerClock(t.remaining);
+        const tog = $("btn-timer-toggle");
+        if (tog) tog.textContent = t.running ? "⏸ Pause" : "▶ Start";
+        const snd = $("btn-timer-sound");
+        if (snd) {
+          snd.textContent = t.muted ? "🔇" : "🔊";
+          snd.title = t.muted ? "Sound muted — click to unmute" : "Sound on — click to mute";
+        }
+        const fill = $("timer-progress-fill");
+        if (fill) {
+          const pct = t.duration > 0 ? Math.max(0, Math.min(100, (t.remaining / t.duration) * 100)) : 0;
+          fill.style.width = `${pct.toFixed(1)}%`;
+        }
+        bar.querySelectorAll("[data-timer-preset]").forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.timerPreset) === t.duration);
+        });
+      }
+
+      function setRestTimerDuration(sec) {
+        const t = state.restTimer;
+        if (t.intervalId) { clearInterval(t.intervalId); t.intervalId = null; }
+        t.running = false;
+        t.duration = sec;
+        t.remaining = sec;
+        syncRestTimerDom();
+      }
+
+      function toggleRestTimer() {
+        const t = state.restTimer;
+        if (t.running) {
+          clearInterval(t.intervalId);
+          t.intervalId = null;
+          t.running = false;
+          syncRestTimerDom();
+          return;
+        }
+        if (t.remaining <= 0) t.remaining = t.duration;
+        t.running = true;
+        playTimerTone("start");
+        syncRestTimerDom();
+        t.intervalId = setInterval(() => {
+          t.remaining -= 1;
+          if (t.remaining > 0 && t.remaining <= 3) {
+            playTimerTone("pip");
+          }
+          if (t.remaining <= 0) {
+            t.remaining = 0;
+            clearInterval(t.intervalId);
+            t.intervalId = null;
+            t.running = false;
+            playTimerTone("done");
+            toast("Rest complete — ready for next set!");
+          }
+          syncRestTimerDom();
+        }, 1000);
+      }
+
+      function resetRestTimer() {
+        const t = state.restTimer;
+        if (t.intervalId) { clearInterval(t.intervalId); t.intervalId = null; }
+        t.running = false;
+        t.remaining = t.duration;
+        syncRestTimerDom();
+      }
+
+      // Interactive Body Recovery & Soreness Map
+      function getSorenessMap() {
+        state.data.sorenessMap = normalizeSorenessMap(state.data.sorenessMap);
+        return state.data.sorenessMap;
+      }
+
+      function syncSorenessDom() {
+        const map = getSorenessMap();
+        for (const z of MUSCLE_ZONES) {
+          const lvl = map[z.key] || 0;
+          const lvlName = SORENESS_LEVELS[lvl] || "Fresh";
+          document.querySelectorAll(`.muscle-zone[data-muscle="${z.key}"]`).forEach((el) => {
+            el.setAttribute("data-heat", String(lvl));
+            const titleEl = el.querySelector("title");
+            if (titleEl) titleEl.textContent = `${z.label} (${z.side}): ${lvlName} — click to cycle`;
+          });
+          const chip = document.querySelector(`.zone-chip[data-muscle="${z.key}"]`);
+          if (chip) {
+            chip.setAttribute("data-heat", String(lvl));
+            const lbl = chip.querySelector(".zone-chip-lvl");
+            if (lbl) lbl.textContent = lvlName;
+          }
+        }
+        const activeCount = MUSCLE_ZONES.filter((z) => (map[z.key] || 0) > 0).length;
+        const badge = $("soreness-summary-pill");
+        if (badge) {
+          badge.textContent = activeCount ? `${activeCount} zone${activeCount > 1 ? "s" : ""} flagged` : "All zones fresh";
+          badge.className = "pill " + (activeCount ? "pill-coral" : "pill-mint");
+        }
+      }
+
+      function cycleMuscleSoreness(key) {
+        const map = getSorenessMap();
+        if (!(key in map)) return;
+        map[key] = ((map[key] || 0) + 1) % 4;
+        markDirty(true);
+        syncSorenessDom();
+        const zone = MUSCLE_ZONES.find((z) => z.key === key);
+        if (zone) toast(`${zone.label}: ${SORENESS_LEVELS[map[key]]}`);
+      }
+
+      function renderBodyRecoveryCard() {
+        const map = getSorenessMap();
+        const activeCount = MUSCLE_ZONES.filter((z) => (map[z.key] || 0) > 0).length;
+        const h = (k) => Number(map[k] || 0);
+        return `
+          <section class="recovery-card" aria-label="Body Recovery and Soreness Map">
+            <div class="body-svg-wrap">
+              <svg id="body-map-svg" viewBox="0 0 380 232" role="img" aria-label="Interactive Front and Back Body Recovery Map">
+                <text x="95" y="15" text-anchor="middle" font-size="10" font-weight="800" letter-spacing="1.2" fill="var(--faint)">FRONT</text>
+                <text x="285" y="15" text-anchor="middle" font-size="10" font-weight="800" letter-spacing="1.2" fill="var(--faint)">BACK</text>
+                <line x1="190" y1="18" x2="190" y2="220" stroke="var(--border)" stroke-dasharray="3 3" />
+
+                <!-- FRONT SILHOUETTE (x center 95) -->
+                <circle class="body-base" cx="95" cy="36" r="13" />
+                <rect class="body-base" x="89" y="48" width="12" height="8" rx="3" />
+                <!-- Neutral arms & lower legs -->
+                <path class="body-base" d="M56 76 L46 116 L54 119 L65 82 Z" />
+                <path class="body-base" d="M134 76 L144 116 L136 119 L125 82 Z" />
+                <path class="body-base" d="M74 166 L72 214 L84 214 L88 166 Z" />
+                <path class="body-base" d="M116 166 L118 214 L106 214 L102 166 Z" />
+                <path class="body-base" d="M73 114 L117 114 L120 128 L102 128 L95 123 L88 128 L70 128 Z" />
+
+                <!-- Front Interactive Zones -->
+                <g class="muscle-zone" data-muscle="shoulders" data-heat="${h("shoulders")}" tabindex="0" role="button" aria-label="Shoulders">
+                  <title>Shoulders (Front): ${SORENESS_LEVELS[h("shoulders")]}</title>
+                  <path d="M72 56 Q58 58 55 75 L67 79 L74 62 Z" />
+                  <path d="M118 56 Q132 58 135 75 L123 79 L116 62 Z" />
+                </g>
+                <g class="muscle-zone" data-muscle="chest" data-heat="${h("chest")}" tabindex="0" role="button" aria-label="Chest">
+                  <title>Chest (Front): ${SORENESS_LEVELS[h("chest")]}</title>
+                  <path d="M74 58 L94 60 L94 82 Q82 84 72 78 Z" />
+                  <path d="M116 58 L96 60 L96 82 Q108 84 118 78 Z" />
+                </g>
+                <g class="muscle-zone" data-muscle="core" data-heat="${h("core")}" tabindex="0" role="button" aria-label="Core">
+                  <title>Core (Front): ${SORENESS_LEVELS[h("core")]}</title>
+                  <rect x="76" y="84" width="38" height="29" rx="6" />
+                  <line x1="95" y1="86" x2="95" y2="111" stroke="currentColor" stroke-opacity="0.18" stroke-width="1" />
+                </g>
+                <g class="muscle-zone" data-muscle="quads" data-heat="${h("quads")}" tabindex="0" role="button" aria-label="Quads">
+                  <title>Quads (Front): ${SORENESS_LEVELS[h("quads")]}</title>
+                  <path d="M70 128 L91 128 L88 166 L72 166 Z" />
+                  <path d="M99 128 L120 128 L118 166 L102 166 Z" />
+                </g>
+
+                <!-- BACK SILHOUETTE (x center 285) -->
+                <circle class="body-base" cx="285" cy="36" r="13" />
+                <rect class="body-base" x="279" y="48" width="12" height="8" rx="3" />
+                <!-- Neutral rear shoulders, arms & glutes -->
+                <path class="body-base" d="M262 56 Q248 58 245 76 L236 116 L244 119 L255 82 L264 62 Z" />
+                <path class="body-base" d="M308 56 Q322 58 325 76 L334 116 L326 119 L315 82 L306 62 Z" />
+                <path class="body-base" d="M262 110 L308 110 L311 129 L286 129 L285 122 L284 129 L259 129 Z" />
+                <rect class="body-base" x="264" y="206" width="12" height="10" rx="3" />
+                <rect class="body-base" x="294" y="206" width="12" height="10" rx="3" />
+
+                <!-- Back Interactive Zones -->
+                <g class="muscle-zone" data-muscle="upperBack" data-heat="${h("upperBack")}" tabindex="0" role="button" aria-label="Upper Back">
+                  <title>Upper Back (Back): ${SORENESS_LEVELS[h("upperBack")]}</title>
+                  <path d="M265 56 L285 53 L305 56 L309 84 L285 90 L261 84 Z" />
+                </g>
+                <g class="muscle-zone" data-muscle="lowerBack" data-heat="${h("lowerBack")}" tabindex="0" role="button" aria-label="Lower Back">
+                  <title>Lower Back (Back): ${SORENESS_LEVELS[h("lowerBack")]}</title>
+                  <path d="M265 86 L285 91 L305 86 L304 109 L266 109 Z" />
+                </g>
+                <g class="muscle-zone" data-muscle="hamstrings" data-heat="${h("hamstrings")}" tabindex="0" role="button" aria-label="Hamstrings">
+                  <title>Hamstrings (Back): ${SORENESS_LEVELS[h("hamstrings")]}</title>
+                  <path d="M260 130 L282 130 L279 167 L262 167 Z" />
+                  <path d="M288 130 L310 130 L308 167 L291 167 Z" />
+                </g>
+                <g class="muscle-zone" data-muscle="calves" data-heat="${h("calves")}" tabindex="0" role="button" aria-label="Calves">
+                  <title>Calves (Back): ${SORENESS_LEVELS[h("calves")]}</title>
+                  <path d="M263 169 L278 169 L276 205 L265 205 Z" />
+                  <path d="M292 169 L307 169 L305 205 L294 205 Z" />
+                </g>
+              </svg>
+            </div>
+
+            <div style="display:grid;gap:12px;min-width:0;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+                <div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <strong style="font-size:15px;">Body Recovery &amp; Soreness Map</strong>
+                    <span class="pill ${activeCount ? "pill-coral" : "pill-mint"}" id="soreness-summary-pill">${activeCount ? `${activeCount} zone${activeCount > 1 ? "s" : ""} flagged` : "All zones fresh"}</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--muted);margin-top:2px;">Tap any muscle on the body map or chip below to cycle soreness (feeds directly into Ask AI).</div>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm" id="btn-soreness-clear" type="button">Reset Fresh</button>
+                  <button class="btn btn-sm" id="btn-soreness-physio" type="button">🩺 Physio Summary</button>
+                </div>
+              </div>
+
+              <div class="zone-grid">
+                ${MUSCLE_ZONES.map((z) => {
+                  const lvl = h(z.key);
+                  return `
+                    <button type="button" class="zone-chip" data-muscle="${z.key}" data-heat="${lvl}">
+                      <span class="zone-chip-name">${esc(z.label)}</span>
+                      <span class="zone-chip-lvl">${esc(SORENESS_LEVELS[lvl])}</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+
+              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);">
+                <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:rgba(148,163,184,0.35);border:1px solid var(--border-strong);"></span>0 Fresh</span>
+                <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:rgba(245,158,11,0.5);border:1px solid #d97706;"></span>1 Tight</span>
+                <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:rgba(249,115,22,0.62);border:1px solid #ea580c;"></span>2 Sore</span>
+                <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:rgba(225,29,72,0.72);border:1px solid #be123c;"></span>3 Rest Needed</span>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderWeekView(host, m, proj) {
+        const habits = m.habits;
+        const sessions = m.sessions;
+        const t = state.restTimer;
+        host.innerHTML = `
+          <section class="habit-hero" id="habit-strip" aria-label="Weekly Habit Ring and 7-Day Dot Strip">
+            <div class="ring-panel">
+              <div class="ring-wrap">
+                ${renderRingSvg(m.habitPct)}
+                <div class="ring-center">
+                  <span class="ring-pct" id="hero-ring-pct">${m.habitPct}%</span>
+                  <span class="ring-sub">Rings</span>
+                </div>
+              </div>
+              <div class="studio-stats">
+                <div style="font-size:13px;font-weight:800;color:var(--text);">This Week's Pulse</div>
+                <div class="stat-line"><span style="color:var(--muted);">Workouts done</span><strong style="color:var(--accent);">${m.doneCount} / ${sessions.length}</strong></div>
+                <div class="stat-line"><span style="color:var(--muted);">Avg effort</span><strong>RPE ${m.avgRpe}</strong></div>
+                <div class="stat-line"><span style="color:var(--muted);">Best streak</span><strong style="color:var(--mint);" id="hero-best-streak">${m.bestStreak}d 🔥</strong></div>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:2px;">
+                  <span class="pill">${Number(proj.proteinTargetG) || 145}g protein</span>
+                  <span class="pill">${(Number(proj.stepsTarget) || 9000).toLocaleString()} steps</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="dot-strip-wrap">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span style="font-size:13px;font-weight:750;">7-Day Habit Rings — tap any day to check off</span>
+                <button class="btn btn-sm" id="btn-strip-all-habits" type="button">Full Habit Grid →</button>
+              </div>
+              <div class="dot-strip-head">
+                <span>Daily Habit</span>
+                ${DAY_SHORT.map((d) => `<span style="text-align:center;">${d}</span>`).join("")}
+                <span style="text-align:right;">Streak</span>
+              </div>
+              ${habits.slice(0, 5).map((h) => `
+                <div class="dot-strip-row">
+                  <div style="min-width:0;">
+                    <div style="font-weight:650;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(h.name)}</div>
+                    <div style="font-size:11px;color:var(--faint);">${esc(h.targetLabel)}</div>
+                  </div>
+                  ${DAY_LABELS.map((day, idx) => {
+                    const checked = !!(h.daysDone && h.daysDone[idx]);
+                    return `<button type="button" class="habit-dot-btn ${checked ? "done" : ""}" aria-label="${esc(h.name)} ${day}" aria-pressed="${checked}" data-dot-habit="${esc(h.id)}:${idx}">${checked ? "✓" : ""}</button>`;
+                  }).join("")}
+                  <div style="text-align:right;">
+                    <span class="pill ${h.streak >= 4 ? "pill-mint" : ""}" id="strip-streak-${esc(h.id)}">${h.streak}d</span>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </section>
+
+          ${renderBodyRecoveryCard()}
+
+          <div class="section-head">
+            <div>
+              <h2>Workout Sessions (Mon–Sat)</h2>
+              <div style="font-size:12.5px;color:var(--muted);">Tap status pills, check off sets, slide RPE, or jot soreness notes right on each card.</div>
+            </div>
+            <button class="btn btn-sm" id="btn-week-ask-ai" type="button">✦ Ask AI to adjust volume</button>
+          </div>
+
+          <section class="rest-timer-bar ${t.running ? "running" : ""}" id="rest-timer-bar" aria-label="Rest and HIIT Interval Timer">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span style="font-size:13px;font-weight:750;display:inline-flex;align-items:center;gap:6px;">
+                <span aria-hidden="true">⏱</span> Rest / HIIT Timer
+              </span>
+              <div class="rest-timer-presets" role="group" aria-label="Quick duration presets">
+                ${[45, 60, 90, 120].map((sec) => `
+                  <button type="button" class="timer-preset-btn ${t.duration === sec ? "active" : ""}" data-timer-preset="${sec}">${sec}s</button>
+                `).join("")}
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="timer-readout" id="timer-clock">${formatTimerClock(t.remaining)}</span>
+              <button type="button" class="btn btn-accent btn-sm" id="btn-timer-toggle">${t.running ? "⏸ Pause" : "▶ Start"}</button>
+              <button type="button" class="btn btn-sm" id="btn-timer-reset">Reset</button>
+              <button type="button" class="btn btn-icon" id="btn-timer-sound" aria-label="Toggle timer sound">${t.muted ? "🔇" : "🔊"}</button>
+            </div>
+
+            <div class="timer-track"><div class="timer-track-fill" id="timer-progress-fill"></div></div>
+          </section>
+
+          <section class="workouts-grid" id="workouts-grid">
+            ${sessions.map((s) => {
+              const exs = s.exercises || [];
+              const exDone = exs.filter((e) => e.done).length;
+              const hasSore = !!(s.sorenessNote && s.sorenessNote.trim());
+              return `
+                <article class="workout-card status-${esc(s.status)}" data-session-card="${esc(s.id)}">
+                  <div class="wc-top">
+                    <div style="min-width:0;">
+                      <div class="day-tag">${esc(s.day)} · ${exDone}/${exs.length} sets</div>
+                      <h3 class="wc-title">${esc(s.focus)}</h3>
+                    </div>
+                    <div class="status-seg" role="group" aria-label="${esc(s.day)} status">
+                      ${["planned", "done", "modified", "skipped"].map((st) => `
+                        <button type="button" class="st-btn ${s.status === st ? "active" : ""}" data-set-status="${esc(s.id)}:${st}" data-st="${st}">${esc(STATUS_LABELS[st])}</button>
+                      `).join("")}
+                    </div>
+                  </div>
+
+                  <div class="ex-list">
+                    ${exs.map((ex, idx) => `
+                      <label class="ex-item ${ex.done ? "done" : ""}">
+                        <span style="display:flex;align-items:center;gap:9px;min-width:0;">
+                          <input type="checkbox" class="ex-chk" data-ex-toggle="${esc(s.id)}:${idx}" ${ex.done ? "checked" : ""} />
+                          <span class="ex-name" style="font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(ex.name)}</span>
+                        </span>
+                        <span class="pill" style="font-size:11px;">${esc(ex.setsReps || "")}</span>
+                      </label>
+                    `).join("")}
+                  </div>
+
+                  <div class="rpe-box">
+                    <span style="font-size:12px;font-weight:700;color:var(--muted);">Effort</span>
+                    <input type="range" min="1" max="10" value="${Number(s.rpe) || 7}" class="rpe-slider" data-rpe-slider="${esc(s.id)}" aria-label="${esc(s.day)} RPE" />
+                    <span class="pill ${rpePillClass(s.rpe)}" id="card-rpe-${esc(s.id)}">RPE ${Number(s.rpe) || 7}/10</span>
+                  </div>
+
+                  <div style="display:grid;gap:6px;">
+                    <input type="text" class="note-field ${hasSore ? "has-soreness" : ""}" data-soreness-input="${esc(s.id)}" value="${esc(s.sorenessNote || "")}" placeholder="Soreness or body check (e.g., left knee 2/10)…" aria-label="${esc(s.day)} soreness note" />
+                    <input type="text" class="note-field" data-note-input="${esc(s.id)}" value="${esc(s.humanNote || "")}" placeholder="Session note (energy, sleep, tempo)…" aria-label="${esc(s.day)} session note" />
+                  </div>
+                </article>
+              `;
+            }).join("")}
+          </section>
+        `;
+
+        $("btn-strip-all-habits").onclick = () => setTab("habits");
+        $("btn-week-ask-ai").onclick = () => openAiModal(true, "adjust-volume");
+        $("btn-soreness-physio").onclick = () => openAiModal(true, "physio-summary");
+        $("btn-soreness-clear").onclick = () => {
+          const map = getSorenessMap();
+          for (const z of MUSCLE_ZONES) map[z.key] = 0;
+          markDirty(true);
+          syncSorenessDom();
+          toast("All muscle zones reset to Fresh");
+        };
+        $("btn-timer-toggle").onclick = toggleRestTimer;
+        $("btn-timer-reset").onclick = resetRestTimer;
+        $("btn-timer-sound").onclick = () => {
+          state.restTimer.muted = !state.restTimer.muted;
+          syncRestTimerDom();
+        };
+        syncRestTimerDom();
+      }
+
+      function renderHabitsView(host, m, proj) {
+        const habits = m.habits;
+        host.innerHTML = `
+          <div class="card card-pad" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+            <div style="min-width:240px;flex:1;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+                <strong style="font-size:15px;">Weekly Habit Compliance: <span id="hab-compliance-pct" style="color:var(--mint);">${m.habitPct}%</span></strong>
+                <span class="pill" id="hab-compliance-sub">${m.totalChecks} / ${m.totalSlots} check-ins</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" id="hab-compliance-bar" style="width:${m.habitPct}%;"></div></div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <span class="pill">Protein: ${Number(proj.proteinTargetG) || 145}g</span>
+              <span class="pill">Steps: ${(Number(proj.stepsTarget) || 9000).toLocaleString()}</span>
+              <button class="btn btn-accent btn-sm" id="btn-hab-ai" type="button">✦ Reset Weekly Targets</button>
+            </div>
+          </div>
+
+          <div class="card card-pad" style="margin-bottom:16px;">
+            <form id="habit-add-form" style="display:grid;grid-template-columns:minmax(180px,1.5fr) minmax(140px,1fr) auto;gap:10px;align-items:end;">
+              <div>
+                <div class="field-lbl">New Daily Habit</div>
+                <input id="hab-new-name" class="input" style="width:100%;" placeholder="e.g., 10-Min Sunlight Walk" required />
+              </div>
+              <div>
+                <div class="field-lbl">Daily Target</div>
+                <input id="hab-new-target" class="input" style="width:100%;" placeholder="e.g., 10 min AM" required />
+              </div>
+              <button class="btn btn-accent" type="submit">+ Add Habit</button>
+            </form>
+          </div>
+
+          <div class="card" style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="min-width:210px;">Daily Habit</th>
+                  ${DAY_LABELS.map((day) => `<th style="text-align:center;">${day}</th>`).join("")}
+                  <th>Weekly</th>
+                  <th style="text-align:right;">Streak</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                ${habits.map((h) => {
+                  const doneCount = (h.daysDone || []).filter(Boolean).length;
+                  const pct = Math.round((doneCount / 7) * 100);
+                  return `
+                    <tr>
+                      <td>
+                        <div style="font-weight:700;">${esc(h.name)}</div>
+                        <div style="font-size:12px;color:var(--muted);">${esc(h.targetLabel)}</div>
+                      </td>
+                      ${DAY_LABELS.map((day, idx) => {
+                        const checked = !!(h.daysDone && h.daysDone[idx]);
+                        return `
+                          <td style="text-align:center;">
+                            <button type="button" class="habit-dot-btn ${checked ? "done" : ""}" aria-label="${esc(h.name)} ${day}" aria-pressed="${checked}" data-dot-habit="${esc(h.id)}:${idx}">${checked ? "✓" : ""}</button>
+                          </td>
+                        `;
+                      }).join("")}
+                      <td style="min-width:95px;">
+                        <div style="font-size:11.5px;color:var(--muted);margin-bottom:3px;" id="hab-prog-lbl-${esc(h.id)}">${doneCount}/7</div>
+                        <div class="progress-track" style="height:5px;"><div class="progress-fill" id="hab-prog-bar-${esc(h.id)}" style="width:${pct}%;"></div></div>
+                      </td>
+                      <td style="text-align:right;">
+                        <span class="pill ${h.streak >= 4 ? "pill-mint" : ""}" id="streak-${esc(h.id)}">${h.streak}d 🔥</span>
+                      </td>
+                      <td style="text-align:right;">
+                        <button class="btn btn-sm" data-del-habit="${esc(h.id)}" type="button" title="Remove habit">✕</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+
+        $("btn-hab-ai").onclick = () => openAiModal(true, "habit-reset");
+        $("habit-add-form").onsubmit = (e) => {
+          e.preventDefault();
+          const name = $("hab-new-name").value.trim();
+          const target = $("hab-new-target").value.trim();
+          if (!name || !target) return;
+          const id = `HAB-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+          state.data.habits = state.data.habits || [];
+          state.data.habits.push({ id, name, targetLabel: target, daysDone: [false, false, false, false, false, false, false], streak: 0 });
+          markDirty(true);
+          renderAll();
+          toast(`Added habit: ${name}`);
+        };
+      }
+
+      // 2D Canvas PR Trend Sparkline
+      function buildPrSeries(prs) {
+        const list = [];
+        const src = Array.isArray(prs) ? prs : [];
+        const extHist = state.data && state.data.prHistory && typeof state.data.prHistory === "object" ? state.data.prHistory : null;
+        src.forEach((p, idx) => {
+          let pts = Array.isArray(p.history) && p.history.length >= 2
+            ? p.history
+            : extHist && Array.isArray(extHist[p.id]) && extHist[p.id].length >= 2
+              ? extHist[p.id]
+              : null;
+          if (!pts) {
+            const m = String(p.value || "").match(/[-+]?\d+(?:\.\d+)?/);
+            const num = m ? Math.abs(parseFloat(m[0])) : 100;
+            if (!Number.isFinite(num) || num <= 0 || p.trend === "milestone") return;
+            const dEnd = p.date || new Date().toISOString().slice(0, 10);
+            const tEnd = Date.parse(dEnd) || Date.now();
+            const fmtD = (ms) => new Date(ms).toISOString().slice(0, 10);
+            const base = +(num * 0.90).toFixed(1);
+            const mid = +(num * 0.95).toFixed(1);
+            pts = [
+              { date: fmtD(tEnd - 28 * 86400000), val: base, label: String(base) },
+              { date: fmtD(tEnd - 14 * 86400000), val: mid, label: String(mid) },
+              { date: dEnd, val: num, label: p.value }
+            ];
+          }
+          const baseVal = Number(pts[0].val) || 1;
+          const normPts = pts.map((pt) => {
+            const v = Number(pt.val);
+            const gainPct = baseVal !== 0 ? ((v - baseVal) / Math.abs(baseVal)) * 100 : 0;
+            return {
+              date: pt.date || "",
+              val: v,
+              gainPct: Number.isFinite(gainPct) ? gainPct : 0,
+              label: pt.label || String(v)
+            };
+          });
+          list.push({
+            id: p.id,
+            name: p.liftOrGoal,
+            color: PR_COLORS[list.length % PR_COLORS.length],
+            points: normPts
+          });
+        });
+        return list;
+      }
+
+      function drawPrCanvas(hoverPoint) {
+        const canvas = $("pr-canvas");
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const W = rect.width;
+        const H = rect.height;
+        const cs = getComputedStyle(document.documentElement);
+        const borderCol = cs.getPropertyValue("--border").trim() || "#e2e8f0";
+        const faintCol = cs.getPropertyValue("--faint").trim() || "#64748b";
+        const surfCol = cs.getPropertyValue("--surface").trim() || "#ffffff";
+
+        ctx.clearRect(0, 0, W, H);
+        const allSeries = buildPrSeries(state.data.prs || []);
+        const visible = state.prFocusId ? allSeries.filter((s) => s.id === state.prFocusId) : allSeries;
+
+        if (!visible.length) {
+          ctx.fillStyle = faintCol;
+          ctx.font = "600 13px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("Log lifting or pace PRs below to plot progression trends.", W / 2, H / 2);
+          state.prPointsCache = [];
+          return;
+        }
+
+        const pad = { top: 18, right: 20, bottom: 28, left: 46 };
+        const plotW = Math.max(40, W - pad.left - pad.right);
+        const plotH = Math.max(40, H - pad.top - pad.bottom);
+
+        let maxGain = 5;
+        let minGain = 0;
+        let maxLen = 2;
+        for (const s of visible) {
+          maxLen = Math.max(maxLen, s.points.length);
+          for (const pt of s.points) {
+            maxGain = Math.max(maxGain, pt.gainPct);
+            minGain = Math.min(minGain, pt.gainPct);
+          }
+        }
+        const ySpan = Math.max(5, (maxGain - minGain) * 1.15);
+        const yMin = Math.floor(minGain);
+        const yMax = yMin + ySpan;
+
+        // Horizontal gridlines
+        ctx.font = "600 11px Inter, sans-serif";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        const ticks = 4;
+        for (let i = 0; i <= ticks; i++) {
+          const frac = i / ticks;
+          const y = pad.top + plotH - frac * plotH;
+          const val = yMin + frac * (yMax - yMin);
+          ctx.strokeStyle = borderCol;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(W - pad.right, y);
+          ctx.stroke();
+          ctx.fillStyle = faintCol;
+          ctx.fillText(`${val >= 0 ? "+" : ""}${val.toFixed(0)}%`, pad.left - 8, y);
+        }
+
+        // Collect all unique sorted dates for X-axis positioning
+        const dateSet = new Set();
+        for (const s of visible) for (const pt of s.points) if (pt.date) dateSet.add(pt.date);
+        const sortedDates = [...dateSet].sort();
+        const xForPoint = (pt, idx, total) => {
+          if (sortedDates.length >= 2 && pt.date) {
+            const pos = sortedDates.indexOf(pt.date);
+            if (pos >= 0) return pad.left + (pos / (sortedDates.length - 1)) * plotW;
+          }
+          return pad.left + (total > 1 ? (idx / (total - 1)) * plotW : 0.5 * plotW);
+        };
+        const yForGain = (g) => pad.top + plotH - ((g - yMin) / (yMax - yMin)) * plotH;
+
+        // X-axis date labels (start, mid, end)
+        if (sortedDates.length >= 2) {
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.fillStyle = faintCol;
+          const labelIndices = sortedDates.length === 2 ? [0, 1] : [0, Math.floor((sortedDates.length - 1) / 2), sortedDates.length - 1];
+          for (const li of labelIndices) {
+            const x = pad.left + (li / (sortedDates.length - 1)) * plotW;
+            ctx.fillText(sortedDates[li].slice(5), x, H - pad.bottom + 8);
+          }
+        }
+
+        // Hover crosshair
+        if (hoverPoint) {
+          ctx.save();
+          ctx.strokeStyle = faintCol;
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(hoverPoint.x, pad.top);
+          ctx.lineTo(hoverPoint.x, pad.top + plotH);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const cache = [];
+        for (const s of visible) {
+          const coords = s.points.map((pt, idx) => {
+            const x = xForPoint(pt, idx, s.points.length);
+            const y = yForGain(pt.gainPct);
+            const item = { x, y, seriesId: s.id, name: s.name, color: s.color, date: pt.date, label: pt.label, gainPct: pt.gainPct };
+            cache.push(item);
+            return item;
+          });
+
+          // Subtle area wash when single series focused or primary
+          if (visible.length === 1 && coords.length >= 2) {
+            ctx.beginPath();
+            ctx.moveTo(coords[0].x, pad.top + plotH);
+            coords.forEach((c) => ctx.lineTo(c.x, c.y));
+            ctx.lineTo(coords[coords.length - 1].x, pad.top + plotH);
+            ctx.closePath();
+            ctx.fillStyle = s.color + "20";
+            ctx.fill();
+          }
+
+          // Line path
+          ctx.beginPath();
+          coords.forEach((c, idx) => (idx === 0 ? ctx.moveTo(c.x, c.y) : ctx.lineTo(c.x, c.y)));
+          ctx.strokeStyle = s.color;
+          ctx.lineWidth = visible.length === 1 ? 3 : 2.3;
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+          ctx.stroke();
+
+          // Data points
+          for (const c of coords) {
+            const isHover = hoverPoint && hoverPoint.seriesId === c.seriesId && hoverPoint.date === c.date;
+            ctx.beginPath();
+            ctx.arc(c.x, c.y, isHover ? 6 : 4, 0, Math.PI * 2);
+            ctx.fillStyle = surfCol;
+            ctx.fill();
+            ctx.lineWidth = isHover ? 3 : 2.2;
+            ctx.strokeStyle = s.color;
+            ctx.stroke();
+          }
+        }
+        state.prPointsCache = cache;
+      }
+
+      function renderPrsView(host, m) {
+        const prs = m.prs;
+        const series = buildPrSeries(prs);
+        host.innerHTML = `
+          <div class="card card-pad" style="margin-bottom:16px;">
+            <div style="font-weight:750;font-size:15px;margin-bottom:10px;">Log a Personal Record or Milestone</div>
+            <form id="pr-add-form" style="display:grid;grid-template-columns:minmax(180px,2fr) minmax(130px,1.2fr) 140px 130px auto;gap:10px;align-items:end;">
+              <div>
+                <div class="field-lbl">Lift or Goal</div>
+                <input id="pr-lift" class="input" style="width:100%;" placeholder="e.g., Overhead Press" required />
+              </div>
+              <div>
+                <div class="field-lbl">Result</div>
+                <input id="pr-val" class="input" style="width:100%;" placeholder="e.g., 55 kg x 5" required />
+              </div>
+              <div>
+                <div class="field-lbl">Date</div>
+                <input id="pr-date" type="date" class="input" style="width:100%;" value="${new Date().toISOString().slice(0, 10)}" />
+              </div>
+              <div>
+                <div class="field-lbl">Badge</div>
+                <select id="pr-trend" class="select" style="width:100%;">
+                  <option value="up">New PR</option>
+                  <option value="steady">Steady</option>
+                  <option value="milestone">Milestone</option>
+                </select>
+              </div>
+              <button class="btn btn-accent" type="submit">+ Log PR</button>
+            </form>
+          </div>
+
+          <section class="pr-chart-card" aria-label="Personal Record Progression Chart">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div>
+                <strong style="font-size:15px;">Strength &amp; Pace Progression (% Gain)</strong>
+                <div style="font-size:12px;color:var(--muted);">Hover any point for date &amp; gain %, or click a badge to isolate a lift.</div>
+              </div>
+              <div class="pr-legend" id="pr-legend">
+                ${series.map((s) => `
+                  <button type="button" class="pr-legend-btn ${state.prFocusId === s.id ? "active" : ""}" data-pr-series="${esc(s.id)}">
+                    <span style="width:9px;height:9px;border-radius:50%;background:${s.color};display:inline-block;"></span>
+                    ${esc(s.name)}
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+            <div class="pr-canvas-wrap">
+              <canvas id="pr-canvas"></canvas>
+              <div class="pr-tooltip" id="pr-canvas-tooltip"></div>
+            </div>
+          </section>
+
+          <section class="prs-grid" id="prs-grid">
+            ${prs.map((p) => {
+              const badgeCls = p.trend === "up" ? "pill-mint" : p.trend === "milestone" ? "pill-coral" : "pill-accent";
+              const badgeTxt = p.trend === "up" ? "↑ New PR" : p.trend === "milestone" ? "★ Milestone" : "Steady";
+              const trophyColor = p.trend === "milestone" ? "var(--coral)" : p.trend === "up" ? "var(--mint)" : "var(--accent)";
+              return `
+                <article class="pr-card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span class="pill ${badgeCls}">${badgeTxt}</span>
+                    <button class="btn btn-sm" data-del-pr="${esc(p.id)}" type="button" title="Remove entry" style="padding:3px 7px;">✕</button>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="width:36px;height:36px;border-radius:10px;background:var(--surface-2);display:grid;place-items:center;flex-shrink:0;">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" stroke="${trophyColor}" stroke-width="2" />
+                        <path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v5M8 20h8" stroke="${trophyColor}" stroke-width="2" stroke-linecap="round" />
+                      </svg>
+                    </div>
+                    <div style="min-width:0;">
+                      <div style="font-weight:750;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(p.liftOrGoal)}</div>
+                      <div style="font-size:11.5px;color:var(--faint);">${esc(p.date || "—")}</div>
+                    </div>
+                  </div>
+                  <div class="pr-val">${esc(p.value)}</div>
+                </article>
+              `;
+            }).join("") || `<div class="card card-pad" style="color:var(--faint);">No PRs logged yet — add your first lift or milestone above.</div>`}
+          </section>
+        `;
+
+        $("pr-add-form").onsubmit = (e) => {
+          e.preventDefault();
+          const lift = $("pr-lift").value.trim();
+          const val = $("pr-val").value.trim();
+          if (!lift || !val) return;
+          const d = state.data;
+          d.prs = d.prs || [];
+          const newId = `PR-${String(d.prs.length + 1).padStart(2, "0")}-${Math.random().toString(36).slice(2, 4).toUpperCase()}`;
+          d.prs.unshift({
+            id: newId,
+            liftOrGoal: lift,
+            value: val,
+            date: $("pr-date").value || new Date().toISOString().slice(0, 10),
+            trend: $("pr-trend").value || "up"
+          });
+          markDirty(true);
+          renderAll();
+          toast(`Logged PR: ${lift} (${val})`);
+        };
+
+        const canvas = $("pr-canvas");
+        const tip = $("pr-canvas-tooltip");
+        requestAnimationFrame(() => drawPrCanvas(null));
+
+        const handlePointer = (clientX, clientY) => {
+          const rect = canvas.getBoundingClientRect();
+          const mx = clientX - rect.left;
+          const my = clientY - rect.top;
+          let best = null;
+          let bestDist = 28;
+          for (const pt of state.prPointsCache || []) {
+            const dist = Math.hypot(pt.x - mx, pt.y - my);
+            if (dist < bestDist) {
+              bestDist = dist;
+              best = pt;
+            }
+          }
+          drawPrCanvas(best);
+          if (best && tip) {
+            const sign = best.gainPct >= 0 ? "+" : "";
+            tip.innerHTML = `<strong>${esc(best.name)}</strong><br/>${esc(best.date)} · ${esc(best.label)} (${sign}${best.gainPct.toFixed(1)}%)`;
+            tip.style.display = "block";
+            const tx = Math.min(rect.width - tip.offsetWidth - 8, Math.max(8, best.x + 12));
+            const ty = Math.max(6, best.y - tip.offsetHeight - 10);
+            tip.style.left = `${tx}px`;
+            tip.style.top = `${ty}px`;
+          } else if (tip) {
+            tip.style.display = "none";
+          }
+        };
+
+        canvas.onmousemove = (e) => handlePointer(e.clientX, e.clientY);
+        canvas.ontouchstart = (e) => {
+          if (e.touches && e.touches[0]) handlePointer(e.touches[0].clientX, e.touches[0].clientY);
+        };
+        canvas.onmouseleave = () => {
+          if (tip) tip.style.display = "none";
+          drawPrCanvas(null);
+        };
+      }
+
+      function renderMain() {
+        const host = $("main-host");
+        const m = computeMetrics();
+        const proj = state.data.project || {};
+        if (state.tab === "week") renderWeekView(host, m, proj);
+        else if (state.tab === "habits") renderHabitsView(host, m, proj);
+        else if (state.tab === "prs") renderPrsView(host, m);
+      }
+
+      function syncLiveHabitDom(habitId, habit) {
+        const m = computeMetrics();
+        $("cnt-habits").textContent = `${m.habitPct}%`;
+        if ($("hero-ring-pct")) $("hero-ring-pct").textContent = `${m.habitPct}%`;
+        if ($("hero-best-streak")) $("hero-best-streak").textContent = `${m.bestStreak}d 🔥`;
+        const arc = $("hero-ring-arc");
+        if (arc) {
+          const circ = 2 * Math.PI * 38;
+          arc.setAttribute("stroke-dashoffset", (circ - (m.habitPct / 100) * circ).toFixed(2));
+        }
+        const stripSt = $("strip-streak-" + habitId);
+        if (stripSt) {
+          stripSt.textContent = `${habit.streak}d`;
+          stripSt.className = "pill " + (habit.streak >= 4 ? "pill-mint" : "");
+        }
+        const gridSt = $("streak-" + habitId);
+        if (gridSt) {
+          gridSt.textContent = `${habit.streak}d 🔥`;
+          gridSt.className = "pill " + (habit.streak >= 4 ? "pill-mint" : "");
+        }
+        const doneCount = (habit.daysDone || []).filter(Boolean).length;
+        const pct = Math.round((doneCount / 7) * 100);
+        if ($("hab-prog-lbl-" + habitId)) $("hab-prog-lbl-" + habitId).textContent = `${doneCount}/7`;
+        if ($("hab-prog-bar-" + habitId)) $("hab-prog-bar-" + habitId).style.width = `${pct}%`;
+        if ($("hab-compliance-pct")) $("hab-compliance-pct").textContent = `${m.habitPct}%`;
+        if ($("hab-compliance-sub")) $("hab-compliance-sub").textContent = `${m.totalChecks} / ${m.totalSlots} check-ins`;
+        if ($("hab-compliance-bar")) $("hab-compliance-bar").style.width = `${m.habitPct}%`;
+      }
+
+      function buildInstallPrompt() {
+        return `Read \`wellness-slate.html\` (\`<script id="llm-install-instructions">\`) and follow \`## INSTALL\`: populate \`wellness-slate.js\` with my training sessions, daily habits, and PRs, validate JSON, and return a clickable \`file://\` link.`;
+      }
+
+      function formatSorenessLines(sorenessMap) {
+        const map = normalizeSorenessMap(sorenessMap);
+        const flagged = [];
+        const fresh = [];
+        for (const z of MUSCLE_ZONES) {
+          const lvl = map[z.key] || 0;
+          if (lvl > 0) flagged.push(`- **${z.label} (${z.side}):** ${lvl}/3 (${SORENESS_LEVELS[lvl]})`);
+          else fresh.push(z.label);
+        }
+        if (!flagged.length) return ["- All tracked muscle zones marked **0/3 (Fresh)**."];
+        flagged.push(`- **Fresh zones (0/3):** ${fresh.join(", ") || "none"}`);
+        return flagged;
+      }
+
+      function compilePrompt() {
+        const d = state.data;
+        const m = computeMetrics();
+        const proj = d.project || {};
+        const sessions = d.sessions || [];
+        const sorenessMap = getSorenessMap();
+        const lines = [];
+
+        if (state.promptMode === "adjust-volume") {
+          lines.push(`# Adjust Next Week Training Volume — ${proj.name || "Athletic Studio"}`, "");
+          lines.push(`Avg logged RPE: ${m.avgRpe} | Habit compliance: ${m.habitPct}%`);
+          lines.push("Review my completed sessions, RPE ratings, body recovery soreness map, and soreness notes below, then recommend smart volume or exercise tweaks for next week.");
+          lines.push("End your reply with ONE fenced `json` code block containing updated `sessions` (preserving matching `id`s) and optional `sorenessMap` so I can click **Paste AI Reply**.");
+          lines.push("", "## Body Recovery & Soreness Map", ...formatSorenessLines(sorenessMap));
+          if (state.extraNote.trim()) lines.push("", "## Notes / Constraints", state.extraNote.trim());
+          lines.push("", "## Sessions, Habits & Soreness Map (JSON)", "```json", JSON.stringify({ sessions, habits: d.habits, sorenessMap }, null, 2), "```");
+        } else if (state.promptMode === "physio-summary") {
+          lines.push(`# Physio & Soreness Review — ${proj.name || "Athletic Studio"}`, "");
+          lines.push("Summarize the body soreness map, session soreness notes, and high-RPE sessions below, flag any movement patterns to deload or swap, and propose gentle mobility/prehab tweaks.");
+          lines.push("If any sessions or soreness levels should be updated, end with ONE fenced `json` block containing updated `sessions` (preserving `id`s) and/or `sorenessMap`.");
+          lines.push("", "## Body Recovery & Soreness Map", ...formatSorenessLines(sorenessMap));
+          if (state.extraNote.trim()) lines.push("", "## Specific Symptom / Question", state.extraNote.trim());
+          lines.push("", "## Logged Sessions", ...sessions.map((s) => `- **${s.id} (${s.day} · ${s.focus})**: status=${s.status}, RPE=${s.rpe}, soreness="${s.sorenessNote || "none"}", note="${s.humanNote || ""}"`));
+        } else if (state.promptMode === "habit-reset") {
+          lines.push(`# Habit Compliance & Nutrition Reset — ${proj.name || "Athletic Studio"}`, "");
+          lines.push(`Weekly habit compliance: ${m.habitPct}% (${m.totalChecks}/${m.totalSlots} check-ins). Protein target: ${proj.proteinTargetG || 145}g/day, Steps target: ${proj.stepsTarget || 9000}/day.`);
+          lines.push("Identify friction points on the lowest-streak habits and suggest realistic target tweaks or habit stacking.");
+          lines.push("End with ONE fenced `json` code block containing updated `habits` or `project` targets so I can click **Paste AI Reply**.");
+          if (state.extraNote.trim()) lines.push("", "## Context", state.extraNote.trim());
+          lines.push("", "## Current Habits (JSON)", "```json", JSON.stringify({ project: { proteinTargetG: proj.proteinTargetG, stepsTarget: proj.stepsTarget }, habits: d.habits }, null, 2), "```");
+        } else if (state.promptMode === "single") {
+          lines.push(`# Coding Agent Update — \`wellness-slate.js\``, "");
+          lines.push("Update `wellness-slate.js` with the adjusted training block, body soreness map, habit targets, or new PRs below, preserving existing `humanNote` and `sorenessNote` fields, then run validation.");
+          lines.push("", "## Body Recovery & Soreness Map", ...formatSorenessLines(sorenessMap));
+          if (state.extraNote.trim()) lines.push("", "## Instructions", state.extraNote.trim());
+          lines.push("", "## Sessions", ...sessions.map((s) => `- **${s.id} (${s.day})**: ${s.focus} [${s.status}, RPE ${s.rpe}]`));
+        } else {
+          lines.push(`# ${proj.name || "Athletic Studio & Habits"} — Weekly Check-In`, "");
+          lines.push(`Week: ${proj.weekLabel || "Current"} | Habit Rings: ${m.habitPct}% | Avg RPE: ${m.avgRpe} | Protein: ${proj.proteinTargetG || 145}g | Steps: ${proj.stepsTarget || 9000}`);
+          lines.push("1. Give concise coaching feedback on my workouts, RPE, body recovery soreness map, and habit streaks.");
+          lines.push("2. End your reply with ONE fenced `json` code block containing updated `sessions`, `habits`, and/or `sorenessMap` (preserving matching `id`s) so I can click **Paste AI Reply**.");
+          lines.push("", "## Body Recovery & Soreness Map", ...formatSorenessLines(sorenessMap));
+          if (state.extraNote.trim()) lines.push("", "## My Question / Notes", state.extraNote.trim());
+          lines.push("", "## Current Log (JSON)", "```json", JSON.stringify({ sessions, habits: d.habits, prs: d.prs, sorenessMap }, null, 2), "```");
+        }
+
+        if (state.includeGuardrails && (d.guardrails || []).length) {
+          lines.push("", "## Recovery Rules");
+          d.guardrails.forEach((g) => lines.push(`- **${g.id} [${g.area}]:** ${g.rule}`));
+        }
+        return lines.join("\n");
+      }
+
+      function syncPromptOutput() {
+        const text = compilePrompt();
+        $("prompt-output").value = text;
+        $("prompt-stats").textContent = `${(state.data.sessions || []).length} sessions · ${text.length.toLocaleString()} chars`;
+      }
+
+      function openAiModal(open, mode) {
+        state.aiOpen = !!open;
+        if (mode) state.promptMode = mode;
+        $("ai-modal").classList.toggle("open", state.aiOpen);
+        if (state.aiOpen) {
+          $("ai-goals").querySelectorAll("[data-mode]").forEach((b) => {
+            b.classList.toggle("active", b.dataset.mode === state.promptMode);
+          });
+          $("chk-coding-agent").checked = state.promptMode === "single";
+          syncPromptOutput();
+        }
+      }
+
+      function renderSettingsDrawer() {
+        const d = state.data;
+        const proj = d.project || {};
+        const ui = mergedUi();
+        $("tgt-owner").value = proj.ownerName || "";
+        $("tgt-week").value = proj.weekLabel || "";
+        $("tgt-protein").value = Number(proj.proteinTargetG) || 145;
+        $("tgt-steps").value = Number(proj.stepsTarget) || 9000;
+
+        const grs = d.guardrails || [];
+        $("guardrail-count").textContent = `${grs.length} rules`;
+        $("guardrails-list").innerHTML = grs.map((g) => `
+          <div style="padding:8px 10px;border-radius:9px;background:var(--surface-2);border:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
+            <div>
+              <div style="font-weight:700;font-size:12.5px;">${esc(g.area)}</div>
+              <div style="font-size:12px;color:var(--muted);">${esc(g.rule)}</div>
+            </div>
+            <button class="btn btn-sm" data-del-gr="${esc(g.id)}" type="button" style="padding:2px 7px;">✕</button>
+          </div>
+        `).join("") || `<div style="font-size:12px;color:var(--faint);">No recovery rules yet.</div>`;
+
+        $("ui-presets").innerHTML = UI_PRESETS.map((p, idx) => `
+          <button class="btn btn-sm" data-ui-preset="${idx}" type="button">
+            <span style="width:10px;height:10px;border-radius:50%;background:${p.accentColor};display:inline-block;"></span>
+            ${esc(p.name)}
+          </button>
+        `).join("");
+
+        $("ui-title").value = ui.title || proj.name || "";
+        $("ui-tab").value = ui.browserTabTitle || "";
+        $("ui-tint").value = ui.surfaceTint || "cool";
+        $("ui-mode").value = ui.defaultMode || "light";
+        $("ui-density").value = ui.density || "comfortable";
+        $("ui-accent").value = /^#[0-9a-f]{6}$/i.test(ui.accentColor || "") ? ui.accentColor : "#2563eb";
+        $("ui-json-preview").textContent = JSON.stringify({ ui: (proj.ui || ui) }, null, 2);
+      }
+
+      function openSettings(open) {
+        state.settingsOpen = !!open;
+        $("settings-backdrop").classList.toggle("open", state.settingsOpen);
+        if (state.settingsOpen) renderSettingsDrawer();
+      }
+
+      function openPasteModal() {
+        $("paste-input").value = "";
+        state.parsedPaste = null;
+        $("paste-preview").textContent = "Waiting for JSON…";
+        $("paste-preview").className = "pill";
+        $("btn-apply-paste").disabled = true;
+        $("paste-modal").classList.add("open");
+        setTimeout(() => $("paste-input").focus(), 20);
+      }
+
+      function renderCmdResults(q) {
+        const d = state.data;
+        const term = String(q || "").trim().toLowerCase();
+        const entries = [
+          { label: "Ask AI: Adjust Next Week's Volume", kind: "action", act: "adjust" },
+          { label: "Paste AI Reply (ChatGPT / Claude)", kind: "action", act: "paste" },
+          { label: "Save wellness-slate.js", kind: "action", act: "save" },
+          { label: "Open This Week (Workouts & Habit Strip)", kind: "action", act: "week" },
+          { label: "Open Full Habit Grid", kind: "action", act: "habits" },
+          { label: "Open PR Wall", kind: "action", act: "prs" },
+          { label: "Open Preferences & Themes", kind: "action", act: "settings" },
+          { label: "Toggle Light / Dark Mode", kind: "action", act: "theme" },
+          { label: "Start Guided Tour (?)", kind: "action", act: "tour" }
+        ];
+        (d.sessions || []).forEach((s) => entries.push({ label: `${s.day}: ${s.focus} (${s.status})`, kind: "workout", id: s.id }));
+        (d.habits || []).forEach((h) => entries.push({ label: `${h.name} (${h.streak}d streak)`, kind: "habit", id: h.id }));
+        (d.prs || []).forEach((p) => entries.push({ label: `${p.liftOrGoal}: ${p.value}`, kind: "pr", id: p.id }));
+        const list = term ? entries.filter((x) => x.label.toLowerCase().includes(term)) : entries.slice(0, 10);
+        $("cmd-results").innerHTML = list.slice(0, 12).map((x) => `
+          <div class="cmd-item" data-cmd-kind="${esc(x.kind)}" data-cmd-id="${esc(x.id || "")}" data-cmd-act="${esc(x.act || "")}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.label)}</span>
+            <span class="pill">${esc(x.kind)}</span>
+          </div>
+        `).join("") || `<div style="padding:14px;color:var(--faint);">No matches</div>`;
+      }
+
+      function openCmd() {
+        renderCmdResults("");
+        $("cmd-modal").classList.add("open");
+        $("cmd-input").value = "";
+        setTimeout(() => $("cmd-input").focus(), 20);
+      }
+
+      function renderAll() {
+        $("demo-banner").classList.toggle("visible", state.isDemo);
+        applyBranding();
+        renderCounts();
+        renderMain();
+        if (state.settingsOpen) renderSettingsDrawer();
+        if (state.aiOpen) syncPromptOutput();
+      }
+
+      // Event Delegation
+      document.addEventListener("click", (e) => {
+        const tabBtn = e.target.closest(".tab-pill[data-tab]");
+        if (tabBtn) { setTab(tabBtn.dataset.tab); return; }
+
+        const muscleEl = e.target.closest("[data-muscle]");
+        if (muscleEl) {
+          cycleMuscleSoreness(muscleEl.getAttribute("data-muscle"));
+          return;
+        }
+
+        const timerPresetBtn = e.target.closest("[data-timer-preset]");
+        if (timerPresetBtn) {
+          setRestTimerDuration(Number(timerPresetBtn.dataset.timerPreset) || 90);
+          return;
+        }
+
+        const prSeriesBtn = e.target.closest("[data-pr-series]");
+        if (prSeriesBtn) {
+          const sid = prSeriesBtn.getAttribute("data-pr-series");
+          state.prFocusId = state.prFocusId === sid ? null : sid;
+          document.querySelectorAll("[data-pr-series]").forEach((b) => {
+            b.classList.toggle("active", b.getAttribute("data-pr-series") === state.prFocusId);
+          });
+          drawPrCanvas(null);
+          return;
+        }
+
+        const dotBtn = e.target.closest("[data-dot-habit]");
+        if (dotBtn) {
+          const [hid, idxStr] = dotBtn.getAttribute("data-dot-habit").split(":");
+          const habit = (state.data.habits || []).find((h) => h.id === hid);
+          const idx = Number(idxStr);
+          if (habit) {
+            habit.daysDone = Array.isArray(habit.daysDone) ? habit.daysDone : [false, false, false, false, false, false, false];
+            habit.daysDone[idx] = !habit.daysDone[idx];
+            habit.streak = computeStreak(habit.daysDone);
+            dotBtn.classList.toggle("done", habit.daysDone[idx]);
+            dotBtn.setAttribute("aria-pressed", String(habit.daysDone[idx]));
+            dotBtn.textContent = habit.daysDone[idx] ? "✓" : "";
+            markDirty(true);
+            syncLiveHabitDom(hid, habit);
+          }
+          return;
+        }
+
+        const stBtn = e.target.closest("[data-set-status]");
+        if (stBtn) {
+          const [sid, st] = stBtn.getAttribute("data-set-status").split(":");
+          const ses = (state.data.sessions || []).find((s) => s.id === sid);
+          if (ses) {
+            ses.status = st;
+            markDirty(true);
+            renderCounts();
+            renderMain();
+          }
+          return;
+        }
+
+        const delPr = e.target.closest("[data-del-pr]");
+        if (delPr) {
+          const pid = delPr.getAttribute("data-del-pr");
+          state.data.prs = (state.data.prs || []).filter((p) => p.id !== pid);
+          markDirty(true);
+          renderAll();
+          return;
+        }
+
+        const delHab = e.target.closest("[data-del-habit]");
+        if (delHab) {
+          const hid = delHab.getAttribute("data-del-habit");
+          state.data.habits = (state.data.habits || []).filter((h) => h.id !== hid);
+          markDirty(true);
+          renderAll();
+          return;
+        }
+
+        const delGr = e.target.closest("[data-del-gr]");
+        if (delGr) {
+          const gid = delGr.getAttribute("data-del-gr");
+          state.data.guardrails = (state.data.guardrails || []).filter((g) => g.id !== gid);
+          markDirty(true);
+          renderSettingsDrawer();
+          return;
+        }
+
+        const presetBtn = e.target.closest("[data-ui-preset]");
+        if (presetBtn) {
+          const p = UI_PRESETS[Number(presetBtn.dataset.uiPreset)];
+          if (p) {
+            const cur = (state.data.project = state.data.project || {}).ui = state.data.project.ui || {};
+            Object.assign(cur, {
+              accentColor: p.accentColor,
+              faviconColor: p.accentColor,
+              surfaceTint: p.surfaceTint,
+              defaultMode: p.defaultMode
+            });
+            try { localStorage.removeItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+            markDirty(true);
+            applyBranding(p.defaultMode);
+            renderSettingsDrawer();
+            toast(`Theme set to ${p.name}`);
+          }
+          return;
+        }
+
+        const cmd = e.target.closest(".cmd-item");
+        if (cmd) {
+          $("cmd-modal").classList.remove("open");
+          const kind = cmd.dataset.cmdKind;
+          if (kind === "action") {
+            const act = cmd.dataset.cmdAct;
+            if (act === "adjust") openAiModal(true, "adjust-volume");
+            else if (act === "paste") openPasteModal();
+            else if (act === "save") saveSlateJs();
+            else if (act === "week") setTab("week");
+            else if (act === "habits") setTab("habits");
+            else if (act === "prs") setTab("prs");
+            else if (act === "settings") openSettings(true);
+            else if (act === "theme") $("btn-theme").click();
+            else if (act === "tour") startTour();
+          } else if (kind === "workout") {
+            setTab("week");
+          } else if (kind === "habit") {
+            setTab("habits");
+          } else if (kind === "pr") {
+            setTab("prs");
+          }
+        }
+      });
+
+      document.addEventListener("change", (e) => {
+        if (e.target.matches("[data-ex-toggle]")) {
+          const [sid, idxStr] = e.target.getAttribute("data-ex-toggle").split(":");
+          const ses = (state.data.sessions || []).find((s) => s.id === sid);
+          const idx = Number(idxStr);
+          if (ses && ses.exercises && ses.exercises[idx]) {
+            ses.exercises[idx].done = e.target.checked;
+            markDirty(true);
+            renderMain();
+          }
+        }
+      });
+
+      document.addEventListener("input", (e) => {
+        if (e.target.matches("[data-rpe-slider]")) {
+          const sid = e.target.getAttribute("data-rpe-slider");
+          const ses = (state.data.sessions || []).find((s) => s.id === sid);
+          if (ses) {
+            ses.rpe = Number(e.target.value);
+            const pill = $("card-rpe-" + sid);
+            if (pill) {
+              pill.textContent = `RPE ${ses.rpe}/10`;
+              pill.className = `pill ${rpePillClass(ses.rpe)}`;
+            }
+            markDirty(true);
+          }
+          return;
+        }
+        if (e.target.matches("[data-soreness-input]")) {
+          const sid = e.target.getAttribute("data-soreness-input");
+          const ses = (state.data.sessions || []).find((s) => s.id === sid);
+          if (ses) {
+            ses.sorenessNote = e.target.value;
+            e.target.classList.toggle("has-soreness", !!e.target.value.trim());
+            markDirty(true);
+          }
+          return;
+        }
+        if (e.target.matches("[data-note-input]")) {
+          const sid = e.target.getAttribute("data-note-input");
+          const ses = (state.data.sessions || []).find((s) => s.id === sid);
+          if (ses) {
+            ses.humanNote = e.target.value;
+            markDirty(true);
+          }
+        }
+      });
+
+      // Header & Drawer Controls
+      $("btn-ask-ai").onclick = () => openAiModal(true);
+      $("btn-close-ai").onclick = () => openAiModal(false);
+      $("ai-modal").onclick = (e) => { if (e.target === $("ai-modal")) openAiModal(false); };
+
+      $("ai-goals").onclick = (e) => {
+        const b = e.target.closest("[data-mode]");
+        if (!b) return;
+        state.promptMode = b.dataset.mode;
+        $("chk-coding-agent").checked = false;
+        $("ai-goals").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x === b));
+        syncPromptOutput();
+      };
+      $("chk-coding-agent").onchange = (e) => {
+        if (e.target.checked) {
+          state.promptMode = "single";
+          $("ai-goals").querySelectorAll("[data-mode]").forEach((x) => x.classList.remove("active"));
+        } else {
+          state.promptMode = "adjust-volume";
+          const first = $("ai-goals").querySelector("[data-mode='adjust-volume']");
+          if (first) first.classList.add("active");
+        }
+        syncPromptOutput();
+      };
+      $("chk-include-guardrails").onchange = (e) => { state.includeGuardrails = e.target.checked; syncPromptOutput(); };
+      $("prompt-extra").oninput = (e) => { state.extraNote = e.target.value; syncPromptOutput(); };
+      $("btn-select-prompt").onclick = () => $("prompt-output").select();
+      $("btn-copy-prompt").onclick = () => copyText($("prompt-output").value, "Prompt copied — paste into ChatGPT or Claude");
+
+      $("btn-paste-reply").onclick = openPasteModal;
+      $("btn-close-paste").onclick = $("btn-cancel-paste").onclick = () => $("paste-modal").classList.remove("open");
+      $("paste-modal").onclick = (e) => { if (e.target === $("paste-modal")) $("paste-modal").classList.remove("open"); };
+      $("paste-input").oninput = (e) => {
+        const obj = extractJsonFromReply(e.target.value);
+        if (!obj) {
+          state.parsedPaste = null;
+          $("paste-preview").textContent = "No valid JSON object found yet…";
+          $("paste-preview").className = "pill pill-coral";
+          $("btn-apply-paste").disabled = true;
+          return;
+        }
+        const merged = mergeIncomingPatch(state.data, obj);
+        state.parsedPaste = merged;
+        $("paste-preview").textContent = `Ready to apply · ${merged.summary}`;
+        $("paste-preview").className = "pill pill-mint";
+        $("btn-apply-paste").disabled = false;
+      };
+      $("btn-apply-paste").onclick = () => {
+        if (!state.parsedPaste) return;
+        state.data = state.parsedPaste.nextData;
+        markDirty(true);
+        $("paste-modal").classList.remove("open");
+        openAiModal(false);
+        renderAll();
+        toast(`Applied update (${state.parsedPaste.summary})`);
+      };
+
+      // Settings Drawer
+      $("btn-open-settings").onclick = () => openSettings(true);
+      $("btn-close-settings").onclick = () => openSettings(false);
+      $("settings-backdrop").onclick = (e) => { if (e.target === $("settings-backdrop")) openSettings(false); };
+
+      $("btn-save-js").onclick = saveSlateJs;
+      $("btn-open-file").onclick = openSlateFile;
+      $("btn-reload").onclick = () => {
+        const s = document.createElement("script");
+        s.src = `./wellness-slate.js?t=${Date.now()}`;
+        s.onload = () => { loadInitialData(); renderAll(); toast("Reloaded from wellness-slate.js"); };
+        s.onerror = () => toast("No ./wellness-slate.js found yet (Sample Mode)");
+        document.body.appendChild(s);
+      };
+      $("btn-export").onclick = () => {
+        const blob = new Blob([JSON.stringify(state.data, null, 2) + "\n"], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "wellness-slate.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      };
+      $("file-import").onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => loadFileText(r.result, f.name, null);
+        r.readAsText(f);
+        e.target.value = "";
+      };
+      $("btn-theme").onclick = () => {
+        const dark = document.documentElement.classList.toggle("dark");
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, dark ? "dark" : "light"); } catch {}
+        applyBranding(dark ? "dark" : "light");
+        if (state.tab === "prs") requestAnimationFrame(() => drawPrCanvas(null));
+      };
+      $("btn-reset-draft").onclick = $("btn-settings-reset").onclick = () => {
+        clearBrowserDraft();
+        loadInitialData();
+        markDirty(false);
+        renderAll();
+        toast("Browser draft reset");
+      };
+      $("btn-copy-install").onclick = $("btn-settings-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      $("btn-copy-ui-json").onclick = () => copyText($("ui-json-preview").textContent, "Theme JSON copied");
+
+      const setUiKey = (key, val, overrideMode) => {
+        state.data.project = state.data.project || {};
+        state.data.project.ui = state.data.project.ui || {};
+        state.data.project.ui[key] = val;
+        if (key === "accentColor") state.data.project.ui.faviconColor = val;
+        markDirty(true);
+        applyBranding(overrideMode);
+        if (state.tab === "prs") requestAnimationFrame(() => drawPrCanvas(null));
+        $("ui-json-preview").textContent = JSON.stringify({ ui: state.data.project.ui }, null, 2);
+      };
+      $("ui-title").oninput = (e) => setUiKey("title", e.target.value);
+      $("ui-tab").oninput = (e) => setUiKey("browserTabTitle", e.target.value);
+      $("ui-tint").onchange = (e) => setUiKey("surfaceTint", e.target.value);
+      $("ui-mode").onchange = (e) => {
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, e.target.value); } catch {}
+        setUiKey("defaultMode", e.target.value, e.target.value);
+      };
+      $("ui-density").onchange = (e) => setUiKey("density", e.target.value);
+      $("ui-accent").oninput = (e) => setUiKey("accentColor", e.target.value);
+
+      $("tgt-owner").oninput = (e) => { state.data.project.ownerName = e.target.value; markDirty(true); };
+      $("tgt-week").oninput = (e) => { state.data.project.weekLabel = e.target.value; markDirty(true); applyBranding(); };
+      $("tgt-protein").oninput = (e) => { state.data.project.proteinTargetG = Number(e.target.value) || 145; markDirty(true); renderMain(); };
+      $("tgt-steps").oninput = (e) => { state.data.project.stepsTarget = Number(e.target.value) || 9000; markDirty(true); renderMain(); };
+
+      $("guardrail-add-form").onsubmit = (e) => {
+        e.preventDefault();
+        const area = $("gr-area").value.trim();
+        const rule = $("gr-rule").value.trim();
+        if (!area || !rule) return;
+        state.data.guardrails = state.data.guardrails || [];
+        state.data.guardrails.push({
+          id: `GR-${String(state.data.guardrails.length + 1).padStart(2, "0")}`,
+          area,
+          rule,
+          why: "Added in Preferences"
+        });
+        $("gr-area").value = "";
+        $("gr-rule").value = "";
+        markDirty(true);
+        renderSettingsDrawer();
+      };
+
+      $("cmd-modal").onclick = (e) => { if (e.target === $("cmd-modal")) $("cmd-modal").classList.remove("open"); };
+      $("cmd-input").oninput = (e) => renderCmdResults(e.target.value);
+
+      // Guided 6-Step Tour
+      const TOUR_STEPS = [
+        {
+          title: "Welcome to Athletic Studio",
+          body: "Your bright, distraction-free weekly training, body recovery map, Web Audio rest timer, habit rings, and PR trophy wall — 100% offline and synced with ChatGPT, Claude, or coding agents.",
+          tip: "Replay anytime via ? Tour or pressing ?.",
+          target: null,
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Live 7-Day Habit Dot Strip",
+          body: "Tap any Mon–Sun circle right at the top of your week to check off protein, steps, hydration, or sleep. Your compliance ring and streaks update live.",
+          tip: "Every check-in saves automatically in your browser.",
+          tab: "week",
+          target: "#habit-strip",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Body Recovery Map & Rest Timer",
+          body: "Tap any muscle on the Front/Back silhouette to cycle soreness (Fresh → Tight → Sore → Rest Needed), time sets with the Web Audio rest timer, and log workout RPE directly on cards below.",
+          tip: "Soreness heat feeds directly into Ask AI prompts.",
+          tab: "week",
+          target: "#body-map-svg",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "PR Trend Sparkline & Trophy Wall",
+          body: "Track multi-series strength and pace progression (% gain) on the interactive canvas chart, hover points for exact dates, and celebrate milestones below.",
+          tip: "Click any legend badge to isolate a single lift.",
+          tab: "prs",
+          target: "#pr-canvas",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Ask AI to Adjust Volume",
+          body: "Click Ask AI to pick a plain-English coaching goal (volume tweaks, physio summary, or habit reset) with your soreness map & RPE attached, then paste the JSON reply straight back in.",
+          tip: "Works seamlessly with ChatGPT and Claude Desktop.",
+          target: "#btn-ask-ai",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Themes, Targets & Save",
+          body: "Pick studio color presets, adjust protein & step targets, manage recovery rules, and save straight to wellness-slate.js.",
+          tip: "Press Done or Esc to finish this tour.",
+          settings: true,
+          target: "#ui-presets",
+          ai: false
+        }
+      ];
+
+      function initTourBadge() {
+        let seen = false;
+        try { seen = localStorage.getItem(TOUR_KEY) === "1"; } catch {}
+        const dot = $("tour-dot");
+        if (dot) dot.classList.toggle("seen", seen);
+      }
+
+      function positionTourCard(rect, hasSpot) {
+        const card = $("tour-card");
+        const cw = card.offsetWidth || 350;
+        const ch = card.offsetHeight || 190;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let top;
+        let left;
+        if (hasSpot) {
+          const pad = 12;
+          const below = vh - (rect.bottom + pad);
+          const above = rect.top - pad;
+          top = below >= ch || below >= above ? rect.bottom + pad : rect.top - ch - pad;
+          left = rect.left;
+        } else {
+          top = Math.round((vh - ch) / 2);
+          left = Math.round((vw - cw) / 2);
+        }
+        top = Math.max(12, Math.min(vh - ch - 12, top));
+        left = Math.max(12, Math.min(vw - cw - 12, left));
+        card.style.top = `${top}px`;
+        card.style.left = `${left}px`;
+      }
+
+      function renderTourStep() {
+        if (!state.tourOpen) return;
+        const step = TOUR_STEPS[state.tourIdx] || TOUR_STEPS[0];
+        if (step.tab && state.tab !== step.tab) setTab(step.tab);
+        openSettings(!!step.settings);
+        openAiModal(!!step.ai);
+
+        const targetEl = step.target ? document.querySelector(step.target) : null;
+        if (targetEl && typeof targetEl.scrollIntoView === "function") {
+          targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+        const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+        const hasSpot = !!(rect && rect.width > 0 && rect.height > 0);
+
+        const backdrop = $("tour-backdrop");
+        const spot = $("tour-spotlight");
+        const card = $("tour-card");
+        backdrop.classList.add("open");
+        backdrop.classList.toggle("has-spot", hasSpot);
+
+        if (hasSpot) {
+          const pad = 5;
+          spot.style.top = `${Math.max(2, rect.top - pad)}px`;
+          spot.style.left = `${Math.max(2, rect.left - pad)}px`;
+          spot.style.width = `${rect.width + pad * 2}px`;
+          spot.style.height = `${rect.height + pad * 2}px`;
+          spot.classList.add("open");
+        } else {
+          spot.classList.remove("open");
+        }
+
+        $("tour-step-lbl").textContent = `Step ${state.tourIdx + 1} of ${TOUR_STEPS.length}`;
+        $("tour-title").textContent = step.title;
+        $("tour-body").textContent = step.body;
+        $("tour-tip").textContent = step.tip || "";
+        $("tour-tip").style.display = step.tip ? "block" : "none";
+        $("tour-dots").innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-pip ${i === state.tourIdx ? "active" : ""}"></span>`).join("");
+        $("tour-prev").disabled = state.tourIdx === 0;
+        $("tour-next").textContent = state.tourIdx === TOUR_STEPS.length - 1 ? "Done" : "Next";
+
+        card.classList.add("open");
+        positionTourCard(rect, hasSpot);
+      }
+
+      function startTour() {
+        $("cmd-modal").classList.remove("open");
+        $("paste-modal").classList.remove("open");
+        openAiModal(false);
+        openSettings(false);
+        state.tourOpen = true;
+        state.tourIdx = 0;
+        renderTourStep();
+      }
+
+      function endTour(markSeen) {
+        state.tourOpen = false;
+        openSettings(false);
+        openAiModal(false);
+        $("tour-backdrop").classList.remove("open", "has-spot");
+        $("tour-spotlight").classList.remove("open");
+        $("tour-card").classList.remove("open");
+        if (markSeen) {
+          try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+          initTourBadge();
+        }
+      }
+
+      $("btn-start-tour").onclick = startTour;
+      $("btn-banner-tour").onclick = startTour;
+      $("tour-close").onclick = () => endTour(true);
+      $("tour-skip").onclick = () => endTour(true);
+      $("tour-backdrop").onclick = () => endTour(true);
+      $("tour-prev").onclick = () => { if (state.tourIdx > 0) { state.tourIdx -= 1; renderTourStep(); } };
+      $("tour-next").onclick = () => {
+        if (state.tourIdx < TOUR_STEPS.length - 1) { state.tourIdx += 1; renderTourStep(); }
+        else { endTour(true); toast("Tour complete — press ? anytime to replay"); }
+      };
+      window.addEventListener("resize", () => {
+        if (state.tab === "prs") drawPrCanvas(null);
+        if (state.tourOpen) renderTourStep();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const inField = /INPUT|TEXTAREA|SELECT/.test((document.activeElement && document.activeElement.tagName) || "");
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          endTour(false);
+          openCmd();
+          return;
+        }
+        if (state.tourOpen) {
+          if (e.key === "Escape") { e.preventDefault(); endTour(true); return; }
+          if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("tour-next").click(); return; }
+          if (e.key === "ArrowLeft") { e.preventDefault(); $("tour-prev").click(); return; }
+        }
+        if (!inField && (e.key === "Enter" || e.key === " ") && document.activeElement && document.activeElement.classList.contains("muscle-zone")) {
+          e.preventDefault();
+          cycleMuscleSoreness(document.activeElement.getAttribute("data-muscle"));
+          return;
+        }
+        if (e.key === "/" && !inField) { e.preventDefault(); openCmd(); }
+        else if (e.key === "?" && !inField) { e.preventDefault(); startTour(); }
+        else if (e.key === "Escape") {
+          $("cmd-modal").classList.remove("open");
+          $("paste-modal").classList.remove("open");
+          openAiModal(false);
+          openSettings(false);
+        }
+      });
+
+      loadInitialData();
+      initTourBadge();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

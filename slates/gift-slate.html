@@ -1,0 +1,3037 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Celebration &amp; Gift Box · Agent Slates v2.0.0</title>
+
+  <script type="application/json" id="agent-slate-manifest">
+{
+  "specVersion": "1.0",
+  "id": "gift-slate",
+  "name": "Celebration & Gift Box",
+  "version": "2.0.0",
+  "schemaVersion": "1.0",
+  "description": "Warm celebration gift box, past-gifts archive, status-tracked wrapping station, and occasion countdown planner with ChatGPT/Claude Desktop round-trip updates.",
+  "dataFile": "./gift-slate.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:gift-slate",
+  "promptActions": ["chat-app", "brainstorm-gifts", "budget-balance", "card-messages", "single"],
+  "tags": ["consumer", "non-dev", "gifts", "holidays", "birthdays", "chatgpt", "claude-desktop"],
+  "author": "agent-slates",
+  "license": "MIT"
+}
+  </script>
+
+  <script type="text/markdown" id="llm-install-instructions">
+================================================================================
+  AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
+  SPEC VERSION: 1.0 | SLATE: gift-slate (v2.0.0)
+================================================================================
+
+This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
+single-file HTML app with a colocated strict-JSON data file (`gift-slate.js`)
+built for both **ChatGPT / Claude Desktop** and **coding agents**.
+
+--------------------------------------------------------------------------------
+## INSTALL
+--------------------------------------------------------------------------------
+If the user dropped `gift-slate.html` into a directory and asked you to
+populate or install it:
+1. Inspect any existing gift lists, occasion dates, budgets, or recipient notes
+   in the workspace (or ask the user who they are shopping for).
+2. Create `gift-slate.js` beside `gift-slate.html` using strict, 2-space
+   pretty-printed JSON inside the envelope shown in `## SCHEMA`.
+3. Patch `AGENTS.md` (if in a repo) with the fenced block in `## AGENTS.MD BLOCK`.
+4. Run `## VALIDATE` and return a clickable `file://` link to `gift-slate.html`.
+
+--------------------------------------------------------------------------------
+## UPGRADE
+--------------------------------------------------------------------------------
+If the user replaced `gift-slate.html` with a newer version:
+1. Preserve ALL existing `recipients`, `pastGifts`, `ideas` (including `status`,
+   `price`, and `chosen`), `guardrails`, `humanNote`s, and `project.totalBudget`.
+2. Add any missing `project.ui` or schema fields without deleting user data.
+3. Diff `AGENTS.md` against `## AGENTS.MD BLOCK`, run `## VALIDATE`, and summarize.
+
+--------------------------------------------------------------------------------
+## CHAT APP MODE
+--------------------------------------------------------------------------------
+If the user uploaded `gift-slate.html` or `gift-slate.json` into
+ChatGPT or Claude Desktop (no terminal access):
+1. Do NOT ask them to run shell commands or edit `AGENTS.md`.
+2. Answer their request concisely in plain English (gift ideas avoiding past
+   gifts, budget balancing, or handwritten card messages).
+3. End with ONE fenced ````json```` code block containing either
+   `{ "recipients": [...] }` (preserving matching recipient & idea `id`s) or
+   the full JSON payload so the user can click **Paste AI Reply** inside the
+   browser app.
+
+--------------------------------------------------------------------------------
+## SCHEMA
+--------------------------------------------------------------------------------
+```js
+(window.__AGENT_SLATES__ ||= {})["gift-slate"] = {
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "2026–2027 Celebrations & Gift Plan",
+    "subtitle": "Birthdays, anniversaries & holiday gifting",
+    "ownerName": "Owner",
+    "currency": "USD",
+    "totalBudget": 650,
+    "updatedAt": "2026-12-01T00:00:00Z",
+    "updatedBy": "claude",
+    "ui": {
+      "title": "Celebration & Gift Box",
+      "badgeText": "GB",
+      "browserTabTitle": "Celebration & Gift Box · Gift Registry & Wrapping Station",
+      "accentColor": "#c83768",
+      "secondaryColor": "#c98e27",
+      "surfaceTint": "warm",
+      "defaultMode": "light",
+      "density": "comfortable",
+      "faviconColor": "#c83768"
+    }
+  },
+  "recipients": [
+    {
+      "id": "REC-01",
+      "name": "Maya Chen",
+      "relation": "Sister",
+      "occasion": "Winter Holidays",
+      "occasionDate": "2026-12-25",
+      "budgetCap": 120,
+      "interests": ["Matcha & loose-leaf tea", "Ceramics"],
+      "sizes": "Sweater: M",
+      "pastGifts": ["2025: Fellow Stagg EKG kettle"],
+      "ideas": [
+        {
+          "id": "IDEA-01",
+          "title": "Hand-thrown stoneware matcha bowl",
+          "price": 78,
+          "status": "wrapped",
+          "storeOrLink": "Local Ceramic Studio",
+          "chosen": true
+        }
+      ],
+      "humanNote": "Avoid sweet-scented candles."
+    }
+  ],
+  "guardrails": [
+    {
+      "id": "GR-01",
+      "area": "Clutter",
+      "rule": "Prefer consumables, experiences, or heirloom pieces over novelty clutter.",
+      "why": "Keeps gifts thoughtful and genuinely used."
+    }
+  ]
+};
+```
+
+Allowed enums:
+- `recipients[].ideas[].status`: `"idea"` | `"ordered"` | `"wrapped"` | `"given"`
+- `recipients[].ideas[].chosen`: `boolean`
+- `recipients[].occasionDate`: ISO date string `"YYYY-MM-DD"`
+- `project.ui.surfaceTint`: `"warm"` | `"neutral"` | `"cool"` | `"obsidian"`
+- `project.ui.defaultMode`: `"system"` | `"light"` | `"dark"`
+- `project.ui.density`: `"comfortable"` | `"compact"`
+
+--------------------------------------------------------------------------------
+## AGENTS.MD BLOCK
+--------------------------------------------------------------------------------
+<!-- agent-slate:gift-slate:start -->
+- **Celebration & Gift Box** (`gift-slate.html` / `gift-slate.js`): On-demand gifting, past-gifts archive, and celebration budget tracker. Read `gift-slate.js` when brainstorming gifts, balancing budgets, or writing cards; preserve `pastGifts`, `ideas[].status`, and `humanNote`s, then run JSON validation. Full schema lives in `gift-slate.html` (`#llm-install-instructions`).
+<!-- agent-slate:gift-slate:end -->
+
+--------------------------------------------------------------------------------
+## VALIDATE
+--------------------------------------------------------------------------------
+Run from the directory containing `gift-slate.js`:
+
+```bash
+node -e 'const fs=require("fs"),r=fs.readFileSync("gift-slate.js","utf8"); const d=JSON.parse(r.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/;\s*$/,"")); const ok=new Set(["idea","ordered","wrapped","given"]); for(const rec of d.recipients||[]){ for(const idea of rec.ideas||[]) if(!ok.has(idea.status)) throw new Error(rec.id+" bad status "+idea.status); } console.log("gift-slate.js valid ("+(d.recipients||[]).length+" recipients)");'
+```
+
+--------------------------------------------------------------------------------
+## UNINSTALL
+--------------------------------------------------------------------------------
+1. Remove the `<!-- agent-slate:gift-slate:start --> ... <!-- agent-slate:gift-slate:end -->` block from `AGENTS.md`.
+2. Confirm with the user before deleting or archiving `gift-slate.js` and `gift-slate.html`.
+================================================================================
+  </script>
+
+  <style>
+    :root {
+      --bg: #fdf7f7;
+      --surface: #fffdfd;
+      --surface-2: #f8eeee;
+      --hover: #f2e2e5;
+      --border: #ecd7dc;
+      --border-strong: #ddc0c8;
+      --text: #27171d;
+      --muted: #624953;
+      --faint: #8f747f;
+      --accent: #c83768;
+      --accent-soft: rgba(200, 55, 104, 0.1);
+      --accent-border: rgba(200, 55, 104, 0.32);
+      --gold: #c98e27;
+      --gold-soft: rgba(201, 142, 39, 0.13);
+      --gold-border: rgba(201, 142, 39, 0.36);
+      --green: #2c8659;
+      --green-soft: rgba(44, 134, 89, 0.11);
+      --green-border: rgba(44, 134, 89, 0.32);
+      --blue: #3867c8;
+      --blue-soft: rgba(56, 103, 200, 0.11);
+      --blue-border: rgba(56, 103, 200, 0.32);
+      --red: #be2b3c;
+      --red-soft: rgba(190, 43, 60, 0.1);
+      --shadow-sm: 0 1px 3px rgba(58, 22, 35, 0.05), 0 1px 2px rgba(58, 22, 35, 0.03);
+      --shadow-md: 0 8px 24px rgba(58, 22, 35, 0.08);
+      --shadow-lg: 0 22px 52px rgba(36, 12, 20, 0.2);
+      --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius: 16px;
+    }
+
+    html.dark {
+      --bg: #1b1216;
+      --surface: #24191e;
+      --surface-2: #2f2027;
+      --hover: #3a2831;
+      --border: #462f39;
+      --border-strong: #5e414d;
+      --text: #fcf3f5;
+      --muted: #d1bbc2;
+      --faint: #9b808a;
+      --accent: #ea618f;
+      --accent-soft: rgba(234, 97, 143, 0.16);
+      --accent-border: rgba(234, 97, 143, 0.38);
+      --gold: #e3ad4b;
+      --gold-soft: rgba(227, 173, 75, 0.16);
+      --gold-border: rgba(227, 173, 75, 0.38);
+      --green: #58b987;
+      --green-soft: rgba(88, 185, 135, 0.16);
+      --green-border: rgba(88, 185, 135, 0.38);
+      --blue: #7aa3f2;
+      --blue-soft: rgba(122, 163, 242, 0.16);
+      --blue-border: rgba(122, 163, 242, 0.38);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.16);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.38);
+      --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.64);
+    }
+
+    html[data-tint="neutral"] { --bg: #f8f6f6; --surface: #ffffff; --surface-2: #f1eded; --hover: #e8e2e2; --border: #e3dcdc; --border-strong: #ccc2c2; }
+    html.dark[data-tint="neutral"] { --bg: #151314; --surface: #1e1b1c; --surface-2: #272325; --hover: #312c2e; --border: #383234; --border-strong: #4d4548; }
+    html[data-tint="cool"] { --bg: #f5f6fa; --surface: #ffffff; --surface-2: #eceef6; --hover: #e1e5f1; --border: #d7dce9; --border-strong: #bcc4d8; }
+    html.dark[data-tint="cool"] { --bg: #12131c; --surface: #1a1b27; --surface-2: #222434; --hover: #2b2e42; --border: #31354a; --border-strong: #454a66; }
+    html[data-tint="obsidian"] { --bg: #f2f2f5; --surface: #ffffff; --surface-2: #e9e9ef; --hover: #dfe0e8; --border: #d4d5df; --border-strong: #b9bbc9; }
+    html.dark[data-tint="obsidian"] { --bg: #0f0e13; --surface: #17161e; --surface-2: #1f1e28; --hover: #282734; --border: #2e2c3b; --border-strong: #413f52; }
+
+    html[data-density="compact"] .rec-card { padding: 14px; gap: 10px; }
+    html[data-density="compact"] .idea-row { padding: 7px 9px; }
+    html[data-density="compact"] .envelope-bar { padding: 13px 16px; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      background-image: radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 42%),
+                        radial-gradient(circle at 88% 8%, color-mix(in srgb, var(--gold) 6%, transparent), transparent 36%);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+    }
+
+    .serif { font-family: var(--font-serif); letter-spacing: -0.01em; }
+    code, pre { font-family: var(--font-mono); }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Airy Top App Bar */
+    .app-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand-cluster { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-emblem {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 58%, var(--gold)));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex: none;
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 28%, transparent);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 18.5px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--text);
+    }
+    .brand-sub-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: var(--faint);
+    }
+    .brand-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 280px; }
+
+    .pill-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .pill-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 140ms ease;
+    }
+    .pill-tab:hover { color: var(--text); background: var(--hover); }
+    .pill-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .pill-tab.active .tab-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .tab-badge.alert {
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 130ms ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn-rect { border-radius: 10px; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-xs { padding: 3px 8px; font-size: 11.5px; }
+    .btn-berry {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 26%, transparent);
+    }
+    .btn-berry:hover { filter: brightness(1.07); background: var(--accent); border-color: var(--accent); }
+    .btn-gold {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #fff;
+    }
+    .btn-gold:hover { filter: brightness(1.07); background: var(--gold); border-color: var(--gold); }
+    .btn-icon { width: 34px; height: 34px; padding: 0; position: relative; font-size: 15px; }
+    .dirty-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      display: none;
+    }
+    .dirty-dot.on { display: block; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill-berry { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+    .pill-gold { background: var(--gold-soft); border-color: var(--gold-border); color: var(--gold); }
+    .pill-green { background: var(--green-soft); border-color: var(--green-border); color: var(--green); }
+    .pill-blue { background: var(--blue-soft); border-color: var(--blue-border); color: var(--blue); }
+    .pill-red { background: var(--red-soft); border-color: rgba(190, 43, 60, 0.35); color: var(--red); }
+    .pill-draft { background: var(--gold-soft); border-color: var(--gold-border); color: var(--gold); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .dot-gold { background: var(--gold); }
+    .dot-green { background: var(--green); }
+
+    .input, .select, .textarea {
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .chk { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; margin: 0; flex: none; }
+
+    /* Container & Demo Banner */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 22px 64px;
+    }
+    .demo-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      max-width: 1396px;
+      margin: 14px auto 0;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, var(--gold-soft), var(--accent-soft));
+      border: 1px solid var(--gold-border);
+      color: var(--text);
+      font-size: 12.5px;
+    }
+    .demo-banner.visible { display: flex; }
+
+    /* Gift Budget Envelope Bar */
+    .envelope-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr auto;
+      gap: 16px;
+      align-items: center;
+    }
+    .env-stat { display: grid; gap: 4px; min-width: 0; }
+    .env-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--faint);
+    }
+    .env-val {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .env-sub { font-size: 12px; color: var(--muted); }
+    .budget-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-top: 3px;
+    }
+    .budget-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      transition: width 200ms ease;
+    }
+    .budget-fill.over { background: var(--red); }
+
+    /* Toolbar above Recipients Grid */
+    .board-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .seg-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .seg-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg-tab:hover { color: var(--text); }
+    .seg-tab.active { background: var(--surface); color: var(--text); border-color: var(--border); box-shadow: var(--shadow-sm); }
+
+    /* Recipient Celebration Cards Grid */
+    .recipients-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(385px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+    .rec-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .rec-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      opacity: 0.7;
+    }
+    .rec-card.covered::before {
+      background: linear-gradient(90deg, var(--green), var(--gold));
+    }
+    .rec-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+
+    .rec-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .rec-name {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text);
+    }
+    .rec-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .cap-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 11px;
+      display: grid;
+      gap: 5px;
+    }
+    .cap-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      gap: 8px;
+    }
+    .cap-track {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--surface);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .cap-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 160ms ease;
+    }
+    .cap-fill.over { background: var(--red); }
+
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .interest-chip {
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .size-chip {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .past-box {
+      background: color-mix(in srgb, var(--gold-soft) 55%, var(--surface-2));
+      border: 1px dashed var(--gold-border);
+      border-radius: 11px;
+      padding: 8px 10px;
+      display: grid;
+      gap: 5px;
+    }
+    .past-lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .past-chip {
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* Inline Ideas List */
+    .ideas-list { display: grid; gap: 7px; }
+    .idea-row {
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: grid;
+      gap: 6px;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+    .idea-row.chosen {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+    .idea-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .idea-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+      min-width: 0;
+    }
+    .idea-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-left: 24px;
+    }
+    .idea-store {
+      font-size: 11.5px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 185px;
+    }
+    .price-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .price-inline {
+      width: 62px;
+      padding: 3px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: right;
+    }
+    .price-inline:focus { outline: none; border-color: var(--accent); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      user-select: none;
+      white-space: nowrap;
+      flex: none;
+      transition: transform 100ms ease, filter 120ms ease;
+    }
+    .status-pill:hover { filter: brightness(0.96); transform: translateY(-1px); }
+    .st-idea { background: var(--gold-soft); color: var(--gold); border-color: var(--gold-border); }
+    .st-ordered { background: var(--blue-soft); color: var(--blue); border-color: var(--blue-border); }
+    .st-wrapped { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+    .st-given { background: var(--green-soft); color: var(--green); border-color: var(--green-border); }
+
+    .add-idea-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 64px 96px auto;
+      gap: 6px;
+      padding-top: 4px;
+    }
+    .add-idea-form .input { padding: 5px 8px; font-size: 12px; border-radius: 9px; min-width: 0; }
+
+    .note-inline {
+      width: 100%;
+      padding: 6px 9px;
+      border-radius: 9px;
+      border: 1px dashed var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      resize: none;
+    }
+    .note-inline:focus {
+      outline: none;
+      border-style: solid;
+      border-color: var(--accent);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    /* Shopping & Wrapping Station */
+    .station-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+    .station-lane {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .lane-head {
+      padding: 12px 15px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .lane-title {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .lane-sub { font-size: 11.5px; color: var(--muted); }
+    .lane-body { display: grid; }
+    .shop-row {
+      display: grid;
+      grid-template-columns: 20px minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .shop-row:last-child { border-bottom: 0; }
+    .shop-row:hover { background: var(--surface-2); }
+
+    /* Dates Timeline */
+    .timeline { display: grid; gap: 11px; }
+    .tl-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 18px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: 145px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 16px;
+    }
+    .tl-date {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Modals & Drawers */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(30, 12, 18, 0.52);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: min(650px, 100%);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      box-shadow: var(--shadow-lg);
+      padding: 20px 22px;
+      display: grid;
+      gap: 14px;
+    }
+    .goal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .goal-card {
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: grid;
+      gap: 3px;
+      transition: all 120ms ease;
+    }
+    .goal-card:hover { border-color: var(--accent-border); background: var(--hover); }
+    .goal-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .goal-title { font-size: 13px; font-weight: 700; }
+    .goal-desc { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+
+    .prompt-area {
+      width: 100%;
+      min-height: 185px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      resize: vertical;
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(24, 10, 15, 0.4);
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .settings-drawer {
+      width: min(470px, 100%);
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      padding: 20px 20px 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+    .sec-block {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: grid;
+      gap: 10px;
+    }
+    .sec-title {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .field-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--faint);
+      margin-bottom: 4px;
+    }
+    .customizer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+    .code-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+    }
+    .cmd-item:last-child { border-bottom: 0; }
+    .cmd-item:hover { background: var(--hover); }
+
+    /* Guided Tour (always above modals & drawers) */
+    .tour-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; flex-shrink: 0; }
+    .tour-dot.seen { display: none; }
+    .tour-backdrop { position: fixed; inset: 0; z-index: 89; display: none; background: rgba(24, 10, 15, 0.58); }
+    .tour-backdrop.open { display: block; }
+    .tour-backdrop.has-spot { background: transparent; }
+    .tour-spotlight {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      display: none;
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      box-shadow: 0 0 0 9999px rgba(24, 10, 15, 0.58);
+      transition: top 160ms ease, left 160ms ease, width 160ms ease, height 160ms ease;
+    }
+    .tour-spotlight.open { display: block; }
+    .tour-card {
+      position: fixed;
+      z-index: 92;
+      display: none;
+      width: min(365px, calc(100vw - 24px));
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      padding: 16px 18px;
+    }
+    .tour-card.open { display: grid; gap: 9px; }
+    .tour-step-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+    .tour-dots { display: flex; align-items: center; gap: 5px; }
+    .tour-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+    .tour-pip.active { background: var(--accent); width: 14px; border-radius: 999px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      background: #27171d;
+      color: #fdf7f7;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 140ms ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 1120px) {
+      .envelope-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .station-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 780px) {
+      .recipients-grid { grid-template-columns: 1fr; }
+      .tl-card { grid-template-columns: 1fr; align-items: start; }
+      .goal-grid, .customizer-grid { grid-template-columns: 1fr; }
+      .topbar-inner { padding: 10px 14px; }
+      .container { padding: 14px 14px 52px; }
+    }
+    @media (max-width: 560px) {
+      .envelope-bar { grid-template-columns: 1fr; }
+      .add-idea-form { grid-template-columns: minmax(0, 1fr) 64px; }
+      .shop-row { grid-template-columns: 20px minmax(0, 1fr) auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-topbar">
+    <div class="topbar-inner">
+      <div class="brand-cluster">
+        <div class="brand-emblem" id="hdr-emblem" aria-hidden="true">
+          <!-- Wrapped Gift & Ribbon Bow SVG -->
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="8" width="18" height="4" rx="1.2"/>
+            <path d="M12 8v13"/>
+            <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>
+            <path d="M7.5 8a2.5 2.5 0 0 1 0-5C9.7 3 12 8 12 8s2.3-5 4.5-5a2.5 2.5 0 0 1 0 5"/>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="brand-title" id="hdr-title">Celebration &amp; Gift Box</div>
+          <div class="brand-sub-row">
+            <span class="brand-sub" id="hdr-sub">Birthdays, milestones &amp; holiday gifting</span>
+            <span class="pill" id="hdr-mode-pill"><span class="dot dot-gold"></span> Sample Box</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="pill-tabs" aria-label="Gift box views">
+        <button class="pill-tab active" data-tab="recipients" type="button">
+          <span>People</span>
+          <span class="tab-badge" id="cnt-recipients">0</span>
+        </button>
+        <button class="pill-tab" data-tab="shopping" type="button">
+          <span>Shopping &amp; Wrapping</span>
+          <span class="tab-badge" id="cnt-shopping">0</span>
+        </button>
+        <button class="pill-tab" data-tab="calendar" type="button">
+          <span>Dates</span>
+          <span class="tab-badge" id="cnt-calendar">0</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="pill pill-draft" id="draft-pill" style="display:none;" title="Edits are saved locally in your browser">Saved locally</span>
+        <button class="btn btn-berry btn-sm" id="btn-ask-ai" type="button">✦ Ask AI</button>
+        <button class="btn btn-sm" id="btn-start-tour" type="button" title="Interactive 30-second tour (Shortcut: ?)">? Tour <span class="tour-dot" id="tour-dot"></span></button>
+        <button class="btn btn-icon btn-sm" id="btn-open-settings" type="button" title="Preferences, Theme &amp; Save gift-slate.js" aria-label="Preferences and settings">
+          ⚙<span class="dirty-dot" id="dirty-dot"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="demo-banner" id="demo-banner">
+    <div>
+      <strong>Sample Celebration &amp; Gift Box (v2.0.0)</strong> — Tap any status pill to cycle <strong>Idea → Ordered → Wrapped → Given</strong>, check <strong>Past Gifts</strong> so you never repeat, or click <strong>✦ Ask AI</strong> to brainstorm &amp; write cards.
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+      <button class="btn btn-sm" id="btn-banner-tour" type="button">Take 30s Tour</button>
+      <button class="btn btn-gold btn-sm" id="btn-banner-install" type="button">Copy Install Prompt</button>
+    </div>
+  </div>
+
+  <main class="container" id="main-host"></main>
+
+  <!-- Add Person Modal -->
+  <div class="modal-backdrop" id="add-person-modal" role="dialog" aria-modal="true" aria-labelledby="add-person-title">
+    <div class="modal-card" style="width:min(520px, 100%);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <h2 id="add-person-title" class="serif" style="margin:0;font-size:19px;">Add Person to Gift Box</h2>
+        <button class="btn btn-sm" id="btn-close-add-person" type="button" aria-label="Close Add Person">✕</button>
+      </div>
+      <form id="form-add-person" style="display:grid;gap:10px;">
+        <div class="customizer-grid">
+          <div>
+            <div class="field-lbl">Name *</div>
+            <input id="ap-name" class="input" style="width:100%;" placeholder="e.g., Aunt Clara" required />
+          </div>
+          <div>
+            <div class="field-lbl">Relationship</div>
+            <input id="ap-relation" class="input" style="width:100%;" placeholder="e.g., Aunt, Friend, Neighbor" />
+          </div>
+          <div>
+            <div class="field-lbl">Occasion</div>
+            <input id="ap-occasion" class="input" style="width:100%;" placeholder="e.g., Birthday, Holidays" value="Winter Holidays" />
+          </div>
+          <div>
+            <div class="field-lbl">Occasion Date</div>
+            <input id="ap-date" type="date" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div class="field-lbl">Budget Cap ($)</div>
+            <input id="ap-cap" type="number" min="0" step="5" class="input" style="width:100%;" value="75" />
+          </div>
+          <div>
+            <div class="field-lbl">Sizes / Fit Notes</div>
+            <input id="ap-sizes" class="input" style="width:100%;" placeholder="e.g., Scarf / M, or N/A" />
+          </div>
+        </div>
+        <div>
+          <div class="field-lbl">Interests (comma-separated)</div>
+          <input id="ap-interests" class="input" style="width:100%;" placeholder="e.g., Gardening, Herbal tea, Mystery novels" />
+        </div>
+        <div>
+          <div class="field-lbl">Past Gifts (comma-separated, so you don't repeat)</div>
+          <input id="ap-past" class="input" style="width:100%;" placeholder="e.g., 2025: Linen apron" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+          <button class="btn" id="btn-cancel-add-person" type="button">Cancel</button>
+          <button class="btn btn-berry" type="submit">Add to Gift Box</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ask AI Modal -->
+  <div class="modal-backdrop" id="ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+        <div>
+          <h2 id="ai-modal-title" class="serif" style="margin:0;font-size:19px;">Ask AI Gift Concierge</h2>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Choose a goal, copy the prompt into ChatGPT or Claude Desktop, then paste the reply back here.</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-ai" type="button" aria-label="Close Ask AI">✕</button>
+      </div>
+
+      <div>
+        <div class="field-lbl">1. Choose a goal</div>
+        <div class="goal-grid" id="prompt-modes">
+          <button class="goal-card active" data-mode="brainstorm-gifts" type="button">
+            <span class="goal-title">🎁 Brainstorm 5 thoughtful gifts under cap</span>
+            <span class="goal-desc">Fresh ideas matched to interests while skipping Past Gifts</span>
+          </button>
+          <button class="goal-card" data-mode="budget-balance" type="button">
+            <span class="goal-title">🎀 Rebalance gift spend across list</span>
+            <span class="goal-desc">Keep everyone thoughtfully covered inside your budget</span>
+          </button>
+          <button class="goal-card" data-mode="card-messages" type="button">
+            <span class="goal-title">✉️ Write warm card &amp; gift-tag messages</span>
+            <span class="goal-desc">Personal 2–4 sentence notes referencing each chosen gift</span>
+          </button>
+          <button class="goal-card" data-mode="chat-app" type="button">
+            <span class="goal-title">💬 Custom ChatGPT / Claude update</span>
+            <span class="goal-desc">Ask anything and receive clean JSON updates to paste back</span>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="field-lbl">Who to include</div>
+        <div class="chips-wrap" id="ai-recipient-pills"></div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;">
+          <input type="checkbox" class="chk" id="chk-include-guardrails" checked />
+          Include Gifting Preferences &amp; House Rules
+        </label>
+        <span class="pill" id="prompt-stats">All people</span>
+      </div>
+
+      <input id="prompt-extra" class="input" placeholder="Optional note (e.g., handmade focus, arrives before Dec 18, playful card tone)…" />
+
+      <div>
+        <div class="field-lbl">2. Copy prompt for ChatGPT / Claude</div>
+        <textarea id="prompt-output" class="prompt-area" spellcheck="false"></textarea>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm" id="btn-select-prompt" type="button">Select All</button>
+          <button class="btn btn-sm" id="btn-paste-reply" type="button">📋 Paste AI Reply</button>
+        </div>
+        <button class="btn btn-berry" id="btn-copy-prompt" type="button">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paste AI Reply Modal -->
+  <div class="modal-backdrop" id="paste-modal" role="dialog" aria-modal="true" aria-labelledby="paste-modal-title">
+    <div class="modal-card" style="width:min(580px, 100%);">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+        <div>
+          <h2 id="paste-modal-title" class="serif" style="margin:0;font-size:18px;">Paste AI Reply</h2>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Paste ChatGPT or Claude's reply below — gift ideas and recipient updates merge safely by ID while keeping your Past Gifts archive.</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-paste" type="button" aria-label="Close Paste Reply">✕</button>
+      </div>
+      <textarea id="paste-input" class="prompt-area" style="min-height:190px;" placeholder="Paste ChatGPT or Claude's full reply here…"></textarea>
+      <div id="paste-preview" class="pill" style="justify-self:start;">Waiting for JSON reply…</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" id="btn-cancel-paste" type="button">Cancel</button>
+        <button class="btn btn-berry" id="btn-apply-paste" type="button" disabled>Apply Update</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Theme Drawer -->
+  <div class="drawer-backdrop" id="settings-backdrop">
+    <aside class="settings-drawer" role="dialog" aria-modal="true" aria-label="Preferences, Theme and Save">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <h2 class="serif" style="margin:0;font-size:19px;">Preferences &amp; Save</h2>
+          <div style="font-size:12px;color:var(--faint);" id="settings-ver">Celebration &amp; Gift Box · v2.0.0</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-settings" type="button" aria-label="Close settings">✕</button>
+      </div>
+
+      <div class="sec-block" style="padding-top:4px;border-top:0;">
+        <h3 class="sec-title">Save &amp; Portable Data</h3>
+        <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:7px;">
+          <button class="btn btn-berry btn-rect" id="btn-save-js" type="button">💾 Save gift-slate.js</button>
+          <button class="btn btn-rect" id="btn-open-file" type="button">↑ Open / Load .js</button>
+          <button class="btn btn-rect" id="btn-export" type="button">↓ Export JSON</button>
+          <button class="btn btn-rect" id="btn-theme" type="button">◐ Light / Dark</button>
+          <button class="btn btn-rect" id="btn-reload" type="button">↻ Reload .js</button>
+          <button class="btn btn-rect" id="btn-reset-draft" type="button">↺ Reset Draft</button>
+        </div>
+        <input type="file" id="file-import" accept=".json,.js" style="display:none;" />
+        <button class="btn btn-gold btn-rect" id="btn-copy-install" type="button" style="width:100%;">Copy Coding Agent Install Prompt</button>
+      </div>
+
+      <div class="sec-block">
+        <h3 class="sec-title">Total Gift Budget</h3>
+        <div class="customizer-grid">
+          <div>
+            <div class="field-lbl">Total Budget (<span id="cfg-currency-lbl">USD</span>)</div>
+            <input id="cfg-total-budget" type="number" min="0" step="10" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div class="field-lbl">Currency</div>
+            <input id="cfg-currency" class="input" style="width:100%;" maxlength="6" />
+          </div>
+        </div>
+        <div>
+          <div class="field-lbl">Celebration Plan Title</div>
+          <input id="cfg-project-name" class="input" style="width:100%;" />
+        </div>
+      </div>
+
+      <div class="sec-block">
+        <h3 class="sec-title">Gifting Preferences</h3>
+        <div id="guardrails-list" style="display:grid;gap:6px;"></div>
+        <form id="form-add-guardrail" style="display:grid;grid-template-columns:105px minmax(0,1fr) auto;gap:6px;">
+          <input id="gr-area" class="input" placeholder="Area (Eco)" required />
+          <input id="gr-rule" class="input" placeholder="Add a gifting preference…" required />
+          <button class="btn btn-berry btn-sm" type="submit">Add</button>
+        </form>
+      </div>
+
+      <div class="sec-block">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <h3 class="sec-title">Theme Customizer</h3>
+          <button class="btn btn-xs" id="btn-copy-ui-json" type="button">Copy Theme JSON</button>
+        </div>
+        <div class="chips-wrap" id="ui-presets"></div>
+        <div class="customizer-grid">
+          <div>
+            <div class="field-lbl">App Title</div>
+            <input id="ui-title" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div class="field-lbl">Browser Tab</div>
+            <input id="ui-tab" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div class="field-lbl">Surface Tint</div>
+            <select id="ui-tint" class="select" style="width:100%;">
+              <option value="warm">Blush Warm</option>
+              <option value="neutral">Soft Ivory</option>
+              <option value="cool">Cool Mist</option>
+              <option value="obsidian">Obsidian</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Default Mode</div>
+            <select id="ui-mode" class="select" style="width:100%;">
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="system">System</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Card Density</div>
+            <select id="ui-density" class="select" style="width:100%;">
+              <option value="comfortable">Comfortable</option>
+              <option value="compact">Compact</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Favicon Badge</div>
+            <input id="ui-badge" class="input" style="width:100%;" maxlength="3" />
+          </div>
+          <div>
+            <div class="field-lbl">Berry Accent</div>
+            <input id="ui-accent" type="color" class="input" style="width:100%;height:34px;padding:2px;" />
+          </div>
+          <div>
+            <div class="field-lbl">Ribbon Gold</div>
+            <input id="ui-gold" type="color" class="input" style="width:100%;height:34px;padding:2px;" />
+          </div>
+        </div>
+        <pre class="code-box" id="ui-json-preview"></pre>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Cmd+K Quick Jump -->
+  <div class="modal-backdrop" id="cmd-modal" role="dialog" aria-modal="true" aria-label="Quick Jump">
+    <div class="modal-card" style="padding:0;gap:0;overflow:hidden;width:min(580px, 100%);">
+      <div style="padding:12px 15px;border-bottom:1px solid var(--border);">
+        <input id="cmd-input" class="input" style="width:100%;border:0;box-shadow:none;font-size:14px;padding:4px 2px;" placeholder="Jump to a person, Shopping &amp; Wrapping, Dates, Ask AI, or Tour…" />
+      </div>
+      <div id="cmd-results" style="max-height:330px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Native Guided Tour -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <button class="btn btn-xs" id="tour-close" type="button" aria-label="Close tour">✕</button>
+    </div>
+    <div id="tour-title" class="serif" style="font-size:16px;font-weight:700;color:var(--text);"></div>
+    <div id="tour-body" style="font-size:12.5px;color:var(--muted);line-height:1.48;"></div>
+    <div id="tour-tip" style="font-size:11.5px;color:var(--accent);background:var(--accent-soft);padding:6px 9px;border-radius:9px;font-weight:500;"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-xs" id="tour-skip" type="button">Skip</button>
+        <button class="btn btn-xs" id="tour-prev" type="button">Back</button>
+        <button class="btn btn-berry btn-xs" id="tour-next" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./workspace.js"></script>
+  <script src="./gift-slate.js"></script>
+  <script>
+    (function () {
+      const MANIFEST = JSON.parse(document.getElementById("agent-slate-manifest").textContent);
+      const SLATE_ID = MANIFEST.id;
+      const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
+      const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
+      const VALID_TABS = ["recipients", "shopping", "calendar"];
+      const STATUS_FLOW = ["idea", "ordered", "wrapped", "given"];
+      const STATUS_META = {
+        idea: { label: "Idea", icon: "💡", cls: "st-idea" },
+        ordered: { label: "Ordered", icon: "📦", cls: "st-ordered" },
+        wrapped: { label: "Wrapped", icon: "🎀", cls: "st-wrapped" },
+        given: { label: "Given", icon: "🎉", cls: "st-given" }
+      };
+
+      const DEMO_DATA = {
+        schemaVersion: "1.0",
+        project: {
+          name: "2026–2027 Celebrations & Gift Plan",
+          subtitle: "Birthdays, milestones & holiday gifting under $650",
+          ownerName: "Owner",
+          currency: "USD",
+          totalBudget: 650,
+          updatedAt: "2026-12-01T10:30:00Z",
+          updatedBy: "demo",
+          ui: {
+            accentColor: "#c83768",
+            secondaryColor: "#c98e27",
+            surfaceTint: "warm",
+            defaultMode: "light",
+            density: "comfortable",
+            title: "Celebration & Gift Box",
+            badgeText: "GB",
+            faviconColor: "#c83768",
+            browserTabTitle: "Celebration & Gift Box · Gift Registry & Wrapping Station"
+          }
+        },
+        recipients: [
+          {
+            id: "REC-01",
+            name: "Maya Chen",
+            relation: "Sister",
+            occasion: "Winter Holidays",
+            occasionDate: "2026-12-25",
+            budgetCap: 120,
+            interests: ["Matcha & loose-leaf tea", "Wheel-thrown ceramics", "Watercolor sketching", "Cozy knitwear"],
+            sizes: "Sweater: M · Ring: 6.5",
+            pastGifts: [
+              "2025: Fellow Stagg EKG electric kettle",
+              "2024: Linen travel sketchbook & watercolor palette"
+            ],
+            ideas: [
+              { id: "IDEA-01", title: "Hand-thrown speckled stoneware matcha bowl & whisk set", price: 78, status: "wrapped", storeOrLink: "Local Ceramic Studio", chosen: true },
+              { id: "IDEA-02", title: "Ceremonial Uji matcha tin + bamboo scoop", price: 34, status: "ordered", storeOrLink: "Ippodo Tea Co.", chosen: true }
+            ],
+            humanNote: "Wrap with a dried eucalyptus sprig; avoid sweet-scented candles."
+          },
+          {
+            id: "REC-02",
+            name: "Liam Alvarez",
+            relation: "Partner",
+            occasion: "Birthday",
+            occasionDate: "2026-12-14",
+            budgetCap: 180,
+            interests: ["Pour-over coffee", "Trail running", "Analog synths", "Sci-fi hardcovers"],
+            sizes: "Jacket: L · Shoe: 10.5 US",
+            pastGifts: [
+              "2025: Patagonia Houdini windbreaker",
+              "2024: Teenage Engineering Pocket Operator"
+            ],
+            ideas: [
+              { id: "IDEA-03", title: "Kinto SCS brass pour-over coffee stand", price: 135, status: "ordered", storeOrLink: "Kinto Studio", chosen: true },
+              { id: "IDEA-04", title: "Merino trail running beanie & gloves", price: 48, status: "idea", storeOrLink: "REI Co-op", chosen: false }
+            ],
+            humanNote: "Arriving Dec 9 — hide parcel in hallway closet."
+          },
+          {
+            id: "REC-03",
+            name: "Elena & Sam Patel",
+            relation: "Parents",
+            occasion: "Anniversary Celebration",
+            occasionDate: "2027-01-10",
+            budgetCap: 140,
+            interests: ["Regional Italian cooking", "Botanical gardens", "Jazz vinyl", "Weekend day trips"],
+            sizes: "N/A (experience or kitchen)",
+            pastGifts: [
+              "2025: Linen-bound family photo album",
+              "2024: Stoneware olive oil cruet pair"
+            ],
+            ideas: [
+              { id: "IDEA-05", title: "Conservatory jazz evening tickets for two", price: 120, status: "idea", storeOrLink: "City Conservatory Box Office", chosen: true },
+              { id: "IDEA-06", title: "Single-estate Sicilian olive oil & aged balsamic duo", price: 64, status: "idea", storeOrLink: "Market Specialty Pantry", chosen: false }
+            ],
+            humanNote: "Confirm Saturday evening availability before booking tickets."
+          },
+          {
+            id: "REC-04",
+            name: "Noah Brooks",
+            relation: "Best Friend",
+            occasion: "Holiday Exchange",
+            occasionDate: "2026-12-20",
+            budgetCap: 65,
+            interests: ["Sourdough baking", "Board games (2–4p)", "Small-batch hot sauce", "Gravel cycling"],
+            sizes: "T-Shirt: M",
+            pastGifts: [
+              "2025: Emile Henry ceramic bread cloche",
+              "2024: Cascadia board game"
+            ],
+            ideas: [
+              { id: "IDEA-07", title: "Heavyweight linen baker's couche & walnut lame", price: 38, status: "given", storeOrLink: "King Arthur Baking Shop", chosen: true },
+              { id: "IDEA-08", title: "Small-batch fermented chili crisp trio", price: 24, status: "idea", storeOrLink: "Neighborhood Farmers Market", chosen: false }
+            ],
+            humanNote: "Gave the baking kit early; decide whether to add chili crisp."
+          },
+          {
+            id: "REC-05",
+            name: "Priya Nair",
+            relation: "Mentor / Colleague",
+            occasion: "Farewell & Promotion",
+            occasionDate: "2026-12-18",
+            budgetCap: 55,
+            interests: ["Fountain pens", "Minimalist desk tools", "Single-origin dark chocolate", "Architecture books"],
+            sizes: "N/A",
+            pastGifts: [
+              "2025: Midori MD A5 leather notebook cover"
+            ],
+            ideas: [
+              { id: "IDEA-09", title: "Kaweco Brass Sport fountain pen (Fine nib)", price: 72, status: "idea", storeOrLink: "JetPens", chosen: false },
+              { id: "IDEA-10", title: "Pilot Kakuno + Iroshizuku mini ink trio", price: 42, status: "idea", storeOrLink: "Local Stationery Shop", chosen: false }
+            ],
+            humanNote: "Pick one and order soon so it arrives before the Dec 18 team lunch."
+          },
+          {
+            id: "REC-06",
+            name: "Grandma Ruth",
+            relation: "Grandmother",
+            occasion: "82nd Birthday",
+            occasionDate: "2027-01-24",
+            budgetCap: 90,
+            interests: ["Birdwatching", "Large-print mysteries", "Herb gardening", "Family letters"],
+            sizes: "Cardigan: L (soft cotton)",
+            pastGifts: [
+              "2025: Window hummingbird feeder",
+              "2024: Cashmere-blend reading wrap"
+            ],
+            ideas: [
+              { id: "IDEA-11", title: "Illustrated Backyard Birds journal & brass magnifier", price: 46, status: "idea", storeOrLink: "Independent Bookshop", chosen: false }
+            ],
+            humanNote: "Include a handwritten letter tucked inside the front cover."
+          }
+        ],
+        guardrails: [
+          { id: "GR-01", area: "Anti-Clutter", rule: "Prioritize consumables, experiences, or durable everyday upgrades over decorative knick-knacks.", why: "Avoids shelf clutter and keeps gifts memorable." },
+          { id: "GR-02", area: "Handmade & Local", rule: "Check independent studios, local bookshops, or handmade makers before big-box retail.", why: "Feels more personal and supports local craft." },
+          { id: "GR-03", area: "Shipping Buffer", rule: "Order shipped gifts at least 8 days before the occasionDate to leave time for wrapping.", why: "Prevents last-minute rush fees and delays." },
+          { id: "GR-04", area: "No Repeats", rule: "Always cross-check pastGifts before confirming a new idea.", why: "Never accidentally repeat categories or items from prior years." }
+        ]
+      };
+
+      const UI_PRESETS = [
+        { name: "Blush & Berry", accentColor: "#c83768", secondaryColor: "#c98e27", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Champagne Rose", accentColor: "#be4b6d", secondaryColor: "#b8862d", surfaceTint: "neutral", defaultMode: "light" },
+        { name: "Evergreen Ribbon", accentColor: "#2c7a5b", secondaryColor: "#c98e27", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Winter Plum", accentColor: "#7e3b8f", secondaryColor: "#c98e27", surfaceTint: "cool", defaultMode: "light" },
+        { name: "Midnight Velvet", accentColor: "#ea618f", secondaryColor: "#e3ad4b", surfaceTint: "warm", defaultMode: "dark" },
+        { name: "Obsidian Gold", accentColor: "#e05a88", secondaryColor: "#eab308", surfaceTint: "obsidian", defaultMode: "dark" }
+      ];
+
+      const state = {
+        data: null,
+        isDemo: false,
+        hasDraft: false,
+        fileHandle: null,
+        dirty: false,
+        tab: "recipients",
+        peopleFilter: "all",
+        peopleSort: "soonest",
+        shoppingFilter: "all",
+        density: "comfortable",
+        selected: new Set(),
+        aiOpen: false,
+        settingsOpen: false,
+        promptMode: "brainstorm-gifts",
+        includeGuardrails: true,
+        extraNote: "",
+        parsedPaste: null,
+        tourOpen: false,
+        tourIdx: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+      function esc(v) { return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2300);
+      }
+      async function copyText(text, okMsg) {
+        try { await navigator.clipboard.writeText(text); toast(okMsg || "Copied"); }
+        catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          toast(okMsg || "Copied");
+        }
+      }
+      function stripEnvelope(raw) {
+        return String(raw || "").trim()
+          .replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/, "")
+          .replace(/^\s*window\.STATUS_TRACKER_DATA\s*=\s*/, "")
+          .replace(/;\s*$/, "");
+      }
+      function extractJsonFromReply(rawText) {
+        const src = String(rawText || "").trim();
+        if (!src) return null;
+        const blocks = [...src.matchAll(/```(?:json|js|javascript)?\s*([\s\S]*?)```/gi)].map((m) => m[1]);
+        for (const c of blocks.concat([src])) {
+          try { const p = JSON.parse(stripEnvelope(c)); if (p && typeof p === "object" && !Array.isArray(p)) return p; } catch {}
+        }
+        const f = src.indexOf("{"), l = src.lastIndexOf("}");
+        if (f >= 0 && l > f) {
+          try { const p = JSON.parse(src.slice(f, l + 1)); if (p && typeof p === "object" && !Array.isArray(p)) return p; } catch {}
+        }
+        return null;
+      }
+      function mergeById(existingArr, patchArr) {
+        const list = (existingArr || []).map((x) => Object.assign({}, x));
+        const idxById = new Map(list.map((x, i) => [x.id, i]));
+        let added = 0, updated = 0;
+        for (const inc of patchArr || []) {
+          if (!inc || typeof inc !== "object") continue;
+          if (inc.id && idxById.has(inc.id)) {
+            const idx = idxById.get(inc.id);
+            const curItem = list[idx];
+            const merged = Object.assign({}, curItem, inc);
+            if (Array.isArray(curItem.ideas) || Array.isArray(inc.ideas)) {
+              merged.ideas = mergeById(curItem.ideas || [], inc.ideas || []).list;
+            }
+            if (Array.isArray(inc.pastGifts) && Array.isArray(curItem.pastGifts)) {
+              const seen = new Set(curItem.pastGifts);
+              merged.pastGifts = curItem.pastGifts.concat(inc.pastGifts.filter((g) => !seen.has(g)));
+            }
+            list[idx] = merged;
+            updated++;
+          } else {
+            list.push(inc);
+            if (inc.id) idxById.set(inc.id, list.length - 1);
+            added++;
+          }
+        }
+        return { list, added, updated };
+      }
+      function mergeIncomingPatch(currentData, incoming) {
+        const cur = JSON.parse(JSON.stringify(currentData || {}));
+        const isFull = Boolean(incoming.schemaVersion || (incoming.project && Array.isArray(incoming.recipients) && incoming.project.totalBudget !== undefined));
+        let added = 0, updated = 0;
+        if (isFull) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          const next = JSON.parse(JSON.stringify(incoming));
+          next.project = next.project || {};
+          if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
+          next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+          return { nextData: next, summary: `Full update (${(next.recipients || []).length} people)` };
+        }
+        if (incoming.project) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          cur.project = Object.assign({}, cur.project || {}, incoming.project);
+          if (!incoming.project.ui && Object.keys(prevUi).length) cur.project.ui = prevUi;
+        }
+        for (const key of ["recipients", "guardrails"]) {
+          if (Array.isArray(incoming[key])) {
+            const res = mergeById(cur[key], incoming[key]);
+            cur[key] = res.list;
+            added += res.added;
+            updated += res.updated;
+          }
+        }
+        cur.project = cur.project || {};
+        cur.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        return { nextData: cur, summary: `+${added} added, ${updated} updated` };
+      }
+
+      function saveBrowserDraft() {
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), data: state.data }));
+          state.hasDraft = true;
+          $("draft-pill").style.display = "inline-flex";
+        } catch {}
+      }
+      function clearBrowserDraft() {
+        try { localStorage.removeItem(DRAFT_KEY); } catch {}
+        state.hasDraft = false;
+        $("draft-pill").style.display = "none";
+      }
+      function serializeSlateJs(data) {
+        return `(window.__AGENT_SLATES__ ||= {})[${JSON.stringify(SLATE_ID)}] = ${JSON.stringify(data, null, 2)};\n`;
+      }
+      function markDirty(on) {
+        state.dirty = !!on;
+        $("dirty-dot").classList.toggle("on", state.dirty);
+        if (on) saveBrowserDraft();
+      }
+
+      async function saveSlateJs() {
+        state.data.project = state.data.project || {};
+        state.data.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        const content = serializeSlateJs(state.data);
+        const fileName = `${SLATE_ID}.js`;
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          try {
+            const w = await state.fileHandle.createWritable();
+            await w.write(content);
+            await w.close();
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${state.fileHandle.name || fileName}`);
+            return;
+          } catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        if (typeof window.showSaveFilePicker === "function") {
+          try {
+            const h = await window.showSaveFilePicker({
+              suggestedName: fileName,
+              types: [{ description: "Agent Slate Data (.js)", accept: { "application/javascript": [".js"] } }]
+            });
+            const w = await h.createWritable();
+            await w.write(content);
+            await w.close();
+            state.fileHandle = h;
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${h.name || fileName}`);
+            return;
+          } catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        const blob = new Blob([content], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+        markDirty(false);
+        toast(`Downloaded ${fileName}`);
+      }
+
+      async function openSlateFile() {
+        if (typeof window.showOpenFilePicker === "function") {
+          try {
+            const [h] = await window.showOpenFilePicker({
+              types: [{ description: "Slate Data (.js / .json)", accept: { "application/javascript": [".js"], "application/json": [".json"] } }],
+              multiple: false
+            });
+            const f = await h.getFile();
+            loadFileText(await f.text(), f.name, /\.js$/i.test(f.name) ? h : null);
+            return;
+          } catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        $("file-import").click();
+      }
+      function loadFileText(text, fileName, handle) {
+        try {
+          state.data = JSON.parse(stripEnvelope(text));
+          state.isDemo = false;
+          state.fileHandle = handle || null;
+          markDirty(false);
+          clearBrowserDraft();
+          renderAll();
+          toast(handle ? `Connected ${fileName}` : `Loaded ${fileName}`);
+        } catch (err) { toast("Invalid file: " + err.message); }
+      }
+      function loadInitialData() {
+        const live = (window.__AGENT_SLATES__ || {})[SLATE_ID];
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch {}
+        if (live && typeof live === "object") {
+          const diskTime = Date.parse((live.project && live.project.updatedAt) || 0) || 0;
+          if (draft && draft.data && draft.savedAt > diskTime) { state.data = draft.data; state.isDemo = false; state.hasDraft = true; }
+          else { state.data = live; state.isDemo = false; if (draft) clearBrowserDraft(); }
+        } else if (draft && draft.data) { state.data = draft.data; state.isDemo = true; state.hasDraft = true; }
+        else { state.data = JSON.parse(JSON.stringify(DEMO_DATA)); state.isDemo = true; state.hasDraft = false; }
+        $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
+      }
+
+      // Branding & Theme
+      function hexToRgb(hex) {
+        const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || "").trim());
+        return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
+      }
+      function updateFavicon(text, bg) {
+        const label = (text || "GB").slice(0, 3).toUpperCase();
+        const fs = label.length === 1 ? 34 : label.length === 2 ? 26 : 20;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${bg || "#c83768"}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="Georgia,serif" font-weight="700" font-size="${fs}">${esc(label)}</text></svg>`;
+        let link = document.querySelector("link[rel='icon']");
+        if (!link) { link = document.createElement("link"); link.rel = "icon"; document.head.appendChild(link); }
+        link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+      function mergedUi() {
+        const wsUi = (window.__AGENT_SLATES__ && window.__AGENT_SLATES__.workspace && window.__AGENT_SLATES__.workspace.ui) || {};
+        const proj = (state.data && state.data.project) || {};
+        return Object.assign({}, wsUi, proj.ui || {});
+      }
+      function applyBranding(overrideMode) {
+        const proj = (state.data && state.data.project) || {};
+        const ui = mergedUi();
+        const root = document.documentElement;
+        let savedMode = null;
+        try { savedMode = localStorage.getItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        const mode = overrideMode || savedMode || ui.defaultMode || "light";
+        const isDark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.toggle("dark", isDark);
+        root.setAttribute("data-tint", ["warm", "neutral", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "warm");
+        if (!state._densityTouched && (ui.density === "compact" || ui.density === "comfortable")) state.density = ui.density;
+        root.setAttribute("data-density", state.density === "compact" ? "compact" : "comfortable");
+
+        const accent = ui.accentColor || ui.headerAccent || "";
+        const rgb = hexToRgb(accent);
+        if (rgb) {
+          root.style.setProperty("--accent", accent);
+          root.style.setProperty("--accent-soft", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.16 : 0.1})`);
+          root.style.setProperty("--accent-border", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.38 : 0.32})`);
+        } else {
+          root.style.removeProperty("--accent");
+          root.style.removeProperty("--accent-soft");
+          root.style.removeProperty("--accent-border");
+        }
+
+        const gold = ui.secondaryColor || "";
+        const grgb = hexToRgb(gold);
+        if (grgb) {
+          root.style.setProperty("--gold", gold);
+          root.style.setProperty("--gold-soft", `rgba(${grgb[0]},${grgb[1]},${grgb[2]},${isDark ? 0.16 : 0.13})`);
+          root.style.setProperty("--gold-border", `rgba(${grgb[0]},${grgb[1]},${grgb[2]},${isDark ? 0.38 : 0.36})`);
+        } else {
+          root.style.removeProperty("--gold");
+          root.style.removeProperty("--gold-soft");
+          root.style.removeProperty("--gold-border");
+        }
+
+        const badge = (ui.badgeText || "GB").slice(0, 3).toUpperCase();
+        $("hdr-title").textContent = ui.title || "Celebration & Gift Box";
+        $("hdr-sub").textContent = proj.subtitle || MANIFEST.description;
+        $("hdr-mode-pill").innerHTML = state.isDemo
+          ? '<span class="dot dot-gold"></span> Sample Box'
+          : '<span class="dot dot-green"></span> Live';
+        $("settings-ver").textContent = `${ui.title || "Celebration & Gift Box"} · v${MANIFEST.version}`;
+        document.title = ui.browserTabTitle || `${ui.title || "Celebration & Gift Box"} · Agent Slates`;
+        updateFavicon(badge, ui.faviconColor || accent || "#c83768");
+      }
+
+      // Domain Helpers
+      function fmtMoney(n) {
+        const val = Number(n) || 0;
+        const cur = (state.data && state.data.project && state.data.project.currency) || "USD";
+        try { return new Intl.NumberFormat(undefined, { style: "currency", currency: cur, maximumFractionDigits: 0 }).format(val); }
+        catch { return "$" + Math.round(val); }
+      }
+      function daysUntil(dateStr) {
+        if (!dateStr) return null;
+        const target = new Date(dateStr + "T00:00:00");
+        if (Number.isNaN(target.getTime())) return null;
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        return Math.round((target - today) / 86400000);
+      }
+      function occasionIcon(occ) {
+        const s = String(occ || "").toLowerCase();
+        if (s.includes("birth")) return "🎂";
+        if (s.includes("anniv")) return "🥂";
+        if (s.includes("farewell") || s.includes("promot")) return "💐";
+        if (s.includes("holiday") || s.includes("winter") || s.includes("christ")) return "🎄";
+        return "🎁";
+      }
+      function countdownLabel(dateStr, occ) {
+        const d = daysUntil(dateStr);
+        const ico = occasionIcon(occ);
+        if (d === null) return { text: `${ico} Date TBD`, tone: "" };
+        if (d === 0) return { text: `${ico} Today!`, tone: "pill-red" };
+        if (d === 1) return { text: `${ico} Tomorrow`, tone: "pill-red" };
+        if (d > 1 && d <= 14) return { text: `${ico} In ${d} days`, tone: "pill-gold" };
+        if (d > 14) return { text: `${ico} In ${d} days`, tone: "pill-berry" };
+        return { text: `${ico} ${Math.abs(d)}d ago`, tone: "" };
+      }
+      function isIdeaCommitted(idea) {
+        return Boolean(idea && (idea.chosen || idea.status === "ordered" || idea.status === "wrapped" || idea.status === "given"));
+      }
+      function recipientStats(rec) {
+        const ideas = rec.ideas || [];
+        const chosen = ideas.filter((i) => isIdeaCommitted(i));
+        const plannedSpend = chosen.reduce((s, i) => s + (Number(i.price) || 0), 0);
+        const bought = ideas.filter((i) => i.status === "ordered" || i.status === "wrapped" || i.status === "given");
+        const orderedCount = ideas.filter((i) => i.status === "ordered").length;
+        const wrappedCount = ideas.filter((i) => i.status === "wrapped").length;
+        const givenCount = ideas.filter((i) => i.status === "given").length;
+        const covered = chosen.length > 0;
+        const unbought = bought.length === 0;
+        let stage = "Needs Idea";
+        let stageCls = "st-idea";
+        if (givenCount > 0 && givenCount >= bought.length && orderedCount === 0 && wrappedCount === 0) { stage = "Given"; stageCls = "st-given"; }
+        else if (wrappedCount > 0 && orderedCount === 0) { stage = "Wrapped"; stageCls = "st-wrapped"; }
+        else if (orderedCount > 0 || wrappedCount > 0) { stage = "Ordered"; stageCls = "st-ordered"; }
+        else if (chosen.length > 0) { stage = "Idea Picked"; stageCls = "st-idea"; }
+        return { plannedSpend, chosenCount: chosen.length, boughtCount: bought.length, orderedCount, wrappedCount, givenCount, covered, unbought, stage, stageCls };
+      }
+      function computeSummary() {
+        const d = state.data;
+        const recs = d.recipients || [];
+        const totalBudget = Number((d.project && d.project.totalBudget) || 0);
+        let plannedSpend = 0, coveredCount = 0, orderedCount = 0, wrappedCount = 0, givenCount = 0, totalIdeas = 0, openIdeasCount = 0;
+        const unboughtList = [];
+        for (const r of recs) {
+          const st = recipientStats(r);
+          plannedSpend += st.plannedSpend;
+          if (st.covered) coveredCount++;
+          orderedCount += st.orderedCount;
+          wrappedCount += st.wrappedCount;
+          givenCount += st.givenCount;
+          totalIdeas += (r.ideas || []).length;
+          openIdeasCount += (r.ideas || []).filter((i) => i.status === "idea" || i.status === "ordered").length;
+          if (st.unbought) unboughtList.push({ rec: r, stats: st, days: daysUntil(r.occasionDate) });
+        }
+        unboughtList.sort((a, b) => (a.days ?? 9999) - (b.days ?? 9999));
+        const upcoming = recs
+          .map((r) => ({ rec: r, days: daysUntil(r.occasionDate) }))
+          .filter((x) => x.days !== null && x.days >= 0)
+          .sort((a, b) => a.days - b.days);
+        return { totalBudget, plannedSpend, coveredCount, totalRecipients: recs.length, orderedCount, wrappedCount, givenCount, totalIdeas, openIdeasCount, unboughtList, upcoming };
+      }
+      function statusMeta(st) { return STATUS_META[st] || STATUS_META.idea; }
+
+      function renderCounts() {
+        const s = computeSummary();
+        $("cnt-recipients").textContent = String(s.totalRecipients);
+        const shopEl = $("cnt-shopping");
+        shopEl.textContent = s.openIdeasCount ? `${s.openIdeasCount} open` : String(s.totalIdeas);
+        shopEl.className = "tab-badge" + (s.openIdeasCount ? " alert" : "");
+        $("cnt-calendar").textContent = String(s.upcoming.length || s.totalRecipients);
+        document.querySelectorAll(".pill-tab[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+      }
+
+      function setTab(tab) {
+        if (!VALID_TABS.includes(tab)) tab = "recipients";
+        state.tab = tab;
+        renderCounts();
+        renderMain();
+      }
+
+      function updateEnvelopeBarOnly() {
+        const host = $("gift-budget-bar");
+        if (!host) return;
+        const s = computeSummary();
+        const pct = s.totalBudget > 0 ? Math.min(100, Math.round((s.plannedSpend / s.totalBudget) * 100)) : 0;
+        const over = s.totalBudget > 0 && s.plannedSpend > s.totalBudget;
+        const rem = s.totalBudget - s.plannedSpend;
+        const nextOcc = s.upcoming[0];
+        const wrappedDone = s.wrappedCount + s.givenCount;
+
+        host.innerHTML = `
+          <div class="env-stat">
+            <div class="env-lbl">Gift Budget Envelope</div>
+            <div class="env-val" style="color:${over ? "var(--red)" : "var(--accent)"};">
+              ${fmtMoney(s.plannedSpend)} <span style="font-size:14px;font-weight:500;color:var(--faint);">/ ${fmtMoney(s.totalBudget)}</span>
+            </div>
+            <div class="budget-track"><div class="budget-fill ${over ? "over" : ""}" style="width:${pct}%;"></div></div>
+            <div class="env-sub">${over ? `${fmtMoney(Math.abs(rem))} over budget` : `${fmtMoney(rem)} left in envelope`}</div>
+          </div>
+          <div class="env-stat">
+            <div class="env-lbl">People Covered</div>
+            <div class="env-val">${s.coveredCount} <span style="font-size:14px;font-weight:500;color:var(--faint);">/ ${s.totalRecipients}</span></div>
+            <div class="env-sub">${s.unboughtList.length ? `${s.unboughtList.length} still need ordering` : "Everyone has a gift moving!"}</div>
+          </div>
+          <div class="env-stat">
+            <div class="env-lbl">Wrapping Station</div>
+            <div class="env-val" style="color:var(--green);">${wrappedDone} <span style="font-size:14px;font-weight:500;color:var(--faint);">wrapped / given</span></div>
+            <div class="env-sub">${s.orderedCount} ordered &amp; in transit</div>
+          </div>
+          <div class="env-stat">
+            <div class="env-lbl">Next Celebration</div>
+            <div class="env-val" style="font-size:18px;">${nextOcc ? esc(nextOcc.rec.name) : "All clear"}</div>
+            <div class="env-sub">${nextOcc ? `${esc(nextOcc.rec.occasion)} · ${nextOcc.days === 0 ? "Today!" : "In " + nextOcc.days + " days"}` : "Add an upcoming date"}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:7px;align-items:stretch;">
+            <button class="btn btn-berry" id="btn-add-person" type="button">+ Add Person</button>
+            <button class="btn btn-sm" id="btn-bar-balance" type="button">🎀 Balance Spend</button>
+          </div>
+        `;
+        $("btn-add-person").onclick = openAddPersonModal;
+        $("btn-bar-balance").onclick = () => openAiModal(true, "budget-balance");
+      }
+
+      function renderRecipientCard(r) {
+        const st = recipientStats(r);
+        const cd = countdownLabel(r.occasionDate, r.occasion);
+        const cap = Number(r.budgetCap) || 0;
+        const capPct = cap > 0 ? Math.min(100, Math.round((st.plannedSpend / cap) * 100)) : 0;
+        const overCap = cap > 0 && st.plannedSpend > cap;
+
+        return `
+          <article class="rec-card ${st.covered ? "covered" : ""}" data-rec-card="${esc(r.id)}">
+            <div class="rec-head">
+              <div style="min-width:0;">
+                <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                  <h3 class="rec-name" style="margin:0;">${esc(r.name)}</h3>
+                  <span class="pill ${cd.tone}">${esc(cd.text)}</span>
+                </div>
+                <div class="rec-meta">${esc(r.relation || "Loved one")} · <strong>${esc(r.occasion || "Celebration")}</strong>${r.occasionDate ? ` · ${esc(r.occasionDate)}` : ""}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:5px;flex:none;">
+                <button class="btn btn-xs" type="button" data-ai-rec="${esc(r.id)}" title="Ask AI for gift ideas or a card message for ${esc(r.name)}">✦ AI</button>
+              </div>
+            </div>
+
+            <div class="cap-box" data-cap-box="${esc(r.id)}">
+              <div class="cap-row">
+                <span style="color:var(--muted);font-weight:600;">Planned vs Cap</span>
+                <span style="font-weight:700;color:${overCap ? "var(--red)" : "var(--text)"};" data-cap-text="${esc(r.id)}">${fmtMoney(st.plannedSpend)} / ${fmtMoney(cap)}</span>
+              </div>
+              <div class="cap-track"><div class="cap-fill ${overCap ? "over" : ""}" data-cap-fill="${esc(r.id)}" style="width:${capPct}%;"></div></div>
+            </div>
+
+            <div class="chips-wrap">
+              ${(r.interests || []).map((t) => `<span class="interest-chip">${esc(t)}</span>`).join("")}
+              ${r.sizes ? `<span class="size-chip">Sizes: ${esc(r.sizes)}</span>` : ""}
+            </div>
+
+            <div class="past-box">
+              <div class="past-lbl">
+                <span>Past Gifts (Don't Repeat)</span>
+                <span>${(r.pastGifts || []).length}</span>
+              </div>
+              <div class="chips-wrap">
+                ${(r.pastGifts || []).length
+                  ? (r.pastGifts || []).map((g) => `<span class="past-chip">✓ ${esc(g)}</span>`).join("")
+                  : `<span style="font-size:11.5px;color:var(--faint);">No past gifts logged yet.</span>`}
+              </div>
+            </div>
+
+            <div class="ideas-list">
+              ${(r.ideas || []).length ? (r.ideas || []).map((idea) => {
+                const sm = statusMeta(idea.status);
+                return `
+                  <div class="idea-row ${isIdeaCommitted(idea) ? "chosen" : ""}" data-idea-row="${esc(r.id)}:${esc(idea.id)}">
+                    <div class="idea-top">
+                      <label class="idea-label">
+                        <input type="checkbox" class="chk" data-toggle-chosen="${esc(r.id)}:${esc(idea.id)}" ${idea.chosen ? "checked" : ""} title="Mark as chosen gift" />
+                        <span>${esc(idea.title)}</span>
+                      </label>
+                      <button type="button" class="status-pill ${sm.cls}" data-cycle-idea="${esc(r.id)}:${esc(idea.id)}" title="Click to cycle: Idea → Ordered → Wrapped → Given">
+                        <span>${sm.icon}</span>
+                        <span>${sm.label}</span>
+                      </button>
+                    </div>
+                    <div class="idea-bottom">
+                      <span class="idea-store" title="${esc(idea.storeOrLink || "")}">${esc(idea.storeOrLink || "Shop TBD")}</span>
+                      <div style="display:flex;align-items:center;gap:6px;">
+                        <label class="price-wrap">
+                          <span>$</span>
+                          <input type="number" min="0" step="1" class="price-inline" data-edit-price="${esc(r.id)}:${esc(idea.id)}" value="${Number(idea.price) || 0}" aria-label="Gift price for ${esc(idea.title)}" />
+                        </label>
+                        <button type="button" class="btn btn-xs" style="padding:2px 6px;border-color:transparent;background:transparent;color:var(--faint);" data-del-idea="${esc(r.id)}:${esc(idea.id)}" title="Remove idea">✕</button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join("") : `<div style="font-size:12px;color:var(--faint);padding:6px 2px;">No gift ideas yet — add one below or tap ✦ AI.</div>`}
+            </div>
+
+            <form class="add-idea-form" data-add-idea="${esc(r.id)}">
+              <input class="input" name="title" placeholder="+ Add idea (e.g., Linen scarf)" required />
+              <input class="input" name="price" type="number" min="0" step="1" placeholder="$" value="35" />
+              <input class="input" name="store" placeholder="Shop" />
+              <button class="btn btn-berry btn-xs" type="submit" style="border-radius:9px;">Add</button>
+            </form>
+
+            <textarea class="note-inline" rows="1" data-rec-note="${esc(r.id)}" placeholder="Add wrapping or card note…">${esc(r.humanNote || "")}</textarea>
+          </article>
+        `;
+      }
+
+      function renderMain() {
+        const d = state.data;
+        const host = $("main-host");
+        const recs = d.recipients || [];
+        const s = computeSummary();
+
+        if (state.tab === "recipients") {
+          let visible = [...recs];
+          if (state.peopleFilter === "needs") visible = visible.filter((r) => recipientStats(r).unbought);
+          else if (state.peopleFilter === "wrapped") visible = visible.filter((r) => { const st = recipientStats(r); return st.wrappedCount > 0 || st.givenCount > 0; });
+          else if (state.peopleFilter === "over") visible = visible.filter((r) => Number(r.budgetCap) > 0 && recipientStats(r).plannedSpend > Number(r.budgetCap));
+
+          if (state.peopleSort === "soonest") {
+            visible.sort((a, b) => (daysUntil(a.occasionDate) ?? 9999) - (daysUntil(b.occasionDate) ?? 9999));
+          } else if (state.peopleSort === "name") {
+            visible.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+          }
+
+          host.innerHTML = `
+            <section id="gift-budget-bar" class="envelope-bar"></section>
+            <div class="board-toolbar">
+              <div class="seg-bar" id="people-filters">
+                <button class="seg-tab ${state.peopleFilter === "all" ? "active" : ""}" data-pfilter="all" type="button">All People (${recs.length})</button>
+                <button class="seg-tab ${state.peopleFilter === "needs" ? "active" : ""}" data-pfilter="needs" type="button">Needs Gift (${s.unboughtList.length})</button>
+                <button class="seg-tab ${state.peopleFilter === "wrapped" ? "active" : ""}" data-pfilter="wrapped" type="button">Wrapped / Given</button>
+                <button class="seg-tab ${state.peopleFilter === "over" ? "active" : ""}" data-pfilter="over" type="button">Over Cap</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:12px;color:var(--muted);">Sort:</span>
+                <select id="people-sort" class="select" style="padding:5px 10px;border-radius:999px;font-size:12px;">
+                  <option value="soonest" ${state.peopleSort === "soonest" ? "selected" : ""}>Soonest Celebration</option>
+                  <option value="name" ${state.peopleSort === "name" ? "selected" : ""}>Name (A–Z)</option>
+                  <option value="order" ${state.peopleSort === "order" ? "selected" : ""}>Original Order</option>
+                </select>
+              </div>
+            </div>
+            <section id="recipients-grid" class="recipients-grid">
+              ${visible.length ? visible.map(renderRecipientCard).join("") : `<div style="padding:26px;background:var(--surface);border:1px solid var(--border);border-radius:16px;color:var(--muted);">No people match this filter yet.</div>`}
+            </section>
+          `;
+
+          updateEnvelopeBarOnly();
+
+          $("people-filters").onclick = (e) => {
+            const b = e.target.closest("[data-pfilter]");
+            if (!b) return;
+            state.peopleFilter = b.dataset.pfilter;
+            renderMain();
+          };
+          $("people-sort").onchange = (e) => {
+            state.peopleSort = e.target.value;
+            renderMain();
+          };
+
+          host.querySelectorAll("[data-edit-price]").forEach((inp) => {
+            inp.oninput = (e) => {
+              const [rid, iid] = inp.getAttribute("data-edit-price").split(":");
+              const r = (state.data.recipients || []).find((x) => x.id === rid);
+              const idea = r && (r.ideas || []).find((i) => i.id === iid);
+              if (!idea) return;
+              idea.price = Math.max(0, Number(e.target.value) || 0);
+              markDirty(true);
+              const st = recipientStats(r);
+              const cap = Number(r.budgetCap) || 0;
+              const over = cap > 0 && st.plannedSpend > cap;
+              const capText = host.querySelector(`[data-cap-text="${CSS.escape(rid)}"]`);
+              const capFill = host.querySelector(`[data-cap-fill="${CSS.escape(rid)}"]`);
+              if (capText) { capText.textContent = `${fmtMoney(st.plannedSpend)} / ${fmtMoney(cap)}`; capText.style.color = over ? "var(--red)" : "var(--text)"; }
+              if (capFill) { capFill.style.width = `${cap > 0 ? Math.min(100, Math.round((st.plannedSpend / cap) * 100)) : 0}%`; capFill.classList.toggle("over", over); }
+              updateEnvelopeBarOnly();
+              renderCounts();
+              if (state.aiOpen) syncPromptOutput();
+            };
+          });
+
+          host.querySelectorAll("[data-rec-note]").forEach((ta) => {
+            ta.oninput = (e) => {
+              const rid = ta.getAttribute("data-rec-note");
+              const r = (state.data.recipients || []).find((x) => x.id === rid);
+              if (!r) return;
+              r.humanNote = e.target.value;
+              markDirty(true);
+              if (state.aiOpen) syncPromptOutput();
+            };
+          });
+
+          host.querySelectorAll("[data-add-idea]").forEach((form) => {
+            form.onsubmit = (e) => {
+              e.preventDefault();
+              const rid = form.getAttribute("data-add-idea");
+              const r = (state.data.recipients || []).find((x) => x.id === rid);
+              if (!r) return;
+              const title = (form.elements.title.value || "").trim();
+              if (!title) return;
+              const price = Math.max(0, Number(form.elements.price.value) || 0);
+              const store = (form.elements.store.value || "").trim() || "Shop TBD";
+              r.ideas = r.ideas || [];
+              const nextNum = r.ideas.length + 1;
+              r.ideas.push({
+                id: `${r.id}-IDEA-${String(nextNum).padStart(2, "0")}-${Date.now().toString(36).slice(-3)}`,
+                title,
+                price,
+                status: "idea",
+                storeOrLink: store,
+                chosen: r.ideas.length === 0
+              });
+              markDirty(true);
+              renderCounts();
+              renderMain();
+              toast(`Added gift idea for ${r.name}`);
+            };
+          });
+        } else if (state.tab === "shopping") {
+          const allItems = [];
+          for (const r of recs) {
+            for (const idea of r.ideas || []) {
+              allItems.push({ rec: r, idea });
+            }
+          }
+          const counts = { all: allItems.length, idea: 0, ordered: 0, wrapped: 0, given: 0 };
+          allItems.forEach((x) => { if (counts[x.idea.status] !== undefined) counts[x.idea.status]++; });
+          const visible = state.shoppingFilter === "all" ? allItems : allItems.filter((x) => x.idea.status === state.shoppingFilter);
+
+          const lanes = [
+            { key: "idea", title: "Need to Buy", sub: "Ideas & chosen gifts ready to order" },
+            { key: "ordered", title: "Ordered / In Transit", sub: "On the way — tap when delivered & wrapped" },
+            { key: "wrapped", title: "Ready to Wrap & Bow", sub: "Wrapped & tucked away for the big day" },
+            { key: "given", title: "Wrapped & Done", sub: "Delivered & celebrated!" }
+          ];
+
+          const renderLane = (lane) => {
+            const rows = visible.filter((x) => x.idea.status === lane.key);
+            const total = rows.reduce((sum, x) => sum + (Number(x.idea.price) || 0), 0);
+            return `
+              <section class="station-lane">
+                <div class="lane-head">
+                  <div>
+                    <div class="lane-title">${esc(lane.title)} <span class="tab-badge" style="margin-left:4px;">${rows.length}</span></div>
+                    <div class="lane-sub">${esc(lane.sub)}</div>
+                  </div>
+                  <span class="pill pill-berry">${fmtMoney(total)}</span>
+                </div>
+                <div class="lane-body">
+                  ${rows.length ? rows.map(({ rec, idea }) => {
+                    const sm = statusMeta(idea.status);
+                    const cd = countdownLabel(rec.occasionDate, rec.occasion);
+                    return `
+                      <div class="shop-row">
+                        <input type="checkbox" class="chk" data-toggle-chosen="${esc(rec.id)}:${esc(idea.id)}" ${idea.chosen ? "checked" : ""} title="Mark as chosen gift" />
+                        <div style="min-width:0;">
+                          <div style="font-weight:600;font-size:13px;line-height:1.3;">${esc(idea.title)}</div>
+                          <div style="font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px;">
+                            <button type="button" class="btn btn-xs" style="padding:1px 7px;" data-jump-rec="${esc(rec.id)}">${esc(rec.name)}</button>
+                            <span>${esc(idea.storeOrLink || "Shop TBD")}</span>
+                            <span class="pill ${cd.tone}" style="padding:1px 7px;font-size:10.5px;">${esc(cd.text)}</span>
+                          </div>
+                        </div>
+                        <label class="price-wrap">
+                          <span>$</span>
+                          <input type="number" min="0" step="1" class="price-inline" data-shop-price="${esc(rec.id)}:${esc(idea.id)}" value="${Number(idea.price) || 0}" />
+                        </label>
+                        <button type="button" class="status-pill ${sm.cls}" data-cycle-idea="${esc(rec.id)}:${esc(idea.id)}" title="Click to advance: Idea → Ordered → Wrapped → Given">
+                          <span>${sm.icon}</span>
+                          <span>${sm.label}</span>
+                        </button>
+                      </div>
+                    `;
+                  }).join("") : `<div style="padding:18px 16px;color:var(--faint);font-size:12.5px;">Nothing in ${esc(lane.title)} right now.</div>`}
+                </div>
+              </section>
+            `;
+          };
+
+          host.innerHTML = `
+            <div class="board-toolbar">
+              <div class="seg-bar" id="shop-filters">
+                ${[
+                  ["all", "All Gifts"],
+                  ["idea", "Need to Buy"],
+                  ["ordered", "Ordered / In Transit"],
+                  ["wrapped", "Ready to Wrap"],
+                  ["given", "Wrapped & Done"]
+                ].map(([k, lbl]) => `
+                  <button type="button" class="seg-tab ${state.shoppingFilter === k ? "active" : ""}" data-shop-filter="${k}">${lbl} (${counts[k]})</button>
+                `).join("")}
+              </div>
+              <div style="font-size:12px;color:var(--muted);">Tap any status pill to advance: <strong>Idea → Ordered → Wrapped → Given</strong></div>
+            </div>
+            <div class="station-grid">
+              ${(state.shoppingFilter === "all" ? lanes : lanes.filter((l) => l.key === state.shoppingFilter)).map(renderLane).join("")}
+            </div>
+          `;
+
+          $("shop-filters").onclick = (e) => {
+            const b = e.target.closest("[data-shop-filter]");
+            if (!b) return;
+            state.shoppingFilter = b.dataset.shopFilter;
+            renderMain();
+          };
+          host.querySelectorAll("[data-shop-price]").forEach((inp) => {
+            inp.oninput = (e) => {
+              const [rid, iid] = inp.getAttribute("data-shop-price").split(":");
+              const r = (state.data.recipients || []).find((x) => x.id === rid);
+              const idea = r && (r.ideas || []).find((i) => i.id === iid);
+              if (!idea) return;
+              idea.price = Math.max(0, Number(e.target.value) || 0);
+              markDirty(true);
+              renderCounts();
+              if (state.aiOpen) syncPromptOutput();
+            };
+          });
+        } else if (state.tab === "calendar") {
+          const sorted = [...recs].sort((a, b) => String(a.occasionDate || "9999-99-99").localeCompare(String(b.occasionDate || "9999-99-99")));
+          host.innerHTML = `
+            <div class="board-toolbar">
+              <div>
+                <h2 class="serif" style="margin:0;font-size:20px;">Upcoming Celebration Dates</h2>
+                <div style="font-size:12.5px;color:var(--muted);">Chronological countdown so gifts arrive and get wrapped with time to spare.</div>
+              </div>
+              <button class="btn btn-berry btn-sm" id="btn-cal-cards" type="button">✉️ Write Card Messages with AI</button>
+            </div>
+            <div class="timeline">
+              ${sorted.map((r) => {
+                const cd = countdownLabel(r.occasionDate, r.occasion);
+                const st = recipientStats(r);
+                const chosenTitles = (r.ideas || []).filter((i) => isIdeaCommitted(i)).map((i) => i.title);
+                return `
+                  <article class="tl-card">
+                    <div>
+                      <div class="tl-date">${esc(r.occasionDate || "Date TBD")}</div>
+                      <span class="pill ${cd.tone}" style="margin-top:5px;">${esc(cd.text)}</span>
+                    </div>
+                    <div style="min-width:0;">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <strong class="serif" style="font-size:16.5px;">${esc(r.name)}</strong>
+                        <span class="pill">${esc(r.occasion || "Celebration")}</span>
+                        <span style="font-size:12px;color:var(--muted);">${esc(r.relation || "")}</span>
+                      </div>
+                      <div style="font-size:12.5px;color:var(--muted);margin-top:4px;">
+                        ${chosenTitles.length ? `Planned: <strong>${esc(chosenTitles.join(" + "))}</strong>` : "No gift chosen yet — tap Open Card or ask AI"}
+                      </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+                      <span class="pill">${fmtMoney(st.plannedSpend)} / ${fmtMoney(r.budgetCap || 0)}</span>
+                      <span class="status-pill ${st.stageCls}" style="cursor:default;">${esc(st.stage)}</span>
+                      <button class="btn btn-sm" type="button" data-ai-card-rec="${esc(r.id)}">✉️ Card</button>
+                      <button class="btn btn-sm" type="button" data-jump-rec="${esc(r.id)}">People →</button>
+                    </div>
+                  </article>
+                `;
+              }).join("")}
+            </div>
+          `;
+          $("btn-cal-cards").onclick = () => openAiModal(true, "card-messages");
+        }
+      }
+
+      // Settings Panel Rendering
+      function renderSettingsPanel() {
+        const d = state.data;
+        const proj = d.project = d.project || {};
+        const ui = mergedUi();
+        const guardrails = d.guardrails = d.guardrails || [];
+
+        $("cfg-currency-lbl").textContent = proj.currency || "USD";
+        $("cfg-total-budget").value = Number(proj.totalBudget) || 0;
+        $("cfg-currency").value = proj.currency || "USD";
+        $("cfg-project-name").value = proj.name || "";
+
+        $("guardrails-list").innerHTML = guardrails.length
+          ? guardrails.map((g, idx) => `
+            <div style="padding:8px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <div style="font-size:12px;"><strong>${esc(g.area || g.id)}:</strong> ${esc(g.rule)}</div>
+              <button type="button" class="btn btn-xs" data-del-guardrail="${idx}" title="Remove preference">✕</button>
+            </div>
+          `).join("")
+          : `<div style="font-size:12px;color:var(--faint);">No gifting preferences yet.</div>`;
+
+        $("ui-presets").innerHTML = UI_PRESETS.map((p, idx) => `
+          <button type="button" class="btn btn-xs" data-ui-preset="${idx}">
+            <span style="width:9px;height:9px;border-radius:50%;background:${esc(p.accentColor)};display:inline-block;"></span>
+            <span>${esc(p.name)}</span>
+          </button>
+        `).join("");
+
+        $("ui-title").value = ui.title || "Celebration & Gift Box";
+        $("ui-tab").value = ui.browserTabTitle || "";
+        $("ui-tint").value = ["warm", "neutral", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "warm";
+        $("ui-mode").value = ["light", "dark", "system"].includes(ui.defaultMode) ? ui.defaultMode : "light";
+        $("ui-density").value = ui.density === "compact" ? "compact" : "comfortable";
+        $("ui-badge").value = ui.badgeText || "GB";
+        $("ui-accent").value = /^#[0-9a-f]{6}$/i.test(ui.accentColor || "") ? ui.accentColor : "#c83768";
+        $("ui-gold").value = /^#[0-9a-f]{6}$/i.test(ui.secondaryColor || "") ? ui.secondaryColor : "#c98e27";
+        $("ui-json-preview").textContent = JSON.stringify({ ui: proj.ui || ui }, null, 2);
+      }
+
+      function openSettings(open) {
+        state.settingsOpen = !!open;
+        $("settings-backdrop").classList.toggle("open", state.settingsOpen);
+        if (state.settingsOpen) renderSettingsPanel();
+      }
+
+      // Ask AI Modal & Prompt Builder
+      function buildInstallPrompt() {
+        return `Read \`gift-slate.html\` (\`<script id="llm-install-instructions">\`) and follow \`## INSTALL\`: populate \`gift-slate.js\` with my recipients, past gifts, occasions, and budgets, validate JSON, and return a clickable \`file://\` link.`;
+      }
+
+      function compilePrompt() {
+        const d = state.data;
+        const recs = d.recipients || [];
+        const chosenRecs = state.selected.size ? recs.filter((r) => state.selected.has(r.id)) : recs;
+        const s = computeSummary();
+        const lines = [];
+
+        if (state.promptMode === "brainstorm-gifts") {
+          lines.push(`# Brainstorm 5 Thoughtful Gifts Under Cap — ${d.project.name || "Celebration & Gift Box"}`, "");
+          lines.push("Suggest thoughtful, specific gift ideas (up to 5 options across the selected recipients) matched to their `interests`, `occasion`, `sizes`, and `budgetCap`.");
+          lines.push("CRITICAL: Check each person's `pastGifts` array so you NEVER repeat past gifts.");
+          lines.push("End with ONE fenced `json` code block containing `{ \"recipients\": [...] }` with updated `ideas` entries (`id`, `title`, `price`, `status: \"idea\"`, `storeOrLink`, `chosen: false`) preserving matching recipient `id`s.");
+          if (state.extraNote.trim()) lines.push("", "## Extra Preferences", state.extraNote.trim());
+          lines.push("", "## Recipients & Past Gifts (JSON)", "```json", JSON.stringify({ recipients: chosenRecs }, null, 2), "```");
+        } else if (state.promptMode === "budget-balance") {
+          lines.push(`# Rebalance Gift Spend — ${fmtMoney(s.plannedSpend)} / ${fmtMoney(s.totalBudget)}`, "");
+          lines.push(`Total gift budget is ${fmtMoney(s.totalBudget)} (${d.project.currency || "USD"}). Currently planned spend is ${fmtMoney(s.plannedSpend)} across ${s.coveredCount}/${s.totalRecipients} people.`);
+          lines.push("Help rebalance individual `budgetCap`s or swap expensive `ideas` so everyone is thoughtfully covered within the total budget.");
+          lines.push("End with ONE fenced `json` code block containing updated `recipients` (preserving matching `id`s).");
+          if (state.extraNote.trim()) lines.push("", "## Budget Notes", state.extraNote.trim());
+          lines.push("", "## Current Gift Plan (JSON)", "```json", JSON.stringify({ totalBudget: s.totalBudget, recipients: chosenRecs }, null, 2), "```");
+        } else if (state.promptMode === "card-messages") {
+          lines.push(`# Write Warm Card & Gift-Tag Messages — ${d.project.name || "Celebration & Gift Box"}`, "");
+          lines.push("Draft warm, personal, non-generic 2–4 sentence card messages for each person below, referencing their `occasion`, `relation`, and chosen gift.");
+          if (state.extraNote.trim()) lines.push("", "## Tone / Inside Jokes", state.extraNote.trim());
+          lines.push("", "## People & Occasions", ...chosenRecs.map((r) => {
+            const chosen = (r.ideas || []).filter((i) => isIdeaCommitted(i)).map((i) => i.title).join(", ") || "gift TBD";
+            return `- **${r.name}** (${r.relation || "Friend"}) — *${r.occasion}* (${r.occasionDate || "TBD"}) · Gift: ${chosen}${r.humanNote ? ` · Note: ${r.humanNote}` : ""}`;
+          }));
+        } else if (state.promptMode === "single") {
+          lines.push(`# Coding Agent Update — \`gift-slate.js\``, "");
+          lines.push("Update `gift-slate.js` with new gift ideas, prices, or statuses for the recipients below, preserving `pastGifts` and `humanNote`s, then run JSON validation.");
+          if (state.extraNote.trim()) lines.push("", "## Instructions", state.extraNote.trim());
+          lines.push("", "## Recipients", ...chosenRecs.map((r) => `- **${r.id}: ${r.name}** (${r.occasion}, ${r.occasionDate}, cap ${fmtMoney(r.budgetCap || 0)})`));
+        } else {
+          lines.push(`# ${d.project.name || "Celebration & Gift Box"} — ChatGPT / Claude Update`, "");
+          lines.push("Help me plan gifts and update the celebration gift box below.");
+          lines.push("1. Give concise plain-English recommendations (never repeating anything in `pastGifts`).");
+          lines.push("2. End your reply with ONE fenced `json` code block containing `{ \"recipients\": [...] }` (preserving matching `id`s) so I can click **Paste AI Reply** in my browser app.");
+          if (state.extraNote.trim()) lines.push("", "## My Request / Notes", state.extraNote.trim());
+          lines.push("", "## Gift Box Data (JSON)", "```json", JSON.stringify({ totalBudget: s.totalBudget, currency: d.project.currency || "USD", recipients: chosenRecs }, null, 2), "```");
+        }
+
+        if (state.includeGuardrails && (d.guardrails || []).length) {
+          lines.push("", "## Gifting Preferences");
+          d.guardrails.forEach((g) => lines.push(`- **${g.area || g.id}:** ${g.rule}`));
+        }
+        return lines.join("\n");
+      }
+
+      function renderAiRecipientPills() {
+        const recs = (state.data && state.data.recipients) || [];
+        const allActive = state.selected.size === 0;
+        $("ai-recipient-pills").innerHTML = [
+          `<button type="button" class="btn btn-xs ${allActive ? "btn-berry" : ""}" data-ai-sel-all="1">Everyone (${recs.length})</button>`,
+          ...recs.map((r) => `
+            <button type="button" class="btn btn-xs ${state.selected.has(r.id) ? "btn-berry" : ""}" data-ai-sel="${esc(r.id)}">${esc(r.name)}</button>
+          `)
+        ].join("");
+      }
+
+      function syncPromptOutput() {
+        const text = compilePrompt();
+        $("prompt-output").value = text;
+        $("prompt-stats").textContent = `${state.selected.size ? state.selected.size + " selected" : "All people"} · ${text.length.toLocaleString()} chars`;
+      }
+
+      function openAiModal(open, mode) {
+        state.aiOpen = !!open;
+        if (mode) state.promptMode = mode;
+        $("ai-modal").classList.toggle("open", state.aiOpen);
+        if (state.aiOpen) {
+          $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x.dataset.mode === state.promptMode));
+          renderAiRecipientPills();
+          syncPromptOutput();
+        }
+      }
+
+      function openPasteModal() {
+        $("paste-input").value = "";
+        state.parsedPaste = null;
+        $("paste-preview").textContent = "Waiting for JSON reply…";
+        $("paste-preview").className = "pill";
+        $("btn-apply-paste").disabled = true;
+        $("paste-modal").classList.add("open");
+        setTimeout(() => $("paste-input").focus(), 20);
+      }
+
+      function openAddPersonModal() {
+        $("form-add-person").reset();
+        $("add-person-modal").classList.add("open");
+        setTimeout(() => $("ap-name").focus(), 20);
+      }
+
+      function renderCmdResults(q) {
+        const d = state.data;
+        const term = String(q || "").trim().toLowerCase();
+        const entries = [
+          { label: "Ask AI: Brainstorm 5 Thoughtful Gifts", kind: "action", act: "brainstorm" },
+          { label: "Ask AI: Rebalance Gift Spend", kind: "action", act: "balance" },
+          { label: "Ask AI: Write Warm Card Messages", kind: "action", act: "cards" },
+          { label: "Paste AI Reply", kind: "action", act: "paste" },
+          { label: "Add Person to Gift Box", kind: "action", act: "add-person" },
+          { label: "Tab: People", kind: "action", act: "people" },
+          { label: "Tab: Shopping & Wrapping", kind: "action", act: "shopping" },
+          { label: "Tab: Dates", kind: "action", act: "calendar" },
+          { label: "Open Preferences & Save (.js)", kind: "action", act: "settings" },
+          { label: "Toggle Light / Dark Mode", kind: "action", act: "theme" },
+          { label: "Start 30-Second Tour (?)", kind: "action", act: "tour" }
+        ];
+        (d.recipients || []).forEach((r) => entries.push({
+          label: `${r.name} — ${r.occasion || "Celebration"} (${r.occasionDate || "TBD"})`,
+          kind: "person",
+          id: r.id
+        }));
+        const list = term ? entries.filter((x) => x.label.toLowerCase().includes(term)) : entries.slice(0, 10);
+        $("cmd-results").innerHTML = list.slice(0, 12).map((x) => `
+          <div class="cmd-item" data-cmd-kind="${esc(x.kind)}" data-cmd-id="${esc(x.id || "")}" data-cmd-act="${esc(x.act || "")}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.label)}</span>
+            <span class="pill">${esc(x.kind)}</span>
+          </div>
+        `).join("") || `<div style="padding:14px;color:var(--faint);">No matches</div>`;
+      }
+      function openCmd() {
+        renderCmdResults("");
+        $("cmd-modal").classList.add("open");
+        $("cmd-input").value = "";
+        setTimeout(() => $("cmd-input").focus(), 20);
+      }
+
+      function renderAll() {
+        $("demo-banner").classList.toggle("visible", state.isDemo);
+        applyBranding();
+        renderCounts();
+        renderMain();
+        if (state.settingsOpen) renderSettingsPanel();
+        if (state.aiOpen) { renderAiRecipientPills(); syncPromptOutput(); }
+      }
+
+      // Global Event Delegation
+      document.addEventListener("click", (e) => {
+        const nav = e.target.closest(".pill-tab[data-tab]");
+        if (nav) { setTab(nav.dataset.tab); return; }
+
+        const cycIdea = e.target.closest("[data-cycle-idea]");
+        if (cycIdea) {
+          const [rid, iid] = cycIdea.getAttribute("data-cycle-idea").split(":");
+          const rec = (state.data.recipients || []).find((r) => r.id === rid);
+          const idea = rec && (rec.ideas || []).find((i) => i.id === iid);
+          if (idea) {
+            const idx = STATUS_FLOW.indexOf(idea.status);
+            idea.status = STATUS_FLOW[(idx + 1) % STATUS_FLOW.length];
+            if (idea.status !== "idea") idea.chosen = true;
+            markDirty(true);
+            renderCounts();
+            renderMain();
+            if (state.aiOpen) syncPromptOutput();
+            toast(`${idea.title}: ${statusMeta(idea.status).label}`);
+          }
+          return;
+        }
+
+        const togChosen = e.target.closest("[data-toggle-chosen]");
+        if (togChosen) {
+          const [rid, iid] = togChosen.getAttribute("data-toggle-chosen").split(":");
+          const rec = (state.data.recipients || []).find((r) => r.id === rid);
+          const idea = rec && (rec.ideas || []).find((i) => i.id === iid);
+          if (idea) {
+            idea.chosen = togChosen.checked;
+            markDirty(true);
+            renderCounts();
+            renderMain();
+            if (state.aiOpen) syncPromptOutput();
+          }
+          return;
+        }
+
+        const delIdea = e.target.closest("[data-del-idea]");
+        if (delIdea) {
+          const [rid, iid] = delIdea.getAttribute("data-del-idea").split(":");
+          const rec = (state.data.recipients || []).find((r) => r.id === rid);
+          if (rec && Array.isArray(rec.ideas)) {
+            rec.ideas = rec.ideas.filter((i) => i.id !== iid);
+            markDirty(true);
+            renderCounts();
+            renderMain();
+            toast("Removed gift idea");
+          }
+          return;
+        }
+
+        const jump = e.target.closest("[data-jump-rec]");
+        if (jump) {
+          const rid = jump.getAttribute("data-jump-rec");
+          state.peopleFilter = "all";
+          setTab("recipients");
+          const card = document.querySelector(`[data-rec-card="${CSS.escape(rid)}"]`);
+          if (card) {
+            card.scrollIntoView({ behavior: "smooth", block: "center" });
+            card.style.boxShadow = "0 0 0 3px var(--accent-border)";
+            setTimeout(() => { card.style.boxShadow = ""; }, 1200);
+          }
+          return;
+        }
+
+        const aiRec = e.target.closest("[data-ai-rec]");
+        if (aiRec) {
+          state.selected.clear();
+          state.selected.add(aiRec.getAttribute("data-ai-rec"));
+          openAiModal(true, "brainstorm-gifts");
+          return;
+        }
+
+        const aiCardRec = e.target.closest("[data-ai-card-rec]");
+        if (aiCardRec) {
+          state.selected.clear();
+          state.selected.add(aiCardRec.getAttribute("data-ai-card-rec"));
+          openAiModal(true, "card-messages");
+          return;
+        }
+
+        const cmd = e.target.closest(".cmd-item");
+        if (cmd) {
+          $("cmd-modal").classList.remove("open");
+          const kind = cmd.dataset.cmdKind;
+          if (kind === "action") {
+            const act = cmd.dataset.cmdAct;
+            if (act === "brainstorm") openAiModal(true, "brainstorm-gifts");
+            else if (act === "balance") openAiModal(true, "budget-balance");
+            else if (act === "cards") openAiModal(true, "card-messages");
+            else if (act === "paste") openPasteModal();
+            else if (act === "add-person") openAddPersonModal();
+            else if (act === "people") setTab("recipients");
+            else if (act === "shopping") setTab("shopping");
+            else if (act === "calendar") setTab("calendar");
+            else if (act === "settings") openSettings(true);
+            else if (act === "theme") $("btn-theme").click();
+            else if (act === "tour") startTour();
+          } else if (kind === "person") {
+            state.peopleFilter = "all";
+            setTab("recipients");
+            const card = document.querySelector(`[data-rec-card="${CSS.escape(cmd.dataset.cmdId)}"]`);
+            if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }
+      });
+
+      // Topbar & Banner Actions
+      $("btn-ask-ai").onclick = () => openAiModal(true);
+      $("btn-open-settings").onclick = () => openSettings(true);
+      $("btn-close-settings").onclick = () => openSettings(false);
+      $("settings-backdrop").onclick = (e) => { if (e.target === $("settings-backdrop")) openSettings(false); };
+      $("btn-banner-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      $("btn-copy-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+
+      // Add Person Modal
+      $("btn-close-add-person").onclick = $("btn-cancel-add-person").onclick = () => $("add-person-modal").classList.remove("open");
+      $("add-person-modal").onclick = (e) => { if (e.target === $("add-person-modal")) $("add-person-modal").classList.remove("open"); };
+      $("form-add-person").onsubmit = (e) => {
+        e.preventDefault();
+        const name = ($("ap-name").value || "").trim();
+        if (!name) return;
+        const recs = state.data.recipients = state.data.recipients || [];
+        const newId = `REC-${String(recs.length + 1).padStart(2, "0")}-${Date.now().toString(36).slice(-3)}`;
+        const interests = ($("ap-interests").value || "").split(",").map((x) => x.trim()).filter(Boolean);
+        const pastGifts = ($("ap-past").value || "").split(",").map((x) => x.trim()).filter(Boolean);
+        recs.push({
+          id: newId,
+          name,
+          relation: ($("ap-relation").value || "").trim() || "Friend",
+          occasion: ($("ap-occasion").value || "").trim() || "Celebration",
+          occasionDate: ($("ap-date").value || "").trim() || "",
+          budgetCap: Math.max(0, Number($("ap-cap").value) || 0),
+          interests,
+          sizes: ($("ap-sizes").value || "").trim(),
+          pastGifts,
+          ideas: [],
+          humanNote: ""
+        });
+        $("add-person-modal").classList.remove("open");
+        state.peopleFilter = "all";
+        markDirty(true);
+        renderAll();
+        toast(`Added ${name} to Gift Box`);
+      };
+
+      // Ask AI & Paste Reply Controls
+      $("btn-close-ai").onclick = () => openAiModal(false);
+      $("ai-modal").onclick = (e) => { if (e.target === $("ai-modal")) openAiModal(false); };
+      $("prompt-modes").onclick = (e) => {
+        const b = e.target.closest("[data-mode]");
+        if (!b) return;
+        state.promptMode = b.dataset.mode;
+        $("prompt-modes").querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x === b));
+        syncPromptOutput();
+      };
+      $("ai-recipient-pills").onclick = (e) => {
+        const allBtn = e.target.closest("[data-ai-sel-all]");
+        if (allBtn) { state.selected.clear(); renderAiRecipientPills(); syncPromptOutput(); return; }
+        const recBtn = e.target.closest("[data-ai-sel]");
+        if (recBtn) {
+          const id = recBtn.getAttribute("data-ai-sel");
+          if (state.selected.has(id)) state.selected.delete(id);
+          else state.selected.add(id);
+          renderAiRecipientPills();
+          syncPromptOutput();
+        }
+      };
+      $("chk-include-guardrails").onchange = (e) => { state.includeGuardrails = e.target.checked; syncPromptOutput(); };
+      $("prompt-extra").oninput = (e) => { state.extraNote = e.target.value; syncPromptOutput(); };
+      $("btn-select-prompt").onclick = () => $("prompt-output").select();
+      $("btn-copy-prompt").onclick = () => copyText($("prompt-output").value, "Prompt copied for ChatGPT / Claude");
+
+      $("btn-paste-reply").onclick = openPasteModal;
+      $("btn-close-paste").onclick = $("btn-cancel-paste").onclick = () => $("paste-modal").classList.remove("open");
+      $("paste-modal").onclick = (e) => { if (e.target === $("paste-modal")) $("paste-modal").classList.remove("open"); };
+      $("paste-input").oninput = (e) => {
+        const obj = extractJsonFromReply(e.target.value);
+        if (!obj) {
+          state.parsedPaste = null;
+          $("paste-preview").textContent = "No valid JSON object found yet…";
+          $("paste-preview").className = "pill pill-gold";
+          $("btn-apply-paste").disabled = true;
+          return;
+        }
+        const merged = mergeIncomingPatch(state.data, obj);
+        state.parsedPaste = merged;
+        $("paste-preview").textContent = `Valid JSON detected · ${merged.summary}`;
+        $("paste-preview").className = "pill pill-green";
+        $("btn-apply-paste").disabled = false;
+      };
+      $("btn-apply-paste").onclick = () => {
+        if (!state.parsedPaste) return;
+        state.data = state.parsedPaste.nextData;
+        markDirty(true);
+        $("paste-modal").classList.remove("open");
+        openAiModal(false);
+        renderAll();
+        toast(`Applied (${state.parsedPaste.summary})`);
+      };
+
+      // Settings Controls
+      $("btn-save-js").onclick = saveSlateJs;
+      $("btn-open-file").onclick = openSlateFile;
+      $("btn-export").onclick = () => {
+        const blob = new Blob([JSON.stringify(state.data, null, 2) + "\n"], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "gift-slate.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        toast("Exported gift-slate.json");
+      };
+      $("btn-theme").onclick = () => {
+        const dark = document.documentElement.classList.toggle("dark");
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, dark ? "dark" : "light"); } catch {}
+        applyBranding(dark ? "dark" : "light");
+      };
+      $("btn-reload").onclick = () => {
+        const s = document.createElement("script");
+        s.src = `./gift-slate.js?t=${Date.now()}`;
+        s.onload = () => { loadInitialData(); renderAll(); toast("Reloaded gift-slate.js"); };
+        s.onerror = () => toast("No ./gift-slate.js found (Sample Box)");
+        document.body.appendChild(s);
+      };
+      $("btn-reset-draft").onclick = () => { clearBrowserDraft(); loadInitialData(); renderAll(); toast("Draft cleared"); };
+      $("file-import").onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => loadFileText(r.result, f.name, null);
+        r.readAsText(f);
+        e.target.value = "";
+      };
+
+      $("cfg-total-budget").oninput = (e) => {
+        state.data.project = state.data.project || {};
+        state.data.project.totalBudget = Math.max(0, Number(e.target.value) || 0);
+        markDirty(true);
+        if (state.tab === "recipients") updateEnvelopeBarOnly();
+      };
+      $("cfg-currency").oninput = (e) => {
+        state.data.project = state.data.project || {};
+        state.data.project.currency = (e.target.value || "USD").toUpperCase();
+        $("cfg-currency-lbl").textContent = state.data.project.currency;
+        markDirty(true);
+        renderMain();
+      };
+      $("cfg-project-name").oninput = (e) => {
+        state.data.project = state.data.project || {};
+        state.data.project.name = e.target.value;
+        markDirty(true);
+      };
+
+      $("guardrails-list").onclick = (e) => {
+        const b = e.target.closest("[data-del-guardrail]");
+        if (!b) return;
+        state.data.guardrails.splice(Number(b.dataset.delGuardrail), 1);
+        markDirty(true);
+        renderSettingsPanel();
+      };
+      $("form-add-guardrail").onsubmit = (e) => {
+        e.preventDefault();
+        const area = ($("gr-area").value || "").trim();
+        const rule = ($("gr-rule").value || "").trim();
+        if (!area || !rule) return;
+        state.data.guardrails = state.data.guardrails || [];
+        state.data.guardrails.push({ id: `GR-${String(Date.now()).slice(-4)}`, area, rule, why: "Personal gifting preference." });
+        $("gr-area").value = "";
+        $("gr-rule").value = "";
+        markDirty(true);
+        renderSettingsPanel();
+        toast("Added gifting preference");
+      };
+
+      const setUiKey = (key, val, overrideMode) => {
+        state.data.project = state.data.project || {};
+        state.data.project.ui = state.data.project.ui || {};
+        state.data.project.ui[key] = val;
+        if (key === "accentColor") {
+          state.data.project.ui.headerAccent = val;
+          state.data.project.ui.faviconColor = val;
+        }
+        markDirty(true);
+        applyBranding(overrideMode);
+        $("ui-json-preview").textContent = JSON.stringify({ ui: state.data.project.ui }, null, 2);
+      };
+      $("ui-presets").onclick = (e) => {
+        const b = e.target.closest("[data-ui-preset]");
+        if (!b) return;
+        const p = UI_PRESETS[Number(b.dataset.uiPreset)];
+        if (!p) return;
+        try { localStorage.removeItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        const cur = (state.data.project = state.data.project || {}).ui = state.data.project.ui || {};
+        Object.assign(cur, {
+          accentColor: p.accentColor,
+          headerAccent: p.accentColor,
+          faviconColor: p.accentColor,
+          secondaryColor: p.secondaryColor,
+          surfaceTint: p.surfaceTint,
+          defaultMode: p.defaultMode
+        });
+        markDirty(true);
+        applyBranding(p.defaultMode);
+        renderSettingsPanel();
+        toast(`Applied ${p.name} theme`);
+      };
+      $("ui-title").oninput = (e) => setUiKey("title", e.target.value);
+      $("ui-tab").oninput = (e) => setUiKey("browserTabTitle", e.target.value);
+      $("ui-tint").onchange = (e) => setUiKey("surfaceTint", e.target.value);
+      $("ui-mode").onchange = (e) => {
+        try { localStorage.removeItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        setUiKey("defaultMode", e.target.value, e.target.value);
+      };
+      $("ui-density").onchange = (e) => { state._densityTouched = false; setUiKey("density", e.target.value); renderMain(); };
+      $("ui-badge").oninput = (e) => setUiKey("badgeText", e.target.value);
+      $("ui-accent").oninput = (e) => setUiKey("accentColor", e.target.value);
+      $("ui-gold").oninput = (e) => setUiKey("secondaryColor", e.target.value);
+      $("btn-copy-ui-json").onclick = () => copyText($("ui-json-preview").textContent, "Theme JSON copied");
+
+      $("cmd-modal").onclick = (e) => { if (e.target === $("cmd-modal")) $("cmd-modal").classList.remove("open"); };
+      $("cmd-input").oninput = (e) => renderCmdResults(e.target.value);
+
+      // 6-Step Guided Tour
+      const TOUR_STEPS = [
+        {
+          title: "Welcome to Celebration & Gift Box",
+          body: "Your warm, offline gift planner & wrapping station — track budgets, keep a Past Gifts archive so you never repeat, and brainstorm thoughtful gifts with ChatGPT or Claude Desktop.",
+          tip: "Replay anytime via ? Tour or by pressing ?.",
+          target: null,
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Gift Budget Envelope Bar",
+          body: "Watch planned spend against your overall gift budget, see how many people are covered, track wrapped gifts, and add someone new in one click.",
+          tip: "Updates live whenever you check a gift or adjust a price.",
+          tab: "recipients",
+          target: "#gift-budget-bar",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Recipient Cards & Past Gifts Archive",
+          body: "Every card keeps interests, clothing sizes, and Past Gifts right beside gift ideas — so you never accidentally repeat last year's gift.",
+          tip: "Edit prices inline, check Chosen, or add new ideas right inside each card.",
+          tab: "recipients",
+          target: "#recipients-grid",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Tap to Cycle Idea → Ordered → Wrapped",
+          body: "Click any status pill directly on a gift row (or in Shopping & Wrapping) to advance it from Idea to Ordered, Wrapped, and Given.",
+          tip: "Changes auto-save in your browser right away.",
+          tab: "recipients",
+          target: "[data-cycle-idea]",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Ask AI to Brainstorm & Write Cards",
+          body: "Click ✦ Ask AI to brainstorm 5 thoughtful gifts under cap, rebalance your gift spend, or draft personal greeting card messages — then paste the reply back in.",
+          tip: "Zero terminal required — works seamlessly with ChatGPT or Claude Desktop.",
+          target: "#btn-ask-ai",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Themes, Budget & Direct Save",
+          body: "Pick a festive color preset, set your total celebration budget and gifting preferences, or save straight to gift-slate.js.",
+          tip: "Press Done or Esc to finish this tour.",
+          settings: true,
+          target: "#ui-presets",
+          ai: false
+        }
+      ];
+
+      function initTourBadge() {
+        let seen = false;
+        try { seen = localStorage.getItem(TOUR_KEY) === "1"; } catch {}
+        const dot = $("tour-dot");
+        if (dot) dot.classList.toggle("seen", seen);
+      }
+
+      function positionTourCard(rect, hasSpot) {
+        const card = $("tour-card");
+        const cw = card.offsetWidth || 360;
+        const ch = card.offsetHeight || 195;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let top, left;
+        if (hasSpot) {
+          const pad = 12;
+          const below = vh - (rect.bottom + pad);
+          const above = rect.top - pad;
+          top = below >= ch || below >= above ? rect.bottom + pad : rect.top - ch - pad;
+          left = rect.left;
+        } else {
+          top = Math.round((vh - ch) / 2);
+          left = Math.round((vw - cw) / 2);
+        }
+        top = Math.max(12, Math.min(vh - ch - 12, top));
+        left = Math.max(12, Math.min(vw - cw - 12, left));
+        card.style.top = `${top}px`;
+        card.style.left = `${left}px`;
+      }
+
+      function renderTourStep() {
+        if (!state.tourOpen) return;
+        const step = TOUR_STEPS[state.tourIdx] || TOUR_STEPS[0];
+        if (step.tab && state.tab !== step.tab) setTab(step.tab);
+        openSettings(!!step.settings);
+        openAiModal(!!step.ai);
+
+        const targetEl = step.target ? document.querySelector(step.target) : null;
+        if (targetEl && typeof targetEl.scrollIntoView === "function") {
+          targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+        const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+        const hasSpot = !!(rect && rect.width > 0 && rect.height > 0);
+
+        const backdrop = $("tour-backdrop");
+        const spot = $("tour-spotlight");
+        const card = $("tour-card");
+        backdrop.classList.add("open");
+        backdrop.classList.toggle("has-spot", hasSpot);
+
+        if (hasSpot) {
+          const pad = 5;
+          spot.style.top = `${Math.max(2, rect.top - pad)}px`;
+          spot.style.left = `${Math.max(2, rect.left - pad)}px`;
+          spot.style.width = `${rect.width + pad * 2}px`;
+          spot.style.height = `${rect.height + pad * 2}px`;
+          spot.classList.add("open");
+        } else {
+          spot.classList.remove("open");
+        }
+
+        $("tour-step-lbl").textContent = `Step ${state.tourIdx + 1} of ${TOUR_STEPS.length}`;
+        $("tour-title").textContent = step.title;
+        $("tour-body").textContent = step.body;
+        $("tour-tip").textContent = step.tip || "";
+        $("tour-tip").style.display = step.tip ? "block" : "none";
+        $("tour-dots").innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-pip ${i === state.tourIdx ? "active" : ""}"></span>`).join("");
+        $("tour-prev").disabled = state.tourIdx === 0;
+        $("tour-next").textContent = state.tourIdx === TOUR_STEPS.length - 1 ? "Done" : "Next";
+
+        card.classList.add("open");
+        positionTourCard(rect, hasSpot);
+      }
+
+      function startTour() {
+        $("cmd-modal").classList.remove("open");
+        $("paste-modal").classList.remove("open");
+        $("add-person-modal").classList.remove("open");
+        state.tourOpen = true;
+        state.tourIdx = 0;
+        renderTourStep();
+      }
+
+      function endTour(markSeen) {
+        state.tourOpen = false;
+        $("tour-backdrop").classList.remove("open", "has-spot");
+        $("tour-spotlight").classList.remove("open");
+        $("tour-card").classList.remove("open");
+        openSettings(false);
+        openAiModal(false);
+        if (markSeen) {
+          try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+          initTourBadge();
+        }
+      }
+
+      $("btn-start-tour").onclick = startTour;
+      $("btn-banner-tour").onclick = startTour;
+      $("tour-close").onclick = () => endTour(true);
+      $("tour-skip").onclick = () => endTour(true);
+      $("tour-backdrop").onclick = () => endTour(true);
+      $("tour-prev").onclick = () => { if (state.tourIdx > 0) { state.tourIdx -= 1; renderTourStep(); } };
+      $("tour-next").onclick = () => {
+        if (state.tourIdx < TOUR_STEPS.length - 1) { state.tourIdx += 1; renderTourStep(); }
+        else { endTour(true); toast("Tour complete — press ? anytime to replay"); }
+      };
+      window.addEventListener("resize", () => { if (state.tourOpen) renderTourStep(); });
+
+      document.addEventListener("keydown", (e) => {
+        const activeTag = (document.activeElement && document.activeElement.tagName) || "";
+        const inField = /INPUT|TEXTAREA|SELECT/.test(activeTag);
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          endTour(false);
+          openCmd();
+          return;
+        }
+        if (state.tourOpen) {
+          if (e.key === "Escape") { e.preventDefault(); endTour(true); return; }
+          if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("tour-next").click(); return; }
+          if (e.key === "ArrowLeft") { e.preventDefault(); $("tour-prev").click(); return; }
+        }
+        if (e.key === "/" && !inField) { e.preventDefault(); openCmd(); }
+        else if (e.key === "?" && !inField) { e.preventDefault(); startTour(); }
+        else if (e.key === "Escape") {
+          $("cmd-modal").classList.remove("open");
+          $("paste-modal").classList.remove("open");
+          $("add-person-modal").classList.remove("open");
+          openAiModal(false);
+          openSettings(false);
+        }
+      });
+
+      loadInitialData();
+      initTourBadge();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

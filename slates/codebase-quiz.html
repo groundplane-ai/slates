@@ -1,0 +1,3082 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Project Revision Quiz · While You Wait</title>
+
+  <script type="application/json" id="agent-slate-manifest">
+{
+  "specVersion": "1.0",
+  "id": "codebase-quiz",
+  "name": "While You Wait · Project Revision Quiz",
+  "version": "1.0.0",
+  "schemaVersion": "1.0",
+  "description": "Offline micro-quiz studio populated by your coding agent or ChatGPT/Claude from the active codebase so you can stay sharp during long runs and flag assumptions back to the agent.",
+  "dataFile": "./codebase-quiz.js",
+  "activation": "on-demand",
+  "agentsBlockId": "agent-slate:codebase-quiz",
+  "promptActions": ["seed-quiz", "send-flags", "chat-app", "deep-dive", "single"],
+  "tags": ["quiz", "revision", "wait-time", "onboarding", "codebase", "interactive", "consumer", "chatgpt", "claude-desktop"],
+  "author": "agent-slates",
+  "license": "MIT"
+}
+  </script>
+
+  <script type="text/markdown" id="llm-install-instructions">
+================================================================================
+  AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
+  SPEC VERSION: 1.0 | SLATE: codebase-quiz (v1.0.0)
+================================================================================
+
+This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
+single-file HTML app with a colocated strict-JSON data file (`codebase-quiz.js`)
+built for both **coding agents** (pre-task wait-time revision) and **ChatGPT /
+Claude Desktop**.
+
+--------------------------------------------------------------------------------
+## INSTALL
+--------------------------------------------------------------------------------
+If the user dropped `codebase-quiz.html` into a project directory and asked you
+to install or populate it:
+1. Inspect the active repo's architecture, recent git diff, key invariants, and
+   upcoming task scope (`filesInScope`, branch, task title).
+2. Create `codebase-quiz.js` beside `codebase-quiz.html` using strict, 2-space
+   pretty-printed JSON inside the `(window.__AGENT_SLATES__ ||= {})["codebase-quiz"]`
+   envelope shown in `## SCHEMA`, seeded with 6–10 targeted questions across
+   `Current Task`, `Architecture`, `Data & Invariants`, and `Edge Cases`.
+3. Patch `AGENTS.md` (if in a repo) with the fenced block in `## AGENTS.MD BLOCK`.
+4. Run `## VALIDATE` and return a clickable `file://` link to `codebase-quiz.html`.
+
+--------------------------------------------------------------------------------
+## UPGRADE
+--------------------------------------------------------------------------------
+If the user replaced `codebase-quiz.html` with a newer version:
+1. Preserve ALL existing human `answers` (chosenIndex, correct), mastery history,
+   and flagged steering notes (`flagged`, `flagNote`, `flagResolved`) on existing
+   `questions` IDs.
+2. Merge updated `agentRun` metadata and any new `questions` without deleting
+   user progress or `project.ui` customizations.
+3. Diff `AGENTS.md` against `## AGENTS.MD BLOCK`, run `## VALIDATE`, and summarize.
+
+--------------------------------------------------------------------------------
+## CHAT APP MODE
+--------------------------------------------------------------------------------
+If the user uploaded `codebase-quiz.html` or `codebase-quiz.json` into ChatGPT
+or Claude Desktop (no terminal access):
+1. Do NOT ask them to run shell commands or edit `AGENTS.md`.
+2. Address their flagged assumptions, deep-dive questions, or request for harder
+   edge-case questions clearly in plain English.
+3. End with ONE fenced ````json```` code block containing partial updates
+   (e.g. `{ "questions": [...], "agentRun": {...} }` preserving matching `id`s)
+   so the user can click **Paste AI Reply** inside the browser app.
+
+--------------------------------------------------------------------------------
+## SCHEMA
+--------------------------------------------------------------------------------
+```js
+(window.__AGENT_SLATES__ ||= {})["codebase-quiz"] = {
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "Shipyard Checkout & Webhooks",
+    "subtitle": "Stay in sync while your agent works",
+    "ownerName": "Owner",
+    "updatedAt": "2026-12-01T21:50:00Z",
+    "updatedBy": "claude",
+    "ui": {
+      "title": "Project Revision Quiz",
+      "badgeText": "PQ",
+      "browserTabTitle": "Shipyard Checkout & Webhooks · Project Revision Quiz",
+      "accentColor": "#4f46e5",
+      "surfaceTint": "warm",
+      "defaultMode": "light",
+      "faviconColor": "#4f46e5"
+    }
+  },
+  "agentRun": {
+    "taskTitle": "Migrating webhook signature rotation & retry queue",
+    "branch": "feat/webhook-rotation",
+    "status": "running",
+    "startedAt": "2026-12-01T21:45:00Z",
+    "filesInScope": [
+      "src/webhooks/verify.ts",
+      "src/jobs/retryQueue.ts",
+      "src/db/idempotency.sql"
+    ]
+  },
+  "questions": [
+    {
+      "id": "Q-01",
+      "topic": "Current Task",
+      "format": "multiple-choice",
+      "difficulty": "medium",
+      "prompt": "Why does webhook verification check both current and previous signing secrets during rotation?",
+      "codeSnippet": "",
+      "options": [
+        "To double-hash every payload for stronger entropy",
+        "To allow in-flight retries signed with the previous secret to succeed during the overlap window",
+        "Because HMAC-SHA256 keys expire every 60 seconds",
+        "To let clients skip timestamp verification"
+      ],
+      "correctIndex": 1,
+      "explanation": "In-flight deliveries queued before rotation carry signatures computed with the prior secret; accepting both during the grace window prevents false 401 drops.",
+      "sourceRef": "src/webhooks/verify.ts:42",
+      "flagged": false,
+      "flagNote": "",
+      "flagResolved": false
+    }
+  ],
+  "answers": {
+    "Q-01": {
+      "chosenIndex": 1,
+      "correct": true
+    }
+  },
+  "guardrails": [
+    {
+      "id": "GR-01",
+      "rule": "Anchor every question to a real file path and line or symbol in sourceRef.",
+      "note": "Avoid generic trivia disconnected from this repository."
+    }
+  ]
+};
+```
+
+Allowed enums:
+- `agentRun.status`: `"running"` | `"finished"` | `"idle"`
+- `questions[].topic`: `"Current Task"` | `"Architecture"` | `"Data & Invariants"` | `"Edge Cases"`
+- `questions[].format`: `"multiple-choice"` | `"code-check"` | `"true-false"` (for `true-false`, `options` is `["True", "False"]` and `correctIndex` is `0` or `1`)
+- `questions[].difficulty`: `"easy"` | `"medium"` | `"hard"`
+- `project.ui.surfaceTint`: `"warm"` | `"neutral"` | `"cool"` | `"obsidian"`
+- `project.ui.defaultMode`: `"light"` | `"dark"` | `"system"`
+
+--------------------------------------------------------------------------------
+## AGENTS.MD BLOCK
+--------------------------------------------------------------------------------
+<!-- agent-slate:codebase-quiz:start -->
+- **Project Revision Quiz** (`codebase-quiz.html` / `codebase-quiz.js`): Before long coding runs, seed `codebase-quiz.js` with 6–10 project questions covering `agentRun` scope, architecture, invariants, and edge cases; preserve existing `answers` and check `questions[].flagged` / `flagNote` steering notes mid-run or on completion, then set `agentRun.status = "finished"`. Full schema in `codebase-quiz.html` (`#llm-install-instructions`).
+<!-- agent-slate:codebase-quiz:end -->
+
+--------------------------------------------------------------------------------
+## VALIDATE
+--------------------------------------------------------------------------------
+Run from the directory containing `codebase-quiz.js`:
+
+```bash
+node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); const d=JSON.parse(r.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/;\s*$/,"")); if(!Array.isArray(d.questions)||!d.questions.length) throw new Error("questions[] required"); for(const q of d.questions){ if(!q.id||!q.prompt||!Array.isArray(q.options)||q.options.length<2) throw new Error((q.id||"?")+" invalid options"); if(typeof q.correctIndex!=="number"||q.correctIndex<0||q.correctIndex>=q.options.length) throw new Error(q.id+" invalid correctIndex"); } console.log("codebase-quiz.js valid ("+d.questions.length+" questions, "+Object.keys(d.answers||{}).length+" answered)");'
+```
+
+--------------------------------------------------------------------------------
+## UNINSTALL
+--------------------------------------------------------------------------------
+1. Remove the `<!-- agent-slate:codebase-quiz:start --> ... <!-- agent-slate:codebase-quiz:end -->` block from `AGENTS.md`.
+2. Confirm with the user before deleting or archiving `codebase-quiz.js` and `codebase-quiz.html`.
+================================================================================
+  </script>
+
+  <style>
+    :root {
+      --bg: #f8f7f2;
+      --surface: #ffffff;
+      --surface-2: #f1efe7;
+      --hover: #e9e5d8;
+      --border: #e3dfd3;
+      --border-strong: #cdc7b6;
+      --text: #181a24;
+      --muted: #525563;
+      --faint: #777a87;
+      --accent: #4f46e5;
+      --accent-soft: rgba(79, 70, 229, 0.10);
+      --accent-border: rgba(79, 70, 229, 0.30);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.12);
+      --green-border: rgba(16, 185, 129, 0.36);
+      --coral: #e11d48;
+      --coral-soft: rgba(225, 29, 72, 0.10);
+      --coral-border: rgba(225, 29, 72, 0.34);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --amber-border: rgba(217, 119, 6, 0.36);
+      --code-bg: #f4f2eb;
+      --code-border: #dfd9c8;
+      --shadow-sm: 0 1px 3px rgba(24, 26, 36, 0.05);
+      --shadow-card: 0 14px 34px -12px rgba(24, 26, 36, 0.10), 0 2px 6px rgba(24, 26, 36, 0.04);
+      --shadow-lg: 0 22px 52px rgba(15, 18, 30, 0.18);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-lg: 16px;
+      --radius-md: 11px;
+    }
+
+    html.dark {
+      --bg: #11141c;
+      --surface: #181c27;
+      --surface-2: #202534;
+      --hover: #282e40;
+      --border: #2c3347;
+      --border-strong: #3d4661;
+      --text: #f1f3f9;
+      --muted: #b0b6c8;
+      --faint: #7d859c;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --accent-border: rgba(99, 102, 241, 0.38);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --green-border: rgba(52, 211, 153, 0.36);
+      --coral: #fb7185;
+      --coral-soft: rgba(251, 113, 133, 0.14);
+      --coral-border: rgba(251, 113, 133, 0.36);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.15);
+      --amber-border: rgba(251, 191, 36, 0.36);
+      --code-bg: #0c0f16;
+      --code-border: #262d40;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.36);
+      --shadow-card: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
+      --shadow-lg: 0 26px 58px rgba(0, 0, 0, 0.68);
+    }
+
+    html[data-tint="warm"] {
+      --bg: #f8f7f2; --surface: #ffffff; --surface-2: #f1efe7; --hover: #e9e5d8; --border: #e3dfd3; --border-strong: #cdc7b6;
+    }
+    html.dark[data-tint="warm"] {
+      --bg: #11141c; --surface: #181c27; --surface-2: #202534; --hover: #282e40; --border: #2c3347; --border-strong: #3d4661;
+    }
+    html[data-tint="neutral"] {
+      --bg: #f6f7f9; --surface: #ffffff; --surface-2: #eef0f4; --hover: #e4e7ee; --border: #e0e3eb; --border-strong: #c6ccd9;
+    }
+    html.dark[data-tint="neutral"] {
+      --bg: #111216; --surface: #181a20; --surface-2: #21242c; --hover: #292d38; --border: #2d323e; --border-strong: #3f4556;
+    }
+    html[data-tint="cool"] {
+      --bg: #f3f6fb; --surface: #ffffff; --surface-2: #e9eff8; --hover: #dde6f4; --border: #d6e0ef; --border-strong: #bac9e0;
+    }
+    html.dark[data-tint="cool"] {
+      --bg: #0c111a; --surface: #131a27; --surface-2: #1a2334; --hover: #212c42; --border: #26334c; --border-strong: #37486a;
+    }
+    html[data-tint="obsidian"] {
+      --bg: #f2f3f7; --surface: #ffffff; --surface-2: #eaecf2; --hover: #e0e3ec; --border: #d6dbe6; --border-strong: #b9c1d2;
+    }
+    html.dark[data-tint="obsidian"] {
+      --bg: #090b10; --surface: #10131d; --surface-2: #171c29; --hover: #1e2535; --border: #242c3f; --border-strong: #34405c;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: var(--font-mono); }
+
+    /* Airy Top App Bar */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      background: color-mix(in srgb, var(--bg) 88%, var(--surface) 12%);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 32%, transparent);
+    }
+    .brand-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--faint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 280px;
+    }
+
+    .nav-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .tab-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    }
+    .tab-pill:hover {
+      color: var(--text);
+      background: color-mix(in srgb, var(--surface) 60%, transparent);
+    }
+    .tab-pill.active {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+      font-weight: 650;
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-count {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--faint);
+    }
+    .tab-pill.active .tab-count {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .tab-count.alert {
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Demo Banner */
+    .demo-banner {
+      display: none;
+      max-width: 1116px;
+      margin: 14px auto 0;
+      padding: 10px 15px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--text);
+      font-size: 13px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .demo-banner.visible { display: flex; }
+
+    /* Main Workspace */
+    .desk-main {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 18px 22px 72px;
+    }
+
+    /* Buttons, Inputs, Pills */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+    .btn-lg { padding: 9px 17px; font-size: 13.5px; font-weight: 600; border-radius: 10px; }
+    .btn-icon { width: 34px; height: 34px; padding: 0; position: relative; }
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-accent:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      filter: brightness(1.07);
+    }
+    .btn-amber {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber);
+      font-weight: 650;
+    }
+    .btn-amber:hover { background: color-mix(in srgb, var(--amber-soft) 150%, transparent); border-color: var(--amber); }
+    .btn-green {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green);
+      font-weight: 650;
+    }
+    .btn-green:hover { background: color-mix(in srgb, var(--green-soft) 150%, transparent); border-color: var(--green); }
+
+    .dirty-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      display: none;
+    }
+    .dirty-dot.on { display: block; }
+
+    .input, .select, .textarea {
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 550;
+      white-space: nowrap;
+    }
+    .pill-mono { font-family: var(--font-mono); font-size: 11px; }
+    .pill-green { border-color: var(--green-border); color: var(--green); background: var(--green-soft); }
+    .pill-amber { border-color: var(--amber-border); color: var(--amber); background: var(--amber-soft); }
+    .pill-coral { border-color: var(--coral-border); color: var(--coral); background: var(--coral-soft); }
+    .pill-accent { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-pad { padding: 18px 20px; }
+
+    /* Live Agent Run Context Banner */
+    .run-status-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .run-left {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+      flex: 1 1 480px;
+    }
+    .run-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .run-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      animation: pulse-dot 1.8s infinite ease-in-out;
+      flex-shrink: 0;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.86); }
+    }
+    .run-files {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .file-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .run-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    /* Quiz Stage */
+    .quiz-shell {
+      max-width: 860px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+    .quiz-filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .filter-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+    .filter-chip:hover { background: var(--hover); color: var(--text); }
+    .filter-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+      font-weight: 650;
+    }
+
+    .quiz-progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 15px;
+      display: grid;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+    .quiz-prog-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+    }
+    .prog-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+      display: flex;
+    }
+    .prog-ok { background: var(--green); transition: width 220ms ease; }
+    .prog-bad { background: var(--coral); transition: width 220ms ease; }
+
+    .question-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+      padding: 24px 26px 20px;
+      display: grid;
+      gap: 16px;
+    }
+    .question-card.is-flagged {
+      border-color: var(--amber-border);
+    }
+    .q-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .q-prompt {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      line-height: 1.42;
+      color: var(--text);
+      margin: 0;
+      font-weight: 400;
+    }
+    .code-snippet-box {
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text);
+      overflow-x: auto;
+      white-space: pre;
+      margin: 0;
+    }
+
+    .options-list {
+      display: grid;
+      gap: 9px;
+    }
+    .options-list.tf-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .option-card {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.45;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
+    }
+    .option-card:hover:not(:disabled) {
+      background: var(--hover);
+      border-color: var(--border-strong);
+    }
+    .option-card:active:not(:disabled) { transform: translateY(1px); }
+    .option-card:disabled { cursor: default; }
+    .options-list.tf-grid .option-card {
+      justify-content: center;
+      align-items: center;
+      padding: 18px 16px;
+      font-size: 15px;
+      font-weight: 650;
+    }
+    .opt-key {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .option-card.opt-correct {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--text);
+    }
+    .option-card.opt-correct .opt-key {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+    .option-card.opt-wrong {
+      background: var(--coral-soft);
+      border-color: var(--coral-border);
+      color: var(--text);
+    }
+    .option-card.opt-wrong .opt-key {
+      background: var(--coral);
+      border-color: var(--coral);
+      color: #ffffff;
+    }
+    .option-card.opt-dim {
+      opacity: 0.65;
+    }
+
+    .answer-reveal {
+      border-radius: 11px;
+      padding: 13px 15px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: grid;
+      gap: 8px;
+      animation: fadeUp 160ms ease;
+    }
+    .answer-reveal.is-correct {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+    }
+    .answer-reveal.is-wrong {
+      background: var(--coral-soft);
+      border-color: var(--coral-border);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .flag-box {
+      border-radius: 11px;
+      padding: 12px 14px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      display: grid;
+      gap: 8px;
+    }
+
+    .q-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Topic Mastery Grid */
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .topic-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      gap: 12px;
+      align-content: space-between;
+    }
+
+    /* Flagged for Agent */
+    .flagged-list {
+      display: grid;
+      gap: 12px;
+    }
+    .flagged-card {
+      background: var(--surface);
+      border: 1px solid var(--amber-border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      gap: 10px;
+    }
+    .flagged-card.resolved {
+      border-color: var(--border);
+      opacity: 0.78;
+    }
+
+    /* Modals & Drawers */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(2px);
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer-panel {
+      width: min(490px, 100%);
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      padding: 20px 22px;
+      overflow-y: auto;
+      display: grid;
+      align-content: start;
+      gap: 18px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 78;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 46px 18px 24px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: min(680px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      padding: 20px 22px;
+      display: grid;
+      gap: 14px;
+    }
+    .goal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+    }
+    .goal-card {
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      display: grid;
+      gap: 3px;
+    }
+    .goal-card:hover { border-color: var(--border-strong); background: var(--hover); }
+    .goal-card.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .prompt-area {
+      width: 100%;
+      min-height: 200px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      resize: vertical;
+    }
+    .code-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .customizer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .field-lbl {
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .cmd-modal {
+      width: min(600px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .cmd-item:last-child { border-bottom: 0; }
+    .cmd-item:hover { background: var(--hover); }
+
+    /* Guided Tour Overlay (always above modals & drawers) */
+    .tour-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .tour-dot.seen { display: none; }
+    .tour-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 89;
+      display: none;
+      background: rgba(9, 10, 15, 0.56);
+    }
+    .tour-backdrop.open { display: block; }
+    .tour-backdrop.has-spot { background: transparent; }
+    .tour-spotlight {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      display: none;
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      box-shadow: 0 0 0 9999px rgba(9, 10, 15, 0.56);
+      transition: top 160ms ease, left 160ms ease, width 160ms ease, height 160ms ease;
+    }
+    .tour-spotlight.open { display: block; }
+    .tour-card {
+      position: fixed;
+      z-index: 92;
+      display: none;
+      width: min(360px, calc(100vw - 24px));
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      padding: 16px 18px;
+    }
+    .tour-card.open { display: grid; gap: 9px; }
+    .tour-step-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+    .tour-dots { display: flex; align-items: center; gap: 5px; }
+    .tour-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+    .tour-pip.active { background: var(--accent); width: 15px; border-radius: 999px; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 96;
+      background: #181a24;
+      color: #f8f7f2;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 12.5px;
+      font-weight: 550;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 760px) {
+      .header-inner { padding: 10px 14px; }
+      .desk-main { padding: 14px 14px 64px; }
+      .question-card { padding: 18px 16px; }
+      .q-prompt { font-size: 18px; }
+      .options-list.tf-grid { grid-template-columns: 1fr; }
+      .customizer-grid { grid-template-columns: 1fr; }
+      .brand-sub { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" id="hdr-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="brand-title" id="hdr-title">Project Revision Quiz</div>
+          <div class="brand-sub" id="hdr-sub">Stay in sync while your agent works</div>
+        </div>
+      </div>
+
+      <nav class="nav-pills" aria-label="Quiz views">
+        <button type="button" class="tab-pill active" data-tab="quiz">
+          <span>Quiz Deck</span>
+          <span class="tab-count" id="cnt-quiz">0</span>
+        </button>
+        <button type="button" class="tab-pill" data-tab="topics">
+          <span>Topic Mastery</span>
+          <span class="tab-count" id="cnt-topics">0</span>
+        </button>
+        <button type="button" class="tab-pill" data-tab="flagged">
+          <span>Flagged for Agent</span>
+          <span class="tab-count" id="cnt-flagged">0</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <span class="pill pill-mono" id="draft-pill" style="display:none;">Saved locally</span>
+        <button type="button" class="btn btn-accent btn-sm" id="btn-ask-ai">✦ Ask AI</button>
+        <button type="button" class="btn btn-sm" id="btn-start-tour" title="Interactive 30-second tour (Shortcut: ?)">? Tour <span class="tour-dot" id="tour-dot"></span></button>
+        <button type="button" class="btn btn-icon" id="btn-open-settings" title="Preferences, Themes &amp; Save" aria-label="Preferences &amp; Save">
+          <span aria-hidden="true">⚙</span>
+          <span class="dirty-dot" id="dirty-dot"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="demo-banner" id="demo-banner">
+    <div>
+      <strong>Demo Quiz Deck</strong> — Practice while your coding agent works, answer with <kbd style="font-family:var(--font-mono);padding:1px 5px;border:1px solid var(--border-strong);border-radius:4px;background:var(--surface);">1–4</kbd>, and flag shaky assumptions to steer the run.
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+      <button type="button" class="btn btn-sm" id="btn-banner-tour">Take 30s Tour</button>
+      <button type="button" class="btn btn-accent btn-sm" id="btn-copy-install">Copy Install Prompt</button>
+    </div>
+  </div>
+
+  <main class="desk-main">
+    <section class="run-status-bar" id="run-status-bar" aria-label="Active agent run status"></section>
+    <div id="main-host"></div>
+  </main>
+
+  <!-- Ask AI Modal -->
+  <div class="modal-backdrop" id="ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+        <div>
+          <h2 id="ai-modal-title" style="margin:0;font-size:17px;">✦ Ask AI &amp; Steer Agent</h2>
+          <p style="margin:3px 0 0;font-size:12.5px;color:var(--muted);">Send flagged assumptions back to your agent, copy a pre-task quiz hook, or generate new questions in ChatGPT / Claude.</p>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-close-ai" aria-label="Close">✕</button>
+      </div>
+
+      <div class="goal-grid" id="ai-goal-grid">
+        <button type="button" class="goal-card active" data-mode="send-flags">
+          <strong style="font-size:13px;">🚩 Send Flagged Questions &amp; Steering Notes to Agent</strong>
+          <span style="font-size:11.5px;color:var(--muted);">Bundle flagged items &amp; questions for your active agent</span>
+        </button>
+        <button type="button" class="goal-card" data-mode="seed-quiz">
+          <strong style="font-size:13px;">⚡ Copy Pre-Task Hook (seed quiz before long run)</strong>
+          <span style="font-size:11.5px;color:var(--muted);">Tell your agent to populate 6–10 revision questions first</span>
+        </button>
+        <button type="button" class="goal-card" data-mode="deep-dive">
+          <strong style="font-size:13px;">🔍 Deep-dive explain topics I missed</strong>
+          <span style="font-size:11.5px;color:var(--muted);">Walk through missed invariants with code examples</span>
+        </button>
+        <button type="button" class="goal-card" data-mode="single">
+          <strong style="font-size:13px;">🧪 Generate 5 harder edge-case questions</strong>
+          <span style="font-size:11.5px;color:var(--muted);">Get fresh JSON questions to paste right back in</span>
+        </button>
+      </div>
+
+      <div class="customizer-grid">
+        <div>
+          <div class="field-lbl">Focus topic (optional)</div>
+          <select id="ai-topic-select" class="select" style="width:100%;">
+            <option value="">All topics</option>
+          </select>
+        </div>
+        <div>
+          <div class="field-lbl">Extra context or steering note</div>
+          <input id="prompt-extra" class="input" style="width:100%;" placeholder="e.g., Check if 24h secret overlap breaks replay tests…" />
+        </div>
+      </div>
+
+      <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;">
+        <input type="checkbox" id="chk-include-guardrails" checked style="accent-color:var(--accent);" />
+        Include Quiz Authoring Rules in the prompt
+      </label>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <span class="field-lbl" style="margin:0;">Ready-to-paste prompt</span>
+          <span style="font-size:11.5px;color:var(--faint);" id="prompt-stats">Ready</span>
+        </div>
+        <textarea id="prompt-output" class="prompt-area" spellcheck="false"></textarea>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn" id="btn-paste-reply">📋 Paste AI Reply</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" id="btn-select-prompt">Select All</button>
+          <button type="button" class="btn btn-accent" id="btn-copy-prompt">Copy Prompt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paste AI Reply Modal -->
+  <div class="modal-backdrop" id="paste-modal" role="dialog" aria-modal="true" aria-labelledby="paste-modal-title">
+    <div class="modal-card" style="width:min(600px,100%);">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+        <div>
+          <h2 id="paste-modal-title" style="margin:0;font-size:16.5px;">📋 Paste AI Reply</h2>
+          <p style="margin:3px 0 0;font-size:12.5px;color:var(--muted);">Paste the reply from your agent, ChatGPT, or Claude — we automatically extract new questions, run updates, or flag resolutions.</p>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-close-paste" aria-label="Close">✕</button>
+      </div>
+      <textarea id="paste-input" class="textarea" style="width:100%;min-height:190px;font-family:var(--font-mono);font-size:12px;" placeholder="Paste AI reply with a ```json``` block here…"></textarea>
+      <div id="paste-preview" class="pill" style="justify-self:start;">Waiting for reply…</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn" id="btn-cancel-paste">Cancel</button>
+        <button type="button" class="btn btn-accent" id="btn-apply-paste" disabled>Apply Update</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Theme Drawer -->
+  <div class="drawer-backdrop" id="settings-backdrop">
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="Quiz Preferences">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--border);">
+        <div>
+          <strong style="font-size:16px;">Quiz Preferences</strong>
+          <div style="font-size:12px;color:var(--faint);" id="settings-status">Demo preview</div>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-close-settings" aria-label="Close settings">✕</button>
+      </div>
+
+      <!-- Project & Quiz Preferences -->
+      <section style="display:grid;gap:10px;">
+        <strong style="font-size:13.5px;">Project &amp; Quiz Options</strong>
+        <div>
+          <div class="field-lbl">Project Name</div>
+          <input id="set-proj-name" class="input" style="width:100%;" />
+        </div>
+        <div>
+          <div class="field-lbl">Subtitle</div>
+          <input id="set-proj-sub" class="input" style="width:100%;" />
+        </div>
+        <label style="display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);cursor:pointer;">
+          <input type="checkbox" id="pref-show-shortcuts" checked style="accent-color:var(--accent);" />
+          Show keyboard shortcut badges (1–4, Enter)
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" id="btn-reset-answers">↺ Reset Quiz Answers</button>
+        </div>
+      </section>
+
+      <!-- Quiz Authoring Rules -->
+      <section style="display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--border);">
+        <strong style="font-size:13.5px;">Quiz Authoring Rules</strong>
+        <div id="rules-list" style="display:grid;gap:6px;"></div>
+        <form id="add-rule-form" style="display:flex;gap:6px;">
+          <input id="new-rule-input" class="input" style="flex:1;" placeholder="Add a quiz rule (e.g., Include SQL migration traps)…" />
+          <button type="submit" class="btn btn-sm">+ Add</button>
+        </form>
+      </section>
+
+      <!-- Theme Customizer -->
+      <section style="display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:13.5px;">Theme &amp; Appearance</strong>
+          <button type="button" class="btn btn-sm" id="btn-theme">◐ Light / Dark</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;" id="ui-presets"></div>
+        <div class="customizer-grid">
+          <div>
+            <div class="field-lbl">Header Title</div>
+            <input id="ui-title" class="input" style="width:100%;" />
+          </div>
+          <div>
+            <div class="field-lbl">Surface Tint</div>
+            <select id="ui-tint" class="select" style="width:100%;">
+              <option value="warm">warm (atelier paper)</option>
+              <option value="neutral">neutral</option>
+              <option value="cool">cool</option>
+              <option value="obsidian">obsidian</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Default Mode</div>
+            <select id="ui-mode" class="select" style="width:100%;">
+              <option value="light">light</option>
+              <option value="dark">dark</option>
+              <option value="system">system</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-lbl">Accent Color</div>
+            <input id="ui-accent" type="color" class="input" style="width:100%;height:34px;padding:2px;" />
+          </div>
+          <div style="grid-column:1 / -1;">
+            <div class="field-lbl">Browser Tab Title</div>
+            <input id="ui-tab" class="input" style="width:100%;" />
+          </div>
+        </div>
+        <pre class="code-box" id="ui-json-preview" style="margin:0;"></pre>
+      </section>
+
+      <!-- Save & Backup -->
+      <section style="display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--border);">
+        <strong style="font-size:13.5px;">Save &amp; Files</strong>
+        <button type="button" class="btn btn-accent" id="btn-save-js">💾 Save codebase-quiz.js</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn btn-sm" id="btn-open-file">↑ Open / Load .js</button>
+          <button type="button" class="btn btn-sm" id="btn-export">↓ Export JSON</button>
+          <button type="button" class="btn btn-sm" id="btn-reload">↻ Reload from Disk</button>
+          <button type="button" class="btn btn-sm" id="btn-reset-draft">↺ Reset Draft</button>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-settings-install">Copy Coding Agent Install Prompt</button>
+        <input type="file" id="file-import" accept=".json,.js" style="display:none;" />
+      </section>
+    </aside>
+  </div>
+
+  <!-- Cmd+K Quick Jump -->
+  <div class="modal-backdrop" id="cmd-modal" role="dialog" aria-modal="true" style="z-index:82;">
+    <div class="cmd-modal">
+      <div style="padding:10px 14px;border-bottom:1px solid var(--border);">
+        <input id="cmd-input" class="input" style="width:100%;border:0;font-size:13.5px;box-shadow:none;" placeholder="Jump to question, topic, flagged item, or action…" />
+      </div>
+      <div id="cmd-results" style="max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Guided Tour Overlay -->
+  <div class="tour-backdrop" id="tour-backdrop"></div>
+  <div class="tour-spotlight" id="tour-spotlight"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <button class="btn btn-sm" id="tour-close" type="button" aria-label="Close tour" style="padding:2px 8px;">✕</button>
+    </div>
+    <div id="tour-title" style="font-size:15px;font-weight:700;color:var(--text);"></div>
+    <div id="tour-body" style="font-size:13px;color:var(--muted);line-height:1.48;"></div>
+    <div id="tour-tip" style="font-size:11.5px;color:var(--accent);font-family:var(--font-mono);background:var(--accent-soft);padding:6px 9px;border-radius:7px;"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" id="tour-skip" type="button">Skip</button>
+        <button class="btn btn-sm" id="tour-prev" type="button">Back</button>
+        <button class="btn btn-accent btn-sm" id="tour-next" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./workspace.js"></script>
+  <script src="./codebase-quiz.js"></script>
+  <script>
+    (function () {
+      const MANIFEST = JSON.parse(document.getElementById("agent-slate-manifest").textContent);
+      const SLATE_ID = MANIFEST.id;
+      const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
+      const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
+      const VALID_TABS = ["quiz", "topics", "flagged"];
+      const DEFAULT_TOPICS = ["Current Task", "Architecture", "Data & Invariants", "Edge Cases"];
+
+      const DEMO_DATA = {
+        schemaVersion: "1.0",
+        project: {
+          name: "Shipyard Checkout & Webhooks",
+          subtitle: "Stay in sync while your agent works",
+          ownerName: "Owner",
+          updatedAt: "2026-12-01T21:50:00Z",
+          updatedBy: "demo",
+          ui: {
+            accentColor: "#4f46e5",
+            surfaceTint: "warm",
+            defaultMode: "light",
+            title: "Project Revision Quiz",
+            badgeText: "PQ",
+            browserTabTitle: "Shipyard Checkout & Webhooks · Project Revision Quiz",
+            faviconColor: "#4f46e5"
+          }
+        },
+        agentRun: {
+          taskTitle: "Migrating webhook signature rotation & retry queue",
+          branch: "feat/webhook-rotation",
+          status: "running",
+          startedAt: "2026-12-01T21:45:00Z",
+          filesInScope: [
+            "src/webhooks/verify.ts",
+            "src/jobs/retryQueue.ts",
+            "src/db/idempotency.sql"
+          ]
+        },
+        questions: [
+          {
+            id: "Q-01",
+            topic: "Current Task",
+            format: "multiple-choice",
+            difficulty: "medium",
+            prompt: "During webhook signing-secret rotation, why does verifyWebhookSignature check both the active secret and the retiring secret?",
+            codeSnippet: "",
+            options: [
+              "To double-sign outbound payloads with two separate HMAC headers",
+              "To let in-flight retries signed with the retiring secret succeed during the overlap window",
+              "Because HMAC-SHA256 keys automatically expire every 60 seconds",
+              "To bypass replay-window timestamp checks for legacy endpoints"
+            ],
+            correctIndex: 1,
+            explanation: "Events already sitting in the retry queue before rotation carry signatures computed with the retiring key. Validating against both keys during the grace window prevents dropping valid retries.",
+            sourceRef: "src/webhooks/verify.ts:42",
+            flagged: false,
+            flagNote: "",
+            flagResolved: false
+          },
+          {
+            id: "Q-02",
+            topic: "Current Task",
+            format: "code-check",
+            difficulty: "hard",
+            prompt: "Look at this signature check in verify.ts. What subtle security bug does it introduce when comparing HMAC digests?",
+            codeSnippet: "export function signaturesMatch(expectedHex: string, headerHex: string): boolean {\n  const expected = Buffer.from(expectedHex, \"hex\");\n  const received = Buffer.from(headerHex, \"hex\");\n  return expected.toString(\"hex\") === received.toString(\"hex\");\n}",
+            options: [
+              "Buffer.from(..., 'hex') throws on uppercase hex letters",
+              "String equality (===) short-circuits on the first mismatching byte, enabling timing side-channel leaks",
+              "Hex encoding strips the leading zero bytes from SHA-256 digests",
+              "It mutates the incoming header buffer in place"
+            ],
+            correctIndex: 1,
+            explanation: "Always check buffer lengths first and use crypto.timingSafeEqual(expected, received) so comparison time does not leak prefix matches.",
+            sourceRef: "src/webhooks/verify.ts:68",
+            flagged: false,
+            flagNote: "",
+            flagResolved: false
+          },
+          {
+            id: "Q-03",
+            topic: "Architecture",
+            format: "multiple-choice",
+            difficulty: "medium",
+            prompt: "When a webhook endpoint rotates its secret in Shipyard, how long does the retiring secret remain valid for verification?",
+            codeSnippet: "",
+            options: [
+              "It is invalidated immediately as soon as the new secret is generated",
+              "For a 24-hour overlap window before automated pruning",
+              "Forever, until an operator manually deletes the row",
+              "Only for the very next single retry attempt"
+            ],
+            correctIndex: 1,
+            explanation: "Shipyard defaults to a 24-hour overlap window so exponential-backoff retries (which span up to 18 hours) can finish without 401 rejections.",
+            sourceRef: "src/webhooks/verify.ts:19",
+            flagged: true,
+            flagNote: "Wait — our max retry backoff in retryQueue.ts is 36 hours for enterprise tenants. Shouldn't the secret overlap window match 36h instead of 24h?",
+            flagResolved: false
+          },
+          {
+            id: "Q-04",
+            topic: "Data & Invariants",
+            format: "code-check",
+            difficulty: "medium",
+            prompt: "Inspect this idempotency table constraint. What happens if two workers claim the same webhook delivery_id concurrently?",
+            codeSnippet: "CREATE TABLE webhook_deliveries (\n  delivery_id TEXT PRIMARY KEY,\n  endpoint_id UUID NOT NULL,\n  attempt_count INT NOT NULL DEFAULT 0,\n  locked_until TIMESTAMPTZ\n);",
+            options: [
+              "Both rows insert with duplicate delivery_id values and last-write wins",
+              "The PRIMARY KEY rejects the second INSERT with a unique violation, enforcing single-delivery registration",
+              "locked_until automatically acquires a Postgres advisory lock",
+              "attempt_count resets to zero on conflict"
+            ],
+            correctIndex: 1,
+            explanation: "Inserting with ON CONFLICT (delivery_id) DO NOTHING guarantees exactly-once row creation, while atomic UPDATE ... WHERE locked_until < NOW() coordinates worker leases.",
+            sourceRef: "src/db/idempotency.sql:11",
+            flagged: false,
+            flagNote: "",
+            flagResolved: false
+          },
+          {
+            id: "Q-05",
+            topic: "Data & Invariants",
+            format: "true-false",
+            difficulty: "easy",
+            prompt: "True or False: In retryQueue.ts, moving a failed webhook job to the dead-letter table must happen inside the same database transaction that deletes or marks the active queue row completed.",
+            codeSnippet: "",
+            options: ["True", "False"],
+            correctIndex: 0,
+            explanation: "True — if those two writes are not atomic in one transaction, a process crash in between can either lose the dead-letter audit record or re-deliver a permanently failed event.",
+            sourceRef: "src/jobs/retryQueue.ts:114",
+            flagged: false,
+            flagNote: "",
+            flagResolved: false
+          },
+          {
+            id: "Q-06",
+            topic: "Edge Cases",
+            format: "code-check",
+            difficulty: "hard",
+            prompt: "What edge case breaks this retry backoff calculation when attempt reaches high numbers after repeated 503 responses?",
+            codeSnippet: "export function nextDelayMs(attempt: number): number {\n  const base = 1000 * Math.pow(2, attempt);\n  return base + Math.floor(Math.random() * 500);\n}",
+            options: [
+              "Math.random() can return negative numbers in Node 20",
+              "There is no upper cap on Math.pow(2, attempt), causing multi-day or Infinity delays if attempt is unbounded",
+              "attempt = 0 returns 0ms instead of 1000ms",
+              "Integer overflow turns base negative at attempt = 10"
+            ],
+            correctIndex: 1,
+            explanation: "Without Math.min(MAX_BACKOFF_MS, ...) before jitter, even attempt = 20 pushes delays past 12 days and overflows Postgres interval bounds.",
+            sourceRef: "src/jobs/retryQueue.ts:53",
+            flagged: false,
+            flagNote: "",
+            flagResolved: false
+          },
+          {
+            id: "Q-07",
+            topic: "Architecture",
+            format: "true-false",
+            difficulty: "medium",
+            prompt: "True or False: Webhook replay protection in verify.ts rejects timestamps older than 5 minutes even when the HMAC signature matches a valid secret.",
+            codeSnippet: "",
+            options: ["True", "False"],
+            correctIndex: 0,
+            explanation: "True — checking the signed timestamp tolerance (default 300s) prevents an attacker who intercepts a valid signed request from replaying it hours later.",
+            sourceRef: "src/webhooks/verify.ts:84",
+            flagged: false,
+            flagNote: "",
+            flagResolved: false
+          },
+          {
+            id: "Q-08",
+            topic: "Edge Cases",
+            format: "multiple-choice",
+            difficulty: "medium",
+            prompt: "If a receiver returns HTTP 200 OK but takes 12 seconds to flush the response, how does retryQueue.ts classify the delivery?",
+            codeSnippet: "",
+            options: [
+              "Success, because 200 OK always overrides request timeouts",
+              "Timeout failure at 5,000ms — triggering an idempotent retry using the same delivery_id",
+              "Permanent 4xx failure that immediately dead-letters the endpoint",
+              "It pauses all other tenants on the worker thread until flushed"
+            ],
+            correctIndex: 1,
+            explanation: "Outbound deliveries enforce a strict 5s AbortController timeout so slow receivers don't starve workers; the retry keeps the exact same delivery_id so idempotent receivers deduplicate safely.",
+            sourceRef: "src/jobs/retryQueue.ts:89",
+            flagged: false,
+            flagNote: "",
+            flagResolved: false
+          }
+        ],
+        answers: {
+          "Q-01": { chosenIndex: 1, correct: true }
+        },
+        guardrails: [
+          {
+            id: "GR-01",
+            rule: "Tie every question to a real file path and line or symbol in sourceRef.",
+            note: "Keeps revision grounded in the actual codebase."
+          },
+          {
+            id: "GR-02",
+            rule: "Prefer subtle invariants, failure modes, and SQL/concurrency traps over syntax trivia.",
+            note: "Focus on what helps the human catch design assumptions early."
+          },
+          {
+            id: "GR-03",
+            rule: "Keep code snippets concise (3–8 lines) and self-contained.",
+            note: "Easy to read in 20 seconds while waiting on a build or test run."
+          }
+        ]
+      };
+
+      const UI_PRESETS = [
+        { name: "Study Atelier", accentColor: "#4f46e5", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Emerald Paper", accentColor: "#059669", surfaceTint: "warm", defaultMode: "light" },
+        { name: "Slate Ink", accentColor: "#2563eb", surfaceTint: "cool", defaultMode: "light" },
+        { name: "Night Studio", accentColor: "#6366f1", surfaceTint: "warm", defaultMode: "dark" },
+        { name: "Obsidian Indigo", accentColor: "#818cf8", surfaceTint: "obsidian", defaultMode: "dark" },
+        { name: "Amber Nocturne", accentColor: "#d97706", surfaceTint: "neutral", defaultMode: "dark" }
+      ];
+
+      const OPTION_LETTERS = ["A", "B", "C", "D", "E", "F"];
+
+      const state = {
+        data: null,
+        isDemo: false,
+        hasDraft: false,
+        fileHandle: null,
+        dirty: false,
+        tab: "quiz",
+        topicFilter: "All",
+        questionIdx: 0,
+        streak: 1,
+        showShortcuts: true,
+        flagEditorOpenId: null,
+        aiOpen: false,
+        settingsOpen: false,
+        promptMode: "send-flags",
+        aiTopic: "",
+        includeGuardrails: true,
+        extraNote: "",
+        parsedPaste: null,
+        tourOpen: false,
+        tourIdx: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function esc(v) {
+        return String(v ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+
+      async function copyText(text, okMsg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          toast(okMsg || "Copied");
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          toast(okMsg || "Copied");
+        }
+      }
+
+      function stripEnvelope(raw) {
+        return String(raw || "").trim()
+          .replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/, "")
+          .replace(/;\s*$/, "");
+      }
+
+      function extractJsonFromReply(rawText) {
+        const src = String(rawText || "").trim();
+        if (!src) return null;
+        const blocks = [...src.matchAll(/```(?:json|js|javascript)?\s*([\s\S]*?)```/gi)].map((m) => m[1]);
+        for (const c of blocks.concat([src])) {
+          try {
+            const p = JSON.parse(stripEnvelope(c));
+            if (p && typeof p === "object" && !Array.isArray(p)) return p;
+          } catch {}
+        }
+        const f = src.indexOf("{");
+        const l = src.lastIndexOf("}");
+        if (f >= 0 && l > f) {
+          try {
+            const p = JSON.parse(src.slice(f, l + 1));
+            if (p && typeof p === "object" && !Array.isArray(p)) return p;
+          } catch {}
+        }
+        return null;
+      }
+
+      function mergeById(existingArr, patchArr) {
+        const list = (existingArr || []).map((x) => Object.assign({}, x));
+        const idxById = new Map(list.map((x, i) => [x.id, i]));
+        let added = 0;
+        let updated = 0;
+        for (const inc of patchArr || []) {
+          if (!inc || typeof inc !== "object") continue;
+          if (inc.id && idxById.has(inc.id)) {
+            const idx = idxById.get(inc.id);
+            const prev = list[idx];
+            const mergedItem = Object.assign({}, prev, inc);
+            if (prev.flagged && inc.flagged === undefined) mergedItem.flagged = prev.flagged;
+            if (prev.flagNote && inc.flagNote === undefined) mergedItem.flagNote = prev.flagNote;
+            if (prev.flagResolved !== undefined && inc.flagResolved === undefined) mergedItem.flagResolved = prev.flagResolved;
+            list[idx] = mergedItem;
+            updated++;
+          } else {
+            list.push(inc);
+            if (inc.id) idxById.set(inc.id, list.length - 1);
+            added++;
+          }
+        }
+        return { list, added, updated };
+      }
+
+      function mergeIncomingPatch(currentData, incoming) {
+        const cur = JSON.parse(JSON.stringify(currentData || {}));
+        const isFull = Boolean(incoming.schemaVersion || (incoming.project && Array.isArray(incoming.questions)));
+        let added = 0;
+        let updated = 0;
+        if (isFull) {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          const prevAnswers = cur.answers || {};
+          const qRes = mergeById(cur.questions || [], incoming.questions || []);
+          const next = JSON.parse(JSON.stringify(incoming));
+          next.project = next.project || {};
+          if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
+          next.questions = qRes.list;
+          next.answers = Object.assign({}, prevAnswers, incoming.answers || {});
+          next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+          return { nextData: next, summary: `Merged deck (${next.questions.length} questions)` };
+        }
+        if (incoming.project && typeof incoming.project === "object") {
+          const prevUi = (cur.project && cur.project.ui) || {};
+          cur.project = Object.assign({}, cur.project || {}, incoming.project);
+          if (!incoming.project.ui && Object.keys(prevUi).length) cur.project.ui = prevUi;
+        }
+        if (incoming.agentRun && typeof incoming.agentRun === "object") {
+          cur.agentRun = Object.assign({}, cur.agentRun || {}, incoming.agentRun);
+          updated++;
+        }
+        if (incoming.answers && typeof incoming.answers === "object" && !Array.isArray(incoming.answers)) {
+          cur.answers = Object.assign({}, cur.answers || {}, incoming.answers);
+          updated++;
+        }
+        for (const key of ["questions", "guardrails"]) {
+          if (Array.isArray(incoming[key])) {
+            const res = mergeById(cur[key], incoming[key]);
+            cur[key] = res.list;
+            added += res.added;
+            updated += res.updated;
+          }
+        }
+        cur.project = cur.project || {};
+        cur.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        return { nextData: cur, summary: `+${added} added, ${updated} updated` };
+      }
+
+      function saveBrowserDraft() {
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), data: state.data }));
+          state.hasDraft = true;
+          $("draft-pill").style.display = "inline-flex";
+        } catch {}
+      }
+
+      function clearBrowserDraft() {
+        try { localStorage.removeItem(DRAFT_KEY); } catch {}
+        state.hasDraft = false;
+        $("draft-pill").style.display = "none";
+      }
+
+      function serializeSlateJs(data) {
+        return `(window.__AGENT_SLATES__ ||= {})[${JSON.stringify(SLATE_ID)}] = ${JSON.stringify(data, null, 2)};\n`;
+      }
+
+      function markDirty(on) {
+        state.dirty = !!on;
+        $("dirty-dot").classList.toggle("on", state.dirty);
+        if (on) saveBrowserDraft();
+      }
+
+      async function saveSlateJs() {
+        state.data.project = state.data.project || {};
+        state.data.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
+        const content = serializeSlateJs(state.data);
+        const fileName = `${SLATE_ID}.js`;
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          try {
+            const w = await state.fileHandle.createWritable();
+            await w.write(content);
+            await w.close();
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${state.fileHandle.name || fileName}`);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        if (typeof window.showSaveFilePicker === "function") {
+          try {
+            const h = await window.showSaveFilePicker({
+              suggestedName: fileName,
+              types: [{ description: "Agent Slate Data (.js)", accept: { "application/javascript": [".js"] } }]
+            });
+            const w = await h.createWritable();
+            await w.write(content);
+            await w.close();
+            state.fileHandle = h;
+            markDirty(false);
+            clearBrowserDraft();
+            toast(`Saved directly to ${h.name || fileName}`);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        const blob = new Blob([content], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+        markDirty(false);
+        toast(`Downloaded ${fileName}`);
+      }
+
+      async function openSlateFile() {
+        if (typeof window.showOpenFilePicker === "function") {
+          try {
+            const [h] = await window.showOpenFilePicker({
+              types: [{ description: "Slate Data (.js / .json)", accept: { "application/javascript": [".js"], "application/json": [".json"] } }],
+              multiple: false
+            });
+            const f = await h.getFile();
+            loadFileText(await f.text(), f.name, /\.js$/i.test(f.name) ? h : null);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        $("file-import").click();
+      }
+
+      function loadFileText(text, fileName, handle) {
+        try {
+          state.data = JSON.parse(stripEnvelope(text));
+          state.isDemo = false;
+          state.fileHandle = handle || null;
+          markDirty(false);
+          clearBrowserDraft();
+          recomputeStreak();
+          renderAll();
+          toast(handle ? `Connected ${fileName}` : `Loaded ${fileName}`);
+        } catch (err) {
+          toast("Invalid file: " + err.message);
+        }
+      }
+
+      function recomputeStreak() {
+        const answers = (state.data && state.data.answers) || {};
+        const qs = (state.data && state.data.questions) || [];
+        let s = 0;
+        for (const q of qs) {
+          const a = answers[q.id];
+          if (!a) continue;
+          if (a.correct) s++;
+          else s = 0;
+        }
+        state.streak = s;
+      }
+
+      function loadInitialData() {
+        const live = (window.__AGENT_SLATES__ || {})[SLATE_ID];
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch {}
+        if (live && typeof live === "object") {
+          const diskTime = Date.parse((live.project && live.project.updatedAt) || 0) || 0;
+          if (draft && draft.data && draft.savedAt > diskTime) {
+            state.data = draft.data;
+            state.isDemo = false;
+            state.hasDraft = true;
+          } else {
+            state.data = live;
+            state.isDemo = false;
+            if (draft) clearBrowserDraft();
+          }
+        } else if (draft && draft.data) {
+          state.data = draft.data;
+          state.isDemo = true;
+          state.hasDraft = true;
+        } else {
+          state.data = JSON.parse(JSON.stringify(DEMO_DATA));
+          state.isDemo = true;
+          state.hasDraft = false;
+        }
+        state.data.answers = state.data.answers || {};
+        state.data.questions = state.data.questions || [];
+        state.data.guardrails = state.data.guardrails || [];
+        recomputeStreak();
+        $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
+      }
+
+      function reloadAgentData(preserveHumanEdits) {
+        const s = document.createElement("script");
+        s.src = `./codebase-quiz.js?t=${Date.now()}`;
+        s.onload = () => {
+          const live = (window.__AGENT_SLATES__ || {})[SLATE_ID];
+          if (live && typeof live === "object") {
+            if (preserveHumanEdits && state.data) {
+              const merged = mergeIncomingPatch(state.data, live);
+              state.data = merged.nextData;
+              state.isDemo = false;
+              saveBrowserDraft();
+              recomputeStreak();
+              renderAll();
+              const st = (state.data.agentRun && state.data.agentRun.status) || "running";
+              toast(st === "finished" ? "Agent finished! Updated quiz loaded." : "Checked agent — synced latest run & questions");
+            } else {
+              loadInitialData();
+              renderAll();
+              toast("Reloaded from disk");
+            }
+          } else {
+            toast("Checked ./codebase-quiz.js (no update payload found)");
+          }
+        };
+        s.onerror = () => {
+          toast("No ./codebase-quiz.js on disk yet (Demo mode)");
+        };
+        document.body.appendChild(s);
+      }
+
+      function hexToRgb(hex) {
+        const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || "").trim());
+        return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
+      }
+
+      function updateFavicon(bg) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${bg || "#4f46e5"}"/><path d="M52 28v13M12 28l20-10 20 10-20 10z" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 33v10c6 5 18 5 24 0V33" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        let link = document.querySelector("link[rel='icon']");
+        if (!link) {
+          link = document.createElement("link");
+          link.rel = "icon";
+          document.head.appendChild(link);
+        }
+        link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+
+      function mergedUi() {
+        const wsUi = (window.__AGENT_SLATES__ && window.__AGENT_SLATES__.workspace && window.__AGENT_SLATES__.workspace.ui) || {};
+        const proj = (state.data && state.data.project) || {};
+        return Object.assign({}, wsUi, proj.ui || {});
+      }
+
+      function applyBranding(overrideMode) {
+        const proj = (state.data && state.data.project) || {};
+        const ui = mergedUi();
+        const root = document.documentElement;
+        let savedMode = null;
+        try { savedMode = localStorage.getItem(`agent-slate-theme:${SLATE_ID}`); } catch {}
+        const mode = overrideMode || savedMode || ui.defaultMode || "light";
+        const isDark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.toggle("dark", isDark);
+        root.setAttribute("data-tint", ["warm", "neutral", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "warm");
+
+        const accent = ui.accentColor || ui.headerAccent || "";
+        const rgb = hexToRgb(accent);
+        if (rgb) {
+          root.style.setProperty("--accent", accent);
+          root.style.setProperty("--accent-soft", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.16 : 0.10})`);
+          root.style.setProperty("--accent-border", `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${isDark ? 0.38 : 0.30})`);
+        } else {
+          root.style.removeProperty("--accent");
+          root.style.removeProperty("--accent-soft");
+          root.style.removeProperty("--accent-border");
+        }
+
+        $("hdr-title").textContent = ui.title || "Project Revision Quiz";
+        $("hdr-sub").textContent = proj.name ? `${proj.name} · ${proj.subtitle || "While you wait"}` : (proj.subtitle || "Stay in sync while your agent works");
+        document.title = ui.browserTabTitle || `${ui.title || "Project Revision Quiz"} · ${proj.name || "Codebase"}`;
+        updateFavicon(ui.faviconColor || accent || "#4f46e5");
+      }
+
+      function allTopics() {
+        const set = new Set(DEFAULT_TOPICS);
+        ((state.data && state.data.questions) || []).forEach((q) => {
+          if (q.topic) set.add(q.topic);
+        });
+        return [...set];
+      }
+
+      function filteredQuestions() {
+        const qs = (state.data && state.data.questions) || [];
+        const answers = (state.data && state.data.answers) || {};
+        if (state.topicFilter === "All") return qs;
+        if (state.topicFilter === "Missed Only") {
+          return qs.filter((q) => answers[q.id] && !answers[q.id].correct);
+        }
+        return qs.filter((q) => q.topic === state.topicFilter);
+      }
+
+      function flaggedQuestions() {
+        return ((state.data && state.data.questions) || []).filter((q) => q.flagged || (q.flagNote && q.flagNote.trim()));
+      }
+
+      function formatElapsed(startedAt, status) {
+        const startMs = Date.parse(startedAt || "");
+        if (!Number.isFinite(startMs)) return "Active";
+        const diffSec = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
+        if (diffSec < 60) return `${diffSec}s`;
+        const mins = Math.floor(diffSec / 60);
+        const secs = diffSec % 60;
+        if (mins < 60) return `${mins}m ${String(secs).padStart(2, "0")}s`;
+        const hrs = Math.floor(mins / 60);
+        if (hrs < 24) return `${hrs}h ${mins % 60}m`;
+        if (status === "finished") return "Completed";
+        return `${Math.floor(hrs / 24)}d ${hrs % 24}h`;
+      }
+
+      function renderRunStatusBar() {
+        const bar = $("run-status-bar");
+        const run = (state.data && state.data.agentRun) || {};
+        const status = run.status || "idle";
+        const isRunning = status === "running";
+        const isFinished = status === "finished";
+        const files = run.filesInScope || [];
+
+        const statusBadge = isFinished
+          ? `<span class="pill pill-green">✅ Finished!</span>`
+          : isRunning
+            ? `<span class="pill pill-accent"><span class="run-pulse"></span> Running</span>`
+            : `<span class="pill">Idle</span>`;
+
+        bar.innerHTML = `
+          <div class="run-left">
+            <div class="run-title-row">
+              ${statusBadge}
+              <strong style="font-size:13.5px;color:var(--text);">${esc(run.taskTitle || "Waiting for next agent task")}</strong>
+              ${run.branch ? `<span class="pill pill-mono">${esc(run.branch)}</span>` : ""}
+            </div>
+            ${files.length ? `
+              <div class="run-files">
+                <span style="font-size:11.5px;color:var(--faint);">In scope:</span>
+                ${files.map((f) => `<span class="file-chip">${esc(f)}</span>`).join("")}
+              </div>
+            ` : ""}
+          </div>
+          <div class="run-right">
+            <span class="pill pill-mono" id="run-elapsed-pill" title="Elapsed since agent run started">⏱ ${esc(formatElapsed(run.startedAt, status))}</span>
+            <button type="button" class="btn btn-sm" id="btn-check-agent" title="Check ./codebase-quiz.js for updated agent status or new questions">↻ Check Agent</button>
+          </div>
+        `;
+
+        $("btn-check-agent").onclick = () => reloadAgentData(true);
+      }
+
+      function renderCounts() {
+        const qs = (state.data && state.data.questions) || [];
+        const answers = (state.data && state.data.answers) || {};
+        const unanswered = qs.filter((q) => !answers[q.id]).length;
+        const flagged = flaggedQuestions();
+        const unresolved = flagged.filter((q) => !q.flagResolved).length;
+
+        $("cnt-quiz").textContent = unanswered ? `${unanswered} left` : String(qs.length);
+        $("cnt-topics").textContent = String(allTopics().length);
+        const flagBadge = $("cnt-flagged");
+        flagBadge.textContent = String(flagged.length);
+        flagBadge.className = "tab-count" + (unresolved ? " alert" : "");
+
+        document.querySelectorAll(".tab-pill[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+      }
+
+      function syncUrlHash() {
+        try {
+          const target = `#tab=${encodeURIComponent(state.tab)}`;
+          if (location.hash !== target) history.replaceState(null, "", target);
+        } catch {}
+      }
+
+      function readHashTab() {
+        const m = String(location.hash || "").match(/tab=([a-z0-9-]+)/i);
+        return m && VALID_TABS.includes(m[1]) ? m[1] : null;
+      }
+
+      function setTab(tab) {
+        if (!VALID_TABS.includes(tab)) tab = "quiz";
+        state.tab = tab;
+        syncUrlHash();
+        renderCounts();
+        renderMain();
+      }
+
+      function answerQuestion(q, chosenIndex) {
+        state.data.answers = state.data.answers || {};
+        const correct = chosenIndex === q.correctIndex;
+        state.data.answers[q.id] = { chosenIndex, correct };
+        if (correct) state.streak += 1;
+        else state.streak = 0;
+        markDirty(true);
+        renderCounts();
+        renderMain();
+      }
+
+      function renderQuizTab(host) {
+        const allQs = (state.data && state.data.questions) || [];
+        const answers = (state.data && state.data.answers) || {};
+        const topics = allTopics();
+        const missedCount = allQs.filter((q) => answers[q.id] && !answers[q.id].correct).length;
+        const totalAnswered = allQs.filter((q) => answers[q.id]).length;
+        const totalCorrect = allQs.filter((q) => answers[q.id] && answers[q.id].correct).length;
+        const totalWrong = totalAnswered - totalCorrect;
+        const okPct = allQs.length ? Math.round((totalCorrect / allQs.length) * 100) : 0;
+        const badPct = allQs.length ? Math.round((totalWrong / allQs.length) * 100) : 0;
+
+        const deck = filteredQuestions();
+        if (state.questionIdx >= deck.length) state.questionIdx = 0;
+        if (state.questionIdx < 0) state.questionIdx = Math.max(0, deck.length - 1);
+
+        const filterPills = ["All", ...topics, "Missed Only"];
+
+        let stageHtml = "";
+        if (!deck.length) {
+          stageHtml = `
+            <div class="panel panel-pad" id="quiz-stage" style="text-align:center;padding:42px 24px;">
+              <div style="font-size:28px;margin-bottom:8px;">✓</div>
+              <h2 style="margin:0 0 6px;font-size:18px;color:var(--green);">No Questions in "${esc(state.topicFilter)}"</h2>
+              <p style="margin:0 auto 18px;max-width:440px;color:var(--muted);">Switch back to All topics or ask AI to generate harder edge-case questions for this project.</p>
+              <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+                <button type="button" class="btn" id="btn-quiz-all-empty">Show All Questions</button>
+                <button type="button" class="btn btn-accent" id="btn-gen-edge-empty">✦ Generate 5 Edge-Case Questions</button>
+              </div>
+              <div style="margin-top:16px;">
+                <button type="button" class="btn btn-sm" id="btn-flag-question" style="display:none;">🚩 Flag / Question This</button>
+              </div>
+            </div>
+          `;
+        } else {
+          const q = deck[state.questionIdx];
+          const ans = answers[q.id] || null;
+          const isTf = q.format === "true-false";
+          const isFlagged = !!q.flagged;
+          const flagEditorVisible = isFlagged || state.flagEditorOpenId === q.id;
+          const formatLabel = q.format === "code-check" ? "Code Check" : isTf ? "True / False" : "Multiple Choice";
+
+          stageHtml = `
+            <article class="question-card ${isFlagged ? "is-flagged" : ""}" id="quiz-stage">
+              <div class="q-meta">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span class="pill pill-accent">${esc(q.topic || "General")}</span>
+                  <span class="pill">${esc(formatLabel)}</span>
+                  ${q.difficulty ? `<span class="pill">${esc(q.difficulty)}</span>` : ""}
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  ${q.sourceRef ? `<span class="pill pill-mono">${esc(q.sourceRef)}</span>` : ""}
+                  <span class="pill pill-mono">Q ${state.questionIdx + 1} / ${deck.length}</span>
+                </div>
+              </div>
+
+              <h2 class="q-prompt">${esc(q.prompt)}</h2>
+
+              ${q.codeSnippet ? `<pre class="code-snippet-box">${esc(q.codeSnippet)}</pre>` : ""}
+
+              <div class="options-list ${isTf ? "tf-grid" : ""}" role="radiogroup" aria-label="Answer choices">
+                ${(q.options || []).map((opt, idx) => {
+                  let cls = "";
+                  if (ans) {
+                    if (idx === q.correctIndex) cls = "opt-correct";
+                    else if (idx === ans.chosenIndex && !ans.correct) cls = "opt-wrong";
+                    else cls = "opt-dim";
+                  }
+                  const keyLbl = isTf ? (idx === 0 ? "1" : "2") : (OPTION_LETTERS[idx] || String(idx + 1));
+                  return `
+                    <button type="button" class="option-card ${cls}" data-choose-opt="${idx}" ${ans ? "disabled" : ""}>
+                      <span class="opt-key">${esc(keyLbl)}</span>
+                      <span>${esc(opt)}</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+
+              ${ans ? `
+                <div class="answer-reveal ${ans.correct ? "is-correct" : "is-wrong"}">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                    <strong style="font-size:13.5px;color:${ans.correct ? "var(--green)" : "var(--coral)"};">
+                      ${ans.correct ? "✓ Spot on" : "✕ Not quite — check the invariant"}
+                    </strong>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      ${q.sourceRef ? `<span class="pill pill-mono">${esc(q.sourceRef)}</span>` : ""}
+                      <button type="button" class="btn btn-sm" id="btn-retry-q" title="Clear answer for this question">Retry</button>
+                    </div>
+                  </div>
+                  <div style="font-size:13.5px;color:var(--text);line-height:1.5;">
+                    <strong>Why:</strong> ${esc(q.explanation || "Verified against repository source.")}
+                  </div>
+                </div>
+              ` : ""}
+
+              ${flagEditorVisible ? `
+                <div class="flag-box">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                    <strong style="font-size:12.5px;color:var(--amber);">🚩 Steering Note for Agent (${esc(q.id)})</strong>
+                    <button type="button" class="btn btn-sm" id="btn-unflag-inline">Clear Flag</button>
+                  </div>
+                  <textarea id="flag-note-input" class="textarea" style="width:100%;min-height:66px;font-size:12.5px;" placeholder="Explain the edge case, assumption, or question to send back to your agent…">${esc(q.flagNote || "")}</textarea>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span style="font-size:11.5px;color:var(--muted);">Saved automatically to Flagged for Agent</span>
+                    <button type="button" class="btn btn-amber btn-sm" id="btn-open-flagged-modal">✦ Send Steering Notes</button>
+                  </div>
+                </div>
+              ` : ""}
+
+              <div class="q-footer">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn ${isFlagged ? "btn-amber" : ""}" id="btn-flag-question">
+                    ${isFlagged ? "🚩 Flagged for Agent" : "🚩 Flag / Question This"}
+                  </button>
+                  ${state.showShortcuts && !ans ? `
+                    <span style="font-size:12px;color:var(--faint);">Keys: <kbd style="font-family:var(--font-mono);padding:1px 5px;border:1px solid var(--border);border-radius:4px;background:var(--surface-2);">1–${(q.options || []).length}</kbd></span>
+                  ` : ""}
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <button type="button" class="btn btn-sm" id="btn-prev-question" ${deck.length <= 1 ? "disabled" : ""}>← Prev</button>
+                  <button type="button" class="btn ${ans ? "btn-accent" : ""}" id="btn-next-question" ${deck.length <= 1 ? "disabled" : ""}>
+                    ${ans ? "Next Question (Enter) →" : "Next →"}
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }
+
+        host.innerHTML = `
+          <div class="quiz-shell">
+            <div class="quiz-filter-row">
+              <div class="filter-pills" id="quiz-topic-filters">
+                ${filterPills.map((t) => {
+                  const cnt = t === "All"
+                    ? allQs.length
+                    : t === "Missed Only"
+                      ? missedCount
+                      : allQs.filter((q) => q.topic === t).length;
+                  return `<button type="button" class="filter-chip ${state.topicFilter === t ? "active" : ""}" data-topic-filter="${esc(t)}">${esc(t)} (${cnt})</button>`;
+                }).join("")}
+              </div>
+              <span class="pill ${state.streak >= 2 ? "pill-amber" : ""}" id="streak-pill">🔥 ${state.streak} streak</span>
+            </div>
+
+            <div class="quiz-progress-card">
+              <div class="quiz-prog-top">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <strong>Question ${deck.length ? state.questionIdx + 1 : 0} of ${deck.length}</strong>
+                  <span style="color:var(--muted);">${totalCorrect} / ${allQs.length} correct (${totalAnswered} answered)</span>
+                </div>
+                <span style="font-size:12px;color:var(--faint);">${okPct}% complete</span>
+              </div>
+              <div class="prog-track" aria-label="Quiz progress">
+                <div class="prog-ok" style="width:${okPct}%;"></div>
+                <div class="prog-bad" style="width:${badPct}%;"></div>
+              </div>
+            </div>
+
+            ${stageHtml}
+          </div>
+        `;
+
+        $("quiz-topic-filters").onclick = (e) => {
+          const btn = e.target.closest("[data-topic-filter]");
+          if (!btn) return;
+          state.topicFilter = btn.dataset.topicFilter;
+          state.questionIdx = 0;
+          state.flagEditorOpenId = null;
+          renderQuizTab(host);
+        };
+
+        if ($("btn-quiz-all-empty")) {
+          $("btn-quiz-all-empty").onclick = () => {
+            state.topicFilter = "All";
+            state.questionIdx = 0;
+            renderQuizTab(host);
+          };
+          $("btn-gen-edge-empty").onclick = () => {
+            state.promptMode = "single";
+            openAiModal(true);
+          };
+          return;
+        }
+
+        const q = deck[state.questionIdx];
+        host.querySelectorAll("[data-choose-opt]").forEach((btn) => {
+          btn.onclick = () => answerQuestion(q, Number(btn.getAttribute("data-choose-opt")));
+        });
+
+        if ($("btn-retry-q")) {
+          $("btn-retry-q").onclick = () => {
+            delete state.data.answers[q.id];
+            recomputeStreak();
+            markDirty(true);
+            renderCounts();
+            renderQuizTab(host);
+          };
+        }
+
+        $("btn-flag-question").onclick = () => {
+          q.flagged = !q.flagged;
+          if (q.flagged) {
+            q.flagResolved = false;
+            state.flagEditorOpenId = q.id;
+            toast("Flagged for agent — add a steering note below");
+          } else {
+            state.flagEditorOpenId = null;
+            toast("Flag removed");
+          }
+          markDirty(true);
+          renderCounts();
+          renderQuizTab(host);
+          if (q.flagged && $("flag-note-input")) $("flag-note-input").focus();
+        };
+
+        if ($("btn-unflag-inline")) {
+          $("btn-unflag-inline").onclick = () => {
+            q.flagged = false;
+            q.flagNote = "";
+            q.flagResolved = false;
+            state.flagEditorOpenId = null;
+            markDirty(true);
+            renderCounts();
+            renderQuizTab(host);
+            toast("Flag cleared");
+          };
+        }
+
+        if ($("flag-note-input")) {
+          $("flag-note-input").oninput = (e) => {
+            q.flagNote = e.target.value;
+            if (q.flagNote.trim()) q.flagged = true;
+            markDirty(true);
+            renderCounts();
+          };
+        }
+
+        if ($("btn-open-flagged-modal")) {
+          $("btn-open-flagged-modal").onclick = () => {
+            state.promptMode = "send-flags";
+            openAiModal(true);
+          };
+        }
+
+        $("btn-prev-question").onclick = () => {
+          state.questionIdx = (state.questionIdx - 1 + deck.length) % deck.length;
+          state.flagEditorOpenId = null;
+          renderQuizTab(host);
+        };
+        $("btn-next-question").onclick = () => {
+          state.questionIdx = (state.questionIdx + 1) % deck.length;
+          state.flagEditorOpenId = null;
+          renderQuizTab(host);
+        };
+      }
+
+      function renderTopicsTab(host) {
+        const qs = (state.data && state.data.questions) || [];
+        const answers = (state.data && state.data.answers) || {};
+        const topics = allTopics();
+
+        host.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+            <div>
+              <h2 style="margin:0;font-size:18px;">Topic Mastery</h2>
+              <div style="font-size:13px;color:var(--muted);">Spot weak invariants across the repository and jump straight into targeted revision.</div>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-deep-dive-missed">✦ Deep-Dive Missed Topics</button>
+          </div>
+          <div class="topics-grid" id="topics-grid">
+            ${topics.map((topic) => {
+              const tqs = qs.filter((q) => q.topic === topic);
+              const answered = tqs.filter((q) => answers[q.id]);
+              const correct = answered.filter((q) => answers[q.id].correct);
+              const missed = answered.length - correct.length;
+              const flaggedCnt = tqs.filter((q) => q.flagged && !q.flagResolved).length;
+              const acc = answered.length ? Math.round((correct.length / answered.length) * 100) : null;
+              const okW = tqs.length ? Math.round((correct.length / tqs.length) * 100) : 0;
+              const badW = tqs.length ? Math.round((missed / tqs.length) * 100) : 0;
+              const accPill = acc === null ? `<span class="pill">Unseen</span>` : acc >= 80 ? `<span class="pill pill-green">${acc}% accuracy</span>` : acc >= 50 ? `<span class="pill pill-amber">${acc}% accuracy</span>` : `<span class="pill pill-coral">${acc}% accuracy</span>`;
+
+              return `
+                <article class="topic-card">
+                  <div style="display:grid;gap:8px;">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                      <strong style="font-size:15.5px;color:var(--text);">${esc(topic)}</strong>
+                      ${accPill}
+                    </div>
+                    <div style="font-size:12.5px;color:var(--muted);">
+                      ${answered.length} / ${tqs.length} answered · ${correct.length} right${missed ? ` · ${missed} missed` : ""}${flaggedCnt ? ` · 🚩 ${flaggedCnt}` : ""}
+                    </div>
+                    <div class="prog-track" aria-label="${esc(topic)} mastery">
+                      <div class="prog-ok" style="width:${okW}%;"></div>
+                      <div class="prog-bad" style="width:${badW}%;"></div>
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-accent btn-sm" data-quiz-topic="${esc(topic)}" style="justify-self:start;">
+                    Quiz This Topic →
+                  </button>
+                </article>
+              `;
+            }).join("")}
+          </div>
+        `;
+
+        $("btn-deep-dive-missed").onclick = () => {
+          state.promptMode = "deep-dive";
+          openAiModal(true);
+        };
+
+        host.querySelectorAll("[data-quiz-topic]").forEach((btn) => {
+          btn.onclick = () => {
+            state.topicFilter = btn.getAttribute("data-quiz-topic");
+            state.questionIdx = 0;
+            setTab("quiz");
+          };
+        });
+      }
+
+      function renderFlaggedTab(host) {
+        const flagged = flaggedQuestions();
+        const unresolvedCount = flagged.filter((q) => !q.flagResolved).length;
+
+        host.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+            <div>
+              <h2 style="margin:0;font-size:18px;">Flagged for Agent</h2>
+              <div style="font-size:13px;color:var(--muted);">${unresolvedCount} active steering note${unresolvedCount === 1 ? "" : "s"} queued to send back to your agent or AI chat.</div>
+            </div>
+            <button type="button" class="btn btn-accent" id="btn-send-flags" ${!flagged.length ? "disabled" : ""}>✦ Send Steering Notes to Agent</button>
+          </div>
+
+          <div class="flagged-list" id="flagged-list">
+            ${flagged.length ? flagged.map((q) => `
+              <article class="flagged-card ${q.flagResolved ? "resolved" : ""}">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span class="pill ${q.flagResolved ? "pill-green" : "pill-amber"}">${q.flagResolved ? "✓ Resolved" : "🚩 Needs Agent Check"}</span>
+                    <span class="pill pill-accent">${esc(q.topic)}</span>
+                    ${q.sourceRef ? `<span class="pill pill-mono">${esc(q.sourceRef)}</span>` : ""}
+                  </div>
+                  <div style="display:flex;gap:6px;">
+                    <button type="button" class="btn btn-sm" data-toggle-resolve="${esc(q.id)}">${q.flagResolved ? "Reopen" : "Mark Resolved"}</button>
+                    <button type="button" class="btn btn-sm" data-unflag-id="${esc(q.id)}">Remove Flag</button>
+                  </div>
+                </div>
+                <div style="font-family:var(--font-serif);font-size:16.5px;color:var(--text);">${esc(q.prompt)}</div>
+                <div>
+                  <div class="field-lbl">Your Steering Note</div>
+                  <textarea class="textarea flagged-note-edit" data-flag-edit="${esc(q.id)}" style="width:100%;min-height:64px;font-size:12.5px;" placeholder="Add question or assumption to clarify with the agent…">${esc(q.flagNote || "")}</textarea>
+                </div>
+              </article>
+            `).join("") : `
+              <div class="panel panel-pad" style="text-align:center;padding:38px 20px;color:var(--muted);">
+                <div style="font-size:26px;margin-bottom:6px;">🚩</div>
+                <strong style="color:var(--text);display:block;margin-bottom:4px;">No Flagged Questions Yet</strong>
+                Click <strong>🚩 Flag / Question This</strong> on any quiz question whenever an assumption looks risky or unclear.
+              </div>
+            `}
+          </div>
+        `;
+
+        $("btn-send-flags").onclick = () => {
+          state.promptMode = "send-flags";
+          openAiModal(true);
+        };
+
+        host.querySelectorAll("[data-toggle-resolve]").forEach((btn) => {
+          btn.onclick = () => {
+            const q = (state.data.questions || []).find((x) => x.id === btn.getAttribute("data-toggle-resolve"));
+            if (!q) return;
+            q.flagResolved = !q.flagResolved;
+            markDirty(true);
+            renderCounts();
+            renderFlaggedTab(host);
+          };
+        });
+
+        host.querySelectorAll("[data-unflag-id]").forEach((btn) => {
+          btn.onclick = () => {
+            const q = (state.data.questions || []).find((x) => x.id === btn.getAttribute("data-unflag-id"));
+            if (!q) return;
+            q.flagged = false;
+            q.flagNote = "";
+            q.flagResolved = false;
+            markDirty(true);
+            renderCounts();
+            renderFlaggedTab(host);
+            toast("Flag removed");
+          };
+        });
+
+        host.querySelectorAll(".flagged-note-edit").forEach((ta) => {
+          ta.oninput = () => {
+            const q = (state.data.questions || []).find((x) => x.id === ta.dataset.flagEdit);
+            if (q) {
+              q.flagNote = ta.value;
+              markDirty(true);
+            }
+          };
+        });
+      }
+
+      function renderMain() {
+        const host = $("main-host");
+        if (state.tab === "quiz") renderQuizTab(host);
+        else if (state.tab === "topics") renderTopicsTab(host);
+        else renderFlaggedTab(host);
+      }
+
+      function buildInstallPrompt() {
+        return `Read \`codebase-quiz.html\` (\`<script id="llm-install-instructions">\`) and follow \`## INSTALL\`: inspect the repo & active task, create \`codebase-quiz.js\` with 6–10 project revision questions, patch \`AGENTS.md\`, validate JSON, and return a clickable \`file://\` link.`;
+      }
+
+      function compilePrompt() {
+        const d = state.data || {};
+        const proj = d.project || {};
+        const run = d.agentRun || {};
+        const qs = d.questions || [];
+        const answers = d.answers || {};
+        const flagged = flaggedQuestions().filter((q) => !q.flagResolved);
+        const missed = qs.filter((q) => answers[q.id] && !answers[q.id].correct);
+        const scopedQs = state.aiTopic ? qs.filter((q) => q.topic === state.aiTopic) : qs;
+        const lines = [];
+
+        if (state.promptMode === "send-flags") {
+          lines.push(`# Steering Notes & Flagged Quiz Assumptions — ${proj.name || "Project"}`, "");
+          lines.push(`Active task: **${run.taskTitle || "Current run"}** (${run.branch || "main"})`);
+          if ((run.filesInScope || []).length) lines.push(`Files in scope: ${(run.filesInScope || []).map((f) => "`" + f + "`").join(", ")}`);
+          lines.push("", "While reviewing the project quiz, I flagged the following assumptions/questions. Please double-check the code, adjust the implementation if needed, and reply in plain English plus ONE fenced `json` block updating `questions` (`flagResolved: true`, updated `explanation`) or `agentRun` so I can click **Paste AI Reply**.");
+          if (state.extraNote.trim()) lines.push("", "## Extra Steering Context", state.extraNote.trim());
+          lines.push("", "## Flagged Items");
+          if (flagged.length) {
+            flagged.forEach((q) => {
+              lines.push(`- **${q.id} (${q.topic})** [${q.sourceRef || "repo"}]: ${q.prompt}`);
+              lines.push(`  - Human steering note: ${q.flagNote || "(flagged for assumption check)"}`);
+            });
+          } else {
+            lines.push("- (No unresolved flags yet — review current task assumptions in general.)");
+          }
+        } else if (state.promptMode === "seed-quiz") {
+          lines.push(`# Pre-Task Hook: Seed Project Revision Quiz`, "");
+          lines.push("Before starting this long coding run, read `codebase-quiz.html` (`#llm-install-instructions`) and populate `codebase-quiz.js` with:");
+          lines.push("1. Updated `agentRun` (`taskTitle`, `branch`, `status: \"running\"`, `startedAt`, `filesInScope`).");
+          lines.push("2. 6–10 project-specific questions across `Current Task`, `Architecture`, `Data & Invariants`, and `Edge Cases` mixing `multiple-choice`, `code-check`, and `true-false` formats with exact `sourceRef` citations.");
+          lines.push("3. Preserve all existing `answers` and any `flagged` / `flagNote` items. When the task finishes, check flagged items and set `agentRun.status = \"finished\"`.");
+          if (state.extraNote.trim()) lines.push("", "## Upcoming Task Scope", state.extraNote.trim());
+        } else if (state.promptMode === "deep-dive") {
+          lines.push(`# Deep-Dive Codebase Explanation — ${proj.name || "Project"}`, "");
+          lines.push("Explain the missed or selected project invariants below clearly using real data flows and failure modes from this codebase.");
+          lines.push("End with ONE fenced `json` block if you want to refine `questions` explanations or add follow-up check questions.");
+          if (state.extraNote.trim()) lines.push("", "## What I'd Like Clarified", state.extraNote.trim());
+          const targets = missed.length ? missed : scopedQs.slice(0, 4);
+          lines.push("", "## Target Questions (JSON)", "```json", JSON.stringify({ questions: targets }, null, 2), "```");
+        } else if (state.promptMode === "single") {
+          lines.push(`# Generate 5 Harder Edge-Case Questions — ${proj.name || "Project"}`, "");
+          lines.push("Generate 5 harder `code-check` and `multiple-choice` questions targeting subtle concurrency, migration, or failure edge cases in the files in scope.");
+          lines.push("Use unique IDs continuing after existing IDs (`" + qs.map((q) => q.id).join(", ") + "`), valid `topic` (`Current Task`, `Architecture`, `Data & Invariants`, `Edge Cases`), and end with ONE fenced `json` block shaped as `{ \"questions\": [ ... ] }` so I can click **Paste AI Reply**.");
+          if (state.extraNote.trim()) lines.push("", "## Focus Area", state.extraNote.trim());
+          lines.push("", "## Current Run & Existing Questions", "```json", JSON.stringify({ agentRun: run, existingIds: qs.map((q) => q.id) }, null, 2), "```");
+        } else {
+          lines.push(`# ${proj.name || "Project"} — Revision Quiz Check-In`, "");
+          lines.push("Discuss the active task and quiz items below, and end with ONE fenced `json` block containing any updated `questions` or `agentRun` state.");
+          if (state.extraNote.trim()) lines.push("", "## Question", state.extraNote.trim());
+          lines.push("", "## Current Quiz Context (JSON)", "```json", JSON.stringify({ agentRun: run, questions: scopedQs.slice(0, 5) }, null, 2), "```");
+        }
+
+        if (state.includeGuardrails && (d.guardrails || []).length) {
+          lines.push("", "## Quiz Authoring Rules");
+          d.guardrails.forEach((g) => lines.push(`- **${g.id}:** ${g.rule}${g.note ? ` (${g.note})` : ""}`));
+        }
+        return lines.join("\n");
+      }
+
+      function syncAiModal() {
+        const topics = allTopics();
+        const sel = $("ai-topic-select");
+        sel.innerHTML = `<option value="">All topics</option>` +
+          topics.map((t) => `<option value="${esc(t)}" ${state.aiTopic === t ? "selected" : ""}>${esc(t)}</option>`).join("");
+        $("ai-goal-grid").querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.promptMode));
+        const text = compilePrompt();
+        $("prompt-output").value = text;
+        $("prompt-stats").textContent = `${text.length.toLocaleString()} chars`;
+      }
+
+      function openAiModal(open) {
+        state.aiOpen = !!open;
+        $("ai-modal").classList.toggle("open", state.aiOpen);
+        if (state.aiOpen) {
+          openSettings(false);
+          syncAiModal();
+        }
+      }
+
+      function renderSettingsDrawer() {
+        const d = state.data || {};
+        const proj = d.project || {};
+        const ui = mergedUi();
+        $("settings-status").textContent = state.isDemo ? "Demo preview · edits saved in browser" : `Connected · ${SLATE_ID}.js`;
+        $("set-proj-name").value = proj.name || "";
+        $("set-proj-sub").value = proj.subtitle || "";
+        $("pref-show-shortcuts").checked = !!state.showShortcuts;
+
+        const rules = d.guardrails || [];
+        $("rules-list").innerHTML = rules.length
+          ? rules.map((g, idx) => `
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);font-size:12.5px;">
+              <div>
+                <div>${esc(g.rule)}</div>
+                ${g.note ? `<div style="font-size:11.5px;color:var(--faint);margin-top:2px;">${esc(g.note)}</div>` : ""}
+              </div>
+              <button type="button" class="btn btn-sm" data-del-rule="${idx}" style="padding:2px 7px;" aria-label="Remove rule">✕</button>
+            </div>
+          `).join("")
+          : `<div style="font-size:12.5px;color:var(--faint);">No quiz authoring rules yet.</div>`;
+
+        $("ui-presets").innerHTML = UI_PRESETS.map((p, idx) => `
+          <button type="button" class="btn btn-sm" data-ui-preset="${idx}">${esc(p.name)}</button>
+        `).join("");
+
+        $("ui-title").value = ui.title || "Project Revision Quiz";
+        $("ui-tint").value = ["warm", "neutral", "cool", "obsidian"].includes(ui.surfaceTint) ? ui.surfaceTint : "warm";
+        $("ui-mode").value = ["light", "dark", "system"].includes(ui.defaultMode) ? ui.defaultMode : "light";
+        $("ui-accent").value = /^#[0-9a-f]{6}$/i.test(ui.accentColor || "") ? ui.accentColor : "#4f46e5";
+        $("ui-tab").value = ui.browserTabTitle || "";
+        $("ui-json-preview").textContent = JSON.stringify({ ui: proj.ui || {} }, null, 2);
+      }
+
+      function openSettings(open) {
+        state.settingsOpen = !!open;
+        $("settings-backdrop").classList.toggle("open", state.settingsOpen);
+        if (state.settingsOpen) {
+          openAiModal(false);
+          renderSettingsDrawer();
+        }
+      }
+
+      function openPasteModal() {
+        openAiModal(false);
+        $("paste-input").value = "";
+        state.parsedPaste = null;
+        $("paste-preview").textContent = "Waiting for reply…";
+        $("paste-preview").className = "pill";
+        $("btn-apply-paste").disabled = true;
+        $("paste-modal").classList.add("open");
+        setTimeout(() => $("paste-input").focus(), 20);
+      }
+
+      function renderCmdResults(q) {
+        const d = state.data || {};
+        const term = String(q || "").trim().toLowerCase();
+        const entries = [
+          { label: "Action: Send Flagged Steering Notes to Agent", kind: "action", act: "send-flags" },
+          { label: "Action: Check Agent for New Questions (Reload .js)", kind: "action", act: "check-agent" },
+          { label: "Action: Paste AI Reply", kind: "action", act: "paste" },
+          { label: "Action: Save codebase-quiz.js", kind: "action", act: "save" },
+          { label: "Action: Open Preferences & Themes", kind: "action", act: "settings" },
+          { label: "Action: Start 30s Guided Tour (?)", kind: "action", act: "tour" }
+        ];
+        (d.questions || []).forEach((item) => entries.push({ label: `${item.id} [${item.topic}] — ${item.prompt}`, kind: "question", id: item.id }));
+        allTopics().forEach((t) => entries.push({ label: `Topic: ${t}`, kind: "topic", id: t }));
+        const list = term ? entries.filter((x) => x.label.toLowerCase().includes(term)) : entries.slice(0, 10);
+        $("cmd-results").innerHTML = list.slice(0, 12).map((x) => `
+          <div class="cmd-item" data-cmd-kind="${esc(x.kind)}" data-cmd-id="${esc(x.id || "")}" data-cmd-act="${esc(x.act || "")}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.label)}</span>
+            <span class="pill">${esc(x.kind)}</span>
+          </div>
+        `).join("") || `<div style="padding:14px;color:var(--faint);">No matches</div>`;
+      }
+
+      function openCmd() {
+        renderCmdResults("");
+        $("cmd-modal").classList.add("open");
+        $("cmd-input").value = "";
+        setTimeout(() => $("cmd-input").focus(), 20);
+      }
+
+      function renderAll() {
+        $("demo-banner").classList.toggle("visible", state.isDemo);
+        applyBranding();
+        renderRunStatusBar();
+        renderCounts();
+        renderMain();
+        if (state.aiOpen) syncAiModal();
+        if (state.settingsOpen) renderSettingsDrawer();
+      }
+
+      // Click Delegation
+      document.addEventListener("click", (e) => {
+        const nav = e.target.closest(".tab-pill[data-tab]");
+        if (nav) {
+          setTab(nav.dataset.tab);
+          return;
+        }
+
+        const delRule = e.target.closest("[data-del-rule]");
+        if (delRule) {
+          const idx = Number(delRule.getAttribute("data-del-rule"));
+          if (Array.isArray(state.data.guardrails)) {
+            state.data.guardrails.splice(idx, 1);
+            markDirty(true);
+            renderSettingsDrawer();
+          }
+          return;
+        }
+
+        const cmd = e.target.closest(".cmd-item");
+        if (cmd) {
+          $("cmd-modal").classList.remove("open");
+          const kind = cmd.dataset.cmdKind;
+          if (kind === "action") {
+            if (cmd.dataset.cmdAct === "send-flags") { state.promptMode = "send-flags"; openAiModal(true); }
+            else if (cmd.dataset.cmdAct === "check-agent") reloadAgentData(true);
+            else if (cmd.dataset.cmdAct === "paste") openPasteModal();
+            else if (cmd.dataset.cmdAct === "save") saveSlateJs();
+            else if (cmd.dataset.cmdAct === "settings") openSettings(true);
+            else if (cmd.dataset.cmdAct === "tour") startTour();
+          } else if (kind === "question") {
+            state.topicFilter = "All";
+            const idx = (state.data.questions || []).findIndex((q) => q.id === cmd.dataset.cmdId);
+            state.questionIdx = idx >= 0 ? idx : 0;
+            setTab("quiz");
+          } else if (kind === "topic") {
+            state.topicFilter = cmd.dataset.cmdId || "All";
+            state.questionIdx = 0;
+            setTab("quiz");
+          }
+        }
+      });
+
+      // Header & Modal Wire-up
+      $("btn-ask-ai").onclick = () => openAiModal(true);
+      $("btn-close-ai").onclick = () => openAiModal(false);
+      $("ai-modal").onclick = (e) => { if (e.target === $("ai-modal")) openAiModal(false); };
+      $("ai-goal-grid").onclick = (e) => {
+        const b = e.target.closest("[data-mode]");
+        if (!b) return;
+        state.promptMode = b.dataset.mode;
+        syncAiModal();
+      };
+      $("ai-topic-select").onchange = (e) => { state.aiTopic = e.target.value; syncAiModal(); };
+      $("prompt-extra").oninput = (e) => { state.extraNote = e.target.value; syncAiModal(); };
+      $("chk-include-guardrails").onchange = (e) => { state.includeGuardrails = e.target.checked; syncAiModal(); };
+      $("btn-select-prompt").onclick = () => $("prompt-output").select();
+      $("btn-copy-prompt").onclick = () => copyText($("prompt-output").value, "Prompt copied — paste to your agent or AI chat");
+
+      $("btn-paste-reply").onclick = openPasteModal;
+      $("btn-close-paste").onclick = $("btn-cancel-paste").onclick = () => $("paste-modal").classList.remove("open");
+      $("paste-modal").onclick = (e) => { if (e.target === $("paste-modal")) $("paste-modal").classList.remove("open"); };
+      $("paste-input").oninput = (e) => {
+        const obj = extractJsonFromReply(e.target.value);
+        if (!obj) {
+          state.parsedPaste = null;
+          $("paste-preview").textContent = "No structured JSON update found yet…";
+          $("paste-preview").className = "pill pill-amber";
+          $("btn-apply-paste").disabled = true;
+          return;
+        }
+        const merged = mergeIncomingPatch(state.data, obj);
+        state.parsedPaste = merged;
+        $("paste-preview").textContent = `Ready to apply · ${merged.summary}`;
+        $("paste-preview").className = "pill pill-green";
+        $("btn-apply-paste").disabled = false;
+      };
+      $("btn-apply-paste").onclick = () => {
+        if (!state.parsedPaste) return;
+        state.data = state.parsedPaste.nextData;
+        markDirty(true);
+        recomputeStreak();
+        $("paste-modal").classList.remove("open");
+        renderAll();
+        toast(`Updated (${state.parsedPaste.summary})`);
+      };
+
+      // Settings Drawer Wire-up
+      $("btn-open-settings").onclick = () => openSettings(true);
+      $("btn-close-settings").onclick = () => openSettings(false);
+      $("settings-backdrop").onclick = (e) => { if (e.target === $("settings-backdrop")) openSettings(false); };
+
+      $("set-proj-name").oninput = (e) => {
+        state.data.project = state.data.project || {};
+        state.data.project.name = e.target.value;
+        markDirty(true);
+        applyBranding();
+      };
+      $("set-proj-sub").oninput = (e) => {
+        state.data.project = state.data.project || {};
+        state.data.project.subtitle = e.target.value;
+        markDirty(true);
+        applyBranding();
+      };
+      $("pref-show-shortcuts").onchange = (e) => {
+        state.showShortcuts = e.target.checked;
+        if (state.tab === "quiz") renderMain();
+      };
+      $("btn-reset-answers").onclick = () => {
+        state.data.answers = {};
+        state.streak = 0;
+        state.questionIdx = 0;
+        markDirty(true);
+        renderAll();
+        toast("Quiz answers cleared — fresh run!");
+      };
+
+      $("add-rule-form").onsubmit = (e) => {
+        e.preventDefault();
+        const rule = $("new-rule-input").value.trim();
+        if (!rule) return;
+        state.data.guardrails = state.data.guardrails || [];
+        let num = state.data.guardrails.length + 1;
+        const used = new Set(state.data.guardrails.map((g) => g.id));
+        let id = `GR-${String(num).padStart(2, "0")}`;
+        while (used.has(id)) { num++; id = `GR-${String(num).padStart(2, "0")}`; }
+        state.data.guardrails.push({ id, rule, note: "" });
+        $("new-rule-input").value = "";
+        markDirty(true);
+        renderSettingsDrawer();
+      };
+
+      function setUiKey(key, val, overrideMode) {
+        state.data.project = state.data.project || {};
+        state.data.project.ui = state.data.project.ui || {};
+        state.data.project.ui[key] = val;
+        if (key === "accentColor") {
+          state.data.project.ui.headerAccent = val;
+          state.data.project.ui.faviconColor = val;
+        }
+        markDirty(true);
+        applyBranding(overrideMode);
+        $("ui-json-preview").textContent = JSON.stringify({ ui: state.data.project.ui }, null, 2);
+      }
+
+      $("ui-title").oninput = (e) => setUiKey("title", e.target.value);
+      $("ui-tab").oninput = (e) => setUiKey("browserTabTitle", e.target.value);
+      $("ui-tint").onchange = (e) => setUiKey("surfaceTint", e.target.value);
+      $("ui-mode").onchange = (e) => {
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, e.target.value); } catch {}
+        setUiKey("defaultMode", e.target.value, e.target.value);
+      };
+      $("ui-accent").oninput = (e) => setUiKey("accentColor", e.target.value);
+      $("ui-presets").onclick = (e) => {
+        const b = e.target.closest("[data-ui-preset]");
+        if (!b) return;
+        const p = UI_PRESETS[Number(b.dataset.uiPreset)];
+        if (!p) return;
+        state.data.project = state.data.project || {};
+        state.data.project.ui = state.data.project.ui || {};
+        Object.assign(state.data.project.ui, {
+          accentColor: p.accentColor,
+          headerAccent: p.accentColor,
+          faviconColor: p.accentColor,
+          surfaceTint: p.surfaceTint,
+          defaultMode: p.defaultMode
+        });
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, p.defaultMode); } catch {}
+        markDirty(true);
+        applyBranding(p.defaultMode);
+        renderSettingsDrawer();
+        toast(`Applied ${p.name}`);
+      };
+
+      $("btn-theme").onclick = () => {
+        const dark = document.documentElement.classList.toggle("dark");
+        try { localStorage.setItem(`agent-slate-theme:${SLATE_ID}`, dark ? "dark" : "light"); } catch {}
+        applyBranding(dark ? "dark" : "light");
+      };
+      $("btn-save-js").onclick = saveSlateJs;
+      $("btn-open-file").onclick = openSlateFile;
+      $("btn-reload").onclick = () => reloadAgentData(false);
+      $("btn-reset-draft").onclick = () => { clearBrowserDraft(); loadInitialData(); renderAll(); toast("Local draft cleared"); };
+      $("btn-copy-install").onclick = $("btn-settings-install").onclick = () => copyText(buildInstallPrompt(), "Install prompt copied");
+      $("btn-export").onclick = () => {
+        const blob = new Blob([JSON.stringify(state.data, null, 2) + "\n"], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "codebase-quiz.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      };
+      $("file-import").onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => loadFileText(r.result, f.name, null);
+        r.readAsText(f);
+        e.target.value = "";
+      };
+
+      $("cmd-modal").onclick = (e) => { if (e.target === $("cmd-modal")) $("cmd-modal").classList.remove("open"); };
+      $("cmd-input").oninput = (e) => renderCmdResults(e.target.value);
+
+      // Guided Tour (6 steps)
+      const TOUR_STEPS = [
+        {
+          title: "Welcome to Project Revision Quiz",
+          body: "Stay sharp while your coding agent runs. Review project architecture, invariants, and edge cases in bite-sized quizzes, and flag questionable assumptions right back to the agent.",
+          tip: "Replay anytime via ? Tour or pressing ?.",
+          target: null,
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Live Agent Task & Files in Scope",
+          body: "See what your agent is currently working on, the active git branch, files in scope, and elapsed time. Click ↻ Check Agent anytime to pull fresh questions or completion status.",
+          tip: "Reloads ./codebase-quiz.js without losing your answers.",
+          tab: "quiz",
+          target: "#run-status-bar",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Answer Bite-Sized Project Quizzes",
+          body: "Tackle multiple-choice, code-check, and true/false questions grounded in exact file references. Selecting an answer immediately reveals the Why explanation and source line.",
+          tip: "Use keys 1–4 to answer and Enter for the next question.",
+          tab: "quiz",
+          target: "#quiz-stage",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Flag Assumptions to Steer Your Agent",
+          body: "Spot a risky constraint or unclear requirement? Click Flag / Question This to attach a steering note and send it straight back to your agent or AI chat.",
+          tip: "Flagged notes collect in the Flagged for Agent tab.",
+          tab: "quiz",
+          target: "#btn-flag-question",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Track Topic Mastery & Weak Spots",
+          body: "Review your accuracy across Current Task, Architecture, Data & Invariants, and Edge Cases—then launch a targeted topic quiz with one click.",
+          tip: "Use ✦ Deep-Dive Missed Topics for first-principles walkthroughs.",
+          tab: "topics",
+          target: "#topics-grid",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Themes, Reset & Direct Save",
+          body: "Switch between warm paper and dark studio themes, reset your quiz run, edit quiz rules, or save directly back to codebase-quiz.js.",
+          tip: "Press Done or Esc to finish this tour.",
+          settings: true,
+          target: "#ui-presets",
+          ai: false
+        }
+      ];
+
+      function initTourBadge() {
+        let seen = false;
+        try { seen = localStorage.getItem(TOUR_KEY) === "1"; } catch {}
+        const dot = $("tour-dot");
+        if (dot) dot.classList.toggle("seen", seen);
+      }
+
+      function positionTourCard(rect, hasSpot) {
+        const card = $("tour-card");
+        const cw = card.offsetWidth || 350;
+        const ch = card.offsetHeight || 195;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let top;
+        let left;
+        if (hasSpot) {
+          const pad = 12;
+          const below = vh - (rect.bottom + pad);
+          const above = rect.top - pad;
+          top = below >= ch || below >= above ? rect.bottom + pad : rect.top - ch - pad;
+          left = rect.left;
+        } else {
+          top = Math.round((vh - ch) / 2);
+          left = Math.round((vw - cw) / 2);
+        }
+        top = Math.max(12, Math.min(vh - ch - 12, top));
+        left = Math.max(12, Math.min(vw - cw - 12, left));
+        card.style.top = `${top}px`;
+        card.style.left = `${left}px`;
+      }
+
+      function renderTourStep() {
+        if (!state.tourOpen) return;
+        const step = TOUR_STEPS[state.tourIdx] || TOUR_STEPS[0];
+        if (step.tab && state.tab !== step.tab) setTab(step.tab);
+        if (step.target === "#btn-flag-question" && !document.querySelector("#btn-flag-question")) {
+          state.topicFilter = "All";
+          state.questionIdx = 0;
+          renderMain();
+        }
+        openSettings(!!step.settings);
+        openAiModal(!!step.ai);
+
+        const targetEl = step.target ? document.querySelector(step.target) : null;
+        if (targetEl && typeof targetEl.scrollIntoView === "function") {
+          targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+        const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+        const hasSpot = !!(rect && rect.width > 0 && rect.height > 0);
+
+        const backdrop = $("tour-backdrop");
+        const spot = $("tour-spotlight");
+        const card = $("tour-card");
+        backdrop.classList.add("open");
+        backdrop.classList.toggle("has-spot", hasSpot);
+
+        if (hasSpot) {
+          const pad = 5;
+          spot.style.top = `${Math.max(2, rect.top - pad)}px`;
+          spot.style.left = `${Math.max(2, rect.left - pad)}px`;
+          spot.style.width = `${rect.width + pad * 2}px`;
+          spot.style.height = `${rect.height + pad * 2}px`;
+          spot.classList.add("open");
+        } else {
+          spot.classList.remove("open");
+        }
+
+        $("tour-step-lbl").textContent = `Step ${state.tourIdx + 1} of ${TOUR_STEPS.length}`;
+        $("tour-title").textContent = step.title;
+        $("tour-body").textContent = step.body;
+        $("tour-tip").textContent = step.tip || "";
+        $("tour-tip").style.display = step.tip ? "block" : "none";
+        $("tour-dots").innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-pip ${i === state.tourIdx ? "active" : ""}"></span>`).join("");
+        $("tour-prev").disabled = state.tourIdx === 0;
+        $("tour-next").textContent = state.tourIdx === TOUR_STEPS.length - 1 ? "Done" : "Next";
+
+        card.classList.add("open");
+        positionTourCard(rect, hasSpot);
+      }
+
+      function startTour() {
+        $("cmd-modal").classList.remove("open");
+        $("paste-modal").classList.remove("open");
+        state.tourOpen = true;
+        state.tourIdx = 0;
+        renderTourStep();
+      }
+
+      function endTour(markSeen) {
+        state.tourOpen = false;
+        openSettings(false);
+        openAiModal(false);
+        $("tour-backdrop").classList.remove("open", "has-spot");
+        $("tour-spotlight").classList.remove("open");
+        $("tour-card").classList.remove("open");
+        if (markSeen) {
+          try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+          initTourBadge();
+        }
+      }
+
+      $("btn-start-tour").onclick = startTour;
+      $("btn-banner-tour").onclick = startTour;
+      $("tour-close").onclick = () => endTour(true);
+      $("tour-skip").onclick = () => endTour(true);
+      $("tour-backdrop").onclick = () => endTour(true);
+      $("tour-prev").onclick = () => { if (state.tourIdx > 0) { state.tourIdx -= 1; renderTourStep(); } };
+      $("tour-next").onclick = () => {
+        if (state.tourIdx < TOUR_STEPS.length - 1) { state.tourIdx += 1; renderTourStep(); }
+        else { endTour(true); toast("Tour complete — press ? anytime to replay"); }
+      };
+
+      window.addEventListener("resize", () => { if (state.tourOpen) renderTourStep(); });
+      window.addEventListener("hashchange", () => {
+        const ht = readHashTab();
+        if (ht && ht !== state.tab) setTab(ht);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = document.activeElement ? document.activeElement.tagName : "";
+        const inField = /INPUT|TEXTAREA|SELECT/.test(tag);
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          endTour(false);
+          openCmd();
+          return;
+        }
+        if (state.tourOpen) {
+          if (e.key === "Escape") { e.preventDefault(); endTour(true); return; }
+          if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("tour-next").click(); return; }
+          if (e.key === "ArrowLeft") { e.preventDefault(); $("tour-prev").click(); return; }
+        }
+        if (e.key === "/" && !inField) { e.preventDefault(); openCmd(); return; }
+        if (e.key === "?" && !inField) { e.preventDefault(); startTour(); return; }
+        if (e.key === "Escape") {
+          $("cmd-modal").classList.remove("open");
+          $("paste-modal").classList.remove("open");
+          openAiModal(false);
+          openSettings(false);
+          return;
+        }
+        const modalOpen = state.aiOpen || state.settingsOpen || $("paste-modal").classList.contains("open") || $("cmd-modal").classList.contains("open");
+        if (state.tab === "quiz" && !inField && !modalOpen && !state.tourOpen) {
+          const deck = filteredQuestions();
+          if (!deck.length) return;
+          const q = deck[state.questionIdx];
+          const numKey = Number(e.key);
+          if (numKey >= 1 && numKey <= 4 && q && !(state.data.answers && state.data.answers[q.id])) {
+            const idx = numKey - 1;
+            if (q.options && idx < q.options.length) {
+              e.preventDefault();
+              answerQuestion(q, idx);
+            }
+          } else if ((e.key === "Enter" || e.key === "ArrowRight") && tag !== "BUTTON") {
+            const nextBtn = $("btn-next-question");
+            if (nextBtn && !nextBtn.disabled) { e.preventDefault(); nextBtn.click(); }
+          } else if (e.key === "ArrowLeft") {
+            const prevBtn = $("btn-prev-question");
+            if (prevBtn && !prevBtn.disabled) { e.preventDefault(); prevBtn.click(); }
+          }
+        }
+      });
+
+      setInterval(() => {
+        const pill = $("run-elapsed-pill");
+        const run = (state.data && state.data.agentRun) || {};
+        if (pill && run.status === "running" && run.startedAt) {
+          pill.textContent = `⏱ ${formatElapsed(run.startedAt, run.status)}`;
+        }
+      }, 1000);
+
+      loadInitialData();
+      const initialHashTab = readHashTab();
+      if (initialHashTab) state.tab = initialHashTab;
+      initTourBadge();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
