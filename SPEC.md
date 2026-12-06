@@ -2,7 +2,7 @@
 
 This document defines the **Agent Slates v1** convention: a minimal, zero-dependency contract for single-file `.html` apps that coding agents self-install, maintain, and upgrade inside any repository.
 
-> **Guiding principle:** Agent Slates is a **protocol + starter kit**, not a runtime framework. Consuming a slate must never require `npm install`, a build step, a local server, or an MCP daemon.
+> **Guiding principle:** Agent Slates is a **protocol + starter kit**, not a runtime framework. Consuming a slate must never require `npm install`, a build step, a local server, or an MCP daemon. The only exception is an explicitly opt-in, OS-scheduled runner (§10), which is never required to view or use a slate.
 
 ---
 
@@ -257,3 +257,17 @@ Recipients who receive only a single `<id>.html` file via email, Slack, or chat 
 ### 4. CSP & Size Guardrails
 - Strictly preserve `connect-src 'none'`, `object-src 'none'`, and **never** add `'unsafe-eval'`. Libraries that depend on `eval()`, `new Function()`, or runtime network fetches of remote scripts/fonts/WASM are incompatible.
 - Keep total `.html` size under **600 KB** (`validate-slate.mjs` emits a soft warning above `600 KB` to encourage submodule bundling via `esbuild` when only part of a large library is used).
+
+---
+
+## 10. Optional Scheduled Runners (Opt-In Exception to "No Daemon")
+
+A slate MAY describe an optional runner that starts the repository's coding agent headlessly on a schedule (for example `status-tracker`'s follow-up runner, which processes due `followUp` checks). It is the only sanctioned exception to the "no daemon" principle, and only under these rules:
+
+1. **Explicit opt-in.** Agents install a runner only when the user asks for it, never as part of `## INSTALL` or `## UPGRADE`. The slate stays fully usable without it.
+2. **OS-native scheduler, not a daemon.** Use a systemd user timer (Linux / WSL, `Persistent=true`), a launchd LaunchAgent (macOS), a cron line (fallback) or a Windows scheduled task. No long-running process, no network listener, no extra dependencies beyond the harness CLI (plus `flock` / `timeout` where available).
+3. **Reviewable before install.** Every file and scheduler entry is generated from templates inside `#llm-install-instructions`; the slate UI shows exactly what will be written before the user hands an install prompt to their agent. The browser never writes, runs or sends anything itself.
+4. **Harness-agnostic, permission-gated.** The runner invokes whichever harness the user chose with that harness's own headless mode and automatic / auto-review permission mode. Bypass-all-permissions modes are forbidden. Flags the installing agent cannot confirm with `<cli> --help` are left out and reported.
+5. **Per-item limits.** Each unit of work carries its own plain-language limits (`allowed`); the harness permission mode is a safety net, not the limit. Runners never push, deploy, or work around missing credentials.
+6. **Safe to overlap and retry.** One run at a time (lock), a time limit per run, a cheap pre-check that skips the agent when nothing is due or the runner is paused, and results recorded in the data file for a human to acknowledge.
+7. **Removable.** `## UNINSTALL` lists the exact commands to remove every scheduler entry and runner file, and the data file records what was installed (e.g. `followUpConfig.schedulerFiles`).

@@ -25,7 +25,7 @@ Make it effortless for any developer or team to:
 
 ### Phase 2 — Core Suite & Multi-Slate Ergonomics
 - [x] **All 33 Domain Slates Built across Tiers 1–6 (`slates/*.html`)**:
-  - **Tier 1 (Core Engineering)**: `status-tracker.html` (`v2.3.0`), `adr-atlas.html` (`v4.1.0`, vendored **D3.js** `forceSimulation` + `d3.zoom`), `spec-studio.html` (`v2.1.0`, vendored **Marked** GFM rendering), `audit-board.html` (`v2.1.0`, Canvas severity treemap), `rollout-tracker.html` (`v1.0.0`).
+  - **Tier 1 (Core Engineering)**: `status-tracker.html` (`v2.4.0`, optional follow-up runner), `adr-atlas.html` (`v4.1.0`, vendored **D3.js** `forceSimulation` + `d3.zoom`), `spec-studio.html` (`v2.1.0`, vendored **Marked** GFM rendering), `audit-board.html` (`v2.1.0`, Canvas severity treemap), `rollout-tracker.html` (`v1.0.0`).
   - **Tier 2 (Visual, QA & Reviews)**: `ui-review.html` (`v2.0.0`, Canvas pin/box annotations + 2× pixel loupe), `review-deck.html` (`v1.0.0`), `qa-matrix.html` (`v1.0.0`), `eval-scorecard.html` (`v3.1.0`, vendored **Chart.js** Pareto/Bars/Radar suite).
   - **Tier 3 (Operations, Contracts & Meta)**: `incidents.html` (`v1.0.0`), `api-contracts.html` (`v3.1.0`, vendored **Cytoscape.js** blast-radius graph), `deps-radar.html` (`v1.0.0`), `slate-hub.html` (`v2.0.0`, full 32-slate Catalog Quick-Add + Vendored badges).
   - **Tier 4 (Consumer & Creator Mini-Apps)**: `decision-matrix.html` (`v2.0.0`), `trip-slate.html` (`v3.0.0`, Canvas route map + day scrubber), `study-slate.html` (`v3.0.0`, Canvas constellation graph + Web Audio focus chimes), `content-studio.html` (`v2.0.0`), `pipeline-slate.html` (`v2.0.0`), `goal-slate.html` (`v2.0.0`).
