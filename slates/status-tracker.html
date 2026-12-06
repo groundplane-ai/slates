@@ -11,14 +11,14 @@
   "specVersion": "1.0",
   "id": "status-tracker",
   "name": "Status Tracker",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "schemaVersion": "1.0",
-  "description": "Workspace-wide ledger tracking plans, tickets, zero-base reviews, changelog, suggestions, cross-agent notes, and invariants.",
+  "description": "Workspace-wide ledger tracking plans, tickets, zero-base reviews, changelog, suggestions, cross-agent notes, invariants, and scheduled follow-up checks.",
   "dataFile": "./status-tracker.js",
   "activation": "always",
   "agentsBlockId": "agent-slate:status-tracker",
-  "promptActions": ["single", "swarm", "cross-harness", "audit", "clean-review", "chat-app"],
-  "tags": ["tracking", "tickets", "plans", "reviews", "changelog"],
+  "promptActions": ["single", "swarm", "cross-harness", "audit", "clean-review", "chat-app", "follow-up-runner"],
+  "tags": ["tracking", "tickets", "plans", "reviews", "changelog", "follow-ups"],
   "author": "agent-slates",
   "license": "MIT"
 }
@@ -27,7 +27,7 @@
   <script type="text/markdown" id="llm-install-instructions">
 ================================================================================
   AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
-  SPEC VERSION: 1.0 | SLATE: status-tracker (v2.3.0)
+  SPEC VERSION: 1.0 | SLATE: status-tracker (v2.4.0)
 ================================================================================
 
 This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
@@ -55,6 +55,8 @@ directory and asked you to install it:
    add a 1-line pointer to read `AGENTS.md`.
 4. **Validate** using `## VALIDATE`, then return a clickable `file://` link to
    `status-tracker.html` and summarize what was populated.
+5. Do NOT install the optional follow-up runner (`## FOLLOW-UP RUNNER (OPTIONAL)`)
+   unless the user asks for it. You may mention in one line that it exists.
 
 --------------------------------------------------------------------------------
 ## UPGRADE
@@ -72,9 +74,18 @@ If the user replaced `status-tracker.html` with a newer version and asked to
 3. Add any missing optional fields (such as `reviews: []`, `schemaVersion`, or
    new `project.ui` keys like `accentColor`, `sidebarColor`, `surfaceTint`,
    `defaultMode`, `density`) with sensible defaults for this workspace.
-4. Diff the fenced block in `AGENTS.md` against `## AGENTS.MD BLOCK` and merge
-   updates while preserving project-specific paths, owner name, and prefix.
-5. Run `## VALIDATE` and summarize what changed.
+4. **v2.4.0 follow-up fields (optional):** if missing, add
+   `"followUpConfig": { "enabled": false, "scheduler": "none" }` and
+   `"followUpRuns": []`. Never overwrite existing `followUpConfig`,
+   `followUpRuns`, or ticket `followUp` blocks. You may add a `followUp` block
+   (see `## SCHEMA`) to open `Verify` tickets when the check, pass criteria and
+   limits are clear from the ticket; use `"autoRun": false` unless the user
+   opts in. Do not install the runner during an upgrade unless asked.
+5. Diff the fenced block in `AGENTS.md` against `## AGENTS.MD BLOCK` and merge
+   updates while preserving project-specific paths, owner name, and prefix. If
+   the runner is installed (`followUpConfig.scheduler` is not `"none"`), also
+   merge the `agent-slate:status-tracker-followups` block.
+6. Run `## VALIDATE` and summarize what changed.
 
 --------------------------------------------------------------------------------
 ## CHAT APP MODE
@@ -187,6 +198,33 @@ Envelope format (strict 2-space pretty-printed JSON inside one JS statement):
         { "at": "2026-12-01T00:00:00Z", "author": "claude", "text": "Initial note." }
       ],
       "agentNotes": "Optional technical hints or pitfalls."
+    },
+    {
+      "id": "TASK-002",
+      "title": "Verify p95 latency stays under 200ms a day after the cache change",
+      "status": "waiting",
+      "priority": "P2",
+      "type": "Verify",
+      "repo": "my-repo",
+      "agent": "unassigned",
+      "planId": "PLAN-01",
+      "dueDate": "2026-12-02",
+      "context": "The cache change shipped in 0.1.0 and needs a day of real traffic.",
+      "nextStep": "Read p95 latency for the last 24 hours.",
+      "doneWhen": "p95 is under 200ms for the last 24 hours.",
+      "comments": [],
+      "followUp": {
+        "dueAt": "2026-12-02T09:00:00Z",
+        "autoRun": true,
+        "check": "Run `npm run metrics -- --p95 --since 24h` and read the result.",
+        "pass": "p95 latency under 200ms for the last 24 hours.",
+        "onPass": "Set status to done with the measured p95 in a comment.",
+        "onFail": "Open a P1 Bug ticket with the measurement and link it in a comment.",
+        "allowed": "Read-only: run the metrics command; change nothing.",
+        "attempts": 0,
+        "lastRunAt": "",
+        "lastResult": ""
+      }
     }
   ],
   "reviews": [
@@ -255,9 +293,45 @@ Envelope format (strict 2-space pretty-printed JSON inside one JS statement):
       "rule": "Hard rule agents must never violate",
       "why": "Reason this invariant exists."
     }
-  ]
+  ],
+  "followUpConfig": {
+    "enabled": false,
+    "harness": "",
+    "command": "",
+    "schedule": { "human": "", "times": [], "days": "daily", "expression": "" },
+    "maxTicketsPerRun": 3,
+    "maxBudgetPerRun": null,
+    "maxMinutesPerRun": 45,
+    "lockFile": ".followups/runner.lock",
+    "logDir": ".followups/logs",
+    "runnerScript": ".followups/run-followups.sh",
+    "promptFile": ".followups/followup-prompt.md",
+    "schedulerFiles": [],
+    "notify": "tracker",
+    "scheduler": "none",
+    "installedAt": ""
+  },
+  "followUpRuns": []
 };
 ```
+
+Follow-up fields (optional, added in v2.4.0; older files without them stay valid):
+- `tickets[].followUp`: a scheduled check on a Verify / follow-up ticket.
+  `dueAt` (ISO-8601) is when it becomes due; `autoRun: true` lets the follow-up
+  runner do it unattended; `check` is what to run or inspect (plain text and/or
+  commands); `pass` is the success criteria; `onPass` / `onFail` say what to do
+  with the ticket; `allowed` is the ticket's own hard limit in plain words
+  (`"read-only"`, `"may lower service X max to no less than 8"`). `attempts`,
+  `lastRunAt` and `lastResult` are written by whoever runs the check.
+- `followUpConfig`: settings of the optional runner (`## FOLLOW-UP RUNNER
+  (OPTIONAL)`). `enabled: false` pauses it. Paths are relative to the folder
+  holding `status-tracker.js`. `maxBudgetPerRun` is a number in the harness's
+  budget unit (Claude Code: USD) or `null`.
+- `followUpRuns`: one entry per runner run, newest last, keep the newest 30:
+  `{ "id": "RUN-20261202T090012Z", "startedAt": "...", "finishedAt": "...",
+  "harness": "claude-code", "processed": [{ "ticketId": "TASK-002", "result":
+  "pass", "summary": "..." }], "skipped": [{ "ticketId": "...", "reason": "..." }],
+  "errors": [], "summary": "...", "acknowledged": false }`.
 
 Allowed enums:
 - `tickets[].status`: `"todo"` | `"in-progress"` | `"needs-human"` (or `"needs-<owner>"`) | `"in-review"` | `"waiting"` | `"backlog"` | `"done"` | `"canceled"`
@@ -273,6 +347,12 @@ Allowed enums:
 - `project.ui.surfaceTint`: `"neutral"` | `"warm"` | `"cool"` | `"obsidian"`
 - `project.ui.defaultMode`: `"system"` | `"light"` | `"dark"`
 - `project.ui.density`: `"comfortable"` | `"compact"`
+- `tickets[].followUp.lastResult`: `"pass"` | `"fail"` | `"blocked"` | `""` (not run yet)
+- `followUpRuns[].processed[].result`: `"pass"` | `"fail"` | `"blocked"`
+- `followUpConfig.harness`: `"claude-code"` | `"codex"` | `"antigravity"` | `"pi"` | `"opencode"` | `"other"` (`""` before install)
+- `followUpConfig.scheduler`: `"systemd"` | `"launchd"` | `"cron"` | `"task-scheduler"` | `"none"`
+- `followUpConfig.schedule.days`: `"daily"` | `"weekdays"`
+- `followUpConfig.notify`: `"tracker"` (default) | `"tracker+desktop"`
 
 --------------------------------------------------------------------------------
 ## AGENTS.MD BLOCK
@@ -301,6 +381,17 @@ Track all plans, tickets, reviews, changelogs, suggestions, invariants, and cros
 - Bump `project.updatedAt` (ISO-8601 UTC) and `project.updatedBy`, then validate strict JSON syntax (see `## VALIDATE` in `status-tracker.html`).
 <!-- agent-slate:status-tracker:end -->
 
+**Follow-up runner addendum.** Install this second block directly after the
+block above ONLY while the follow-up runner is installed (`## FOLLOW-UP RUNNER
+(OPTIONAL)`), and remove it when the runner is uninstalled:
+
+<!-- agent-slate:status-tracker-followups:start -->
+### Follow-up runner (installed)
+- First reply of a session: if `followUpRuns` has entries with `acknowledged: false`, report their `summary` (and any `fail` / `blocked` tickets) FIRST, then set them to `acknowledged: true`.
+- Every Verify / follow-up ticket you create carries a `followUp` block: `dueAt`, `check`, `pass`, `onPass`, `onFail`, `allowed` (and `autoRun: true` only when the check is safe to run unattended within `allowed`). Schema: `## SCHEMA` in `status-tracker.html`.
+- Do not edit the runner files or scheduler entry unless asked; pause it with `followUpConfig.enabled: false`.
+<!-- agent-slate:status-tracker-followups:end -->
+
 --------------------------------------------------------------------------------
 ## VALIDATE
 --------------------------------------------------------------------------------
@@ -317,7 +408,21 @@ uniq(d.agentNotes,"agentNote"); uniq(d.invariants,"invariant");
 for(const p of d.plans||[]) for(const id of p.ticketIds||[]) if(!tks.has(id)) throw new Error(p.id+" unknown ticketId: "+id);
 for(const t of d.tickets||[]) if(t.planId && !pls.has(t.planId)) throw new Error(t.id+" unknown planId: "+t.planId);
 for(const r of d.reviews||[]){ for(const id of r.ticketIds||[]) if(!tks.has(id)) throw new Error(r.id+" unknown ticketId: "+id); for(const id of r.suggestionIds||[]) if(!sugs.has(id)) throw new Error(r.id+" unknown suggestionId: "+id); }
-console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, "+rvs.size+" reviews)");
+const isObj=(x)=>x&&typeof x==="object"&&!Array.isArray(x), RES=["pass","fail","blocked"];
+for(const t of d.tickets||[]){ const f=t.followUp; if(f===undefined) continue; if(!isObj(f)) throw new Error(t.id+" followUp must be an object");
+  if(f.dueAt&&isNaN(Date.parse(f.dueAt))) throw new Error(t.id+" followUp.dueAt is not ISO-8601"); if(f.autoRun!==undefined&&typeof f.autoRun!=="boolean") throw new Error(t.id+" followUp.autoRun must be true/false");
+  if(f.attempts!==undefined&&!(Number.isInteger(f.attempts)&&f.attempts>=0)) throw new Error(t.id+" followUp.attempts must be a whole number");
+  if(f.lastResult!==undefined&&f.lastResult!==""&&!RES.includes(f.lastResult)) throw new Error(t.id+" followUp.lastResult invalid: "+f.lastResult);
+  if(f.autoRun===true) for(const k of ["dueAt","check","pass","allowed"]) if(!f[k]) throw new Error(t.id+" autoRun followUp needs "+k); }
+const c=d.followUpConfig; if(c!==undefined){ if(!isObj(c)) throw new Error("followUpConfig must be an object");
+  if(c.scheduler!==undefined&&!["systemd","launchd","cron","task-scheduler","none"].includes(c.scheduler)) throw new Error("followUpConfig.scheduler invalid: "+c.scheduler);
+  if(c.enabled===true&&(!c.command||!(Number.isInteger(c.maxTicketsPerRun)&&c.maxTicketsPerRun>0))) throw new Error("enabled followUpConfig needs command and maxTicketsPerRun > 0");
+  if(c.maxBudgetPerRun!==undefined&&c.maxBudgetPerRun!==null&&!(typeof c.maxBudgetPerRun==="number"&&c.maxBudgetPerRun>0)) throw new Error("followUpConfig.maxBudgetPerRun must be a positive number or null"); }
+if(d.followUpRuns!==undefined&&!Array.isArray(d.followUpRuns)) throw new Error("followUpRuns must be an array");
+const runs=uniq(d.followUpRuns,"followUpRun");
+for(const r of d.followUpRuns||[]){ if(typeof r.acknowledged!=="boolean") throw new Error(r.id+" acknowledged must be true/false");
+  for(const p of r.processed||[]){ if(!tks.has(p.ticketId)) throw new Error(r.id+" unknown ticketId: "+p.ticketId); if(!RES.includes(p.result)) throw new Error(r.id+" invalid result: "+p.result); } }
+console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, "+rvs.size+" reviews, "+runs.size+" follow-up runs)");
 '
 ```
 
@@ -325,8 +430,335 @@ console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, 
 ## UNINSTALL
 --------------------------------------------------------------------------------
 1. Remove the `<!-- agent-slate:status-tracker:start --> ... <!-- agent-slate:status-tracker:end -->` block from `AGENTS.md`.
-2. Confirm with the user before deleting or archiving `status-tracker.js` and `status-tracker.html`.
+2. If the follow-up runner is installed (`followUpConfig.scheduler` is not
+   `"none"`), remove it first. These steps alone also remove just the runner.
+   Names come from `followUpConfig.schedulerFiles` (UNIT / LABEL / TASK in R3):
+   - `systemd`: `systemctl --user disable --now UNIT.timer`, delete
+     `~/.config/systemd/user/UNIT.service` and `UNIT.timer`, then
+     `systemctl --user daemon-reload`.
+   - `launchd`: `launchctl bootout gui/$(id -u)/LABEL`, then delete
+     `~/Library/LaunchAgents/LABEL.plist`.
+   - `cron`: `crontab -l | grep -v 'status-tracker-followups:<slug>' | crontab -`.
+   - `task-scheduler`: `Unregister-ScheduledTask -TaskName "TASK" -Confirm:$false` (PowerShell).
+   - Remove the `agent-slate:status-tracker-followups` block from `AGENTS.md`
+     and the `.followups/` lines from `.gitignore`.
+   - Ask the user before deleting `.followups/` (runner, prompt, logs, lock).
+   - Set `followUpConfig` to `{ "enabled": false, "scheduler": "none" }`. Keep
+     `followUpRuns` and ticket `followUp` blocks: they are history.
+3. Confirm with the user before deleting or archiving `status-tracker.js` and `status-tracker.html`.
+
+--------------------------------------------------------------------------------
+## FOLLOW-UP RUNNER (OPTIONAL)
+--------------------------------------------------------------------------------
+Follow-up and Verify tickets often get a due date and are then forgotten. The
+follow-up runner is an OS scheduler entry that starts this repository's coding
+agent headlessly on a schedule with the fixed prompt in R5. The agent processes
+due `followUp` tickets and records the results in `status-tracker.js`.
+
+This is the only part of the slate that runs on its own. Rules:
+- Install it ONLY when the user explicitly asks (for example by pasting the
+  "Copy runner install prompt" text from the Follow-ups tab). Never as part of
+  `## INSTALL` or `## UPGRADE`.
+- It is an OS-level scheduler entry (systemd user timer, launchd agent, cron
+  line or Windows scheduled task), not a daemon. Viewing the slate never needs
+  it, and `## UNINSTALL` step 2 removes it.
+- The agent runs in its harness's own automatic / auto-review permission mode.
+  That mode is a safety net; each ticket's `followUp.allowed` is the limit.
+- Never configure a mode that bypasses all permission checks.
+
+### R1. Harness and command
+Configure the runner for the harness you are running in, unless the user chose
+another one. The command (`AGENT_CMD`) runs with `sh -c` from the repository
+root and must read the prompt from `$FOLLOWUP_PROMPT`. The runner also exports
+`FOLLOWUP_PROMPT_FILE`, `FOLLOWUP_RUN_ID`, `FOLLOWUP_MAX_BUDGET` and `REPO_DIR`.
+
+| `harness` | Starting command | Checked against |
+|---|---|---|
+| `claude-code` | `claude -p "$FOLLOWUP_PROMPT" --permission-mode auto --permission-prompts none` (add `--max-budget-usd "$FOLLOWUP_MAX_BUDGET"` when a budget is set) | Claude Code 2.1 `--help` |
+| `codex` | `codex exec --approve-for-me "$FOLLOWUP_PROMPT"` (approvals go to automatic review in the workspace-write sandbox; no budget flag) | Codex CLI 0.169 `codex exec --help` |
+| `antigravity` | `agy --mode auto -p "$FOLLOWUP_PROMPT"` (no budget flag) | agy 1.5 `--help` |
+| `pi` | Not verified. Find the print / non-interactive mode and an automatic approval setting in `pi --help`. | none |
+| `opencode` | Not verified. Start from `opencode run "$FOLLOWUP_PROMPT"`; confirm permissions in `opencode run --help` and its config. | none |
+| `other` | The user's own command, same rules. | none |
+
+1. Before writing anything, run `<cli> --help` (and the subcommand's `--help`)
+   and confirm the non-interactive flag, the automatic / auto-review permission
+   mode and any budget flag: flags change between versions. If you cannot
+   confirm a flag, leave it out and tell the user. Never use
+   `--dangerously-skip-permissions`, `bypassPermissions`,
+   `--dangerously-bypass-approvals-and-sandbox` or any other bypass mode.
+2. Schedulers start jobs with a minimal PATH. Set `PATH_PREFIX` in the runner to
+   the folder of `command -v <cli>` (add node's folder when the CLI is a Node
+   script).
+3. Record the final command in `followUpConfig.command` and the harness id in
+   `followUpConfig.harness`. If the command changes later, regenerate the runner.
+
+### R2. Files
+All runner files live in `.followups/` beside `status-tracker.js`:
+- `.followups/run-followups.sh`: the runner (R4), `chmod 755`.
+- `.followups/followup-prompt.md`: the canonical prompt (R5), verbatim.
+- `.followups/logs/`: `runner.log` (one line per start, skip and end) and one
+  `run-<UTC time>.log` per agent run (kept 30 days).
+- `.followups/runner.lock`: the lock file (one run at a time).
+Add `.followups/logs/` and `.followups/runner.lock*` to `.gitignore`.
+
+### R3. Scheduler entry
+Pick one by OS and record it in `followUpConfig.scheduler`. Templates are in R6;
+the Follow-ups tab in `status-tracker.html` fills them from the user's settings.
+`<slug>` is the project name in kebab-case. UNIT = `status-tracker-followups-<slug>`,
+LABEL = `local.agent-slates.status-tracker-followups.<slug>`,
+TASK = `StatusTrackerFollowups-<slug>`.
+- `systemd` (Linux, WSL with systemd on): write
+  `~/.config/systemd/user/UNIT.service` and `UNIT.timer` (one `OnCalendar=` line
+  per time; `Persistent=true` runs a missed time at next start), then
+  `systemctl --user daemon-reload && systemctl --user enable --now UNIT.timer`.
+  Check: `systemctl --user list-timers UNIT.timer`. WSL needs `[boot]` /
+  `systemd=true` in `/etc/wsl.conf`. User timers run only while the user manager
+  runs; `loginctl enable-linger "$USER"` keeps it running after logout (ask the
+  user before running it).
+- `launchd` (macOS): write `~/Library/LaunchAgents/LABEL.plist` (one
+  `StartCalendarInterval` dict per time; a time missed during sleep runs on
+  wake), create the logs folder, then
+  `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/LABEL.plist`.
+  Check: `launchctl print gui/$(id -u)/LABEL`. A repository under Desktop or
+  Documents may need Full Disk Access for `/bin/sh`.
+- `cron` (fallback): one line per time, each tagged
+  `# status-tracker-followups:<slug>`. Install with
+  `(crontab -l 2>/dev/null | grep -v 'status-tracker-followups:<slug>'; cat FILE) | crontab -`.
+  Check: `crontab -l`. cron does not catch up missed runs.
+- `task-scheduler` (Windows): the runner is a POSIX shell script, so it runs
+  through WSL (or Git Bash). Register it with the PowerShell template
+  (`-StartWhenAvailable` catches up missed runs). Check:
+  `Get-ScheduledTask -TaskName "TASK"`.
+- `none`: no entry; the user runs `sh .followups/run-followups.sh` by hand.
+
+### R4. Runner script
+Fill the `@@...@@` placeholders; the values shown quoted are shell-quoted
+(`'...'`). `@@MAX_BUDGET@@` is `''` when there is no budget.
+<!-- template:followup-runner:start -->
+```sh
+#!/bin/sh
+# Status Tracker follow-up runner (generated from status-tracker.html v2.4.0).
+# Starts the configured coding agent headlessly with a fixed prompt so it can
+# process due follow-up tickets. Pause: set followUpConfig.enabled to false.
+# Remove: ## UNINSTALL in status-tracker.html.
+set -u
+
+REPO_DIR=@@REPO_DIR@@
+TRACKER_FILE=@@TRACKER_FILE@@
+RUNNER_DIR=@@RUNNER_DIR@@
+HARNESS=@@HARNESS@@
+MAX_MINUTES=@@MAX_MINUTES@@
+NOTIFY=@@NOTIFY@@
+FOLLOWUP_MAX_BUDGET=@@MAX_BUDGET@@
+# Headless agent command, run with sh -c. It reads the prompt from $FOLLOWUP_PROMPT.
+AGENT_CMD=@@AGENT_CMD@@
+# Schedulers start jobs with a minimal PATH: keep the agent CLI's folder first.
+PATH="@@PATH_PREFIX@@:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:$PATH"
+export PATH REPO_DIR FOLLOWUP_MAX_BUDGET
+
+PROMPT_FILE="$RUNNER_DIR/followup-prompt.md"
+LOG_DIR="$RUNNER_DIR/logs"
+LOCK_FILE="$RUNNER_DIR/runner.lock"
+RUNNER_LOG="$LOG_DIR/runner.log"
+mkdir -p "$LOG_DIR" || exit 1
+log() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" >> "$RUNNER_LOG"; }
+
+cd "$REPO_DIR" || { log "error: repository folder not found: $REPO_DIR"; exit 1; }
+[ -f "$PROMPT_FILE" ] || { log "error: prompt file missing: $PROMPT_FILE"; exit 1; }
+[ -f "$TRACKER_FILE" ] || { log "error: tracker missing: $TRACKER_FILE"; exit 1; }
+
+# One run at a time: flock where available, otherwise a mkdir lock with a PID check.
+if command -v flock >/dev/null 2>&1; then
+  exec 9>"$LOCK_FILE"
+  if ! flock -n 9; then log "skip: another run holds $LOCK_FILE"; exit 0; fi
+else
+  if ! mkdir "$LOCK_FILE.d" 2>/dev/null; then
+    OLD_PID=$(cat "$LOCK_FILE.d/pid" 2>/dev/null || true)
+    if [ -n "$OLD_PID" ] && kill -0 "$OLD_PID" 2>/dev/null; then log "skip: run $OLD_PID is still active"; exit 0; fi
+    rm -rf "$LOCK_FILE.d"
+    mkdir "$LOCK_FILE.d" 2>/dev/null || { log "skip: could not take $LOCK_FILE.d"; exit 0; }
+  fi
+  echo "$$" > "$LOCK_FILE.d/pid"
+  trap 'rm -rf "$LOCK_FILE.d"' EXIT
+  trap 'exit 130' INT TERM
+fi
+
+# Skip the agent (and its cost) when the runner is paused or nothing is due.
+DUE=unknown
+if command -v node >/dev/null 2>&1; then
+  DUE=$(node -e '
+const fs=require("fs"), raw=fs.readFileSync(process.argv[1],"utf8");
+const d=JSON.parse(raw.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/^\s*window\.STATUS_TRACKER_DATA\s*=\s*/,"").replace(/;\s*$/,""));
+if (d.followUpConfig && d.followUpConfig.enabled === false) { console.log("disabled"); }
+else { const now = Date.now(); console.log((d.tickets || []).filter((t) => t.followUp && t.followUp.autoRun === true && t.status !== "done" && t.status !== "canceled" && Date.parse(t.followUp.dueAt) <= now).length); }
+' "$TRACKER_FILE" 2>>"$RUNNER_LOG") || DUE=unknown
+fi
+case "$DUE" in
+  disabled) log "skip: followUpConfig.enabled is false"; exit 0 ;;
+  0) log "skip: no follow-ups due"; exit 0 ;;
+esac
+
+STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+FOLLOWUP_RUN_ID="RUN-$STAMP"
+FOLLOWUP_PROMPT_FILE="$PROMPT_FILE"
+FOLLOWUP_PROMPT="$(cat "$PROMPT_FILE")
+
+---
+Run id: $FOLLOWUP_RUN_ID
+Started at: $(date -u +%Y-%m-%dT%H:%M:%SZ)
+Harness: $HARNESS
+Repository root: $REPO_DIR
+Tracker file: $TRACKER_FILE
+Due follow-ups counted by the runner: $DUE"
+export FOLLOWUP_RUN_ID FOLLOWUP_PROMPT FOLLOWUP_PROMPT_FILE
+
+RUN_LOG="$LOG_DIR/run-$STAMP.log"
+log "start $FOLLOWUP_RUN_ID harness=$HARNESS due=$DUE log=$RUN_LOG"
+TIMEOUT_BIN=""
+if command -v timeout >/dev/null 2>&1; then TIMEOUT_BIN=timeout
+elif command -v gtimeout >/dev/null 2>&1; then TIMEOUT_BIN=gtimeout
+fi
+if [ -n "$TIMEOUT_BIN" ]; then
+  "$TIMEOUT_BIN" -k 60 "$((MAX_MINUTES * 60))" sh -c "$AGENT_CMD" > "$RUN_LOG" 2>&1 < /dev/null
+else
+  sh -c "$AGENT_CMD" > "$RUN_LOG" 2>&1 < /dev/null
+fi
+RC=$?
+if [ "$RC" -eq 124 ]; then log "end $FOLLOWUP_RUN_ID timed out after $MAX_MINUTES min"; else log "end $FOLLOWUP_RUN_ID exit=$RC"; fi
+
+case "$NOTIFY" in
+  *desktop*)
+    MSG="Follow-up run $FOLLOWUP_RUN_ID finished (exit $RC). Open status-tracker.html to read it."
+    if command -v notify-send >/dev/null 2>&1; then notify-send "Status Tracker" "$MSG" 2>/dev/null || true
+    elif command -v osascript >/dev/null 2>&1; then osascript -e "display notification \"$MSG\" with title \"Status Tracker\"" 2>/dev/null || true
+    fi ;;
+esac
+
+find "$LOG_DIR" -name 'run-*.log' -type f -mtime +30 -exec rm -f {} \; 2>/dev/null
+exit "$RC"
+```
+<!-- template:followup-runner:end -->
+
+### R5. Canonical follow-up prompt
+Write this verbatim to `.followups/followup-prompt.md`. The runner appends a
+run header (run id, start time, harness, repository root, tracker file).
+<!-- template:followup-prompt:start -->
+```text
+# Status Tracker: process due follow-ups (unattended run)
+
+The status-tracker follow-up runner started you on a schedule. Nobody is watching this run, so do not ask questions: record anything that needs a person in the tracker. The run header at the end of this prompt gives the run id, repository root and tracker file.
+
+1. Read `AGENTS.md` and the tracker file. If `followUpConfig.enabled` is `false`, stop without changing anything.
+2. Pick the due tickets: `followUp.autoRun` is `true`, `followUp.dueAt` is at or before now, and `status` is not `done` or `canceled`. Take the oldest `dueAt` first, at most `followUpConfig.maxTicketsPerRun` (3 if unset). Every other due ticket is skipped with the reason "over the per-run limit".
+3. For each picked ticket, do its `followUp.check` and stay strictly inside its `followUp.allowed`. `allowed` is the limit for that ticket: "read-only" means change nothing, a stated bound is never crossed, and anything `allowed` does not cover is not allowed. Your harness's automatic permission mode is only a safety net, not extra permission. Also respect pinned `agentNotes` and `invariants`.
+4. Judge the outcome against `followUp.pass`, then record it on the ticket:
+   - add a `comments` entry (author: your harness name plus " (follow-up runner)") with the evidence: what you ran, the key output, numbers and links;
+   - set `followUp.lastRunAt` to now (ISO-8601 UTC), `followUp.lastResult` to `pass`, `fail` or `blocked`, and add 1 to `followUp.attempts`;
+   - on `pass`, carry out `followUp.onPass` (for example set `status` to `done`); on `fail`, carry out `followUp.onFail` (for example open a new Bug ticket with the evidence, or set `status` to `needs-<owner>` with the exact question);
+   - after a `pass` or `fail`, set `followUp.autoRun` to `false` unless `onPass` / `onFail` asks for another check, in which case set the new `dueAt`.
+5. If the check cannot run (missing credentials, expired login, permission refused, tool not installed, service unreachable), set `lastResult` to `blocked` and write exactly what failed, including the error text. Do not work around it: no other credentials, no elevated permissions, no other tools outside `allowed`. Do not carry out `onFail`. When `attempts` reaches 3 without a `pass` or `fail`, set `autoRun` to `false` and `status` to `needs-<owner>` (`needs-human` when no owner is named) with the question that would unblock it.
+6. Append one entry to `followUpRuns` and keep only the newest 30: `id` (the run id from the header), `startedAt`, `finishedAt`, `harness`, `processed` (`ticketId`, `result`, one-line `summary`), `skipped` (`ticketId`, `reason`), `errors` (text), `summary` (one or two plain-English sentences on what passed, failed or was blocked) and `acknowledged: false`. If nothing was due, append the entry with empty lists and `acknowledged: true`.
+7. Other sessions may edit the tracker at the same time. Re-read it just before writing and change only the fields named above; never write back an older copy of the whole file. Then set `project.updatedAt` and `project.updatedBy` and run the check in `## VALIDATE` of `status-tracker.html`. Fix any error you caused.
+8. Never commit, push, deploy or change anything that a ticket's `allowed` does not permit. Do not edit the runner script, this prompt, the scheduler entry or `followUpConfig`. End with a short plain-text summary for the runner log.
+```
+<!-- template:followup-prompt:end -->
+
+### R6. Scheduler templates
+`@@ONCALENDAR_LINES@@`, `@@LAUNCHD_INTERVALS@@`, `@@CRON_LINES@@` and
+`@@PS_TRIGGERS@@` hold one entry per scheduled time, for example
+`OnCalendar=*-*-* 09:00:00` (weekdays: `OnCalendar=Mon..Fri *-*-* 09:00:00`),
+`<dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>0</integer></dict>`
+(weekdays: one dict per `Weekday` 1-5), `0 9 * * * /bin/sh '/path/run-followups.sh' # status-tracker-followups:<slug>`
+(weekdays: `0 9 * * 1-5 ...`) and `(New-ScheduledTaskTrigger -Daily -At "09:00")`
+(comma-separated).
+
+systemd service (`~/.config/systemd/user/UNIT.service`):
+<!-- template:followup-systemd-service:start -->
+```ini
+[Unit]
+Description=Status Tracker follow-up runner (@@PROJECT@@)
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh @@RUNNER_PATH_SYSTEMD@@
+Nice=10
+```
+<!-- template:followup-systemd-service:end -->
+
+systemd timer (`~/.config/systemd/user/UNIT.timer`):
+<!-- template:followup-systemd-timer:start -->
+```ini
+[Unit]
+Description=Status Tracker follow-ups for @@PROJECT@@: @@SCHEDULE_HUMAN@@
+
+[Timer]
+@@ONCALENDAR_LINES@@
+Persistent=true
+RandomizedDelaySec=120
+
+[Install]
+WantedBy=timers.target
+```
+<!-- template:followup-systemd-timer:end -->
+
+launchd agent (`~/Library/LaunchAgents/LABEL.plist`):
+<!-- template:followup-launchd:start -->
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>@@LAUNCHD_LABEL@@</string>
+  <key>ProgramArguments</key>
+  <array><string>/bin/sh</string><string>@@RUNNER_PATH_XML@@</string></array>
+  <key>StartCalendarInterval</key>
+  <array>
+@@LAUNCHD_INTERVALS@@
+  </array>
+  <key>StandardOutPath</key><string>@@LOG_DIR_XML@@/launchd.log</string>
+  <key>StandardErrorPath</key><string>@@LOG_DIR_XML@@/launchd.log</string>
+  <key>ProcessType</key><string>Background</string>
+</dict>
+</plist>
+```
+<!-- template:followup-launchd:end -->
+
+cron lines:
+<!-- template:followup-cron:start -->
+```cron
+# status-tracker-followups:@@SLUG@@ @@SCHEDULE_HUMAN@@; cron does not catch up missed runs
+@@CRON_LINES@@
+```
+<!-- template:followup-cron:end -->
+
+Windows Task Scheduler (PowerShell; `@@RUNNER_PATH_WSL@@` is the runner's path
+inside WSL):
+<!-- template:followup-task-scheduler:start -->
+```powershell
+# Status Tracker follow-ups for @@PROJECT@@: @@SCHEDULE_HUMAN@@
+# The runner is a POSIX shell script, so it runs through WSL. For Git Bash use
+# -Execute "C:\Program Files\Git\bin\sh.exe" with the Git Bash path instead.
+$action = New-ScheduledTaskAction -Execute "wsl.exe" -Argument "-e /bin/sh `"@@RUNNER_PATH_WSL@@`""
+$triggers = @(
+@@PS_TRIGGERS@@
+)
+$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes @@TASK_LIMIT_MINUTES@@)
+Register-ScheduledTask -TaskName "@@TASK_NAME@@" -Action $action -Trigger $triggers -Settings $settings -Description "Status Tracker follow-up runner"
+```
+<!-- template:followup-task-scheduler:end -->
+
+### R7. Finish
+1. Set `followUpConfig` (every field in `## SCHEMA`, `enabled: true`,
+   `installedAt` now, `schedulerFiles` listing the entries you wrote) and add
+   `"followUpRuns": []` if it is missing.
+2. Add the follow-up runner addendum block from `## AGENTS.MD BLOCK` to `AGENTS.md`.
+3. Check without starting a paid agent run: `sh -n .followups/run-followups.sh`
+   and the scheduler check from R3. Run the runner itself only if the user asks.
+4. Run `## VALIDATE`, then tell the user what was written, when it runs, how to
+   pause it (`followUpConfig.enabled: false`) and how to remove it (`## UNINSTALL`).
 ================================================================================
+
   </script>
 
   <style>
@@ -498,7 +930,7 @@ console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, 
       height: 50px; padding: 0 22px; border-bottom: 1px solid var(--border); background: var(--surface);
       display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 30;
     }
-    .topbar h1 { margin: 0; font-size: 14.5px; font-weight: 650; letter-spacing: -0.01em; }
+    .topbar h1 { margin: 0; font-size: 14.5px; font-weight: 650; letter-spacing: -0.01em; white-space: nowrap; }
     .topbar-sub { font-size: 12px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .content { padding: 20px 24px; max-width: 1320px; width: 100%; }
@@ -695,12 +1127,34 @@ console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, 
     }
     .toast.show { opacity: 1; }
 
+    /* Follow-ups view, runner install panel & inspector block */
+    .fu-dl { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 5px 10px; margin: 8px 0 0; font-size: 12.5px; }
+    .fu-dl dt { color: var(--faint); font-weight: 600; font-size: 11.5px; }
+    .fu-dl dd { margin: 0; color: var(--muted); white-space: pre-wrap; word-break: break-word; }
+    .fu-dl dd.fu-allowed { color: var(--text); border-left: 3px solid var(--amber); padding-left: 8px; }
+    .fu-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .fu-field { display: grid; gap: 4px; align-content: start; }
+    .fu-lbl { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.05em; color: var(--faint); }
+    .fu-hint { font-size: 11.5px; color: var(--faint); }
+    .fu-out { max-height: 420px; overflow: auto; margin: 0; border: 0; border-radius: 0; }
+    .fu-file { border: 1px solid var(--border); border-radius: 7px; overflow: hidden; margin-top: 10px; }
+    .fu-file-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 7px 10px; background: var(--surface-2); border-bottom: 1px solid var(--border); font-size: 12px; }
+    .fu-msg { padding: 7px 11px; border-radius: 6px; font-size: 12px; margin-top: 8px; }
+    .fu-msg-warn { border: 1px solid rgba(217,119,6,0.35); background: var(--amber-soft); color: var(--amber); }
+    .fu-msg-err { border: 1px solid rgba(220,38,38,0.35); background: var(--red-soft); color: var(--red); }
+    .fu-run { padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); margin-top: 8px; }
+    .fu-run.unread { border-left: 3px solid var(--accent); }
+    .fu-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 14px; }
+    #fu-host :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    #fu-host table td { font-size: 12px; }
+
     @media (max-width: 960px) {
       .app-shell { grid-template-columns: 1fr; }
       .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--sb-border); }
       .split-layout { grid-template-columns: 1fr; }
       .inspector { position: static; max-height: none; border-top: 1px solid var(--border); }
       .metric-strip, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .fu-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
 </head>
@@ -725,6 +1179,7 @@ console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, 
         <button class="nav-btn active" data-tab="overview"><span>Overview</span></button>
         <button class="nav-btn" data-tab="tickets"><span>Tickets</span><span class="nav-count" id="cnt-tickets">0</span></button>
         <button class="nav-btn" data-tab="plans"><span>Plans</span><span class="nav-count" id="cnt-plans">0</span></button>
+        <button class="nav-btn" data-tab="followups"><span>Follow-ups</span><span class="nav-count" id="cnt-followups">0</span></button>
 
         <div class="sb-group-lbl">History &amp; Quality</div>
         <button class="nav-btn" data-tab="reviews"><span>Reviews</span><span class="nav-count" id="cnt-reviews">0</span></button>
@@ -940,7 +1395,7 @@ console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, 
       const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
       const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
       const SEEN_KEY = `agent-slate-seen:${SLATE_ID}`;
-      const VALID_TABS = ["overview", "tickets", "plans", "reviews", "changelog", "suggestions", "notes", "ops"];
+      const VALID_TABS = ["overview", "tickets", "plans", "followups", "reviews", "changelog", "suggestions", "notes", "ops"];
 
       const DEMO_DATA = {
         schemaVersion: "1.0",
@@ -1005,7 +1460,7 @@ console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, 
               { title: "Confirm free-tier sleep policy & custom-domain DNS grace window", status: "in-progress" },
               { title: "Cut v0.9.4 production deploy & verify live smoke suite", status: "pending" }
             ],
-            ticketIds: ["SHIP-001", "SHIP-002", "SHIP-003", "SHIP-004", "SHIP-005", "SHIP-012"]
+            ticketIds: ["SHIP-001", "SHIP-002", "SHIP-003", "SHIP-004", "SHIP-005", "SHIP-012", "SHIP-014"]
           },
           {
             id: "PLAN-02",
@@ -1024,7 +1479,7 @@ console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, 
               { title: "Stream structured build stages with elapsed timers", status: "in-progress" },
               { title: "Add one-click 'Copy curl + preview URL' share card", status: "pending" }
             ],
-            ticketIds: ["SHIP-006", "SHIP-007", "SHIP-008", "SHIP-009"]
+            ticketIds: ["SHIP-006", "SHIP-007", "SHIP-008", "SHIP-009", "SHIP-013", "SHIP-015"]
           },
           {
             id: "PLAN-03",
@@ -1170,6 +1625,65 @@ console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, 
             links: ["shipyard-worker/src/pool/snapshot.ts"], blockedBy: [],
             comments: [{ at: "2026-11-29T18:20:00Z", author: "claude", text: "Measured 1.08s p95 wake time across 150 staging requests." }],
             agentNotes: ""
+          },
+          {
+            id: "SHIP-013", title: "Verify warm-pool wake p95 stays under 1.5s after 48h of staging traffic",
+            status: "done", priority: "P1", type: "Verify", repo: "shipyard-worker", agent: "claude", planId: "PLAN-02",
+            legacyId: "", dueDate: "2026-12-03", tags: ["performance", "follow-up"],
+            context: "SHIP-012 switched to warm snapshot pools; the wake time needed 48 hours of real staging traffic before we trust it.",
+            nextStep: "None: passed on the scheduled check.",
+            doneWhen: "Wake p95 under 1.5s over the last 48 hours of staging traffic.",
+            links: ["shipyard-worker/src/pool/snapshot.ts"], blockedBy: [],
+            comments: [{ at: "2026-12-03T09:03:10Z", author: "claude (follow-up runner)", text: "Ran `fly logs -a shipyard-worker-stg | wake-stats --since 48h`: 2,184 wakes, p95 1.12s, max 2.4s. Pass; marked done." }],
+            agentNotes: "",
+            followUp: {
+              dueAt: "2026-12-03T09:00:00Z", autoRun: false,
+              check: "Run `fly logs -a shipyard-worker-stg | wake-stats --since 48h` and read the p95 wake time.",
+              pass: "p95 wake under 1.5s across at least 500 wakes.",
+              onPass: "Set status to done with the numbers in a comment.",
+              onFail: "Open a P1 Bug ticket against shipyard-worker with the numbers.",
+              allowed: "Read-only: staging logs only; change nothing.",
+              attempts: 1, lastRunAt: "2026-12-03T09:03:10Z", lastResult: "pass"
+            }
+          },
+          {
+            id: "SHIP-014", title: "Verify the Stripe webhook retry backlog drains after the v0.9.4 staging deploy",
+            status: "waiting", priority: "P1", type: "Verify", repo: "shipyard-api", agent: "unassigned", planId: "PLAN-01",
+            legacyId: "", dueDate: "2026-12-02", tags: ["billing", "follow-up"],
+            context: "v0.9.4 changed webhook idempotency; Stripe can hold failed deliveries for retry for up to 3 days.",
+            nextStep: "Alex: renew the Stripe CLI login on the runner machine; the next run re-checks.",
+            doneWhen: "Zero pending webhook retries for the staging endpoint.",
+            links: ["shipyard-api/src/billing/stripe.ts"], blockedBy: [],
+            comments: [{ at: "2026-12-03T09:05:42Z", author: "claude (follow-up runner)", text: "Blocked: `stripe events list --delivery-success=false` failed with \"Your session has expired. Run stripe login.\" Did not work around it." }],
+            agentNotes: "",
+            followUp: {
+              dueAt: "2026-12-02T17:00:00Z", autoRun: true,
+              check: "Run `stripe events list --delivery-success=false --limit 50` on the staging account and count pending retries for the shipyard-api endpoint.",
+              pass: "Zero pending retries for the staging endpoint.",
+              onPass: "Set status to done with the count in a comment.",
+              onFail: "Set status to needs-human with the failing event ids and ask Alex whether to replay them.",
+              allowed: "Read-only: list events with the existing Stripe CLI login. Never replay, resend or change webhooks; never use live keys.",
+              attempts: 1, lastRunAt: "2026-12-03T09:05:42Z", lastResult: "blocked"
+            }
+          },
+          {
+            id: "SHIP-015", title: "Re-check the staging warm pool size after a week and trim idle capacity",
+            status: "waiting", priority: "P2", type: "Verify", repo: "shipyard-worker", agent: "unassigned", planId: "PLAN-02",
+            legacyId: "", dueDate: "2026-12-10", tags: ["cost", "follow-up"],
+            context: "The staging warm pool keeps 16 snapshots ready; a week of usage shows whether fewer are enough.",
+            nextStep: "Wait for the scheduled check.",
+            doneWhen: "Pool size matches a week of peak demand plus 25% headroom.",
+            links: ["shipyard-worker/fly.staging.toml"], blockedBy: [],
+            comments: [], agentNotes: "",
+            followUp: {
+              dueAt: "2026-12-10T09:00:00Z", autoRun: true,
+              check: "Read peak concurrent wakes for the last 7 days from staging metrics and compute peak x 1.25.",
+              pass: "Staging WARM_POOL_MAX is within 2 of peak x 1.25, or has been lowered to it.",
+              onPass: "Set status to done and note the old and new values.",
+              onFail: "Set status to needs-human with the numbers.",
+              allowed: "May lower the staging WARM_POOL_MAX to no less than 8. Staging only; never change production.",
+              attempts: 0, lastRunAt: "", lastResult: ""
+            }
           }
         ],
         reviews: [
@@ -1234,6 +1748,35 @@ console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, 
         invariants: [
           { id: "INV-01", area: "Security / Network", rule: "All user-supplied outbound HTTP calls must pass safeFetch with private/loopback/link-local CIDR blocking on every hop.", why: "Prevents SSRF attacks against cloud metadata and private 6PN networks." },
           { id: "INV-02", area: "Frontend / XSS", rule: "Escape all build log strings before ANSI color formatting; never pass raw container stdout into dangerouslySetInnerHTML.", why: "Prevents XSS from untrusted build output." }
+        ],
+        followUpConfig: {
+          enabled: true,
+          harness: "claude-code",
+          command: 'claude -p "$FOLLOWUP_PROMPT" --permission-mode auto --permission-prompts none --max-budget-usd "$FOLLOWUP_MAX_BUDGET"',
+          schedule: { human: "Daily at 09:00 and 17:00 (local time)", times: ["09:00", "17:00"], days: "daily", expression: "OnCalendar=*-*-* 09:00:00; OnCalendar=*-*-* 17:00:00" },
+          maxTicketsPerRun: 3,
+          maxBudgetPerRun: 5,
+          maxMinutesPerRun: 45,
+          lockFile: ".followups/runner.lock",
+          logDir: ".followups/logs",
+          runnerScript: ".followups/run-followups.sh",
+          promptFile: ".followups/followup-prompt.md",
+          schedulerFiles: ["~/.config/systemd/user/status-tracker-followups-shipyard.service", "~/.config/systemd/user/status-tracker-followups-shipyard.timer"],
+          notify: "tracker",
+          scheduler: "systemd",
+          installedAt: "2026-11-28T16:20:00Z"
+        },
+        followUpRuns: [
+          {
+            id: "RUN-20261203T090002Z", startedAt: "2026-12-03T09:00:02Z", finishedAt: "2026-12-03T09:06:18Z", harness: "claude-code",
+            processed: [
+              { ticketId: "SHIP-013", result: "pass", summary: "Wake p95 1.12s over 2,184 wakes; marked done." },
+              { ticketId: "SHIP-014", result: "blocked", summary: "Stripe CLI login expired; could not list events." }
+            ],
+            skipped: [], errors: [],
+            summary: "2 follow-ups checked: warm-pool wake time passed (SHIP-013 done); the Stripe retry check is blocked on an expired Stripe CLI login (SHIP-014).",
+            acknowledged: false
+          }
         ]
       };
 
@@ -1269,7 +1812,9 @@ console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, 
         parsedPaste: null,
         changedMap: new Map(),
         tourOpen: false,
-        tourIdx: 0
+        tourIdx: 0,
+        fu: null,
+        fuBlocks: []
       };
 
       const $ = (id) => document.getElementById(id);
@@ -1441,7 +1986,11 @@ console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, 
           if (!inc || typeof inc !== "object") continue;
           if (inc.id && idxById.has(inc.id)) {
             const idx = idxById.get(inc.id);
-            list[idx] = Object.assign({}, list[idx], inc);
+            const prev = list[idx];
+            const next = Object.assign({}, prev, inc);
+            const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
+            if (isObj(prev.followUp) && isObj(inc.followUp)) next.followUp = Object.assign({}, prev.followUp, inc.followUp);
+            list[idx] = next;
             updated++;
           } else {
             list.push(inc);
@@ -1461,6 +2010,9 @@ console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, 
           const next = JSON.parse(JSON.stringify(incoming));
           next.project = next.project || {};
           if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
+          for (const key of ["followUpConfig", "followUpRuns"]) {
+            if (next[key] === undefined && cur[key] !== undefined) next[key] = cur[key];
+          }
           next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
           return { nextData: next, summary: `Full replacement (${(next.tickets || []).length} tickets)` };
         }
@@ -1472,7 +2024,11 @@ console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, 
         if (incoming.overview && typeof incoming.overview === "object") {
           cur.overview = Object.assign({}, cur.overview || {}, incoming.overview);
         }
-        for (const key of ["tickets", "plans", "reviews", "suggestions", "agentNotes", "invariants"]) {
+        if (incoming.followUpConfig && typeof incoming.followUpConfig === "object" && !Array.isArray(incoming.followUpConfig)) {
+          cur.followUpConfig = Object.assign({}, cur.followUpConfig || {}, incoming.followUpConfig);
+          updated++;
+        }
+        for (const key of ["tickets", "plans", "reviews", "suggestions", "agentNotes", "invariants", "followUpRuns"]) {
           if (Array.isArray(incoming[key])) {
             const res = mergeById(cur[key], incoming[key]);
             cur[key] = res.list;
@@ -1512,6 +2068,7 @@ console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, 
         try {
           state.data = parseTrackerPayload(text);
           state.isDemo = false;
+          state.fu = null;
           state.fileHandle = handle || null;
           state.selected.clear();
           markDirty(false);
@@ -1550,13 +2107,14 @@ console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, 
           state.hasDraft = false;
         }
         $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
+        state.fu = null;
         refreshSessionDiff();
       }
 
       function computeRecordSnapshots(data) {
         const snap = {};
         for (const t of (data && data.tickets) || []) {
-          if (t && t.id) snap[`ticket:${t.id}`] = `${t.status || ""}|${t.priority || ""}|${t.title || ""}|${t.nextStep || ""}|${(t.comments || []).length}`;
+          if (t && t.id) snap[`ticket:${t.id}`] = `${t.status || ""}|${t.priority || ""}|${t.title || ""}|${t.nextStep || ""}|${(t.comments || []).length}` + (t.followUp && t.followUp.lastRunAt ? `|${t.followUp.lastRunAt}` : "");
         }
         for (const p of (data && data.plans) || []) {
           if (p && p.id) snap[`plan:${p.id}`] = `${p.status || ""}|${p.priority || ""}|${p.title || ""}|${(p.milestones || []).map((m) => m.status).join(",")}`;
@@ -1684,6 +2242,13 @@ console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, 
         tkEl.textContent = needs > 0 ? `${needs} need ${ownerLabel()}` : String(open.length);
         tkEl.className = "nav-count" + (needs > 0 ? " nav-alert" : "");
         $("cnt-plans").textContent = (d.plans || []).filter((p) => p.status !== "done").length;
+        const fuEl = $("cnt-followups");
+        const fuOpen = fuActiveTickets();
+        const fuDue = fuOpen.filter((t) => fuDueInfo(t.followUp, Date.now()).key === "due").length;
+        const fuUnread = fuUnreadRuns().length;
+        fuEl.textContent = fuUnread ? `${fuUnread} new` : fuDue ? `${fuDue} due` : String(fuOpen.length);
+        fuEl.className = "nav-count" + (fuUnread || fuDue ? " nav-alert" : "");
+        fuEl.title = `${fuUnread} unread runner report(s), ${fuDue} follow-up(s) due, ${fuOpen.length} open`;
         $("cnt-reviews").textContent = (d.reviews || []).length;
         $("cnt-changelog").textContent = (d.changelog || []).length;
         $("cnt-suggestions").textContent = (d.suggestions || []).length;
@@ -1753,7 +2318,7 @@ console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, 
           if (f.priority !== "all" && t.priority !== f.priority) return false;
           if (f.agent !== "all" && (t.agent || "unassigned") !== f.agent) return false;
           if (q) {
-            const hay = [t.id, t.legacyId, t.title, t.context, t.nextStep, t.doneWhen, t.repo, t.type, (t.tags || []).join(" "), (t.links || []).join(" ")].join(" ").toLowerCase();
+            const hay = [t.id, t.legacyId, t.title, t.context, t.nextStep, t.doneWhen, t.repo, t.type, (t.tags || []).join(" "), (t.links || []).join(" "), (t.followUp && t.followUp.check) || ""].join(" ").toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -1865,6 +2430,7 @@ console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, 
           <div class="insp-block"><div class="insp-lbl">Next Step</div><div style="font-weight:500;">${esc(t.nextStep || "—")}</div></div>
           <div class="insp-block"><div class="insp-lbl">Context</div><div style="color:var(--muted);">${esc(t.context || "—")}</div></div>
           <div class="insp-block"><div class="insp-lbl">Done When</div><div style="color:var(--muted);">${esc(t.doneWhen || "—")}</div></div>
+          ${fuInspectorBlock(t)}
           ${(t.blockedBy && t.blockedBy.length) || (t.links && t.links.length) ? `
             <div class="insp-block">
               <div class="insp-lbl">Dependencies &amp; Files</div>
@@ -1948,6 +2514,8 @@ console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, 
                 </div>
               </div>
             ` : ""}
+
+            ${fuOverviewPanel()}
 
             <div class="panel panel-pad" style="margin-bottom:16px;">
               <div style="font-size:15.5px;font-weight:650;margin-bottom:6px;">${esc(ov.headline)}</div>
@@ -2087,6 +2655,9 @@ console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, 
             e.target.textContent = state.density === "compact" ? "Comfortable" : "Compact";
             renderTicketRowsOrBoard();
           };
+        } else if (state.tab === "followups") {
+          $("view-title").textContent = "Follow-ups";
+          renderFollowupsView(host);
         } else if (state.tab === "plans") {
           $("view-title").textContent = "Plans & Goals";
           const all = d.plans || [];
@@ -2494,6 +3065,740 @@ console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, 
         return `Read \`status-tracker.html\` (\`<script id="llm-install-instructions">\`) and follow \`## UPGRADE\`: non-destructively upgrade \`status-tracker.js\` (migrating envelope if needed without losing any records) and merge any updates into \`AGENTS.md\`.`;
       }
 
+      // ---------- Follow-ups & optional follow-up runner ----------
+      // Pure generators (fuHarnessPresets … fuBuildFiles) read their templates from
+      // #llm-install-instructions so the instructions stay the single source of truth.
+      function fuHarnessPresets() {
+        return {
+          installer: { label: "The agent I paste this into", cli: "", command: "", budgetFlag: "", verified: false, note: "The installing agent fills in its own headless command and automatic permission mode after checking its --help (R1 in the instructions)." },
+          "claude-code": { label: "Claude Code", cli: "claude", command: 'claude -p "$FOLLOWUP_PROMPT" --permission-mode auto --permission-prompts none', budgetFlag: ' --max-budget-usd "$FOLLOWUP_MAX_BUDGET"', verified: true, note: "Flags listed by Claude Code 2.1 --help: -p, --permission-mode auto, --permission-prompts none (prompts are denied instead of hanging), --max-budget-usd." },
+          codex: { label: "Codex CLI", cli: "codex", command: 'codex exec --approve-for-me "$FOLLOWUP_PROMPT"', budgetFlag: "", verified: true, note: "Codex CLI 0.169 codex exec --help: --approve-for-me routes approvals through automatic review in the workspace-write sandbox. No budget flag; the time limit applies." },
+          antigravity: { label: "Antigravity (agy)", cli: "agy", command: 'agy --mode auto -p "$FOLLOWUP_PROMPT"', budgetFlag: "", verified: true, note: "agy 1.5 --help: -p / --print and --mode auto. No budget flag; the time limit applies." },
+          pi: { label: "pi", cli: "pi", command: 'pi -p "$FOLLOWUP_PROMPT"', budgetFlag: "", verified: false, note: "Not verified. The installing agent must confirm print mode and an automatic approval setting with pi --help." },
+          opencode: { label: "opencode", cli: "opencode", command: 'opencode run "$FOLLOWUP_PROMPT"', budgetFlag: "", verified: false, note: "Not verified. The installing agent must confirm opencode run --help and its permission config." },
+          other: { label: "Other (custom command)", cli: "", command: "", budgetFlag: "", verified: false, note: "Enter a headless command that reads the prompt from $FOLLOWUP_PROMPT and uses the harness's automatic / auto-review permission mode (never a bypass mode)." }
+        };
+      }
+
+      function fuTemplate(instr, name) {
+        const start = "<" + "!-- template:" + name + ":start -->";
+        const end = "<" + "!-- template:" + name + ":end -->";
+        const a = String(instr || "").indexOf(start);
+        const b = String(instr || "").indexOf(end);
+        if (a < 0 || b < a) return "";
+        const lines = String(instr).slice(a + start.length, b).split("\n");
+        while (lines.length && !lines[0].trim()) lines.shift();
+        while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+        if (lines.length && lines[0].trim().indexOf("```") === 0) lines.shift();
+        if (lines.length && lines[lines.length - 1].trim() === "```") lines.pop();
+        return lines.join("\n");
+      }
+
+      function fuShellQuote(value) {
+        return "'" + String(value == null ? "" : value).split("'").join("'\\''") + "'";
+      }
+
+      function fuXml(value) {
+        return String(value == null ? "" : value).split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;").split('"').join("&quot;");
+      }
+
+      function fuSystemdPath(path) {
+        const p = String(path).split("%").join("%%");
+        const needsQuotes = p.indexOf(" ") >= 0 || p.indexOf('"') >= 0 || p.indexOf("\\") >= 0;
+        return needsQuotes ? '"' + p.split("\\").join("\\\\").split('"').join('\\"') + '"' : p;
+      }
+
+      function fuSlug(value) {
+        const out = String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+        return out || "workspace";
+      }
+
+      function fuParseTimes(text) {
+        const times = [];
+        const invalid = [];
+        const seen = new Set();
+        for (const part of String(text || "").split(/[\s,;]+/)) {
+          if (!part) continue;
+          const m = part.match(/^(\d{1,2}):(\d{2})$/);
+          const h = m ? Number(m[1]) : -1;
+          const mi = m ? Number(m[2]) : -1;
+          if (!m || h > 23 || mi > 59) { invalid.push(part); continue; }
+          const key = String(h).padStart(2, "0") + ":" + String(mi).padStart(2, "0");
+          if (seen.has(key)) continue;
+          seen.add(key);
+          times.push({ h: h, m: mi, key: key });
+        }
+        times.sort((x, y) => (x.h * 60 + x.m) - (y.h * 60 + y.m));
+        return { times: times, invalid: invalid };
+      }
+
+      function fuBuildFiles(instr, cfg) {
+        const q = fuShellQuote;
+        const presets = fuHarnessPresets();
+        const preset = presets[cfg.harness] || presets.other;
+        const slug = fuSlug(cfg.project);
+        let trackerDir = String(cfg.trackerDir || ".");
+        while (trackerDir.length > 1 && trackerDir.endsWith("/")) trackerDir = trackerDir.slice(0, -1);
+        const runnerDir = trackerDir + "/.followups";
+        const runnerPath = runnerDir + "/run-followups.sh";
+        const promptPath = runnerDir + "/followup-prompt.md";
+        const logDir = runnerDir + "/logs";
+        const times = cfg.times && cfg.times.length ? cfg.times : [{ h: 9, m: 0, key: "09:00" }];
+        const weekdays = cfg.days === "weekdays";
+        const keys = times.map((t) => t.key);
+        const human = (weekdays ? "Weekdays" : "Daily") + " at " + (keys.length > 1 ? keys.slice(0, -1).join(", ") + " and " + keys[keys.length - 1] : keys[0]) + " (local time)";
+        const unit = "status-tracker-followups-" + slug;
+        const label = "local.agent-slates.status-tracker-followups." + slug;
+        const taskName = "StatusTrackerFollowups-" + slug;
+        const pad = (n) => String(n).padStart(2, "0");
+        const onCalendar = times.map((t) => "OnCalendar=" + (weekdays ? "Mon..Fri " : "") + "*-*-* " + pad(t.h) + ":" + pad(t.m) + ":00");
+        const intervals = [];
+        for (const t of times) {
+          for (const wd of (weekdays ? [1, 2, 3, 4, 5] : [0])) {
+            intervals.push("    <dict>" + (wd ? "<key>Weekday</key><integer>" + wd + "</integer>" : "") + "<key>Hour</key><integer>" + t.h + "</integer><key>Minute</key><integer>" + t.m + "</integer></dict>");
+          }
+        }
+        const cronLines = times.map((t) => t.m + " " + t.h + " * * " + (weekdays ? "1-5" : "*") + " /bin/sh " + q(runnerPath).split("%").join("\\%") + " # status-tracker-followups:" + slug);
+        const psTriggers = times.map((t) => "  (New-ScheduledTaskTrigger " + (weekdays ? "-Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday" : "-Daily") + ' -At "' + t.key + '")').join(",\n");
+        const command = String(cfg.command || "").trim();
+        const agentCmd = command || "echo 'AGENT_CMD is not set: replace it with the verified headless command' >&2; exit 2";
+        const budget = cfg.budget == null ? "" : String(cfg.budget).trim();
+        const subs = {
+          REPO_DIR: q(cfg.repoDir || trackerDir),
+          TRACKER_FILE: q(trackerDir + "/status-tracker.js"),
+          RUNNER_DIR: q(runnerDir),
+          HARNESS: q(cfg.harness === "installer" ? "unset" : cfg.harness),
+          MAX_MINUTES: String(cfg.maxMinutes),
+          NOTIFY: q(cfg.notify || "tracker"),
+          MAX_BUDGET: q(budget),
+          AGENT_CMD: q(agentCmd),
+          PATH_PREFIX: cfg.pathPrefix || "$HOME/.local/bin",
+          PROJECT: cfg.project || slug,
+          SCHEDULE_HUMAN: human,
+          RUNNER_PATH_SYSTEMD: fuSystemdPath(runnerPath),
+          ONCALENDAR_LINES: onCalendar.join("\n"),
+          LAUNCHD_LABEL: label,
+          RUNNER_PATH_XML: fuXml(runnerPath),
+          LAUNCHD_INTERVALS: intervals.join("\n"),
+          LOG_DIR_XML: fuXml(logDir),
+          SLUG: slug,
+          CRON_LINES: cronLines.join("\n"),
+          RUNNER_PATH_WSL: runnerPath,
+          PS_TRIGGERS: psTriggers,
+          TASK_LIMIT_MINUTES: String(Number(cfg.maxMinutes) + 10),
+          TASK_NAME: taskName
+        };
+        const fill = (name) => {
+          let text = fuTemplate(instr, name);
+          for (const k of Object.keys(subs)) text = text.split("@@" + k + "@@").join(subs[k]);
+          return text + "\n";
+        };
+        const files = [
+          { label: "Runner script", path: runnerPath, name: "run-followups.sh", lang: "sh", content: fill("followup-runner") },
+          { label: "Prompt file", path: promptPath, name: "followup-prompt.md", lang: "text", content: fuTemplate(instr, "followup-prompt") + "\n" }
+        ];
+        const sched = { units: [], install: "", verify: "", remove: "", notes: [], entries: [], expression: "" };
+        if (cfg.scheduler === "systemd") {
+          const dir = "~/.config/systemd/user/";
+          sched.units.push({ label: "systemd service", path: dir + unit + ".service", name: unit + ".service", lang: "ini", content: fill("followup-systemd-service") });
+          sched.units.push({ label: "systemd timer", path: dir + unit + ".timer", name: unit + ".timer", lang: "ini", content: fill("followup-systemd-timer") });
+          sched.install = "systemctl --user daemon-reload && systemctl --user enable --now " + unit + ".timer";
+          sched.verify = "systemctl --user list-timers " + unit + ".timer";
+          sched.remove = "systemctl --user disable --now " + unit + ".timer; rm -f " + dir + unit + ".service " + dir + unit + ".timer; systemctl --user daemon-reload";
+          sched.notes = ["Persistent=true runs a missed time at the next start.", "WSL needs systemd on: [boot] systemd=true in /etc/wsl.conf.", "User timers run while your user manager runs; loginctl enable-linger keeps them running after logout (the agent asks first)."];
+          sched.entries = sched.units.map((u) => u.path);
+          sched.expression = onCalendar.join("; ");
+        } else if (cfg.scheduler === "launchd") {
+          const plist = "~/Library/LaunchAgents/" + label + ".plist";
+          sched.units.push({ label: "launchd agent", path: plist, name: label + ".plist", lang: "xml", content: fill("followup-launchd") });
+          sched.install = "mkdir -p " + q(logDir) + " && launchctl bootstrap gui/$(id -u) " + plist;
+          sched.verify = "launchctl print gui/$(id -u)/" + label;
+          sched.remove = "launchctl bootout gui/$(id -u)/" + label + "; rm -f " + plist;
+          sched.notes = ["A time missed while the Mac sleeps runs on wake; times missed while it is off are skipped.", "A repository under Desktop or Documents may need Full Disk Access for /bin/sh."];
+          sched.entries = [plist];
+          sched.expression = "StartCalendarInterval " + (weekdays ? "Mon-Fri " : "") + keys.join(", ");
+        } else if (cfg.scheduler === "cron") {
+          const cronFile = runnerDir + "/crontab.txt";
+          sched.units.push({ label: "cron lines", path: cronFile, name: "crontab.txt", lang: "cron", content: fill("followup-cron") });
+          sched.install = "(crontab -l 2>/dev/null | grep -v 'status-tracker-followups:" + slug + "'; cat " + q(cronFile) + ") | crontab -";
+          sched.verify = "crontab -l | grep 'status-tracker-followups:" + slug + "'";
+          sched.remove = "crontab -l | grep -v 'status-tracker-followups:" + slug + "' | crontab -";
+          sched.notes = ["cron does not catch up runs missed while the machine was off or asleep."];
+          sched.entries = ["user crontab (tag status-tracker-followups:" + slug + ")", cronFile];
+          sched.expression = cronLines.map((l) => l.split(" ").slice(0, 5).join(" ")).join("; ");
+        } else if (cfg.scheduler === "task-scheduler") {
+          const ps1 = runnerDir + "/register-followups.ps1";
+          sched.units.push({ label: "Task Scheduler (PowerShell)", path: ps1, name: "register-followups.ps1", lang: "powershell", content: fill("followup-task-scheduler") });
+          sched.install = "Run register-followups.ps1 in PowerShell as your own user.";
+          sched.verify = 'Get-ScheduledTask -TaskName "' + taskName + '"';
+          sched.remove = 'Unregister-ScheduledTask -TaskName "' + taskName + '" -Confirm:$false';
+          sched.notes = ["The runner is a POSIX shell script and runs through WSL; the runner path must be its path inside WSL.", "-StartWhenAvailable runs a missed time when the machine is next available."];
+          sched.entries = ["Task Scheduler: " + taskName, ps1];
+          sched.expression = (weekdays ? "Weekly Mon-Fri " : "Daily ") + keys.join(", ");
+        } else {
+          sched.notes = ["No scheduler entry: run sh " + runnerPath + " by hand when you want a pass."];
+        }
+        const config = {
+          enabled: true,
+          harness: cfg.harness === "installer" ? "" : cfg.harness,
+          command: command,
+          schedule: { human: human, times: keys, days: weekdays ? "weekdays" : "daily", expression: sched.expression },
+          maxTicketsPerRun: Number(cfg.maxTickets),
+          maxBudgetPerRun: budget ? Number(budget) : null,
+          maxMinutesPerRun: Number(cfg.maxMinutes),
+          lockFile: ".followups/runner.lock",
+          logDir: ".followups/logs",
+          runnerScript: ".followups/run-followups.sh",
+          promptFile: ".followups/followup-prompt.md",
+          schedulerFiles: sched.entries,
+          notify: cfg.notify || "tracker",
+          scheduler: cfg.scheduler || "none",
+          installedAt: ""
+        };
+        return { preset: preset, slug: slug, human: human, runnerDir: runnerDir, runnerPath: runnerPath, trackerFile: trackerDir + "/status-tracker.js", logDir: logDir, files: files, sched: sched, config: config };
+      }
+
+      function fuInstr() {
+        const el = document.getElementById("llm-install-instructions");
+        return (el && el.textContent) || "";
+      }
+
+      function fuPresetCommand(harness, budget) {
+        const p = fuHarnessPresets()[harness];
+        if (!p || !p.command) return "";
+        return p.command + (String(budget || "").trim() && p.budgetFlag ? p.budgetFlag : "");
+      }
+
+      function fuLocationInfo() {
+        const root = ((state.data && state.data.project && state.data.project.workspaceRoot) || "").replace(/\/+$/, "");
+        const info = { trackerDir: root || ".", scheduler: "systemd" };
+        const plat = String((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "").toLowerCase();
+        if (plat.indexOf("mac") >= 0) info.scheduler = "launchd";
+        else if (plat.indexOf("win") >= 0) info.scheduler = "task-scheduler";
+        try {
+          if (!state.isDemo && location.protocol === "file:") {
+            let p = decodeURIComponent(location.pathname);
+            if (/^wsl(\.localhost|\$)$/i.test(location.host)) {
+              p = "/" + p.split("/").slice(2).join("/");
+              info.scheduler = "systemd";
+            } else if (/^\/[A-Za-z]:\//.test(p)) {
+              p = p.slice(1);
+            }
+            info.trackerDir = p.slice(0, p.lastIndexOf("/")) || "/";
+          }
+        } catch {}
+        return info;
+      }
+
+      function fuEnsureState() {
+        if (state.fu) return state.fu;
+        const c = (state.data && state.data.followUpConfig) || {};
+        const presets = fuHarnessPresets();
+        const loc = fuLocationInfo();
+        const times = c.schedule && Array.isArray(c.schedule.times) && c.schedule.times.length ? c.schedule.times : ["09:00", "17:00"];
+        state.fu = {
+          harness: presets[c.harness] ? c.harness : "installer",
+          command: c.command || "",
+          commandTouched: !!c.command,
+          timesText: times.join(", "),
+          days: c.schedule && c.schedule.days === "weekdays" ? "weekdays" : "daily",
+          maxTickets: Number.isInteger(c.maxTicketsPerRun) && c.maxTicketsPerRun > 0 ? c.maxTicketsPerRun : 3,
+          budget: typeof c.maxBudgetPerRun === "number" ? String(c.maxBudgetPerRun) : "",
+          maxMinutes: Number.isInteger(c.maxMinutesPerRun) && c.maxMinutesPerRun > 0 ? c.maxMinutesPerRun : 45,
+          scheduler: c.scheduler && c.scheduler !== "none" ? c.scheduler : loc.scheduler,
+          notify: c.notify === "tracker+desktop" ? "tracker+desktop" : "tracker",
+          repoDir: (state.data && state.data.project && state.data.project.workspaceRoot) || loc.trackerDir,
+          trackerDir: loc.trackerDir,
+          pathPrefix: "$HOME/.local/bin",
+          outTab: "prompt"
+        };
+        if (!state.fu.commandTouched) state.fu.command = fuPresetCommand(state.fu.harness, state.fu.budget);
+        return state.fu;
+      }
+
+      function fuCurrentCfg() {
+        const f = fuEnsureState();
+        const parsed = fuParseTimes(f.timesText);
+        return {
+          harness: f.harness, command: String(f.command || "").trim(), times: parsed.times, badTimes: parsed.invalid,
+          days: f.days, maxTickets: f.maxTickets, budget: String(f.budget || "").trim(), maxMinutes: f.maxMinutes,
+          scheduler: f.scheduler, notify: f.notify, repoDir: String(f.repoDir || "").trim(), trackerDir: String(f.trackerDir || "").trim(),
+          pathPrefix: String(f.pathPrefix || "").trim(), project: (state.data.project && state.data.project.name) || ""
+        };
+      }
+
+      function fuProblems(cfg) {
+        const errors = [], warnings = [];
+        const preset = fuHarnessPresets()[cfg.harness] || {};
+        const isAbs = (p) => /^(\/|~|[A-Za-z]:[\\/])/.test(p);
+        if (!cfg.times.length) errors.push("Add at least one valid time (24-hour HH:MM).");
+        if (cfg.badTimes.length) warnings.push("Ignored times that are not HH:MM: " + cfg.badTimes.join(", "));
+        if (cfg.harness === "other" && !cfg.command) errors.push("Enter the headless command for your harness.");
+        if (/dangerously|bypasspermissions|--yolo|skip-permissions/i.test(cfg.command)) errors.push("The command uses a bypass-all-permissions mode. Use the harness's automatic / auto-review mode instead.");
+        if (cfg.command && cfg.command.indexOf("$FOLLOWUP_PROMPT") < 0) errors.push("The command must read the prompt from \"$FOLLOWUP_PROMPT\".");
+        if (!(Number.isInteger(cfg.maxTickets) && cfg.maxTickets >= 1 && cfg.maxTickets <= 20)) errors.push("Max tickets per run must be a whole number from 1 to 20.");
+        if (!(Number.isInteger(cfg.maxMinutes) && cfg.maxMinutes >= 5 && cfg.maxMinutes <= 240)) errors.push("Time limit must be a whole number of minutes from 5 to 240.");
+        if (cfg.budget && !(Number(cfg.budget) > 0)) errors.push("Budget must be a positive number, or empty for none.");
+        if (!cfg.repoDir || !isAbs(cfg.repoDir)) errors.push("Repository folder must be an absolute path.");
+        if (!cfg.trackerDir || !isAbs(cfg.trackerDir)) errors.push("Tracker folder (where status-tracker.js lives) must be an absolute path.");
+        if (cfg.budget && preset.cli && !preset.budgetFlag) warnings.push(preset.label + " has no budget flag; the budget is recorded but only the time limit applies.");
+        if (cfg.harness !== "installer" && preset.verified === false && cfg.harness !== "other") warnings.push(preset.label + " flags are not verified; the installing agent will check them with --help before writing anything.");
+        if (cfg.scheduler === "task-scheduler") warnings.push("Windows: the runner is a shell script run through WSL; use the tracker's path inside WSL.");
+        return { errors: errors, warnings: warnings };
+      }
+
+      function fuSchedulerLabel(s) {
+        return { systemd: "systemd user timer", launchd: "launchd agent", cron: "cron", "task-scheduler": "Windows Task Scheduler", none: "no scheduler (run by hand)" }[s] || s || "—";
+      }
+
+      function fuInstallPrompt(b, cfg, prob) {
+        const preset = b.preset;
+        const isInstaller = cfg.harness === "installer";
+        const cli = preset.cli || "<your cli>";
+        const fence = "````";
+        const L = [];
+        L.push("# Install the Status Tracker follow-up runner", "");
+        L.push("I reviewed these settings in status-tracker.html (Follow-ups tab) and want the optional follow-up runner installed. Follow `## FOLLOW-UP RUNNER (OPTIONAL)` in the `llm-install-instructions` block of `status-tracker.html`, using the settings and files below.", "");
+        L.push("## Settings");
+        L.push("- Harness: " + (isInstaller ? "the harness you are running in (fill in your own headless command)" : preset.label + " (`" + cfg.harness + "`)"));
+        L.push("- Command (AGENT_CMD): " + (cfg.command ? "`" + cfg.command + "`" : "you fill it in"));
+        L.push("- Schedule: " + b.human + ", " + fuSchedulerLabel(cfg.scheduler));
+        L.push("- Max tickets per run: " + cfg.maxTickets + "; max budget per run: " + (cfg.budget || "none") + "; time limit: " + cfg.maxMinutes + " min");
+        L.push("- Notify: " + (cfg.notify === "tracker+desktop" ? "tracker plus a desktop notification" : "tracker only"));
+        L.push("- Repository root: `" + cfg.repoDir + "`; tracker: `" + b.trackerFile + "`", "");
+        if (prob.warnings.length) {
+          L.push("## Notes from the settings check");
+          prob.warnings.forEach((w) => L.push("- " + w));
+          L.push("");
+        }
+        L.push("## Steps");
+        if (isInstaller) {
+          L.push("1. Choose your own harness's headless command (R1): read your CLI's `--help`, use its automatic / auto-review permission mode (never a bypass-all-permissions mode), read the prompt from `$FOLLOWUP_PROMPT`, and add a budget flag only if one exists. Put it in `AGENT_CMD` and `HARNESS` in the runner and in `followUpConfig.command` / `followUpConfig.harness`, and tell me the exact command.");
+        } else {
+          L.push("1. Run `" + cli + " --help` (and the subcommand's help) and confirm every flag in the command: headless mode, the automatic / auto-review permission mode and the budget flag." + (preset.verified ? "" : " These flags are NOT verified.") + " If a flag is missing or renamed, use this harness's equivalent automatic mode (never a bypass-all-permissions mode), update `AGENT_CMD` and `followUpConfig.command`, and tell me exactly what you changed.");
+        }
+        L.push("2. Set `PATH_PREFIX` in the runner to the folder of `command -v " + cli + "` (add node's folder if the CLI is a Node script).");
+        L.push("3. Write the files below verbatim apart from steps 1-2. `chmod 755` the runner, create `" + b.logDir + "`, and add `.followups/logs/` and `.followups/runner.lock*` to `.gitignore`.");
+        L.push("4. " + (cfg.scheduler === "none" ? "Do not create a scheduler entry; I will run the runner by hand." : "Write the scheduler file(s) below and install them with the commands given. Ask me before changing any system setting (for example `loginctl enable-linger`)."));
+        L.push("5. Set `followUpConfig` in `status-tracker.js` to the JSON below with `installedAt` set to now" + (isInstaller ? " and your harness and command filled in" : "") + ", add `\"followUpRuns\": []` if it is missing, and add the follow-up runner addendum block from `## AGENTS.MD BLOCK` to `AGENTS.md`.");
+        L.push("6. Check without starting a paid agent run: `sh -n " + b.runnerPath + "`" + (b.sched.verify ? " and `" + b.sched.verify + "`" : "") + ". Do not run the runner itself unless I ask.");
+        L.push("7. Run `## VALIDATE` and tell me what you wrote, when it runs, how to pause it (`followUpConfig.enabled: false`) and how to remove it (`## UNINSTALL`).");
+        for (const f of b.files.concat(b.sched.units)) {
+          L.push("", "## File: `" + f.path + "` (" + f.label + ")", fence + f.lang, f.content.replace(/\s+$/, ""), fence);
+        }
+        if (b.sched.install || b.sched.notes.length) {
+          L.push("", "## Scheduler commands");
+          if (b.sched.install) L.push("- Install: `" + b.sched.install + "`");
+          if (b.sched.verify) L.push("- Check: `" + b.sched.verify + "`");
+          if (b.sched.remove) L.push("- Remove: `" + b.sched.remove + "`");
+          b.sched.notes.forEach((n) => L.push("- " + n));
+        }
+        L.push("", "## followUpConfig", fence + "json", JSON.stringify(b.config, null, 2), fence);
+        return L.join("\n");
+      }
+
+      function fuUninstallPrompt() {
+        const c = (state.data && state.data.followUpConfig) || {};
+        return "Read `status-tracker.html` (`llm-install-instructions`) and follow `## UNINSTALL` step 2 only: remove the follow-up runner (scheduler: `" + (c.scheduler || "unknown") + "`; entries: " + ((c.schedulerFiles || []).map((x) => "`" + x + "`").join(", ") || "see followUpConfig") + "). Remove the `agent-slate:status-tracker-followups` block from `AGENTS.md` and the `.followups/` lines from `.gitignore`, ask me before deleting `.followups/`, set `followUpConfig` to `{ \"enabled\": false, \"scheduler\": \"none\" }`, keep `followUpRuns` and ticket `followUp` blocks, then run `## VALIDATE`.";
+      }
+
+      function downloadText(name, text) {
+        const blob = new Blob([text], { type: "text/plain" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+
+      function fuSpan(ms) {
+        const h = ms / 3600000;
+        if (h < 1) return Math.max(1, Math.round(ms / 60000)) + "m";
+        if (h < 48) return Math.round(h) + "h";
+        return Math.round(h / 24) + "d";
+      }
+      function fuDueInfo(f, now) {
+        const t = Date.parse((f && f.dueAt) || "");
+        if (isNaN(t)) return { key: "unscheduled", label: "No due time", tone: "", sort: Number.MAX_SAFE_INTEGER };
+        const diff = t - now;
+        if (diff <= 0) return { key: "due", label: -diff < 3600000 ? "Due now" : "Overdue " + fuSpan(-diff), tone: -diff >= 86400000 ? "pill-red" : "pill-amber", sort: t };
+        if (diff <= 7 * 86400000) return { key: "upcoming", label: "In " + fuSpan(diff), tone: "pill-teal", sort: t };
+        return { key: "later", label: "In " + fuSpan(diff), tone: "", sort: t };
+      }
+      function fuResultPill(r) {
+        const tone = { pass: "pill-green", fail: "pill-red", blocked: "pill-amber" }[r] || "";
+        return r ? `<span class="pill ${tone}">${esc(r)}</span>` : `<span class="pill">not run</span>`;
+      }
+      function fuActiveTickets() {
+        return ((state.data && state.data.tickets) || []).filter((t) => t && t.followUp && typeof t.followUp === "object" && isActiveStatus(t.status));
+      }
+      function fuRunsSorted() {
+        return (((state.data && state.data.followUpRuns) || []).filter((r) => r && typeof r === "object")).slice().sort((a, b) => String(b.startedAt || "").localeCompare(String(a.startedAt || "")));
+      }
+      function fuUnreadRuns() {
+        return ((state.data && state.data.followUpRuns) || []).filter((r) => r && r.acknowledged === false);
+      }
+      function fuRunnerInstalled() {
+        const c = state.data && state.data.followUpConfig;
+        return !!(c && ((c.scheduler && c.scheduler !== "none") || c.installedAt));
+      }
+
+      function fuInspectorBlock(t) {
+        const f = t && t.followUp;
+        if (!f || typeof f !== "object") return "";
+        const due = fuDueInfo(f, Date.now());
+        const row = (label, val, cls) => val ? `<dt>${label}</dt><dd${cls ? ` class="${cls}"` : ""}>${esc(val)}</dd>` : "";
+        return `
+          <div class="insp-block">
+            <div class="insp-lbl">Follow-up check</div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <span class="pill ${isActiveStatus(t.status) ? due.tone : ""}" title="${esc(f.dueAt || "")}">${esc(isActiveStatus(t.status) ? due.label : "Due " + fmtDate(f.dueAt))}</span>
+              <span class="pill ${f.autoRun ? "pill-accent" : ""}">${f.autoRun ? "Auto-run" : "Manual"}</span>
+              ${fuResultPill(f.lastResult)}
+              <span class="pill pill-mono">${Number(f.attempts) || 0} attempt${Number(f.attempts) === 1 ? "" : "s"}</span>
+            </div>
+            <dl class="fu-dl">
+              ${row("Check", f.check)}
+              ${row("Pass when", f.pass)}
+              ${row("Allowed", f.allowed, "fu-allowed")}
+              ${row("On pass", f.onPass)}
+              ${row("On fail", f.onFail)}
+              ${f.lastRunAt ? `<dt>Last run</dt><dd>${esc(fmtDate(f.lastRunAt))}</dd>` : ""}
+            </dl>
+          </div>`;
+      }
+
+      function fuOverviewPanel() {
+        const now = Date.now();
+        const due = fuActiveTickets().filter((t) => fuDueInfo(t.followUp, now).key === "due");
+        const unread = fuUnreadRuns();
+        if (!due.length && !unread.length) return "";
+        const latest = fuRunsSorted().find((r) => r.acknowledged === false);
+        return `
+          <div class="panel panel-pad" style="margin-bottom:16px;border-left:3px solid var(--accent);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div style="min-width:0;">
+                <div class="section-title" style="margin:0 0 4px;color:var(--accent);">Follow-ups</div>
+                <div style="font-size:12.5px;">${due.length} due now${unread.length ? ` · ${unread.length} unread runner report${unread.length === 1 ? "" : "s"}` : ""}</div>
+                ${latest ? `<div style="font-size:12px;color:var(--muted);margin-top:3px;">Latest run: ${esc(latest.summary || "")}</div>` : ""}
+              </div>
+              <button class="btn btn-sm" type="button" data-goto-tab="followups">Open Follow-ups</button>
+            </div>
+          </div>`;
+      }
+
+      function renderFollowupsView(host) {
+        const d = state.data;
+        const now = Date.now();
+        const cfg = d.followUpConfig || {};
+        const installed = fuRunnerInstalled();
+        const presets = fuHarnessPresets();
+        const items = fuActiveTickets().map((t) => ({ t, due: fuDueInfo(t.followUp, now) })).sort((a, b) => a.due.sort - b.due.sort);
+        const dueNow = items.filter((x) => x.due.key === "due");
+        const upcoming = items.filter((x) => x.due.key === "upcoming");
+        const unread = fuUnreadRuns();
+        const runs = fuRunsSorted();
+        const missing = (d.tickets || []).filter((t) => t.type === "Verify" && isActiveStatus(t.status) && !(t.followUp && typeof t.followUp === "object"));
+        const runnerState = !installed ? "Not installed" : cfg.enabled === false ? "Paused" : "On";
+        const harnessLabel = (presets[cfg.harness] && presets[cfg.harness].label) || cfg.harness || "harness not set";
+        const lastRun = runs[0];
+        const f = fuEnsureState();
+        const clip = (s, n) => { const v = String(s || ""); return v.length > n ? v.slice(0, n - 1) + "…" : v; };
+
+        host.innerHTML = `
+          <div id="fu-host">
+            <div class="metric-strip" id="fu-metrics">
+              <div class="metric-cell"><div class="metric-lbl">Due now</div><div class="metric-val" style="${dueNow.length ? "color:var(--red);" : ""}">${dueNow.length}</div><div class="metric-sub">${dueNow.filter((x) => x.t.followUp.autoRun === true).length} set to auto-run</div></div>
+              <div class="metric-cell"><div class="metric-lbl">Next 7 days</div><div class="metric-val">${upcoming.length}</div><div class="metric-sub">${items.length} open follow-up check${items.length === 1 ? "" : "s"}</div></div>
+              <div class="metric-cell"><div class="metric-lbl">Unread runner reports</div><div class="metric-val" style="${unread.length ? "color:var(--accent);" : ""}">${unread.length}</div><div class="metric-sub">${runs.length} run${runs.length === 1 ? "" : "s"} recorded</div></div>
+              <div class="metric-cell"><div class="metric-lbl">Runner</div><div class="metric-val" style="font-size:18px;">${esc(runnerState)}</div><div class="metric-sub">${installed ? esc(harnessLabel + " · " + fuSchedulerLabel(cfg.scheduler)) : "Optional; set it up below"}</div></div>
+            </div>
+
+            ${installed ? `
+              <section class="panel panel-pad" style="margin-bottom:14px;" aria-labelledby="fu-status-h">
+                <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start;">
+                  <div style="min-width:0;">
+                    <h2 id="fu-status-h" style="margin:0;font-size:15px;">Follow-up runner <span class="pill ${cfg.enabled === false ? "pill-amber" : "pill-green"}">${esc(runnerState)}</span></h2>
+                    <div style="font-size:12.5px;color:var(--muted);margin-top:4px;">${esc((cfg.schedule && cfg.schedule.human) || "Schedule not recorded")} · ${esc(fuSchedulerLabel(cfg.scheduler))} · ${esc(harnessLabel)} · up to ${esc(cfg.maxTicketsPerRun || "?")} tickets per run${typeof cfg.maxBudgetPerRun === "number" ? ` · budget ${esc(cfg.maxBudgetPerRun)}` : ""}${cfg.maxMinutesPerRun ? ` · ${esc(cfg.maxMinutesPerRun)} min limit` : ""}</div>
+                    <div class="fu-hint" style="margin-top:2px;">Last recorded run: ${lastRun ? esc(fmtDate(lastRun.startedAt)) : "none yet"} · installed ${esc(fmtDate(cfg.installedAt))} · notify: ${esc(cfg.notify || "tracker")}</div>
+                  </div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button class="btn btn-sm" type="button" id="btn-fu-toggle">${cfg.enabled === false ? "Resume runner" : "Pause runner"}</button>
+                    <button class="btn btn-sm" type="button" id="btn-fu-uninstall">Copy uninstall prompt</button>
+                  </div>
+                </div>
+                ${cfg.command ? `<pre class="code-box" style="margin:10px 0 0;">${esc(cfg.command)}</pre>` : ""}
+              </section>
+            ` : `
+              <section class="panel panel-pad" style="margin-bottom:14px;">
+                <h2 style="margin:0;font-size:15px;">Follow-up runner not installed</h2>
+                <p style="margin:4px 0 0;font-size:12.5px;color:var(--muted);">Follow-up checks still show here. The optional runner starts your coding agent on a schedule to run due checks within each ticket's limits. Set it up at the bottom of this page.</p>
+              </section>
+            `}
+
+            <section class="panel" style="margin-bottom:14px;" id="fu-due-panel" aria-labelledby="fu-due-h">
+              <div class="panel-pad" style="padding-bottom:8px;"><h2 class="section-title" id="fu-due-h" style="margin:0;">Open follow-up checks (${items.length})</h2></div>
+              ${items.length ? `
+                <table>
+                  <thead><tr><th scope="col">Due</th><th scope="col">Ticket</th><th scope="col">Check</th><th scope="col">Allowed</th><th scope="col">Last run</th><th scope="col">Mode</th></tr></thead>
+                  <tbody>
+                    ${items.map(({ t, due }) => `
+                      <tr>
+                        <td><span class="pill ${due.tone}" title="${esc(t.followUp.dueAt || "")}">${esc(due.label)}</span></td>
+                        <td><button class="btn btn-sm" type="button" data-jump-ticket="${esc(t.id)}">${esc(t.id)}</button><div style="margin-top:3px;">${esc(clip(t.title, 90))}</div></td>
+                        <td style="color:var(--muted);">${esc(clip(t.followUp.check, 160)) || "—"}</td>
+                        <td>${esc(clip(t.followUp.allowed, 120)) || `<span class="pill pill-red">not set</span>`}</td>
+                        <td>${fuResultPill(t.followUp.lastResult)}<div class="fu-hint">${t.followUp.lastRunAt ? esc(fmtDate(t.followUp.lastRunAt)) : ""}${Number(t.followUp.attempts) ? ` · ${Number(t.followUp.attempts)} attempt${Number(t.followUp.attempts) === 1 ? "" : "s"}` : ""}</div></td>
+                        <td><span class="pill ${t.followUp.autoRun ? "pill-accent" : ""}">${t.followUp.autoRun ? "Auto" : "Manual"}</span></td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              ` : `<div style="padding:0 18px 16px;color:var(--faint);">No open tickets have a <code>followUp</code> check yet.</div>`}
+            </section>
+
+            ${missing.length ? `
+              <section class="panel panel-pad" style="margin-bottom:14px;border-left:3px solid var(--amber);">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+                  <div>
+                    <h2 class="section-title" style="color:var(--amber);margin:0 0 4px;">Verify tickets without a follow-up check (${missing.length})</h2>
+                    <div class="fu-hint">These have no <code>followUp</code> block, so nothing checks them when they fall due.</div>
+                  </div>
+                  <button class="btn btn-sm" type="button" id="btn-fu-queue-missing">Queue: add follow-up checks</button>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+                  ${missing.map((t) => `<button class="btn btn-sm" type="button" data-jump-ticket="${esc(t.id)}">${esc(t.id)} · ${esc(clip(t.title, 60))}</button>`).join("")}
+                </div>
+              </section>
+            ` : ""}
+
+            <section class="panel panel-pad" style="margin-bottom:14px;" aria-labelledby="fu-runs-h">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h2 class="section-title" id="fu-runs-h" style="margin:0;">Runner reports ${unread.length ? `<span class="pill pill-accent">${unread.length} unread</span>` : ""}</h2>
+                ${unread.length ? `<button class="btn btn-sm" type="button" id="btn-fu-ack-all">Mark all read</button>` : ""}
+              </div>
+              ${runs.length ? runs.slice(0, 10).map((r) => `
+                <div class="fu-run ${r.acknowledged === false ? "unread" : ""}">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                      <span class="pill pill-mono">${esc(r.id)}</span>
+                      ${r.acknowledged === false ? `<span class="pill pill-accent">New</span>` : ""}
+                      <span class="fu-hint">${esc(fmtDate(r.startedAt))} · ${esc(r.harness || "")}</span>
+                    </div>
+                    ${r.acknowledged === false ? `<button class="btn btn-sm" type="button" data-fu-ack="${esc(r.id)}">Mark read</button>` : ""}
+                  </div>
+                  <div style="margin:6px 0;font-size:12.5px;">${esc(r.summary || "No summary recorded.")}</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                    ${(r.processed || []).map((p) => `<button class="btn btn-sm" type="button" data-jump-ticket="${esc(p.ticketId)}" title="${esc(p.summary || "")}">${esc(p.ticketId)} ${fuResultPill(p.result)}</button>`).join("")}
+                  </div>
+                  ${(r.skipped || []).length ? `<div class="fu-hint" style="margin-top:5px;">Skipped: ${(r.skipped || []).map((x) => esc(typeof x === "object" ? `${x.ticketId} (${x.reason || ""})` : x)).join(", ")}</div>` : ""}
+                  ${(r.errors || []).length ? `<div class="fu-msg fu-msg-err">${(r.errors || []).map((x) => esc(x)).join("<br />")}</div>` : ""}
+                </div>
+              `).join("") : `<div class="fu-hint" style="margin-top:6px;">No runner reports yet.</div>`}
+            </section>
+
+            <section class="panel panel-pad" id="fu-install" aria-labelledby="fu-install-h">
+              <h2 id="fu-install-h" style="margin:0;font-size:15px;">${installed ? "Change or reinstall the follow-up runner" : "Install follow-up runner"}</h2>
+              <p style="margin:3px 0 0;font-size:12.5px;color:var(--muted);">Optional. Choose settings, review exactly what will be installed, then paste the install prompt into your coding agent. The agent checks the harness flags with <code>--help</code>, writes the files, sets <code>followUpConfig</code> and installs the scheduler entry. This page never runs or sends anything.</p>
+              <div class="fu-form" style="margin-top:12px;">
+                <label class="fu-field"><span class="fu-lbl">Harness</span>
+                  <select id="fu-harness" class="select">${Object.keys(presets).map((k) => `<option value="${esc(k)}" ${f.harness === k ? "selected" : ""}>${esc(presets[k].label)}</option>`).join("")}</select>
+                </label>
+                <label class="fu-field"><span class="fu-lbl">Times (24-hour, local)</span>
+                  <input id="fu-times" class="input" value="${esc(f.timesText)}" aria-describedby="fu-times-hint" />
+                  <small class="fu-hint" id="fu-times-hint">Comma-separated, e.g. 09:00, 17:00</small>
+                </label>
+                <label class="fu-field"><span class="fu-lbl">Days</span>
+                  <select id="fu-days" class="select"><option value="daily" ${f.days === "daily" ? "selected" : ""}>Every day</option><option value="weekdays" ${f.days === "weekdays" ? "selected" : ""}>Weekdays (Mon-Fri)</option></select>
+                </label>
+                <label class="fu-field"><span class="fu-lbl">Scheduler</span>
+                  <select id="fu-scheduler" class="select">${[["systemd", "systemd user timer (Linux / WSL)"], ["launchd", "launchd agent (macOS)"], ["cron", "cron (fallback)"], ["task-scheduler", "Windows Task Scheduler"], ["none", "None (run by hand)"]].map(([v, l]) => `<option value="${v}" ${f.scheduler === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
+                </label>
+                <label class="fu-field"><span class="fu-lbl">Max tickets per run</span>
+                  <input id="fu-max-tickets" class="input" type="number" min="1" max="20" step="1" value="${esc(f.maxTickets)}" />
+                </label>
+                <label class="fu-field"><span class="fu-lbl">Max budget per run</span>
+                  <input id="fu-budget" class="input" inputmode="decimal" placeholder="none" value="${esc(f.budget)}" aria-describedby="fu-budget-hint" />
+                  <small class="fu-hint" id="fu-budget-hint">Harness unit (Claude Code: USD). Empty for none.</small>
+                </label>
+                <label class="fu-field"><span class="fu-lbl">Time limit (minutes)</span>
+                  <input id="fu-max-minutes" class="input" type="number" min="5" max="240" step="5" value="${esc(f.maxMinutes)}" />
+                </label>
+                <label class="fu-field"><span class="fu-lbl">Notify</span>
+                  <select id="fu-notify" class="select"><option value="tracker" ${f.notify === "tracker" ? "selected" : ""}>Tracker only</option><option value="tracker+desktop" ${f.notify === "tracker+desktop" ? "selected" : ""}>Tracker + desktop notification</option></select>
+                </label>
+                <label class="fu-field"><span class="fu-lbl">Repository folder</span>
+                  <input id="fu-repo" class="input" value="${esc(f.repoDir)}" spellcheck="false" />
+                </label>
+                <label class="fu-field"><span class="fu-lbl">Tracker folder</span>
+                  <input id="fu-tracker" class="input" value="${esc(f.trackerDir)}" spellcheck="false" aria-describedby="fu-tracker-hint" />
+                  <small class="fu-hint" id="fu-tracker-hint">Folder holding status-tracker.js; runner files go in .followups/ here.</small>
+                </label>
+                <label class="fu-field"><span class="fu-lbl">CLI folder for PATH</span>
+                  <input id="fu-path" class="input" value="${esc(f.pathPrefix)}" spellcheck="false" aria-describedby="fu-path-hint" />
+                  <small class="fu-hint" id="fu-path-hint">The agent replaces this with the folder of the CLI.</small>
+                </label>
+              </div>
+              <label class="fu-field" style="margin-top:12px;"><span class="fu-lbl">Headless command (AGENT_CMD)</span>
+                <textarea id="fu-command" class="textarea" rows="2" spellcheck="false" style="font-family:var(--font-mono);font-size:12px;" placeholder="Filled in by the installing agent" aria-describedby="fu-harness-note">${esc(f.command)}</textarea>
+              </label>
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-top:5px;flex-wrap:wrap;">
+                <small class="fu-hint" id="fu-harness-note" style="flex:1;min-width:220px;"></small>
+                <button class="btn btn-sm" type="button" id="btn-fu-reset-cmd">Reset to preset</button>
+              </div>
+              <div id="fu-problems" aria-live="polite"></div>
+              <div class="dock-tabs fu-tabs" role="tablist" aria-label="Generated files" id="fu-tabs">
+                ${[["prompt", "Install prompt"], ["runner", "Runner script"], ["promptfile", "Prompt file"], ["scheduler", "Scheduler"], ["config", "followUpConfig"]].map(([k, l]) => `<button class="seg-tab" type="button" role="tab" id="fu-tab-${k}" data-fu-tab="${k}" aria-controls="fu-out-host">${esc(l)}</button>`).join("")}
+              </div>
+              <div id="fu-out-host" role="tabpanel"></div>
+              <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+                <button class="btn btn-accent" type="button" id="btn-fu-copy-install">Copy runner install prompt</button>
+              </div>
+            </section>
+          </div>
+        `;
+
+        const syncCommandFromPreset = () => {
+          if (f.commandTouched) return;
+          f.command = fuPresetCommand(f.harness, f.budget);
+          $("fu-command").value = f.command;
+        };
+        const bind = (id, key, after) => {
+          const el = $(id);
+          el.addEventListener(el.tagName === "SELECT" ? "change" : "input", (e) => {
+            f[key] = e.target.value;
+            if (after) after();
+            renderFuOutputs();
+          });
+        };
+        bind("fu-harness", "harness", () => { f.commandTouched = false; syncCommandFromPreset(); });
+        bind("fu-budget", "budget", syncCommandFromPreset);
+        bind("fu-command", "command", () => { f.commandTouched = true; });
+        bind("fu-times", "timesText");
+        bind("fu-days", "days");
+        bind("fu-scheduler", "scheduler");
+        bind("fu-notify", "notify");
+        bind("fu-repo", "repoDir");
+        bind("fu-tracker", "trackerDir");
+        bind("fu-path", "pathPrefix");
+        bind("fu-max-tickets", "maxTickets", () => { f.maxTickets = Number(f.maxTickets); });
+        bind("fu-max-minutes", "maxMinutes", () => { f.maxMinutes = Number(f.maxMinutes); });
+        $("btn-fu-reset-cmd").onclick = () => { f.commandTouched = false; syncCommandFromPreset(); renderFuOutputs(); };
+
+        const tabs = $("fu-tabs");
+        tabs.onclick = (e) => {
+          const b = e.target.closest("[data-fu-tab]");
+          if (!b) return;
+          f.outTab = b.dataset.fuTab;
+          renderFuOutputs();
+        };
+        tabs.onkeydown = (e) => {
+          if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+          const all = [...tabs.querySelectorAll("[data-fu-tab]")];
+          const i = all.findIndex((x) => x.dataset.fuTab === f.outTab);
+          const next = all[(i + (e.key === "ArrowRight" ? 1 : all.length - 1)) % all.length];
+          f.outTab = next.dataset.fuTab;
+          renderFuOutputs();
+          next.focus();
+          e.preventDefault();
+        };
+        $("fu-out-host").onclick = (e) => {
+          const cp = e.target.closest("[data-fu-copy]");
+          const dl = e.target.closest("[data-fu-dl]");
+          const blk = state.fuBlocks[Number((cp || dl || { dataset: {} }).dataset[cp ? "fuCopy" : "fuDl"])];
+          if (!blk) return;
+          if (cp) copyText(blk.content, `${blk.name} copied`);
+          else { downloadText(blk.name, blk.content); toast(`Downloaded ${blk.name}`); }
+        };
+        $("btn-fu-copy-install").onclick = () => {
+          const cfgNow = fuCurrentCfg();
+          const prob = fuProblems(cfgNow);
+          if (prob.errors.length) { toast("Fix the settings errors first"); return; }
+          copyText(fuInstallPrompt(fuBuildFiles(fuInstr(), cfgNow), cfgNow, prob), "Runner install prompt copied");
+        };
+
+        $("fu-host").addEventListener("click", (e) => {
+          const ack = e.target.closest("[data-fu-ack]");
+          if (!ack) return;
+          const run = (state.data.followUpRuns || []).find((r) => r.id === ack.getAttribute("data-fu-ack"));
+          if (run) { run.acknowledged = true; markDirty(true); renderChromeCounts(); renderMain(); toast("Marked read (save status-tracker.js to keep it)"); }
+        });
+        if ($("btn-fu-ack-all")) $("btn-fu-ack-all").onclick = () => {
+          (state.data.followUpRuns || []).forEach((r) => { if (r && r.acknowledged === false) r.acknowledged = true; });
+          markDirty(true);
+          renderChromeCounts();
+          renderMain();
+          toast("All runner reports marked read");
+        };
+        if ($("btn-fu-toggle")) $("btn-fu-toggle").onclick = () => {
+          state.data.followUpConfig = Object.assign({}, state.data.followUpConfig || {}, { enabled: state.data.followUpConfig && state.data.followUpConfig.enabled === false });
+          markDirty(true);
+          renderChromeCounts();
+          renderMain();
+          toast(state.data.followUpConfig.enabled ? "Runner resumed: save status-tracker.js so it sees the change" : "Runner paused: save status-tracker.js so it sees the change");
+        };
+        if ($("btn-fu-uninstall")) $("btn-fu-uninstall").onclick = () => copyText(fuUninstallPrompt(), "Uninstall prompt copied");
+        if ($("btn-fu-queue-missing")) $("btn-fu-queue-missing").onclick = () => {
+          state.selected.clear();
+          missing.forEach((t) => state.selected.set(`ticket:${t.id}`, { kind: "ticket", id: t.id }));
+          state.harness.extraNote = "Add a `followUp` block to each queued ticket (dueAt, autoRun, check, pass, onPass, onFail, allowed; see ## SCHEMA in status-tracker.html). Set autoRun true only when the check is safe to run unattended within allowed. Do not run the checks now.";
+          $("harness-extra").value = state.harness.extraNote;
+          syncCheckboxes();
+          openStudio("queue");
+        };
+        renderFuOutputs();
+      }
+
+      function renderFuOutputs() {
+        const host = $("fu-out-host");
+        if (!host) return;
+        const f = fuEnsureState();
+        const cfg = fuCurrentCfg();
+        const prob = fuProblems(cfg);
+        const built = fuBuildFiles(fuInstr(), cfg);
+        $("fu-harness-note").textContent = built.preset.note;
+        $("fu-problems").innerHTML = prob.errors.map((m) => `<div class="fu-msg fu-msg-err">${esc(m)}</div>`).join("") + prob.warnings.map((m) => `<div class="fu-msg fu-msg-warn">${esc(m)}</div>`).join("");
+        $("btn-fu-copy-install").disabled = prob.errors.length > 0;
+        document.querySelectorAll("#fu-tabs [data-fu-tab]").forEach((b) => {
+          const on = b.dataset.fuTab === f.outTab;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-selected", on ? "true" : "false");
+          b.tabIndex = on ? 0 : -1;
+        });
+        host.setAttribute("aria-labelledby", `fu-tab-${f.outTab}`);
+        let blocks = [];
+        if (f.outTab === "prompt") {
+          blocks = [{ label: "Paste into your coding agent", name: "install-follow-up-runner.md", path: "", content: fuInstallPrompt(built, cfg, prob) }];
+        } else if (f.outTab === "runner") {
+          blocks = [built.files[0]];
+        } else if (f.outTab === "promptfile") {
+          blocks = [built.files[1]];
+        } else if (f.outTab === "scheduler") {
+          const s = built.sched;
+          const cmds = [];
+          if (s.install) cmds.push("# Install (after writing the files)", s.install, "");
+          if (s.verify) cmds.push("# Check", s.verify, "");
+          if (s.remove) cmds.push("# Remove (## UNINSTALL)", s.remove, "");
+          if (s.notes.length) cmds.push("# Notes", ...s.notes.map((n) => "- " + n));
+          blocks = s.units.concat([{ label: "Commands", name: "scheduler-commands.txt", path: "", content: cmds.join("\n") + "\n" }]);
+        } else {
+          blocks = [{ label: "Set by the installing agent", name: "followUpConfig.json", path: "status-tracker.js → followUpConfig", content: JSON.stringify({ followUpConfig: built.config }, null, 2) + "\n" }];
+        }
+        state.fuBlocks = blocks;
+        host.innerHTML = blocks.map((b, i) => `
+          <div class="fu-file">
+            <div class="fu-file-head">
+              <div style="min-width:0;"><strong>${esc(b.label)}</strong>${b.path ? ` <code>${esc(b.path)}</code>` : ""}</div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-sm" type="button" data-fu-copy="${i}">Copy</button>
+                <button class="btn btn-sm" type="button" data-fu-dl="${i}">Download ${esc(b.name)}</button>
+              </div>
+            </div>
+            <pre class="code-box fu-out" tabindex="0" aria-label="${esc(b.label)}">${esc(b.content)}</pre>
+          </div>
+        `).join("");
+      }
+
       function buildHarnessPrompt() {
         const d = state.data;
         const selectedTickets = [], selectedPlans = [], selectedSuggestions = [];
@@ -2577,6 +3882,16 @@ console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, 
           if ((t.blockedBy || []).length) lines.push(`- **Blocked by:** ${t.blockedBy.join(", ")}`);
           if ((t.links || []).length) lines.push(`- **Links:** ${t.links.join(", ")}`);
           if (t.agentNotes) lines.push(`- **Agent notes:** ${t.agentNotes}`);
+          const f = t.followUp;
+          if (f && typeof f === "object") {
+            lines.push(`- **Follow-up check** (due ${f.dueAt || "unscheduled"}, ${f.autoRun ? "auto-run" : "manual"}, attempts ${f.attempts || 0}${f.lastResult ? `, last result ${f.lastResult}` : ""}):`);
+            if (f.check) lines.push(`  - Check: ${f.check}`);
+            if (f.pass) lines.push(`  - Pass when: ${f.pass}`);
+            if (f.allowed) lines.push(`  - Allowed (stay strictly inside this): ${f.allowed}`);
+            if (f.onPass) lines.push(`  - On pass: ${f.onPass}`);
+            if (f.onFail) lines.push(`  - On fail: ${f.onFail}`);
+            lines.push("  - After running it, record `followUp.lastRunAt`, `lastResult` (pass / fail / blocked) and `attempts`, with the evidence in a comment.");
+          }
         };
         if (selectedTickets.length) {
           lines.push("", `## Selected Tickets (${selectedTickets.length})`);
@@ -2706,6 +4021,8 @@ console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, 
           { label: "Action: Toggle Compact / Comfortable Density", kind: "action", act: "density" },
           { label: "Action: Toggle Light / Dark Theme", kind: "action", act: "theme" },
           { label: "Action: Open Theme Customizer", kind: "action", act: "ops" },
+          { label: "Action: Open Follow-ups", kind: "action", act: "followups" },
+          { label: "Action: Set Up Follow-up Runner", kind: "action", act: "fu-install" },
           { label: "Action: Start Help Tour (?)", kind: "action", act: "tour" }
         ];
         (d.tickets || []).forEach((t) => entries.push({ label: `${t.id} — ${t.title} [${t.status}]`, kind: "ticket", id: t.id }));
@@ -2747,6 +4064,8 @@ console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, 
       document.addEventListener("click", (e) => {
         const nav = e.target.closest(".nav-btn[data-tab]");
         if (nav) { setTab(nav.dataset.tab); return; }
+        const gotoTab = e.target.closest("[data-goto-tab]");
+        if (gotoTab) { setTab(gotoTab.getAttribute("data-goto-tab")); return; }
 
         if (e.target.matches("[data-sel-key]")) {
           e.stopPropagation();
@@ -2817,6 +4136,12 @@ console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, 
             else if (act === "save") saveSlateJs();
             else if (act === "theme") $("btn-theme").click();
             else if (act === "ops") setTab("ops");
+            else if (act === "followups") setTab("followups");
+            else if (act === "fu-install") {
+              setTab("followups");
+              const panel = $("fu-install");
+              if (panel) { panel.scrollIntoView({ block: "start" }); $("fu-harness").focus(); }
+            }
             else if (act === "tour") startTour();
             else if (act === "board") { state.ticketView = state.ticketView === "board" ? "list" : "board"; setTab("tickets"); }
             else if (act === "density") { state._densityTouched = true; state.density = state.density === "compact" ? "comfortable" : "compact"; setTab("tickets"); }
@@ -2981,6 +4306,14 @@ console.log("status-tracker.js valid ("+tks.size+" tickets, "+pls.size+" plans, 
           body: "Compile queued items into Single, Swarm, Cross-Harness Boss, or Chat App prompts — or open Clean Audit for a zero-base codebase review.",
           tip: "Selected tickets persist across tabs in the floating queue bar.",
           target: "#btn-toggle-studio",
+          studio: false
+        },
+        {
+          title: "Follow-ups & Optional Runner",
+          body: "Verify tickets carry a followUp check with a due time, pass criteria and limits. This tab lists what is due, shows runner reports, and can generate an optional scheduler entry that starts your coding agent to run due checks.",
+          tip: "The runner is opt-in and removable; the slate itself never runs anything.",
+          tab: "followups",
+          target: "#fu-metrics",
           studio: false
         },
         {

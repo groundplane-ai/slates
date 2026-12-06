@@ -51,7 +51,7 @@ All **34 slates** (`starter-slate.html` + 33 tools under `slates/`) follow Spec 
 | [`slates/orbit-arcade.html`](slates/orbit-arcade.html) | WebGL + Canvas | Single-file WebGL nebula shader and 60fps gravity slingshot arcade with a built-in Level Lab |
 
 Additional slates in [`slates/`](slates/) cover:
-- **Engineering & Operations**: `status-tracker`, `spec-studio` (Marked), `audit-board`, `rollout-tracker`, `ui-review`, `review-deck`, `qa-matrix`, `incidents`, `deps-radar`, `slate-hub`.
+- **Engineering & Operations**: `status-tracker` (with an optional, opt-in follow-up runner that starts your coding agent on a schedule to run due Verify checks; see [`SPEC.md`](SPEC.md) §10), `spec-studio` (Marked), `audit-board`, `rollout-tracker`, `ui-review`, `review-deck`, `qa-matrix`, `incidents`, `deps-radar`, `slate-hub`.
 - **Wait-Time & Personal**: `wait-puzzle` (4x4 Connections, 5-letter Word Drop, riddles seeded during long agent tasks), `decision-matrix`, `trip-slate`, `study-slate`, `content-studio`, `pipeline-slate`, `goal-slate`, `meal-slate`, `reno-slate`, `event-slate`, `wellness-slate`, `budget-slate`, `home-hunt`, `book-vault`, `gift-slate`, `garden-slate`, `family-care`.
 - **Template**: [`starter-slate.html`](starter-slate.html) — copy this file and ask an agent to build a new slate from its embedded `BUILD A NEW SLATE FROM THIS TEMPLATE` guide.
 
@@ -62,6 +62,7 @@ Additional slates in [`slates/`](slates/) cover:
 - **Disk writes from the browser**: Direct in-place overwrite of `<id>.js` uses the File System Access API (Chromium browsers). Firefox and Safari fall back to downloading the updated `.js` file, or copying the prompt back to a coding agent.
 - **Size ceiling for single-file portability**: [`scripts/validate-slate.mjs`](scripts/validate-slate.mjs) enforces a soft 600 KB budget so files stay quick to share and inspect; heavy dependencies like full Mermaid (~2.5 MB+) are intentionally avoided.
 - **Local single-user workflow**: State lives in `<id>.js` and `localStorage` drafts in your repo rather than a real-time multiplayer backend.
+- **No background processes by default**: The one exception is `status-tracker`'s optional follow-up runner, an OS scheduler entry (systemd timer, launchd, cron or Windows Task Scheduler) you install only on request and remove with its `## UNINSTALL` steps.
 
 ---
 
@@ -83,7 +84,7 @@ node skills/wait-time-slates/scripts/seed-wait-slate.mjs --slate codebase-quiz -
 node scripts/capture-previews.mjs
 node scripts/build-gallery.mjs
 
-# Run 7 automated cross-harness compatibility test suites
+# Run 8 automated cross-harness compatibility test suites
 node scripts/test-harness-compat.mjs
 ```
 

@@ -1,6 +1,6 @@
 {
   "specVersion": "1.0",
-  "generatedAt": "2026-12-04T13:09:54.860Z",
+  "generatedAt": "2026-12-06T22:45:35.829Z",
   "baseHref": "..",
   "heroPreview": null,
   "count": 35,
@@ -1354,11 +1354,11 @@
     {
       "id": "status-tracker",
       "name": "Status Tracker",
-      "version": "2.3.0",
+      "version": "2.4.0",
       "specVersion": "1.0",
       "schemaVersion": "1.0",
-      "description": "Workspace-wide ledger tracking plans, tickets, zero-base reviews, changelog, suggestions, cross-agent notes, and invariants.",
-      "shortSummary": "Workspace-wide ledger tracking plans, tickets, zero-base reviews, changelog, suggestions, cross-agent notes, and invariants.",
+      "description": "Workspace-wide ledger tracking plans, tickets, zero-base reviews, changelog, suggestions, cross-agent notes, invariants, and scheduled follow-up checks.",
+      "shortSummary": "Workspace-wide ledger tracking plans, tickets, zero-base reviews, changelog, suggestions, cross-agent notes, invariants, and scheduled follow-up checks.",
       "stackLabel": "zero-dep",
       "featured": false,
       "featuredOrder": 999,
@@ -1371,21 +1371,23 @@
         "cross-harness",
         "audit",
         "clean-review",
-        "chat-app"
+        "chat-app",
+        "follow-up-runner"
       ],
       "tags": [
         "tracking",
         "tickets",
         "plans",
         "reviews",
-        "changelog"
+        "changelog",
+        "follow-ups"
       ],
       "category": "Engineering",
       "repoPath": "slates/status-tracker.html",
       "fileName": "status-tracker.html",
       "href": "../slates/status-tracker.html",
       "preview": null,
-      "sizeKb": 176,
+      "sizeKb": 265,
       "features": {
         "hasTour": true,
         "hasChatApp": true,

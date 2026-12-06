@@ -183,6 +183,172 @@ function collectSlatePaths() {
   return paths;
 }
 
+function writeTrackerJs(filePath, data, legacy = false) {
+  const head = legacy ? "window.STATUS_TRACKER_DATA = " : `(window.__AGENT_SLATES__ ||= {})["status-tracker"] = `;
+  fs.writeFileSync(filePath, `${head}${JSON.stringify(data, null, 2)};\n`, "utf8");
+}
+
+function testStatusTrackerFollowups(tmpRoot) {
+  const slatePath = path.join(REPO_ROOT, "slates", "status-tracker.html");
+  const rawHtml = fs.readFileSync(slatePath, "utf8");
+  const manText = rawHtml.match(/<script\s+type=["']application\/json["']\s+id=["']agent-slate-manifest["']\s*>([\s\S]*?)<\/script>/i)[1].trim();
+  const instr = rawHtml.match(/<script\s+type=["']text\/markdown["']\s+id=["']llm-install-instructions["']\s*>([\s\S]*?)<\/script>/i)[1];
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  const demo = clone(extractDemoData(rawHtml, manText));
+  const script = getMainScriptBody(rawHtml);
+  const workDir = path.join(tmpRoot, "followups");
+  fs.mkdirSync(workDir, { recursive: true });
+
+  for (const marker of ["## FOLLOW-UP RUNNER (OPTIONAL)", "<!-- agent-slate:status-tracker-followups:start -->", "<!-- agent-slate:status-tracker-followups:end -->"]) {
+    assert.ok(instr.includes(marker), `status-tracker instructions missing ${marker}`);
+  }
+  assert.ok(Array.isArray(demo.followUpRuns) && demo.followUpRuns.length > 0, "status-tracker DEMO_DATA should include followUpRuns");
+  assert.ok(demo.tickets.some((t) => t.followUp && t.followUp.autoRun === true), "status-tracker DEMO_DATA should include an autoRun followUp");
+
+  // 8a. The ## VALIDATE command accepts new and legacy data and rejects bad follow-up fields.
+  const valSection = instr.slice(instr.indexOf("## VALIDATE"));
+  const valJs = valSection.slice(valSection.indexOf("node -e '") + "node -e '".length, valSection.indexOf("\n'\n"));
+  assert.ok(valJs.includes("followUpRuns"), "## VALIDATE does not check followUpRuns");
+  const runValidateCmd = (data, legacy) => {
+    const dir = fs.mkdtempSync(path.join(workDir, "val-"));
+    writeTrackerJs(path.join(dir, "status-tracker.js"), data, legacy);
+    try {
+      return { ok: true, out: execFileSync(process.execPath, ["-e", valJs], { cwd: dir, encoding: "utf8", stdio: "pipe" }) };
+    } catch (err) {
+      return { ok: false, out: `${err.stdout || ""}${err.stderr || ""}` };
+    }
+  };
+  const demoVal = runValidateCmd(demo, false);
+  assert.ok(demoVal.ok && /follow-up runs/.test(demoVal.out), `## VALIDATE rejected DEMO_DATA:\n${demoVal.out}`);
+  const legacy = clone(demo);
+  delete legacy.followUpConfig;
+  delete legacy.followUpRuns;
+  legacy.tickets.forEach((t) => delete t.followUp);
+  assert.ok(runValidateCmd(legacy, true).ok, "## VALIDATE rejected legacy data without follow-up fields");
+  const badCases = [
+    ["autoRun not boolean", (d) => { d.tickets.find((t) => t.followUp).followUp.autoRun = "yes"; }],
+    ["autoRun without allowed", (d) => { delete d.tickets.find((t) => t.followUp && t.followUp.autoRun).followUp.allowed; }],
+    ["bad lastResult", (d) => { d.tickets.find((t) => t.followUp).followUp.lastResult = "ok"; }],
+    ["unknown run ticket", (d) => { d.followUpRuns[0].processed[0].ticketId = "NOPE-1"; }],
+    ["duplicate run id", (d) => { d.followUpRuns.push(clone(d.followUpRuns[0])); }],
+    ["bad scheduler", (d) => { d.followUpConfig.scheduler = "anacron"; }]
+  ];
+  for (const [label, mutate] of badCases) {
+    const bad = clone(demo);
+    mutate(bad);
+    assert.ok(!runValidateCmd(bad, false).ok, `## VALIDATE accepted invalid data (${label})`);
+  }
+
+  // 8b. Paste-reply merges and full replacements preserve follow-up data.
+  const mergeFns = ["mergeById", "mergeIncomingPatch"].map((n) => extractFunctionSource(script, n)).join("\n");
+  const merge = (cur, inc) => clone(vm.runInNewContext(`${mergeFns}\nmergeIncomingPatch(${JSON.stringify(cur)}, ${JSON.stringify(inc)}).nextData;`, {}));
+  const fuTicket = demo.tickets.find((t) => t.followUp && t.followUp.autoRun);
+  const partial = merge(demo, { tickets: [{ id: fuTicket.id, followUp: { lastResult: "pass", attempts: 2 } }] });
+  const mergedFu = partial.tickets.find((t) => t.id === fuTicket.id).followUp;
+  assert.equal(mergedFu.lastResult, "pass", "partial ticket patch did not update followUp.lastResult");
+  assert.equal(mergedFu.check, fuTicket.followUp.check, "partial ticket patch dropped followUp.check");
+  assert.equal(mergedFu.allowed, fuTicket.followUp.allowed, "partial ticket patch dropped followUp.allowed");
+  const runId = demo.followUpRuns[0].id;
+  const runPatch = merge(demo, { followUpRuns: [{ id: runId, acknowledged: true }, { id: "RUN-NEW", acknowledged: false, processed: [] }] });
+  assert.equal(runPatch.followUpRuns.length, demo.followUpRuns.length + 1, "followUpRuns patch did not append the new run");
+  assert.equal(runPatch.followUpRuns.find((r) => r.id === runId).acknowledged, true, "followUpRuns patch did not update acknowledged");
+  assert.ok(runPatch.followUpRuns.find((r) => r.id === runId).summary, "followUpRuns patch dropped the run summary");
+  const configPatch = merge(demo, { followUpConfig: { enabled: false } });
+  assert.equal(configPatch.followUpConfig.enabled, false, "followUpConfig patch did not apply");
+  assert.equal(configPatch.followUpConfig.command, demo.followUpConfig.command, "followUpConfig patch dropped command");
+  const full = clone(legacy);
+  full.schemaVersion = "1.0";
+  const replaced = merge(demo, full);
+  assert.deepEqual(replaced.followUpConfig, demo.followUpConfig, "full replacement dropped followUpConfig");
+  assert.deepEqual(replaced.followUpRuns, demo.followUpRuns, "full replacement dropped followUpRuns");
+
+  // 8c. Generated files (filled from the instruction templates) for every scheduler.
+  const genFns = ["fuHarnessPresets", "fuTemplate", "fuShellQuote", "fuXml", "fuSystemdPath", "fuSlug", "fuParseTimes", "fuBuildFiles"]
+    .map((n) => extractFunctionSource(script, n)).join("\n");
+  const build = (cfg) => vm.runInNewContext(`${genFns}\nfuBuildFiles(${JSON.stringify(instr)}, ${JSON.stringify(cfg)});`, {});
+  const times = clone(vm.runInNewContext(`${genFns}\nfuParseTimes("17:00, 9:00, 25:00, nope, 09:00");`, {}));
+  assert.deepEqual(times.times.map((t) => t.key), ["09:00", "17:00"], "fuParseTimes did not sort / dedupe times");
+  assert.deepEqual([...times.invalid], ["25:00", "nope"], "fuParseTimes did not report invalid times");
+  const baseCfg = {
+    harness: "claude-code", command: 'claude -p "$FOLLOWUP_PROMPT" --permission-mode auto', times: times.times, days: "daily",
+    maxTickets: 3, budget: "5", maxMinutes: 30, notify: "tracker", repoDir: "/repo", trackerDir: "/repo/.slates", pathPrefix: "", project: "My Project"
+  };
+  const noPlaceholders = (text, label) => assert.ok(!/@@[A-Z_]+@@/.test(text), `unfilled @@placeholder@@ in ${label}:\n${text}`);
+  const sys = build({ ...baseCfg, scheduler: "systemd" });
+  assert.equal(sys.sched.units.length, 2, "systemd should produce a service and a timer");
+  const timer = sys.sched.units[1].content;
+  assert.ok(timer.includes("Persistent=true") && timer.includes("OnCalendar=*-*-* 09:00:00") && timer.includes("OnCalendar=*-*-* 17:00:00"), `systemd timer wrong:\n${timer}`);
+  assert.ok(sys.sched.units[0].content.includes("ExecStart=/bin/sh /repo/.slates/.followups/run-followups.sh"), "systemd service ExecStart wrong");
+  noPlaceholders(sys.files[0].content, "runner");
+  noPlaceholders(timer + sys.sched.units[0].content, "systemd units");
+  assert.equal(sys.config.scheduler, "systemd");
+  assert.equal(sys.config.maxBudgetPerRun, 5);
+  const canonicalPrompt = instr.split("<!-- template:followup-prompt:start -->")[1].split("<!-- template:followup-prompt:end -->")[0]
+    .trim().replace(/^```text\n/, "").replace(/\n```$/, "");
+  assert.equal(sys.files[1].content.trim(), canonicalPrompt.trim(), "prompt file differs from the canonical prompt");
+  const plist = build({ ...baseCfg, scheduler: "launchd", days: "weekdays" }).sched.units[0].content;
+  assert.equal((plist.match(/<key>Weekday<\/key>/g) || []).length, 10, "launchd weekdays should have 5 dicts per time");
+  noPlaceholders(plist, "launchd plist");
+  const cron = build({ ...baseCfg, scheduler: "cron", days: "weekdays" }).sched.units[0].content;
+  assert.ok(cron.includes("0 9 * * 1-5 /bin/sh '/repo/.slates/.followups/run-followups.sh' # status-tracker-followups:my-project"), `cron lines wrong:\n${cron}`);
+  const ps = build({ ...baseCfg, scheduler: "task-scheduler" }).sched.units[0].content;
+  assert.ok(ps.includes("-StartWhenAvailable") && ps.includes('-At "17:00"'), `Task Scheduler script wrong:\n${ps}`);
+  noPlaceholders(ps, "Task Scheduler script");
+  assert.equal(build({ ...baseCfg, scheduler: "none" }).sched.units.length, 0, "scheduler none should not create entries");
+
+  if (process.platform === "win32") {
+    return "VALIDATE new/legacy/invalid, merge preservation, scheduler files (runner shell run skipped on Windows)";
+  }
+
+  // 8d. End-to-end runner with a fake agent command, in a path with a space and an apostrophe.
+  const repoDir = path.join(workDir, "repo dir");
+  const trackerDir = path.join(repoDir, "it's .slates");
+  fs.mkdirSync(path.join(trackerDir, ".followups"), { recursive: true });
+  const fakeCmd = `printf '%s\\n' "$FOLLOWUP_RUN_ID" >> "$REPO_DIR/agent-ran.txt"; printf '%s' "$FOLLOWUP_PROMPT" > "$REPO_DIR/agent-prompt.txt"; sleep "\${FAKE_AGENT_SLEEP:-0}"`;
+  const e2e = build({ ...baseCfg, command: fakeCmd, budget: "", repoDir, trackerDir, scheduler: "none" });
+  const runnerPath = path.join(trackerDir, ".followups", "run-followups.sh");
+  fs.writeFileSync(runnerPath, e2e.files[0].content, { mode: 0o755 });
+  fs.writeFileSync(path.join(trackerDir, ".followups", "followup-prompt.md"), e2e.files[1].content);
+  execFileSync("sh", ["-n", runnerPath]);
+
+  const trackerFile = path.join(trackerDir, "status-tracker.js");
+  const ranFile = path.join(repoDir, "agent-ran.txt");
+  const runnerLog = path.join(trackerDir, ".followups", "logs", "runner.log");
+  const runRunner = () => execFileSync("sh", [runnerPath], { encoding: "utf8" });
+  const ranCount = () => (fs.existsSync(ranFile) ? fs.readFileSync(ranFile, "utf8").split("\n").filter(Boolean).length : 0);
+
+  const dueData = clone(demo);
+  dueData.followUpConfig.enabled = true;
+  writeTrackerJs(trackerFile, dueData);
+  runRunner();
+  assert.equal(ranCount(), 1, "runner did not start the agent for a due follow-up");
+  assert.match(fs.readFileSync(ranFile, "utf8"), /^RUN-\d{8}T\d{6}Z/, "runner did not export FOLLOWUP_RUN_ID");
+  const promptSent = fs.readFileSync(path.join(repoDir, "agent-prompt.txt"), "utf8");
+  assert.ok(promptSent.startsWith(canonicalPrompt.trim()), "runner prompt does not start with the canonical prompt");
+  assert.ok(promptSent.includes("Run id: RUN-") && promptSent.includes(`Tracker file: ${trackerFile}`), "runner prompt is missing the run header");
+
+  const paused = clone(dueData);
+  paused.followUpConfig.enabled = false;
+  writeTrackerJs(trackerFile, paused);
+  runRunner();
+  assert.equal(ranCount(), 1, "runner started the agent while followUpConfig.enabled is false");
+  assert.match(fs.readFileSync(runnerLog, "utf8"), /skip: followUpConfig\.enabled is false/);
+
+  const notDue = clone(dueData);
+  notDue.tickets.forEach((t) => { if (t.followUp) t.followUp.dueAt = "2999-01-01T00:00:00Z"; });
+  writeTrackerJs(trackerFile, notDue);
+  runRunner();
+  assert.equal(ranCount(), 1, "runner started the agent with nothing due");
+  assert.match(fs.readFileSync(runnerLog, "utf8"), /skip: no follow-ups due/);
+
+  // Two overlapping runs: the second must back off while the first holds the lock.
+  writeTrackerJs(trackerFile, dueData);
+  execFileSync("sh", ["-c", 'FAKE_AGENT_SLEEP=3 sh "$1" & sleep 1; sh "$1"; wait', "sh", runnerPath]);
+  assert.equal(ranCount(), 2, "overlapping runners started more than one agent run");
+  assert.match(fs.readFileSync(runnerLog, "utf8"), /skip: (another run holds|run \d+ is still active)/, "second runner did not report the held lock");
+  return "VALIDATE new/legacy/invalid, merge preservation, scheduler files, runner run/pause/nothing-due/lock";
+}
+
 function main() {
   const slatePaths = collectSlatePaths();
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "agent-slates-compat-"));
@@ -539,6 +705,9 @@ function main() {
     );
     execFileSync(process.execPath, [VALIDATOR_PATH, path.join(waitOutDir, "wait-puzzle.html")], { encoding: "utf8" });
 
+    // 8. Status Tracker follow-up runner: schema validation, upgrade preservation & generated runner
+    const followupSummary = testStatusTrackerFollowups(tmpRoot);
+
     console.log("HARNESS COMPATIBILITY SMOKE TEST RESULTS");
     console.log("-----------------------------------------------------------------------");
     for (const row of reportRows) {
@@ -553,6 +722,7 @@ function main() {
     console.log(`Packer round-trip:     PASS (decision-matrix.html zero-dep unpack -> pack -> validate-slate.mjs)`);
     console.log(`Vendored slates:       PASS (${vendoredSlates.length} vendored slates: SHA-256, unpack/pack, direct-LLM-edit, tamper-reject)`);
     console.log(`CLI & wait seeder:     PASS (--init v1.0.0 reset, --add-vendor-file SHA-256 pack, codebase-quiz & wait-puzzle seeding)`);
+    console.log(`Follow-up runner:      PASS (status-tracker: ${followupSummary})`);
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true });
   }
