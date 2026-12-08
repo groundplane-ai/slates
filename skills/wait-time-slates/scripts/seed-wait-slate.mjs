@@ -96,6 +96,7 @@ function normalizeQuizPayload(raw) {
     ),
     questions: raw.questions,
     answers: raw.answers && typeof raw.answers === "object" ? raw.answers : {},
+    learnList: Array.isArray(raw.learnList) ? raw.learnList : [],
     guardrails: Array.isArray(raw.guardrails) ? raw.guardrails : []
   };
 }

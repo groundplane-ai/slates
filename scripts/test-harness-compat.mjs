@@ -188,6 +188,83 @@ function writeTrackerJs(filePath, data, legacy = false) {
   fs.writeFileSync(filePath, `${head}${JSON.stringify(data, null, 2)};\n`, "utf8");
 }
 
+function testCodebaseQuiz(tmpRoot) {
+  const rawHtml = fs.readFileSync(path.join(REPO_ROOT, "slates", "codebase-quiz.html"), "utf8");
+  const manText = rawHtml.match(/<script\s+type=["']application\/json["']\s+id=["']agent-slate-manifest["']\s*>([\s\S]*?)<\/script>/i)[1].trim();
+  const instr = rawHtml.match(/<script\s+type=["']text\/markdown["']\s+id=["']llm-install-instructions["']\s*>([\s\S]*?)<\/script>/i)[1];
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  const demo = clone(extractDemoData(rawHtml, manText));
+  const script = getMainScriptBody(rawHtml);
+  const workDir = path.join(tmpRoot, "quiz");
+  fs.mkdirSync(workDir, { recursive: true });
+
+  // 9a. ## VALIDATE accepts DEMO_DATA (with visuals) and legacy data, rejects bad v1.1 fields.
+  const valSection = instr.slice(instr.indexOf("## VALIDATE"));
+  const valJs = valSection.slice(valSection.indexOf("node -e '") + "node -e '".length, valSection.indexOf("\n'\n"));
+  assert.ok(valJs.includes("learnList") && valJs.includes("optionVisuals"), "## VALIDATE does not check learnList / optionVisuals");
+  const runValidateCmd = (data) => {
+    const dir = fs.mkdtempSync(path.join(workDir, "val-"));
+    fs.writeFileSync(path.join(dir, "codebase-quiz.js"), `(window.__AGENT_SLATES__ ||= {})["codebase-quiz"] = ${JSON.stringify(data, null, 2)};\n`, "utf8");
+    try {
+      return { ok: true, out: execFileSync(process.execPath, ["-e", valJs], { cwd: dir, encoding: "utf8", stdio: "pipe" }) };
+    } catch (err) {
+      return { ok: false, out: `${err.stdout || ""}${err.stderr || ""}` };
+    }
+  };
+  const demoVal = runValidateCmd(demo);
+  assert.ok(demoVal.ok && /visuals/.test(demoVal.out), `## VALIDATE rejected DEMO_DATA:\n${demoVal.out}`);
+  const legacy = clone(demo);
+  delete legacy.learnList;
+  legacy.questions = legacy.questions.filter((q) => !q.visual && !q.optionVisuals);
+  assert.ok(runValidateCmd(legacy).ok, "## VALIDATE rejected legacy data without v1.1 fields");
+  const vq = (d) => d.questions.find((q) => q.id === "Q-09");
+  const badCases = [
+    ["edge to unknown node", (d) => { vq(d).visual.edges[0].to = "nope"; }],
+    ["group contains unknown id", (d) => { vq(d).visual.groups[0].contains.push("nope"); }],
+    ["unknown shape", (d) => { vq(d).visual.nodes[0].shape = "hexagon"; }],
+    ["highlight matches nothing", (d) => { vq(d).visual.highlight = ["nope"]; }],
+    ["optionVisuals length", (d) => { d.questions.find((q) => q.id === "Q-10").optionVisuals.pop(); }],
+    ["unknown answer shape", (d) => { d.answers["Q-02"] = { chosenIndex: 1, correct: false, unknown: true }; }],
+    ["bad learnList status", (d) => { d.learnList = [{ id: "Q-02", status: "done" }]; }]
+  ];
+  for (const [label, mutate] of badCases) {
+    const bad = clone(demo);
+    mutate(bad);
+    assert.ok(!runValidateCmd(bad).ok, `## VALIDATE accepted invalid data (${label})`);
+  }
+
+  // 9b. Pure visual renderer: draws SVG, escapes data, describes the diagram in text.
+  const start = script.indexOf("// ---- visual-renderer:start");
+  const end = script.indexOf("// ---- visual-renderer:end");
+  assert.ok(start > 0 && end > start, "codebase-quiz visual-renderer block markers missing");
+  const api = vm.runInNewContext(`${script.slice(script.indexOf("function esc("), end)}\n({ renderVisualHtml, vzDescribe, vzNormalize });`, {});
+  const html = api.renderVisualHtml(vq(demo).visual);
+  assert.ok(html.includes("<svg") && html.includes("Retry queue") && html.includes("vz-group"), "diagram did not render");
+  const evil = api.renderVisualHtml({ kind: "diagram", nodes: [{ id: "a", label: "<img src=x onerror=alert(1)>" }], edges: [{ from: "a", to: "zzz" }] });
+  assert.ok(!evil.includes("<img") && /unknown node/.test(evil), "visual label not escaped or invalid edge not reported");
+  assert.ok(api.renderVisualHtml({ kind: "ascii", text: "A --> B <b>" }).includes("A --&gt; B &lt;b&gt;"), "ascii visual not escaped");
+  const desc = api.vzDescribe(vq(demo).visual);
+  assert.ok(/Groups:/.test(desc) && /Nodes:/.test(desc) && /api -> queue: "enqueue"/.test(desc), `visual description incomplete:\n${desc}`);
+
+  // 9c. Paste-reply merges keep and update learnList; full reloads keep the browser's entries.
+  const mergeFns = ["nowIso", "mergeById", "mergeLearnList", "mergeIncomingPatch"].map((n) => extractFunctionSource(script, n)).join("\n");
+  const merge = (cur, inc) => clone(vm.runInNewContext(`${mergeFns}\nmergeIncomingPatch(${JSON.stringify(cur)}, ${JSON.stringify(inc)}).nextData;`, {}));
+  const cur = clone(demo);
+  cur.answers["Q-02"] = { chosenIndex: null, correct: false, unknown: true };
+  cur.learnList = [{ id: "Q-02", addedAt: "2026-12-08T09:00:00Z", reason: "unknown", status: "active" }];
+  const cleared = merge(cur, { learnList: [{ id: "Q-02", status: "learned" }], questions: [{ id: "Q-02", explanation: "Sharper." }] });
+  assert.equal(cleared.learnList[0].status, "learned", "reply did not mark the item learned");
+  assert.equal(cleared.learnList[0].addedAt, "2026-12-08T09:00:00Z", "reply lost addedAt");
+  assert.ok(cleared.learnList[0].learnedAt, "learnedAt not stamped");
+  assert.equal(cleared.answers["Q-02"].unknown, true, "reply dropped the unknown answer");
+  assert.equal(cleared.questions.find((q) => q.id === "Q-02").explanation, "Sharper.", "reply did not refine the explanation");
+  assert.ok(vq(cleared).visual, "reply dropped an existing visual");
+  const reloaded = merge(cur, Object.assign(clone(demo), { learnList: [{ id: "Q-02", status: "dismissed" }, { id: "Q-03" }] }));
+  assert.equal(reloaded.learnList.find((e) => e.id === "Q-02").status, "active", "full reload overwrote the human's learnList entry");
+  assert.ok(reloaded.learnList.some((e) => e.id === "Q-03" && e.status === "active"), "full reload did not add a new learnList id");
+  return `VALIDATE new/legacy/${badCases.length} invalid, visual renderer + escaping, learnList merge`;
+}
+
 function testStatusTrackerFollowups(tmpRoot) {
   const slatePath = path.join(REPO_ROOT, "slates", "status-tracker.html");
   const rawHtml = fs.readFileSync(slatePath, "utf8");
@@ -708,6 +785,9 @@ function main() {
     // 8. Status Tracker follow-up runner: schema validation, upgrade preservation & generated runner
     const followupSummary = testStatusTrackerFollowups(tmpRoot);
 
+    // 9. Codebase Quiz v1.1: "I don't know" / learnList data, visual questions and renderer
+    const quizSummary = testCodebaseQuiz(tmpRoot);
+
     console.log("HARNESS COMPATIBILITY SMOKE TEST RESULTS");
     console.log("-----------------------------------------------------------------------");
     for (const row of reportRows) {
@@ -723,6 +803,7 @@ function main() {
     console.log(`Vendored slates:       PASS (${vendoredSlates.length} vendored slates: SHA-256, unpack/pack, direct-LLM-edit, tamper-reject)`);
     console.log(`CLI & wait seeder:     PASS (--init v1.0.0 reset, --add-vendor-file SHA-256 pack, codebase-quiz & wait-puzzle seeding)`);
     console.log(`Follow-up runner:      PASS (status-tracker: ${followupSummary})`);
+    console.log(`Codebase quiz v1.1:    PASS (${quizSummary})`);
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true });
   }

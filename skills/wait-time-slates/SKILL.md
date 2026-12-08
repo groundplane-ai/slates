@@ -64,6 +64,8 @@ Inspect 3–6 real files you are touching (`sourceRef: "path/to/file.ts:line"`) 
 }
 ```
 
+Questions may also carry an optional structured `visual` diagram (`{ "kind": "diagram", "nodes": [...], "edges": [...], "groups": [...] }` or `{ "kind": "ascii", "text": "..." }`), plus `explanationVisual` and `optionVisuals`; the slate draws them itself. The human can press **I don't know** on a question, which writes `answers[id] = { "chosenIndex": null, "correct": false, "unknown": true }` and adds the question to the top-level `learnList`. When updating an existing `codebase-quiz.js`, preserve `answers` and `learnList` exactly. Full field reference and a `## VALIDATE` command live in `slates/codebase-quiz.html` (`#llm-install-instructions`).
+
 ### Option B — `wait-puzzle` payload schema
 Generate at least one of `connections` (4 groups × 4 **unique** strings, zero case-insensitive overlap), `words` (5 uppercase `A-Z` letters), or `riddles`:
 

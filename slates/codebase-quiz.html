@@ -11,13 +11,13 @@
   "specVersion": "1.0",
   "id": "codebase-quiz",
   "name": "While You Wait · Project Revision Quiz",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "schemaVersion": "1.0",
   "description": "Offline micro-quiz studio populated by your coding agent or ChatGPT/Claude from the active codebase so you can stay sharp during long runs and flag assumptions back to the agent.",
   "dataFile": "./codebase-quiz.js",
   "activation": "on-demand",
   "agentsBlockId": "agent-slate:codebase-quiz",
-  "promptActions": ["seed-quiz", "send-flags", "chat-app", "deep-dive", "single"],
+  "promptActions": ["seed-quiz", "send-flags", "chat-app", "deep-dive", "teach-me", "single"],
   "tags": ["quiz", "revision", "wait-time", "onboarding", "codebase", "interactive", "consumer", "chatgpt", "claude-desktop"],
   "author": "agent-slates",
   "license": "MIT"
@@ -27,7 +27,7 @@
   <script type="text/markdown" id="llm-install-instructions">
 ================================================================================
   AGENT SLATE — SELF-INSTALL, UPGRADE & OPERATING INSTRUCTIONS
-  SPEC VERSION: 1.0 | SLATE: codebase-quiz (v1.0.0)
+  SPEC VERSION: 1.0 | SLATE: codebase-quiz (v1.1.0)
 ================================================================================
 
 This file is an **Agent Slate** (Spec v1.0): a zero-dependency, offline-safe,
@@ -46,6 +46,10 @@ to install or populate it:
    pretty-printed JSON inside the `(window.__AGENT_SLATES__ ||= {})["codebase-quiz"]`
    envelope shown in `## SCHEMA`, seeded with 6–10 targeted questions across
    `Current Task`, `Architecture`, `Data & Invariants`, and `Edge Cases`.
+   Where the shape of the system is the point (how a cluster is set up, which
+   arrow is wrong, what is missing from a flow) give the question an optional
+   `visual` diagram (see `## SCHEMA`); the slate draws it itself, so never put
+   raw HTML or SVG in the data file. Start `learnList` as `[]`.
 3. Patch `AGENTS.md` (if in a repo) with the fenced block in `## AGENTS.MD BLOCK`.
 4. Run `## VALIDATE` and return a clickable `file://` link to `codebase-quiz.html`.
 
@@ -53,12 +57,17 @@ to install or populate it:
 ## UPGRADE
 --------------------------------------------------------------------------------
 If the user replaced `codebase-quiz.html` with a newer version:
-1. Preserve ALL existing human `answers` (chosenIndex, correct), mastery history,
+1. Preserve ALL existing human `answers` (chosenIndex, correct, and the v1.1
+   `unknown: true` "I don't know" marker), mastery history, the whole top-level
+   `learnList` (the human's To Learn list: ids, `status`, `addedAt`, `learnedAt`),
    and flagged steering notes (`flagged`, `flagNote`, `flagResolved`) on existing
    `questions` IDs.
 2. Merge updated `agentRun` metadata and any new `questions` without deleting
-   user progress or `project.ui` customizations.
-3. Diff `AGENTS.md` against `## AGENTS.MD BLOCK`, run `## VALIDATE`, and summarize.
+   user progress or `project.ui` customizations. Keep every existing question's
+   `visual`, `optionVisuals` and `explanationVisual`.
+3. v1.1.0 is additive: files without `learnList`, `unknown` answers or visuals load
+   unchanged. Do not rewrite or "clean up" existing `answers` or `learnList` entries.
+4. Diff `AGENTS.md` against `## AGENTS.MD BLOCK`, run `## VALIDATE`, and summarize.
 
 --------------------------------------------------------------------------------
 ## CHAT APP MODE
@@ -71,6 +80,11 @@ or Claude Desktop (no terminal access):
 3. End with ONE fenced ````json```` code block containing partial updates
    (e.g. `{ "questions": [...], "agentRun": {...} }` preserving matching `id`s)
    so the user can click **Paste AI Reply** inside the browser app.
+4. For a **Teach me** prompt (the user's To Learn items): explain each item from
+   first principles, ask one check question per item, and put `learnList`
+   entries `{ "id": "Q-05", "status": "learned" }` in the json block only after
+   the user has shown they understand the item. A `questions` entry with an
+   existing `id` updates that question; a new `id` adds a follow-up question.
 
 --------------------------------------------------------------------------------
 ## SCHEMA
@@ -125,14 +139,63 @@ or Claude Desktop (no terminal access):
       "flagged": false,
       "flagNote": "",
       "flagResolved": false
+    },
+    {
+      "id": "Q-02",
+      "topic": "Architecture",
+      "format": "multiple-choice",
+      "difficulty": "medium",
+      "prompt": "Which arrow in this delivery path is wrong?",
+      "codeSnippet": "",
+      "visual": {
+        "kind": "diagram",
+        "title": "Webhook delivery path",
+        "layout": "LR",
+        "groups": [{ "id": "vpc", "label": "Shipyard VPC", "contains": ["api", "queue", "worker"] }],
+        "nodes": [
+          { "id": "api", "label": "Webhook API", "shape": "box" },
+          { "id": "queue", "label": "Retry queue", "shape": "queue" },
+          { "id": "worker", "label": "Delivery worker", "shape": "box" },
+          { "id": "pg", "label": "Postgres", "shape": "cylinder" },
+          { "id": "cust", "label": "Customer endpoint", "shape": "cloud" }
+        ],
+        "edges": [
+          { "from": "api", "to": "queue", "label": "(A) enqueue" },
+          { "from": "queue", "to": "worker", "label": "(B) lease job" },
+          { "from": "worker", "to": "cust", "label": "(C) POST + HMAC" },
+          { "from": "pg", "to": "api", "label": "(D) mark delivered", "style": "dashed" }
+        ],
+        "highlight": ["vpc"]
+      },
+      "options": ["Arrow A", "Arrow B", "Arrow C", "Arrow D"],
+      "correctIndex": 3,
+      "explanation": "The worker, not Postgres, marks a delivery done and writes the dead-letter row.",
+      "explanationVisual": { "kind": "ascii", "title": "Corrected", "text": "worker --mark delivered--> pg" },
+      "sourceRef": "src/jobs/retryQueue.ts:114",
+      "flagged": false,
+      "flagNote": "",
+      "flagResolved": false
     }
   ],
   "answers": {
     "Q-01": {
       "chosenIndex": 1,
       "correct": true
+    },
+    "Q-02": {
+      "chosenIndex": null,
+      "correct": false,
+      "unknown": true
     }
   },
+  "learnList": [
+    {
+      "id": "Q-02",
+      "addedAt": "2026-12-08T09:30:00Z",
+      "reason": "unknown",
+      "status": "active"
+    }
+  ],
   "guardrails": [
     {
       "id": "GR-01",
@@ -148,6 +211,32 @@ Allowed enums:
 - `questions[].topic`: `"Current Task"` | `"Architecture"` | `"Data & Invariants"` | `"Edge Cases"`
 - `questions[].format`: `"multiple-choice"` | `"code-check"` | `"true-false"` (for `true-false`, `options` is `["True", "False"]` and `correctIndex` is `0` or `1`)
 - `questions[].difficulty`: `"easy"` | `"medium"` | `"hard"`
+- `answers[id]` (v1.1): `{ "chosenIndex": <n>, "correct": <bool> }` for a normal answer, or
+  `{ "chosenIndex": null, "correct": false, "unknown": true }` when the human pressed
+  **I don't know** (unknown is recorded as neither right nor wrong). `unknown` is optional;
+  older files without it are valid.
+- `learnList[]` (v1.1, optional top-level array, owned by the human): `{ "id": <question id>, "addedAt": <ISO-8601>,
+  "reason": "unknown" | "missed" | "manual", "status": "active" | "learned" | "dismissed", "learnedAt"?: <ISO-8601> }`.
+  Unknown answers add an `unknown` entry, wrong answers a `missed` entry (shown only when
+  **Include missed** is on). Wrong answers recorded before v1.1 have no entry and still show
+  as derived `missed` items. Agents may add entries but must never delete or reset them.
+- `questions[].visual`, `questions[].explanationVisual` (v1.1, optional): one visual shown above the
+  options / inside the explanation. `questions[].optionVisuals` (optional): an array parallel to
+  `options` (use `null` for an option without one) for "pick the right diagram" questions.
+- Visual `kind`: `"diagram"` | `"ascii"`.
+  - `ascii`: `{ "kind": "ascii", "title"?: "...", "text": "<preformatted text, max 6000 chars>" }`
+  - `diagram`: `{ "kind": "diagram", "title"?, "layout"?: "LR" | "TB" (default "LR"), "nodes": [...], "edges": [...], "groups"?: [...], "highlight"?: [...] }`
+    - `nodes[]`: `{ "id": <unique>, "label": <text>, "shape"?: "box" | "cylinder" | "queue" | "cloud", "style"?: "ghost" }`
+      (`cylinder` = database, `queue` = queue/stream, `cloud` = external system; `ghost` draws a dashed
+      outline, handy for a "?" node in "what is missing" questions)
+    - `edges[]`: `{ "from": <node id>, "to": <node id>, "label"?: <text>, "style"?: "solid" | "dashed" | "dotted" }`
+    - `groups[]`: `{ "id": <unique, not a node id>, "label": <text>, "contains": [<node id or group id>, ...] }`
+      (drawn as labelled rounded rectangles around their members; groups can nest)
+    - `highlight[]`: node ids, group ids or `"from->to"` edge references to emphasise
+    - Limits: 60 nodes, 120 edges, 16 groups. The slate lays the diagram out itself (layers follow the edges)
+      and draws it with its own SVG code; keep labels short. Never put HTML or SVG in the data file.
+    - Do not give away the answer with `highlight` on a "which is wrong" question; put the corrected
+      picture in `explanationVisual` instead.
 - `project.ui.surfaceTint`: `"warm"` | `"neutral"` | `"cool"` | `"obsidian"`
 - `project.ui.defaultMode`: `"light"` | `"dark"` | `"system"`
 
@@ -155,16 +244,53 @@ Allowed enums:
 ## AGENTS.MD BLOCK
 --------------------------------------------------------------------------------
 <!-- agent-slate:codebase-quiz:start -->
-- **Project Revision Quiz** (`codebase-quiz.html` / `codebase-quiz.js`): Before long coding runs, seed `codebase-quiz.js` with 6–10 project questions covering `agentRun` scope, architecture, invariants, and edge cases; preserve existing `answers` and check `questions[].flagged` / `flagNote` steering notes mid-run or on completion, then set `agentRun.status = "finished"`. Full schema in `codebase-quiz.html` (`#llm-install-instructions`).
+- **Project Revision Quiz** (`codebase-quiz.html` / `codebase-quiz.js`): Before long coding runs, seed `codebase-quiz.js` with 6–10 project questions covering `agentRun` scope, architecture, invariants, and edge cases; preserve existing `answers` (including `unknown`) and `learnList`, add `visual` diagrams where the shape of the system is the point, and check `questions[].flagged` / `flagNote` steering notes mid-run or on completion, then set `agentRun.status = "finished"`. Full schema in `codebase-quiz.html` (`#llm-install-instructions`).
 <!-- agent-slate:codebase-quiz:end -->
 
 --------------------------------------------------------------------------------
 ## VALIDATE
 --------------------------------------------------------------------------------
-Run from the directory containing `codebase-quiz.js`:
+Run from the directory containing `codebase-quiz.js`. It also checks v1.1 fields: `visual` /
+`explanationVisual` / `optionVisuals` (node ids unique, every edge `from`/`to`, group `contains` and
+`highlight` entry resolves, shapes and styles valid), `answers[].unknown` shape, and `learnList` entries.
+Old files without these fields pass unchanged.
 
 ```bash
-node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); const d=JSON.parse(r.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/;\s*$/,"")); if(!Array.isArray(d.questions)||!d.questions.length) throw new Error("questions[] required"); for(const q of d.questions){ if(!q.id||!q.prompt||!Array.isArray(q.options)||q.options.length<2) throw new Error((q.id||"?")+" invalid options"); if(typeof q.correctIndex!=="number"||q.correctIndex<0||q.correctIndex>=q.options.length) throw new Error(q.id+" invalid correctIndex"); } console.log("codebase-quiz.js valid ("+d.questions.length+" questions, "+Object.keys(d.answers||{}).length+" answered)");'
+node -e '
+const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8");
+const d=JSON.parse(r.replace(/^\s*\(window\.__AGENT_SLATES__\s*\|\|=\s*\{\}\)\[[^\]]+\]\s*=\s*/,"").replace(/;\s*$/,""));
+const bad=(m)=>{throw new Error(m)};
+if(!Array.isArray(d.questions)||!d.questions.length) bad("questions[] required");
+const vis=(v,w)=>{
+  if(v==null) return 0;
+  if(typeof v!=="object"||Array.isArray(v)) bad(w+" must be an object");
+  if(v.kind==="ascii"){ if(typeof v.text!=="string"||!v.text.trim()) bad(w+" ascii visual needs text"); return 1; }
+  if(v.kind!=="diagram") bad(w+" kind must be diagram or ascii");
+  if(!Array.isArray(v.nodes)||!v.nodes.length) bad(w+" needs nodes[]");
+  const nodes=new Set(), groups=new Set();
+  for(const n of v.nodes){ if(!n||typeof n.id!=="string"||!n.id||nodes.has(n.id)) bad(w+" node id missing or duplicate: "+(n&&n.id)); nodes.add(n.id); if(n.shape&&!["box","cylinder","queue","cloud"].includes(n.shape)) bad(w+" node "+n.id+" bad shape "+n.shape); }
+  for(const g of v.groups||[]){ if(!g||typeof g.id!=="string"||!g.id||nodes.has(g.id)||groups.has(g.id)) bad(w+" group id missing or duplicate: "+(g&&g.id)); groups.add(g.id); }
+  for(const g of v.groups||[]) for(const c of g.contains||[]) if(!nodes.has(c)&&!groups.has(c)) bad(w+" group "+g.id+" contains unknown id "+c);
+  const pairs=new Set();
+  for(const e of v.edges||[]){ if(!e||!nodes.has(e.from)||!nodes.has(e.to)) bad(w+" edge references unknown node: "+(e&&e.from)+" -> "+(e&&e.to)); if(e.style&&!["solid","dashed","dotted"].includes(e.style)) bad(w+" edge bad style "+e.style); pairs.add(e.from+"->"+e.to); }
+  for(const h of v.highlight||[]) if(!nodes.has(h)&&!groups.has(h)&&!pairs.has(h)) bad(w+" highlight matches nothing: "+h);
+  if(v.layout&&!["LR","TB"].includes(v.layout)) bad(w+" layout must be LR or TB");
+  return 1;
+};
+const ids=new Set(); let visuals=0;
+for(const q of d.questions){
+  if(!q.id||ids.has(q.id)) bad("question id missing or duplicate: "+q.id); ids.add(q.id);
+  if(!q.prompt||!Array.isArray(q.options)||q.options.length<2) bad(q.id+" invalid options");
+  if(typeof q.correctIndex!=="number"||q.correctIndex<0||q.correctIndex>=q.options.length) bad(q.id+" invalid correctIndex");
+  visuals+=vis(q.visual,q.id+".visual")+vis(q.explanationVisual,q.id+".explanationVisual");
+  if(q.optionVisuals!==undefined){ if(!Array.isArray(q.optionVisuals)||q.optionVisuals.length!==q.options.length) bad(q.id+" optionVisuals must be an array parallel to options"); q.optionVisuals.forEach((v,i)=>{visuals+=vis(v,q.id+".optionVisuals["+i+"]")}); }
+}
+let unknown=0;
+for(const [id,a] of Object.entries(d.answers||{})){ if(!ids.has(id)) bad("answers."+id+" has no question"); if(a.unknown){ unknown++; if(a.chosenIndex!==null||a.correct!==false) bad("answers."+id+" unknown needs chosenIndex null and correct false"); } }
+if(d.learnList!==undefined&&!Array.isArray(d.learnList)) bad("learnList must be an array");
+for(const e of d.learnList||[]){ if(!e||typeof e.id!=="string") bad("learnList entry needs a string id"); if(e.status&&!["active","learned","dismissed"].includes(e.status)) bad("learnList "+e.id+" bad status "+e.status); if(e.reason&&!["unknown","missed","manual"].includes(e.reason)) bad("learnList "+e.id+" bad reason "+e.reason); if(!ids.has(e.id)) console.warn("warning: learnList "+e.id+" has no question (ignored by the slate)"); }
+console.log("codebase-quiz.js valid ("+d.questions.length+" questions, "+Object.keys(d.answers||{}).length+" answered, "+unknown+" unknown, "+visuals+" visuals, "+(d.learnList||[]).length+" learnList entries)");
+'
 ```
 
 --------------------------------------------------------------------------------
@@ -303,6 +429,7 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
       align-items: center;
       gap: 11px;
       min-width: 0;
+      flex: 1 1 150px;
     }
     .brand-mark {
       width: 36px;
@@ -347,7 +474,7 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 6px 14px;
+      padding: 6px 11px;
       border-radius: 999px;
       border: 1px solid transparent;
       background: transparent;
@@ -1043,12 +1170,118 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
     }
     .toast.show { opacity: 1; }
 
+
+    /* "I don't know" + To learn */
+    .options-list.has-visuals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .options-list.tf-grid .idk-btn, .options-list.has-visuals .idk-btn { grid-column: 1 / -1; }
+    .option-card.idk-btn {
+      border-style: dashed;
+      color: var(--muted);
+      background: transparent;
+      align-items: center;
+    }
+    .option-card.idk-btn .opt-key { color: var(--muted); }
+    .option-card.idk-btn:hover:not(:disabled) { border-color: var(--amber); color: var(--text); background: var(--amber-soft); }
+    .option-card.opt-unknown {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      border-style: solid;
+      color: var(--text);
+      opacity: 1;
+    }
+    .option-card.opt-unknown .opt-key { background: var(--amber); border-color: var(--amber); color: #ffffff; }
+    .opt-body { display: grid; gap: 8px; min-width: 0; flex: 1; }
+    .answer-reveal.is-unknown { background: var(--amber-soft); border-color: var(--amber-border); }
+    .prog-unk { background: var(--amber); transition: width 220ms ease; }
+
+    .learn-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .learn-list { display: grid; gap: 12px; }
+    .learn-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--amber);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      gap: 10px;
+    }
+    .learn-card.is-missed { border-left-color: var(--coral); }
+    .learn-card.is-learned { border-left-color: var(--green); opacity: 0.85; }
+    .learn-card .learn-why {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--surface-2);
+      border-radius: 9px;
+      padding: 9px 12px;
+    }
+    .learn-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .learn-learned > summary { cursor: pointer; font-size: 13px; color: var(--muted); padding: 6px 0; }
+
+    /* Visuals (renderer-owned SVG diagrams) */
+    .vz { margin: 0; display: grid; gap: 6px; min-width: 0; }
+    .vz-title { font-size: 12px; font-weight: 650; color: var(--muted); letter-spacing: 0.02em; }
+    .vz-scroll {
+      overflow-x: auto;
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 11px;
+      padding: 10px;
+    }
+    .vz-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin: 0 auto;
+      max-width: calc(var(--vz-n) * 1px);
+      min-width: calc(var(--vz-n) * 0.55px);
+    }
+    .vz-full .vz-svg { width: calc(var(--vz-n) * 1px); min-width: calc(var(--vz-n) * 1px); max-width: none; margin: 0; }
+    .vz-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .vz-toggle { padding: 1px 8px; font-size: 11px; }
+    .vz-group { fill: color-mix(in srgb, var(--accent) 5%, transparent); stroke: var(--border-strong); stroke-width: 1.3; stroke-dasharray: 6 4; }
+    .vz-group.hl { stroke: var(--accent); fill: var(--accent-soft); stroke-dasharray: none; }
+    .vz-group-label { font: 600 10.5px var(--font-mono); fill: var(--muted); letter-spacing: 0.03em; }
+    .vz-node { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1.5; }
+    .vz-node.hl { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2.2; }
+    .vz-node.ghost { stroke-dasharray: 5 4; opacity: 0.75; }
+    .vz-node-line { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
+    .vz-node-line.hl { stroke: var(--accent); }
+    .vz-text { font: 600 12.5px var(--font-sans); fill: var(--text); }
+    .vz-edge { fill: none; stroke: var(--muted); stroke-width: 1.6; }
+    .vz-edge.dashed { stroke-dasharray: 7 5; }
+    .vz-edge.dotted { stroke-dasharray: 2 5; stroke-linecap: round; }
+    .vz-edge.hl { stroke: var(--accent); stroke-width: 2.4; }
+    .vz-arrow { fill: var(--muted); }
+    .vz-arrow.hl { fill: var(--accent); }
+    .vz-edge-label-bg { fill: var(--code-bg); fill-opacity: 0.92; }
+    .vz-edge-label { font: 500 11px var(--font-sans); fill: var(--muted); }
+    .vz-edge-label.hl { fill: var(--accent); font-weight: 700; }
+    .vz-ascii {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.35;
+      white-space: pre;
+      overflow-x: auto;
+      color: var(--text);
+    }
+    .vz-issues { font-size: 11.5px; color: var(--amber); }
+    .vz-compact .vz-scroll { padding: 6px; }
+    .vz-compact .vz-title { font-size: 11px; }
+    .vz-in-reveal .vz-scroll { background: var(--surface); }
+
     @media (max-width: 760px) {
       .header-inner { padding: 10px 14px; }
       .desk-main { padding: 14px 14px 64px; }
       .question-card { padding: 18px 16px; }
       .q-prompt { font-size: 18px; }
       .options-list.tf-grid { grid-template-columns: 1fr; }
+      .options-list.has-visuals { grid-template-columns: 1fr; }
+      .vz-svg { min-width: calc(var(--vz-n) * 0.75px); }
+      .nav-pills { overflow-x: auto; max-width: 100%; }
+      .tab-pill { padding: 6px 11px; white-space: nowrap; }
       .customizer-grid { grid-template-columns: 1fr; }
       .brand-sub { display: none; }
     }
@@ -1078,6 +1311,10 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
         <button type="button" class="tab-pill" data-tab="topics">
           <span>Topic Mastery</span>
           <span class="tab-count" id="cnt-topics">0</span>
+        </button>
+        <button type="button" class="tab-pill" data-tab="learn">
+          <span>To Learn</span>
+          <span class="tab-count" id="cnt-learn">0</span>
         </button>
         <button type="button" class="tab-pill" data-tab="flagged">
           <span>Flagged for Agent</span>
@@ -1132,6 +1369,10 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
           <strong style="font-size:13px;">⚡ Copy Pre-Task Hook (seed quiz before long run)</strong>
           <span style="font-size:11.5px;color:var(--muted);">Tell your agent to populate 6–10 revision questions first</span>
         </button>
+        <button type="button" class="goal-card" data-mode="teach-me">
+          <strong style="font-size:13px;">🎓 Teach me what I don't know</strong>
+          <span style="font-size:11.5px;color:var(--muted);">Lesson + check questions for my To Learn list</span>
+        </button>
         <button type="button" class="goal-card" data-mode="deep-dive">
           <strong style="font-size:13px;">🔍 Deep-dive explain topics I missed</strong>
           <span style="font-size:11.5px;color:var(--muted);">Walk through missed invariants with code examples</span>
@@ -1155,10 +1396,20 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
         </div>
       </div>
 
-      <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;">
-        <input type="checkbox" id="chk-include-guardrails" checked style="accent-color:var(--accent);" />
-        Include Quiz Authoring Rules in the prompt
-      </label>
+      <div style="display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;">
+        <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;">
+          <input type="checkbox" id="chk-include-guardrails" checked style="accent-color:var(--accent);" />
+          Include Quiz Authoring Rules in the prompt
+        </label>
+        <label id="teach-missed-row" style="display:none;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;">
+          <input type="checkbox" id="chk-teach-missed" style="accent-color:var(--accent);" />
+          Include questions I got wrong (not just "I don't know")
+        </label>
+        <span id="teach-scope-row" style="display:none;font-size:12.5px;color:var(--muted);">
+          <span id="teach-scope-text"></span>
+          <button type="button" class="btn btn-sm" id="btn-teach-scope-reset" style="margin-left:6px;">Use whole list</button>
+        </span>
+      </div>
 
       <div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
@@ -1310,7 +1561,7 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
   <div class="tour-spotlight" id="tour-spotlight"></div>
   <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
     <div style="display:flex;align-items:center;justify-content:space-between;">
-      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 6</span>
+      <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 8</span>
       <button class="btn btn-sm" id="tour-close" type="button" aria-label="Close tour" style="padding:2px 8px;">✕</button>
     </div>
     <div id="tour-title" style="font-size:15px;font-weight:700;color:var(--text);"></div>
@@ -1336,7 +1587,8 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
       const SLATE_ID = MANIFEST.id;
       const DRAFT_KEY = `agent-slate-draft:${SLATE_ID}`;
       const TOUR_KEY = `agent-slate-tour-seen:${SLATE_ID}`;
-      const VALID_TABS = ["quiz", "topics", "flagged"];
+      const VALID_TABS = ["quiz", "topics", "learn", "flagged"];
+      const LEARN_PREF_KEY = `agent-slate-pref:${SLATE_ID}:learn-missed`;
       const DEFAULT_TOPICS = ["Current Task", "Architecture", "Data & Invariants", "Edge Cases"];
 
       const DEMO_DATA = {
@@ -1518,11 +1770,79 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
             flagged: false,
             flagNote: "",
             flagResolved: false
+          },
+          {
+            id: "Q-09",
+            topic: "Architecture",
+            format: "multiple-choice",
+            difficulty: "medium",
+            prompt: "In this delivery flow, what belongs in the dashed \"?\" box that receives a delivery after its final failed attempt?",
+            codeSnippet: "",
+            visual: {
+              kind: "diagram",
+              title: "Webhook delivery path",
+              layout: "LR",
+              groups: [{ id: "vpc", label: "Shipyard VPC", contains: ["api", "queue", "worker", "pg", "gap"] }],
+              nodes: [
+                { id: "api", label: "Webhook API", shape: "box" },
+                { id: "queue", label: "Retry queue", shape: "queue" },
+                { id: "worker", label: "Delivery worker", shape: "box" },
+                { id: "pg", label: "Postgres", shape: "cylinder" },
+                { id: "gap", label: "?", shape: "box", style: "ghost" },
+                { id: "cust", label: "Customer endpoint", shape: "cloud" }
+              ],
+              edges: [
+                { from: "api", to: "queue", label: "enqueue" },
+                { from: "queue", to: "worker", label: "lease job" },
+                { from: "worker", to: "cust", label: "POST + HMAC" },
+                { from: "worker", to: "pg", label: "mark delivered", style: "dashed" },
+                { from: "worker", to: "gap", label: "attempts exhausted", style: "dotted" }
+              ],
+              highlight: ["gap"]
+            },
+            options: [
+              "Nothing: exhausted deliveries are simply deleted from the queue",
+              "A dead-letter table, written in the same transaction that completes the queue row",
+              "A second retry queue with a longer backoff, forever",
+              "The customer endpoint, which stores the failed event for us"
+            ],
+            correctIndex: 1,
+            explanation: "A dead-letter table keeps an audit record of permanently failed events. Writing it in the same transaction that completes the queue row means a crash can neither lose the record nor re-deliver the event.",
+            explanationVisual: {
+              kind: "ascii",
+              title: "One transaction",
+              text: "BEGIN\n  INSERT INTO webhook_dead_letters ...\n  UPDATE webhook_queue SET state = 'done' ...\nCOMMIT"
+            },
+            sourceRef: "src/jobs/retryQueue.ts:114",
+            flagged: false,
+            flagNote: "",
+            flagResolved: false
+          },
+          {
+            id: "Q-10",
+            topic: "Architecture",
+            format: "multiple-choice",
+            difficulty: "easy",
+            prompt: "Which diagram shows the correct order for a new webhook event?",
+            codeSnippet: "",
+            options: ["Diagram A", "Diagram B", "Diagram C"],
+            optionVisuals: [
+              { kind: "diagram", layout: "LR", nodes: [{ id: "a", label: "API" }, { id: "q", label: "Queue", shape: "queue" }, { id: "w", label: "Worker" }], edges: [{ from: "a", to: "q" }, { from: "q", to: "w" }] },
+              { kind: "diagram", layout: "LR", nodes: [{ id: "a", label: "API" }, { id: "q", label: "Queue", shape: "queue" }, { id: "w", label: "Worker" }], edges: [{ from: "a", to: "w" }, { from: "w", to: "q" }] },
+              { kind: "diagram", layout: "LR", nodes: [{ id: "a", label: "API" }, { id: "q", label: "Queue", shape: "queue" }, { id: "w", label: "Worker" }], edges: [{ from: "q", to: "a" }, { from: "w", to: "q" }] }
+            ],
+            correctIndex: 0,
+            explanation: "The API only enqueues. Workers lease jobs from the queue and perform the outbound delivery, so the arrows run API to queue to worker.",
+            sourceRef: "src/jobs/retryQueue.ts:20",
+            flagged: false,
+            flagNote: "",
+            flagResolved: false
           }
         ],
         answers: {
           "Q-01": { chosenIndex: 1, correct: true }
         },
+        learnList: [],
         guardrails: [
           {
             id: "GR-01",
@@ -1565,6 +1885,8 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
         streak: 1,
         showShortcuts: true,
         flagEditorOpenId: null,
+        learnIncludeMissed: false,
+        teachOnlyId: null,
         aiOpen: false,
         settingsOpen: false,
         promptMode: "send-flags",
@@ -1586,6 +1908,558 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
           .replace(/"/g, "&quot;")
           .replace(/'/g, "&#39;");
       }
+
+      // ---- visual-renderer:start (pure functions: no DOM access, unit-testable in node) ----
+      // Visuals are renderer-owned: the data file supplies a structured spec and this code draws the SVG.
+      // Raw HTML/SVG from the data file is never injected; every string goes through esc().
+      const VZ_LIMITS = { nodes: 60, edges: 120, groups: 16, asciiChars: 6000, label: 80 };
+      const VZ_SHAPES = ["box", "cylinder", "queue", "cloud"];
+      const VZ_EDGE_STYLES = ["solid", "dashed", "dotted"];
+      const VZ_CHAR_W = 6.9;
+      let vzSeq = 0;
+
+      function vzText(v, max) {
+        if (typeof v === "number" && Number.isFinite(v)) v = String(v);
+        return typeof v === "string" ? v.trim().slice(0, max || VZ_LIMITS.label) : "";
+      }
+
+      // Validates a raw visual spec. Returns { kind: "diagram" | "ascii" | "invalid", issues: [...], ... }.
+      function vzNormalize(raw) {
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+        const issues = [];
+        const title = vzText(raw.title, 120);
+        if (raw.kind === "ascii") {
+          const text = typeof raw.text === "string" ? raw.text.slice(0, VZ_LIMITS.asciiChars) : "";
+          if (!text.trim()) return { kind: "invalid", title, issues: ["ascii visual has no text"] };
+          return { kind: "ascii", title, text, issues };
+        }
+        if (raw.kind !== undefined && raw.kind !== "diagram") issues.push(`unknown kind "${vzText(raw.kind, 30)}", drawn as a diagram`);
+
+        const nodes = [];
+        const byId = new Map();
+        (Array.isArray(raw.nodes) ? raw.nodes : []).forEach((n, i) => {
+          if (!n || typeof n !== "object") { issues.push(`nodes[${i}] is not an object`); return; }
+          const id = vzText(n.id, 60);
+          if (!id) { issues.push(`nodes[${i}] has no id`); return; }
+          if (byId.has(id)) { issues.push(`duplicate node id "${id}"`); return; }
+          if (nodes.length >= VZ_LIMITS.nodes) { issues.push(`more than ${VZ_LIMITS.nodes} nodes; "${id}" skipped`); return; }
+          let shape = "box";
+          if (n.shape !== undefined) {
+            if (VZ_SHAPES.includes(n.shape)) shape = n.shape;
+            else issues.push(`node "${id}" has unknown shape "${vzText(n.shape, 30)}"`);
+          }
+          const node = { id, label: vzText(n.label) || id, shape, ghost: n.style === "ghost", idx: nodes.length };
+          nodes.push(node);
+          byId.set(id, node);
+        });
+        if (!nodes.length) return { kind: "invalid", title, issues: issues.concat("diagram has no nodes") };
+
+        const edges = [];
+        (Array.isArray(raw.edges) ? raw.edges : []).forEach((e, i) => {
+          if (!e || typeof e !== "object") { issues.push(`edges[${i}] is not an object`); return; }
+          const from = vzText(e.from, 60);
+          const to = vzText(e.to, 60);
+          if (!byId.has(from) || !byId.has(to)) { issues.push(`edges[${i}] ${from || "?"} -> ${to || "?"} references an unknown node`); return; }
+          if (from === to) { issues.push(`edges[${i}] ${from} -> ${to} is a self-edge (not drawn)`); return; }
+          if (edges.length >= VZ_LIMITS.edges) { issues.push(`more than ${VZ_LIMITS.edges} edges; edges[${i}] skipped`); return; }
+          const style = VZ_EDGE_STYLES.includes(e.style) ? e.style : "solid";
+          if (e.style !== undefined && !VZ_EDGE_STYLES.includes(e.style)) issues.push(`edges[${i}] has unknown style "${vzText(e.style, 30)}"`);
+          edges.push({ from, to, label: vzText(e.label, 60), style, idx: edges.length });
+        });
+
+        const groups = [];
+        const groupIds = new Set();
+        (Array.isArray(raw.groups) ? raw.groups : []).forEach((g, i) => {
+          if (!g || typeof g !== "object") { issues.push(`groups[${i}] is not an object`); return; }
+          const id = vzText(g.id, 60);
+          if (!id) { issues.push(`groups[${i}] has no id`); return; }
+          if (byId.has(id) || groupIds.has(id)) { issues.push(`group id "${id}" duplicates another node or group id`); return; }
+          if (groups.length >= VZ_LIMITS.groups) { issues.push(`more than ${VZ_LIMITS.groups} groups; "${id}" skipped`); return; }
+          groupIds.add(id);
+          groups.push({ id, label: vzText(g.label) || id, contains: Array.isArray(g.contains) ? g.contains.map((c) => vzText(c, 60)) : [] });
+        });
+        const groupById = new Map(groups.map((g) => [g.id, g]));
+        groups.forEach((g) => {
+          g.nodeIds = [];
+          g.childIds = [];
+          g.contains.forEach((c) => {
+            if (byId.has(c)) g.nodeIds.push(c);
+            else if (groupById.has(c) && c !== g.id) g.childIds.push(c);
+            else issues.push(`group "${g.id}" contains unknown id "${c}"`);
+          });
+        });
+        // all member nodes (recursive, cycle-safe) and nesting height
+        groups.forEach((g) => {
+          const seen = new Set([g.id]);
+          const all = new Set();
+          let height = 1;
+          const walk = (cur, depth) => {
+            height = Math.max(height, depth);
+            cur.nodeIds.forEach((id) => all.add(id));
+            cur.childIds.forEach((cid) => {
+              if (seen.has(cid)) { issues.push(`group "${cur.id}" nests "${cid}" in a cycle`); return; }
+              seen.add(cid);
+              walk(groupById.get(cid), depth + 1);
+            });
+          };
+          walk(g, 1);
+          g.allNodeIds = [...all];
+          g.height = height;
+        });
+
+        const highlight = new Set();
+        (Array.isArray(raw.highlight) ? raw.highlight : []).forEach((h) => {
+          const key = vzText(h, 130);
+          if (!key) return;
+          const m = key.match(/^(.+?)\s*->\s*(.+)$/);
+          if (m ? edges.some((e) => e.from === m[1].trim() && e.to === m[2].trim()) : (byId.has(key) || groupById.has(key))) highlight.add(m ? `${m[1].trim()}->${m[2].trim()}` : key);
+          else issues.push(`highlight "${key}" matches no node, group or "from->to" edge`);
+        });
+
+        return { kind: "diagram", title, layout: raw.layout === "TB" ? "TB" : "LR", nodes, edges, groups, highlight, issues };
+      }
+
+      function vzWrap(text, maxChars, maxLines) {
+        const lines = [];
+        let cur = "";
+        for (let w of String(text).split(/\s+/).filter(Boolean)) {
+          while (w.length > maxChars) {
+            if (cur) { lines.push(cur); cur = ""; }
+            lines.push(w.slice(0, maxChars));
+            w = w.slice(maxChars);
+          }
+          if (!cur) cur = w;
+          else if ((cur + " " + w).length <= maxChars) cur += " " + w;
+          else { lines.push(cur); cur = w; }
+        }
+        if (cur) lines.push(cur);
+        if (lines.length > maxLines) {
+          lines.length = maxLines;
+          lines[maxLines - 1] = lines[maxLines - 1].slice(0, Math.max(1, maxChars - 1)) + "…";
+        }
+        return lines.length ? lines : [""];
+      }
+
+      // Longest-path layering; cycles are broken by ignoring DFS back edges.
+      function vzLayers(model) {
+        const n = model.nodes.length;
+        const idx = new Map(model.nodes.map((x, i) => [x.id, i]));
+        const out = model.nodes.map(() => []);
+        const indeg = new Array(n).fill(0);
+        model.edges.forEach((e, ei) => {
+          const a = idx.get(e.from);
+          const b = idx.get(e.to);
+          out[a].push({ to: b, ei });
+          indeg[b]++;
+        });
+        const color = new Array(n).fill(0);
+        const back = new Set();
+        const post = [];
+        const visit = (u) => {
+          color[u] = 1;
+          for (const { to, ei } of out[u]) {
+            if (color[to] === 1) back.add(ei);
+            else if (color[to] === 0) visit(to);
+          }
+          color[u] = 2;
+          post.push(u);
+        };
+        for (let i = 0; i < n; i++) if (indeg[i] === 0 && color[i] === 0) visit(i);
+        for (let i = 0; i < n; i++) if (color[i] === 0) visit(i);
+        const pred = model.nodes.map(() => []);
+        model.edges.forEach((e, ei) => { if (!back.has(ei)) pred[idx.get(e.to)].push(idx.get(e.from)); });
+        const layer = new Array(n).fill(0);
+        for (const u of post.slice().reverse()) for (const p of pred[u]) layer[u] = Math.max(layer[u], layer[p] + 1);
+        return { layer, back, idx };
+      }
+
+      function vzLayout(model) {
+        const LR = model.layout !== "TB";
+        const nodes = model.nodes;
+        const n = nodes.length;
+        const { layer: nodeLayer, back, idx } = vzLayers(model);
+
+        // node sizes from wrapped labels
+        nodes.forEach((nd) => {
+          nd.lines = vzWrap(nd.label, 20, 3);
+          const textW = Math.max(...nd.lines.map((l) => l.length)) * VZ_CHAR_W;
+          nd.w = Math.max(88, Math.round(textW + 28));
+          nd.h = nd.lines.length * 16 + 24;
+          if (nd.shape === "cylinder") nd.h += 16;
+          if (nd.shape === "queue") nd.w += 28;
+          if (nd.shape === "cloud") { nd.w = Math.round(nd.w * 1.25); nd.h = Math.round(nd.h * 1.3); }
+        });
+        const labelDims = (e) => {
+          const lines = e.label ? vzWrap(e.label, 18, 2) : [];
+          return { lines, w: lines.length ? Math.max(...lines.map((l) => l.length)) * 6.2 + 12 : 0, h: lines.length ? lines.length * 13 + 6 : 0 };
+        };
+
+        // items = real nodes (0..n-1) followed by dummy waypoints for edges that skip layers
+        const layer = nodeLayer.slice();
+        const mainSz = nodes.map((nd) => (LR ? nd.w : nd.h));
+        const crossSz = nodes.map((nd) => (LR ? nd.h : nd.w));
+        const primary = new Array(n).fill(null);
+        const primarySize = new Array(n).fill(Infinity);
+        model.groups.forEach((g) => g.allNodeIds.forEach((id) => {
+          const i = idx.get(id);
+          if (g.allNodeIds.length < primarySize[i]) { primary[i] = g.id; primarySize[i] = g.allNodeIds.length; }
+        }));
+        const nbrPrev = nodes.map(() => []);
+        const nbrNext = nodes.map(() => []);
+        const link = (a, b) => { nbrNext[a].push(b); nbrPrev[b].push(a); };
+        const chains = new Map();
+        let adjacentLabelW = 0;
+        model.edges.forEach((e, ei) => {
+          if (back.has(ei)) return;
+          const a = idx.get(e.from);
+          const b = idx.get(e.to);
+          const span = layer[b] - layer[a];
+          if (span < 1) return;
+          const lab = labelDims(e);
+          if (span === 1) {
+            adjacentLabelW = Math.max(adjacentLabelW, lab.w);
+            link(a, b);
+            return;
+          }
+          const chain = [];
+          let prev = a;
+          const carrier = Math.floor((span - 2) / 2);
+          for (let l = layer[a] + 1; l < layer[b]; l++) {
+            const d = layer.length;
+            const isCarrier = lab.lines.length && l - layer[a] - 1 === carrier;
+            layer.push(l);
+            mainSz.push(isCarrier ? (LR ? lab.w : lab.h + 8) : 8);
+            crossSz.push(isCarrier ? (LR ? lab.h + 8 : lab.w + 8) : 10);
+            primary.push(primary[a] && primary[a] === primary[b] ? primary[a] : null);
+            nbrPrev.push([]);
+            nbrNext.push([]);
+            link(prev, d);
+            chain.push(d);
+            prev = d;
+          }
+          link(prev, b);
+          chains.set(ei, { chain, carrier: chain[carrier] });
+        });
+        const total = layer.length;
+        const layerCount = Math.max(...layer) + 1;
+        const layers = Array.from({ length: layerCount }, () => []);
+        for (let i = 0; i < total; i++) layers[layer[i]].push(i);
+
+        const pos = new Array(total).fill(0);
+        const refreshPos = () => layers.forEach((list) => list.forEach((i, k) => { pos[i] = (k + 0.5) / list.length; }));
+        refreshPos();
+        const sweep = (l, nbrs) => {
+          const list = layers[l];
+          const bary = {};
+          list.forEach((i) => {
+            const ns = nbrs[i];
+            bary[i] = ns.length ? ns.reduce((s, j) => s + pos[j], 0) / ns.length : pos[i];
+          });
+          const clusters = new Map();
+          list.forEach((i) => {
+            const key = primary[i] ? "g:" + primary[i] : "n:" + i;
+            if (!clusters.has(key)) clusters.set(key, []);
+            clusters.get(key).push(i);
+          });
+          const ordered = [...clusters.values()].map((mem) => {
+            mem.sort((a, b) => (bary[a] - bary[b]) || (a - b));
+            return { mem, b: mem.reduce((s, i) => s + bary[i], 0) / mem.length };
+          }).sort((a, b) => (a.b - b.b) || (a.mem[0] - b.mem[0]));
+          layers[l] = ordered.flatMap((c) => c.mem);
+          refreshPos();
+        };
+        for (let round = 0; round < 4; round++) {
+          for (let l = 1; l < layerCount; l++) sweep(l, nbrPrev);
+          for (let l = layerCount - 2; l >= 0; l--) sweep(l, nbrNext);
+        }
+
+        // coordinates
+        const maxDepth = model.groups.reduce((m, g) => Math.max(m, g.height), 0);
+        const mainGap = (LR ? 38 + Math.min(100, adjacentLabelW) : 54) + maxDepth * 28;
+        const gapBetween = (i, j) => (i >= n || j >= n ? 12 : 24 + (primary[i] !== primary[j] ? 34 : 0));
+        const totals = layers.map((list) => list.reduce((s, i, k) => s + (k === 0 ? 0 : gapBetween(list[k - 1], i)) + crossSz[i], 0));
+        const maxTotal = Math.max(...totals);
+        const rects = new Array(total);
+        let mainCursor = 0;
+        layers.forEach((list, l) => {
+          const layerMain = Math.max(...list.map((i) => mainSz[i]));
+          let cross = (maxTotal - totals[l]) / 2;
+          list.forEach((i, k) => {
+            if (k > 0) cross += gapBetween(list[k - 1], i);
+            const m = mainCursor + (layerMain - mainSz[i]) / 2;
+            rects[i] = LR ? { x: m, y: cross, w: mainSz[i], h: crossSz[i] } : { x: cross, y: m, w: crossSz[i], h: mainSz[i] };
+            cross += crossSz[i];
+          });
+          mainCursor += layerMain + mainGap;
+        });
+
+        // group boxes, innermost first. Non-member nodes that land inside a group box are pushed
+        // sideways (along the cross axis) and the boxes are recomputed.
+        const PAD = 15;
+        const LABEL_BAND = 18;
+        const union = (a, b) => {
+          const x1 = Math.min(a.x, b.x);
+          const y1 = Math.min(a.y, b.y);
+          return { x: x1, y: y1, w: Math.max(a.x + a.w, b.x + b.w) - x1, h: Math.max(a.y + a.h, b.y + b.h) - y1 };
+        };
+        const computeGroups = () => {
+          const groupRect = new Map();
+          const out = [];
+          model.groups.slice().sort((a, b) => a.height - b.height).forEach((g) => {
+            let r = null;
+            g.nodeIds.forEach((id) => { const nr = rects[idx.get(id)]; r = r ? union(r, nr) : Object.assign({}, nr); });
+            g.childIds.forEach((cid) => { const cr = groupRect.get(cid); if (cr) r = r ? union(r, cr) : Object.assign({}, cr); });
+            if (!r) return;
+            r = { x: r.x - PAD, y: r.y - PAD - LABEL_BAND, w: r.w + PAD * 2, h: r.h + PAD * 2 + LABEL_BAND };
+            const minW = g.label.length * 6.6 + 24;
+            if (r.w < minW) { r.x -= (minW - r.w) / 2; r.w = minW; }
+            groupRect.set(g.id, r);
+            out.push({ id: g.id, label: g.label, height: g.height, x: r.x, y: r.y, w: r.w, h: r.h, hl: model.highlight.has(g.id) });
+          });
+          return out;
+        };
+        let groupsOut = computeGroups();
+        const shiftCross = (i, delta) => { if (LR) rects[i].y += delta; else rects[i].x += delta; };
+        for (let pass = 0; pass < 12 && groupsOut.length; pass++) {
+          let moved = false;
+          for (const g of groupsOut) {
+            const members = new Set(model.groups.find((x) => x.id === g.id).allNodeIds);
+            for (let i = 0; i < n && !moved; i++) {
+              if (members.has(nodes[i].id)) continue;
+              const r = rects[i];
+              const M2 = 8;
+              if (r.x + r.w <= g.x - M2 || r.x >= g.x + g.w + M2 || r.y + r.h <= g.y - M2 || r.y >= g.y + g.h + M2) continue;
+              const cStart = LR ? r.y : r.x;
+              const cSize = LR ? r.h : r.w;
+              const gStart = LR ? g.y : g.x;
+              const gSize = LR ? g.h : g.w;
+              const toEnd = cStart + cSize / 2 >= gStart + gSize / 2;
+              const delta = toEnd ? gStart + gSize + 12 - cStart : gStart - 12 - (cStart + cSize);
+              const list = layers[layer[i]];
+              const at = list.indexOf(i);
+              (toEnd ? list.slice(at) : list.slice(0, at + 1)).forEach((j) => shiftCross(j, delta));
+              moved = true;
+            }
+            if (moved) break;
+          }
+          if (!moved) break;
+          groupsOut = computeGroups();
+        }
+        groupsOut.sort((a, b) => b.height - a.height);
+
+        // edges
+        const pairs = new Map();
+        model.edges.forEach((e) => {
+          const key = [e.from, e.to].sort().join("\u0000");
+          if (!pairs.has(key)) pairs.set(key, []);
+          pairs.get(key).push(e);
+        });
+        let maxBottom = -Infinity;
+        let maxRight = -Infinity;
+        for (let i = 0; i < n; i++) { maxBottom = Math.max(maxBottom, rects[i].y + rects[i].h); maxRight = Math.max(maxRight, rects[i].x + rects[i].w); }
+        const extra = { x2: -Infinity, y2: -Infinity };
+        let backCount = 0;
+        const flow = (p, q) => {
+          // S-curve between two points, leaving and arriving along the flow axis
+          if (LR) { const d = (q[0] - p[0]) / 2; return [p, [p[0] + d, p[1]], [q[0] - d, q[1]], q]; }
+          const d = (q[1] - p[1]) / 2;
+          return [p, [p[0], p[1] + d], [q[0], q[1] - d], q];
+        };
+        const edgesOut = model.edges.map((e, ei) => {
+          const a = idx.get(e.from);
+          const b = idx.get(e.to);
+          const ra = rects[a];
+          const rb = rects[b];
+          const sibs = pairs.get([e.from, e.to].sort().join("\u0000"));
+          const k = sibs.indexOf(e);
+          const off = (k - (sibs.length - 1) / 2) * 12;
+          const clamp = (v, r) => Math.max(-(LR ? r.h : r.w) / 2 + 8, Math.min((LR ? r.h : r.w) / 2 - 8, v));
+          const oa = clamp(off, ra);
+          const ob = clamp(off, rb);
+          const cxA = ra.x + ra.w / 2; const cyA = ra.y + ra.h / 2;
+          const cxB = rb.x + rb.w / 2; const cyB = rb.y + rb.h / 2;
+          const lab = labelDims(e);
+          let segs;
+          let label = null;
+          if (back.has(ei) || nodeLayer[b] < nodeLayer[a]) {
+            const lane = (LR ? maxBottom : maxRight) + 30 + backCount * 12;
+            backCount++;
+            let p0, p3, p1, p2;
+            if (LR) {
+              p0 = [cxA + oa, ra.y + ra.h]; p3 = [cxB + ob, rb.y + rb.h]; p1 = [p0[0], lane]; p2 = [p3[0], lane];
+              extra.y2 = Math.max(extra.y2, lane);
+            } else {
+              p0 = [ra.x + ra.w, cyA + oa]; p3 = [rb.x + rb.w, cyB + ob]; p1 = [lane, p0[1]]; p2 = [lane, p3[1]];
+              extra.x2 = Math.max(extra.x2, lane);
+            }
+            segs = [[p0, p1, p2, p3]];
+          } else if (nodeLayer[b] === nodeLayer[a]) {
+            const list = layers[nodeLayer[a]];
+            const adjacent = Math.abs(list.indexOf(a) - list.indexOf(b)) === 1;
+            let p0, p3, p1, p2;
+            if (LR) {
+              if (adjacent) {
+                const down = cyB > cyA;
+                p0 = [cxA + oa, down ? ra.y + ra.h : ra.y]; p3 = [cxB + ob, down ? rb.y : rb.y + rb.h];
+                p1 = [p0[0], p0[1] + (p3[1] - p0[1]) / 3]; p2 = [p3[0], p0[1] + (p3[1] - p0[1]) * 2 / 3];
+              } else {
+                const bulge = Math.max(ra.x + ra.w, rb.x + rb.w) + 34;
+                p0 = [ra.x + ra.w, cyA + oa]; p3 = [rb.x + rb.w, cyB + ob]; p1 = [bulge, p0[1]]; p2 = [bulge, p3[1]];
+                extra.x2 = Math.max(extra.x2, bulge);
+              }
+            } else {
+              const right = cxB > cxA;
+              p0 = [right ? ra.x + ra.w : ra.x, cyA + oa]; p3 = [right ? rb.x : rb.x + rb.w, cyB + ob];
+              p1 = [p0[0] + (p3[0] - p0[0]) / 3, p0[1]]; p2 = [p0[0] + (p3[0] - p0[0]) * 2 / 3, p3[1]];
+            }
+            segs = [[p0, p1, p2, p3]];
+          } else {
+            const start = LR ? [ra.x + ra.w, cyA + oa] : [cxA + oa, ra.y + ra.h];
+            const end = LR ? [rb.x, cyB + ob] : [cxB + ob, rb.y];
+            const info = chains.get(ei);
+            const pts = [start];
+            if (info) {
+              info.chain.forEach((d) => {
+                const r = rects[d];
+                pts.push([r.x + r.w / 2, r.y + r.h / 2]);
+              });
+              if (lab.lines.length) { const r = rects[info.carrier]; label = [r.x + r.w / 2, r.y + r.h / 2]; }
+            }
+            pts.push(end);
+            segs = [];
+            for (let s = 0; s + 1 < pts.length; s++) segs.push(flow(pts[s], pts[s + 1]));
+          }
+          if (!label && lab.lines.length) {
+            const m = segs[Math.floor(segs.length / 2)];
+            label = [(m[0][0] + 3 * m[1][0] + 3 * m[2][0] + m[3][0]) / 8, (m[0][1] + 3 * m[1][1] + 3 * m[2][1] + m[3][1]) / 8];
+          }
+          return { segs, style: e.style, hl: model.highlight.has(`${e.from}->${e.to}`), lines: lab.lines, lw: lab.w, lh: lab.h, label };
+        });
+
+        // bounds
+        let x1 = Infinity; let y1 = Infinity; let x2 = extra.x2; let y2 = extra.y2;
+        const grow = (x, y, w, h) => { x1 = Math.min(x1, x); y1 = Math.min(y1, y); x2 = Math.max(x2, x + w); y2 = Math.max(y2, y + h); };
+        for (let i = 0; i < n; i++) grow(rects[i].x, rects[i].y, rects[i].w, rects[i].h);
+        groupsOut.forEach((g) => grow(g.x, g.y, g.w, g.h));
+        edgesOut.forEach((e) => { if (e.label) grow(e.label[0] - e.lw / 2, e.label[1] - e.lh / 2, e.lw, e.lh); });
+        const M = 12;
+        const dx = M - x1;
+        const dy = M - y1;
+        const fmt = (pt) => `${(pt[0] + dx).toFixed(1)} ${(pt[1] + dy).toFixed(1)}`;
+        return {
+          width: Math.ceil(x2 - x1 + M * 2),
+          height: Math.ceil(y2 - y1 + M * 2),
+          nodes: nodes.map((nd, i) => ({ node: nd, x: rects[i].x + dx, y: rects[i].y + dy, w: rects[i].w, h: rects[i].h, hl: model.highlight.has(nd.id) })),
+          groups: groupsOut.map((g) => Object.assign({}, g, { x: g.x + dx, y: g.y + dy })),
+          edges: edgesOut.map((e) => ({
+            d: `M${fmt(e.segs[0][0])} ` + e.segs.map((s) => `C${fmt(s[1])} ${fmt(s[2])} ${fmt(s[3])}`).join(" "),
+            style: e.style,
+            hl: e.hl,
+            lines: e.lines,
+            lw: e.lw,
+            lh: e.lh,
+            lx: e.label ? e.label[0] + dx : 0,
+            ly: e.label ? e.label[1] + dy : 0
+          }))
+        };
+      }
+
+      function vzShapeSvg(p) {
+        const { x, y, w, h, shape } = p;
+        const cls = `vz-node${p.hl ? " hl" : ""}${p.node.ghost ? " ghost" : ""}`;
+        const lcls = `vz-node-line${p.hl ? " hl" : ""}`;
+        const f = (v) => Number(v).toFixed(1);
+        let body = "";
+        let tcx = x + w / 2;
+        let tcy = y + h / 2;
+        if (shape === "cylinder") {
+          const ry = 8;
+          body = `<path class="${cls}" d="M${f(x)} ${f(y + ry)} A${f(w / 2)} ${ry} 0 0 1 ${f(x + w)} ${f(y + ry)} V${f(y + h - ry)} A${f(w / 2)} ${ry} 0 0 1 ${f(x)} ${f(y + h - ry)} Z"/><path class="${lcls}" d="M${f(x)} ${f(y + ry)} A${f(w / 2)} ${ry} 0 0 0 ${f(x + w)} ${f(y + ry)}"/>`;
+          tcy += ry / 2;
+        } else if (shape === "queue") {
+          body = `<rect class="${cls}" x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="8"/><path class="${lcls}" d="M${f(x + 14)} ${f(y + 6)} V${f(y + h - 6)} M${f(x + w - 14)} ${f(y + 6)} V${f(y + h - 6)}"/>`;
+        } else if (shape === "cloud") {
+          body = `<path class="${cls}" transform="translate(${f(x)} ${f(y)}) scale(${f(w / 100)} ${f(h / 60)})" vector-effect="non-scaling-stroke" d="M24 54 C8 54 2 38 14 31 C8 16 26 6 38 15 C44 2 68 3 72 19 C90 16 99 33 88 42 C95 53 82 59 70 54 Z"/>`;
+          tcy += 1;
+        } else {
+          body = `<rect class="${cls}" x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="9"/>`;
+        }
+        const lines = p.node.lines;
+        const lh = 15;
+        const startY = tcy - ((lines.length - 1) * lh) / 2;
+        const text = `<text class="vz-text" text-anchor="middle" dominant-baseline="central">${lines.map((l, i) => `<tspan x="${f(tcx)}" y="${f(startY + i * lh)}">${esc(l)}</tspan>`).join("")}</text>`;
+        return body + text;
+      }
+
+      function vzDiagramSvg(model, ariaLabel) {
+        const lay = vzLayout(model);
+        const uid = `vz${++vzSeq}`;
+        const f = (v) => Number(v).toFixed(1);
+        const parts = [];
+        parts.push(`<defs><marker id="${uid}a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="vz-arrow" d="M0 0 L10 5 L0 10 z"/></marker><marker id="${uid}h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="vz-arrow hl" d="M0 0 L10 5 L0 10 z"/></marker></defs>`);
+        lay.groups.forEach((g) => {
+          parts.push(`<rect class="vz-group${g.hl ? " hl" : ""}" x="${f(g.x)}" y="${f(g.y)}" width="${f(g.w)}" height="${f(g.h)}" rx="14"/>`);
+          parts.push(`<text class="vz-group-label" x="${f(g.x + 12)}" y="${f(g.y + 15)}">${esc(g.label)}</text>`);
+        });
+        lay.edges.forEach((e) => {
+          parts.push(`<path class="vz-edge ${e.style}${e.hl ? " hl" : ""}" d="${e.d}" marker-end="url(#${uid}${e.hl ? "h" : "a"})"/>`);
+        });
+        lay.nodes.forEach((p) => parts.push(`<g>${vzShapeSvg(Object.assign({ shape: p.node.shape }, p))}</g>`));
+        lay.edges.forEach((e) => {
+          if (!e.lines.length) return;
+          parts.push(`<rect class="vz-edge-label-bg" x="${f(e.lx - e.lw / 2)}" y="${f(e.ly - e.lh / 2)}" width="${f(e.lw)}" height="${f(e.lh)}" rx="5"/>`);
+          parts.push(`<text class="vz-edge-label${e.hl ? " hl" : ""}" text-anchor="middle" dominant-baseline="central">${e.lines.map((l, i) => `<tspan x="${f(e.lx)}" y="${f(e.ly - ((e.lines.length - 1) * 13) / 2 + i * 13)}">${esc(l)}</tspan>`).join("")}</text>`);
+        });
+        const w = lay.width;
+        return `<svg class="vz-svg" role="img" aria-label="${esc(ariaLabel)}" viewBox="0 0 ${w} ${lay.height}" style="--vz-n:${w}">${parts.join("")}</svg>`;
+      }
+
+      // Plain-text description of a visual, used in AI prompts and aria-labels.
+      function vzDescribe(raw) {
+        const m = vzNormalize(raw);
+        if (!m) return "";
+        if (m.kind === "invalid") return `(diagram could not be read: ${m.issues.join("; ")})`;
+        if (m.kind === "ascii") return `ASCII diagram${m.title ? ` "${m.title}"` : ""}:\n${m.text}`;
+        const lines = [`Diagram${m.title ? ` "${m.title}"` : ""} (layout ${m.layout}, flows ${m.layout === "TB" ? "top to bottom" : "left to right"})`];
+        if (m.groups.length) {
+          lines.push("Groups:");
+          m.groups.forEach((g) => lines.push(`- ${g.id} "${g.label}" contains: ${g.contains.filter((c) => m.nodes.some((n) => n.id === c) || m.groups.some((x) => x.id === c)).join(", ") || "(nothing)"}`));
+        }
+        lines.push("Nodes:");
+        m.nodes.forEach((nd) => lines.push(`- ${nd.id}: "${nd.label}" [${nd.shape}${nd.ghost ? ", dashed outline" : ""}]`));
+        lines.push("Edges:");
+        if (m.edges.length) m.edges.forEach((e) => lines.push(`- ${e.from} -> ${e.to}${e.label ? `: "${e.label}"` : ""}${e.style !== "solid" ? ` (${e.style})` : ""}`));
+        else lines.push("- (none)");
+        if (m.highlight.size) lines.push(`Highlighted: ${[...m.highlight].join(", ")}`);
+        if (m.issues.length) lines.push(`Spec problems: ${m.issues.join("; ")}`);
+        return lines.join("\n");
+      }
+
+      // HTML for a visual (diagram or ascii). opts: { compact, cls, narrow }. Returns "" when there is no visual.
+      function renderVisualHtml(raw, opts) {
+        const m = vzNormalize(raw);
+        if (!m) return "";
+        const o = opts || {};
+        if (o.narrow && m.kind === "diagram") m.layout = "TB"; // phones: flow top to bottom instead of scrolling sideways
+        const cls = `vz${o.compact ? " vz-compact" : ""}${o.cls ? " " + o.cls : ""}`;
+        const toggle = m.kind === "diagram" && !o.compact ? `<button type="button" class="btn btn-sm vz-toggle" data-vz-toggle="1" title="Switch between fit-to-width and full size">⤢ Full size</button>` : "";
+        const title = m.title || toggle ? `<figcaption class="vz-head"><span class="vz-title">${esc(m.title)}</span>${toggle}</figcaption>` : "";
+        if (m.kind === "invalid") {
+          return `<figure class="${cls}">${title}<div class="vz-issues">⚠ Visual not drawn: ${esc(m.issues.join("; "))}</div></figure>`;
+        }
+        if (m.kind === "ascii") {
+          return `<figure class="${cls}">${title}<div class="vz-scroll"><pre class="vz-ascii">${esc(m.text)}</pre></div></figure>`;
+        }
+        const aria = (m.title ? m.title + ". " : "Diagram. ") + m.nodes.map((n) => n.label).join(", ") + ". " + m.edges.map((e) => `${e.from} to ${e.to}${e.label ? " " + e.label : ""}`).join("; ");
+        const issues = m.issues.length ? `<div class="vz-issues">⚠ ${esc(m.issues.length)} problem${m.issues.length === 1 ? "" : "s"} in this visual: ${esc(m.issues.slice(0, 3).join("; "))}${m.issues.length > 3 ? "…" : ""}</div>` : "";
+        return `<figure class="${cls}">${title}<div class="vz-scroll">${vzDiagramSvg(m, aria.slice(0, 400))}</div>${issues}</figure>`;
+      }
+      // ---- visual-renderer:end ----
+
+      const narrowQuery = window.matchMedia ? window.matchMedia("(max-width: 760px)") : null;
+      function isNarrow() { return !!(narrowQuery && narrowQuery.matches); }
+      function vizHtml(visual, opts) { return renderVisualHtml(visual, Object.assign({ narrow: isNarrow() }, opts)); }
+      if (narrowQuery && narrowQuery.addEventListener) narrowQuery.addEventListener("change", () => { if (state.data) renderMain(); });
 
       function toast(msg) {
         const el = $("toast");
@@ -1662,6 +2536,32 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
         return { list, added, updated };
       }
 
+      // Merges To Learn entries by id. Incoming entries win on conflict only when incomingWins (a pasted reply);
+      // a full-file reload keeps the browser's entries because the agent never edits learnList.
+      function mergeLearnList(curList, incomingList, incomingWins) {
+        const list = (Array.isArray(curList) ? curList : []).map((e) => Object.assign({}, e));
+        const idxById = new Map(list.map((e, i) => [e.id, i]));
+        let changed = 0;
+        for (const raw of Array.isArray(incomingList) ? incomingList : []) {
+          const inc = typeof raw === "string" ? { id: raw } : raw;
+          if (!inc || typeof inc !== "object" || typeof inc.id !== "string" || !inc.id) continue;
+          if (idxById.has(inc.id)) {
+            if (!incomingWins) continue;
+            const merged = Object.assign({}, list[idxById.get(inc.id)], inc);
+            if (merged.status === "learned" && !merged.learnedAt) merged.learnedAt = nowIso();
+            if (merged.status !== "learned") delete merged.learnedAt;
+            list[idxById.get(inc.id)] = merged;
+          } else {
+            const entry = Object.assign({ addedAt: nowIso(), reason: "manual", status: "active" }, inc);
+            if (entry.status === "learned" && !entry.learnedAt) entry.learnedAt = nowIso();
+            list.push(entry);
+            idxById.set(entry.id, list.length - 1);
+          }
+          changed++;
+        }
+        return { list, changed };
+      }
+
       function mergeIncomingPatch(currentData, incoming) {
         const cur = JSON.parse(JSON.stringify(currentData || {}));
         const isFull = Boolean(incoming.schemaVersion || (incoming.project && Array.isArray(incoming.questions)));
@@ -1676,6 +2576,7 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
           if (!next.project.ui && Object.keys(prevUi).length) next.project.ui = prevUi;
           next.questions = qRes.list;
           next.answers = Object.assign({}, prevAnswers, incoming.answers || {});
+          next.learnList = mergeLearnList(cur.learnList, incoming.learnList, false).list;
           next.project.updatedAt = new Date().toISOString().slice(0, 19) + "Z";
           return { nextData: next, summary: `Merged deck (${next.questions.length} questions)` };
         }
@@ -1691,6 +2592,11 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
         if (incoming.answers && typeof incoming.answers === "object" && !Array.isArray(incoming.answers)) {
           cur.answers = Object.assign({}, cur.answers || {}, incoming.answers);
           updated++;
+        }
+        if (Array.isArray(incoming.learnList)) {
+          const res = mergeLearnList(cur.learnList, incoming.learnList, true);
+          cur.learnList = res.list;
+          updated += res.changed;
         }
         for (const key of ["questions", "guardrails"]) {
           if (Array.isArray(incoming[key])) {
@@ -1848,6 +2754,8 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
         state.data.answers = state.data.answers || {};
         state.data.questions = state.data.questions || [];
         state.data.guardrails = state.data.guardrails || [];
+        state.data.learnList = Array.isArray(state.data.learnList) ? state.data.learnList : [];
+        try { state.learnIncludeMissed = localStorage.getItem(LEARN_PREF_KEY) === "1"; } catch {}
         recomputeStreak();
         $("draft-pill").style.display = state.hasDraft ? "inline-flex" : "none";
       }
@@ -1955,6 +2863,79 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
         return ((state.data && state.data.questions) || []).filter((q) => q.flagged || (q.flagNote && q.flagNote.trim()));
       }
 
+      // ---- To Learn list ----
+      // data.learnList: [{ id, addedAt, reason: "unknown" | "missed" | "manual", status: "active" | "learned" | "dismissed", learnedAt? }]
+      // Wrong answers recorded before learnList existed (no entry at all) still show up as derived "missed" items.
+      function nowIso() { return new Date().toISOString().slice(0, 19) + "Z"; }
+      function isUnknownAnswer(a) { return !!(a && a.unknown); }
+      function learnEntries() { return Array.isArray(state.data && state.data.learnList) ? state.data.learnList : []; }
+      function learnEntry(id) { return learnEntries().find((e) => e && e.id === id) || null; }
+      function isActiveEntry(e) { return !!e && e.status !== "learned" && e.status !== "dismissed"; }
+      function learnListRef() {
+        if (!Array.isArray(state.data.learnList)) state.data.learnList = [];
+        return state.data.learnList;
+      }
+
+      function upsertLearn(id, reason) {
+        const list = learnListRef();
+        const cur = list.find((e) => e && e.id === id);
+        if (cur && isActiveEntry(cur)) {
+          if (reason === "unknown" && cur.reason !== "unknown") cur.reason = "unknown";
+          return;
+        }
+        if (cur) {
+          cur.status = "active";
+          cur.reason = reason;
+          cur.addedAt = nowIso();
+          delete cur.learnedAt;
+          return;
+        }
+        list.push({ id, addedAt: nowIso(), reason, status: "active" });
+      }
+
+      function setLearnStatus(id, status, reason) {
+        const list = learnListRef();
+        let cur = list.find((e) => e && e.id === id);
+        if (!cur) {
+          cur = { id, addedAt: nowIso(), reason: reason || "missed", status };
+          list.push(cur);
+        }
+        cur.status = status;
+        if (status === "learned") cur.learnedAt = nowIso();
+        else delete cur.learnedAt;
+      }
+
+      // Active To Learn items joined with their questions, newest first. includeMissed adds wrong answers.
+      function learnItems(includeMissed) {
+        const qs = (state.data && state.data.questions) || [];
+        const answers = (state.data && state.data.answers) || {};
+        const qById = new Map(qs.map((q) => [q.id, q]));
+        const items = [];
+        const seen = new Set();
+        learnEntries().forEach((e) => {
+          if (!e || !qById.has(e.id) || seen.has(e.id)) return;
+          seen.add(e.id);
+          if (!isActiveEntry(e)) return;
+          const reason = e.reason || "manual";
+          if (reason === "missed" && !includeMissed) return;
+          items.push({ q: qById.get(e.id), entry: e, reason, addedAt: e.addedAt || "" });
+        });
+        items.sort((a, b) => String(b.addedAt).localeCompare(String(a.addedAt)));
+        if (includeMissed) {
+          qs.forEach((q) => {
+            const a = answers[q.id];
+            if (a && !a.correct && !a.unknown && !learnEntry(q.id) && !seen.has(q.id)) items.push({ q, entry: null, reason: "missed", addedAt: "" });
+          });
+        }
+        return items;
+      }
+
+      function learnedItems() {
+        const qs = (state.data && state.data.questions) || [];
+        const qById = new Map(qs.map((q) => [q.id, q]));
+        return learnEntries().filter((e) => e && e.status === "learned" && qById.has(e.id)).map((e) => ({ q: qById.get(e.id), entry: e }));
+      }
+
       function formatElapsed(startedAt, status) {
         const startMs = Date.parse(startedAt || "");
         if (!Number.isFinite(startMs)) return "Active";
@@ -2019,6 +3000,8 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
         flagBadge.textContent = String(flagged.length);
         flagBadge.className = "tab-count" + (unresolved ? " alert" : "");
 
+        $("cnt-learn").textContent = String(learnItems(state.learnIncludeMissed).length);
+
         document.querySelectorAll(".tab-pill[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
       }
 
@@ -2042,12 +3025,20 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
         renderMain();
       }
 
+      // chosenIndex === null records "I don't know": not wrong, and it goes onto the To Learn list.
       function answerQuestion(q, chosenIndex) {
         state.data.answers = state.data.answers || {};
-        const correct = chosenIndex === q.correctIndex;
-        state.data.answers[q.id] = { chosenIndex, correct };
+        const unknown = chosenIndex === null;
+        const correct = !unknown && chosenIndex === q.correctIndex;
+        state.data.answers[q.id] = unknown ? { chosenIndex: null, correct: false, unknown: true } : { chosenIndex, correct };
         if (correct) state.streak += 1;
         else state.streak = 0;
+        if (unknown) {
+          upsertLearn(q.id, "unknown");
+          toast("Added to your To Learn list");
+        } else if (!correct) {
+          upsertLearn(q.id, "missed");
+        }
         markDirty(true);
         renderCounts();
         renderMain();
@@ -2060,9 +3051,11 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
         const missedCount = allQs.filter((q) => answers[q.id] && !answers[q.id].correct).length;
         const totalAnswered = allQs.filter((q) => answers[q.id]).length;
         const totalCorrect = allQs.filter((q) => answers[q.id] && answers[q.id].correct).length;
-        const totalWrong = totalAnswered - totalCorrect;
+        const totalUnknown = allQs.filter((q) => isUnknownAnswer(answers[q.id])).length;
+        const totalWrong = totalAnswered - totalCorrect - totalUnknown;
         const okPct = allQs.length ? Math.round((totalCorrect / allQs.length) * 100) : 0;
         const badPct = allQs.length ? Math.round((totalWrong / allQs.length) * 100) : 0;
+        const unkPct = allQs.length ? Math.round((totalUnknown / allQs.length) * 100) : 0;
 
         const deck = filteredQuestions();
         if (state.questionIdx >= deck.length) state.questionIdx = 0;
@@ -2090,6 +3083,9 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
           const q = deck[state.questionIdx];
           const ans = answers[q.id] || null;
           const isTf = q.format === "true-false";
+          const isUnknown = isUnknownAnswer(ans);
+          const hasOptVisuals = Array.isArray(q.optionVisuals) && q.optionVisuals.some(Boolean);
+          const learnActive = learnItems(state.learnIncludeMissed).some((i) => i.q.id === q.id);
           const isFlagged = !!q.flagged;
           const flagEditorVisible = isFlagged || state.flagEditorOpenId === q.id;
           const formatLabel = q.format === "code-check" ? "Code Check" : isTf ? "True / False" : "Multiple Choice";
@@ -2110,40 +3106,51 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
 
               <h2 class="q-prompt">${esc(q.prompt)}</h2>
 
+              ${q.visual ? vizHtml(q.visual) : ""}
+
               ${q.codeSnippet ? `<pre class="code-snippet-box">${esc(q.codeSnippet)}</pre>` : ""}
 
-              <div class="options-list ${isTf ? "tf-grid" : ""}" role="radiogroup" aria-label="Answer choices">
+              <div class="options-list ${isTf ? "tf-grid" : ""} ${hasOptVisuals ? "has-visuals" : ""}" role="radiogroup" aria-label="Answer choices">
                 ${(q.options || []).map((opt, idx) => {
                   let cls = "";
                   if (ans) {
                     if (idx === q.correctIndex) cls = "opt-correct";
-                    else if (idx === ans.chosenIndex && !ans.correct) cls = "opt-wrong";
+                    else if (idx === ans.chosenIndex && !ans.correct && !isUnknown) cls = "opt-wrong";
                     else cls = "opt-dim";
                   }
                   const keyLbl = isTf ? (idx === 0 ? "1" : "2") : (OPTION_LETTERS[idx] || String(idx + 1));
+                  const optVisual = hasOptVisuals && q.optionVisuals[idx] ? vizHtml(q.optionVisuals[idx], { compact: true }) : "";
                   return `
                     <button type="button" class="option-card ${cls}" data-choose-opt="${idx}" ${ans ? "disabled" : ""}>
                       <span class="opt-key">${esc(keyLbl)}</span>
-                      <span>${esc(opt)}</span>
+                      ${optVisual ? `<span class="opt-body"><span>${esc(opt)}</span>${optVisual}</span>` : `<span>${esc(opt)}</span>`}
                     </button>
                   `;
                 }).join("")}
+                <button type="button" class="option-card idk-btn ${isUnknown ? "opt-unknown" : ans ? "opt-dim" : ""}" id="btn-idk" data-choose-idk="1" ${ans ? "disabled" : ""}>
+                  <span class="opt-key">0</span>
+                  <span>I don't know${isUnknown ? " — added to To Learn" : ""}</span>
+                </button>
               </div>
 
               ${ans ? `
-                <div class="answer-reveal ${ans.correct ? "is-correct" : "is-wrong"}">
+                <div class="answer-reveal ${isUnknown ? "is-unknown" : ans.correct ? "is-correct" : "is-wrong"}">
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                    <strong style="font-size:13.5px;color:${ans.correct ? "var(--green)" : "var(--coral)"};">
-                      ${ans.correct ? "✓ Spot on" : "✕ Not quite — check the invariant"}
+                    <strong style="font-size:13.5px;color:${isUnknown ? "var(--amber)" : ans.correct ? "var(--green)" : "var(--coral)"};">
+                      ${isUnknown ? "? Not sure yet — saved to your To Learn list" : ans.correct ? "✓ Spot on" : "✕ Not quite — check the invariant"}
                     </strong>
-                    <div style="display:flex;align-items:center;gap:8px;">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                       ${q.sourceRef ? `<span class="pill pill-mono">${esc(q.sourceRef)}</span>` : ""}
+                      <button type="button" class="btn btn-sm" id="btn-learn-toggle" title="${learnActive ? "Take this off your To Learn list" : "Add this to your To Learn list"}">${learnActive ? "✓ On To Learn · remove" : "+ Add to To Learn"}</button>
+                      ${learnActive ? `<button type="button" class="btn btn-sm" id="btn-teach-this">✦ Teach me this</button>` : ""}
                       <button type="button" class="btn btn-sm" id="btn-retry-q" title="Clear answer for this question">Retry</button>
                     </div>
                   </div>
+                  ${isUnknown ? `<div style="font-size:13.5px;color:var(--text);line-height:1.5;"><strong>Answer:</strong> ${esc((q.options || [])[q.correctIndex] || "")}</div>` : ""}
                   <div style="font-size:13.5px;color:var(--text);line-height:1.5;">
                     <strong>Why:</strong> ${esc(q.explanation || "Verified against repository source.")}
                   </div>
+                  ${q.explanationVisual ? vizHtml(q.explanationVisual, { cls: "vz-in-reveal" }) : ""}
                 </div>
               ` : ""}
 
@@ -2167,7 +3174,7 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
                     ${isFlagged ? "🚩 Flagged for Agent" : "🚩 Flag / Question This"}
                   </button>
                   ${state.showShortcuts && !ans ? `
-                    <span style="font-size:12px;color:var(--faint);">Keys: <kbd style="font-family:var(--font-mono);padding:1px 5px;border:1px solid var(--border);border-radius:4px;background:var(--surface-2);">1–${(q.options || []).length}</kbd></span>
+                    <span style="font-size:12px;color:var(--faint);">Keys: <kbd style="font-family:var(--font-mono);padding:1px 5px;border:1px solid var(--border);border-radius:4px;background:var(--surface-2);">1–${(q.options || []).length}</kbd> · <kbd style="font-family:var(--font-mono);padding:1px 5px;border:1px solid var(--border);border-radius:4px;background:var(--surface-2);">0</kbd> don't know</span>
                   ` : ""}
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;">
@@ -2201,13 +3208,14 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
               <div class="quiz-prog-top">
                 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                   <strong>Question ${deck.length ? state.questionIdx + 1 : 0} of ${deck.length}</strong>
-                  <span style="color:var(--muted);">${totalCorrect} / ${allQs.length} correct (${totalAnswered} answered)</span>
+                  <span style="color:var(--muted);">${totalCorrect} / ${allQs.length} correct (${totalAnswered} answered${totalUnknown ? `, ${totalUnknown} don't know` : ""})</span>
                 </div>
                 <span style="font-size:12px;color:var(--faint);">${okPct}% complete</span>
               </div>
               <div class="prog-track" aria-label="Quiz progress">
                 <div class="prog-ok" style="width:${okPct}%;"></div>
                 <div class="prog-bad" style="width:${badPct}%;"></div>
+                <div class="prog-unk" style="width:${unkPct}%;"></div>
               </div>
             </div>
 
@@ -2241,6 +3249,29 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
         host.querySelectorAll("[data-choose-opt]").forEach((btn) => {
           btn.onclick = () => answerQuestion(q, Number(btn.getAttribute("data-choose-opt")));
         });
+        if ($("btn-idk")) $("btn-idk").onclick = () => answerQuestion(q, null);
+
+        if ($("btn-learn-toggle")) {
+          $("btn-learn-toggle").onclick = () => {
+            if (learnItems(state.learnIncludeMissed).some((i) => i.q.id === q.id)) {
+              setLearnStatus(q.id, "dismissed");
+              toast("Removed from To Learn");
+            } else {
+              upsertLearn(q.id, "manual");
+              toast("Added to To Learn");
+            }
+            markDirty(true);
+            renderCounts();
+            renderQuizTab(host);
+          };
+        }
+        if ($("btn-teach-this")) {
+          $("btn-teach-this").onclick = () => {
+            state.teachOnlyId = q.id;
+            state.promptMode = "teach-me";
+            openAiModal(true);
+          };
+        }
 
         if ($("btn-retry-q")) {
           $("btn-retry-q").onclick = () => {
@@ -2327,11 +3358,13 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
               const tqs = qs.filter((q) => q.topic === topic);
               const answered = tqs.filter((q) => answers[q.id]);
               const correct = answered.filter((q) => answers[q.id].correct);
-              const missed = answered.length - correct.length;
+              const unknownCnt = answered.filter((q) => isUnknownAnswer(answers[q.id])).length;
+              const missed = answered.length - correct.length - unknownCnt;
               const flaggedCnt = tqs.filter((q) => q.flagged && !q.flagResolved).length;
               const acc = answered.length ? Math.round((correct.length / answered.length) * 100) : null;
               const okW = tqs.length ? Math.round((correct.length / tqs.length) * 100) : 0;
               const badW = tqs.length ? Math.round((missed / tqs.length) * 100) : 0;
+              const unkW = tqs.length ? Math.round((unknownCnt / tqs.length) * 100) : 0;
               const accPill = acc === null ? `<span class="pill">Unseen</span>` : acc >= 80 ? `<span class="pill pill-green">${acc}% accuracy</span>` : acc >= 50 ? `<span class="pill pill-amber">${acc}% accuracy</span>` : `<span class="pill pill-coral">${acc}% accuracy</span>`;
 
               return `
@@ -2342,11 +3375,12 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
                       ${accPill}
                     </div>
                     <div style="font-size:12.5px;color:var(--muted);">
-                      ${answered.length} / ${tqs.length} answered · ${correct.length} right${missed ? ` · ${missed} missed` : ""}${flaggedCnt ? ` · 🚩 ${flaggedCnt}` : ""}
+                      ${answered.length} / ${tqs.length} answered · ${correct.length} right${missed ? ` · ${missed} missed` : ""}${unknownCnt ? ` · ${unknownCnt} don't know` : ""}${flaggedCnt ? ` · 🚩 ${flaggedCnt}` : ""}
                     </div>
                     <div class="prog-track" aria-label="${esc(topic)} mastery">
                       <div class="prog-ok" style="width:${okW}%;"></div>
                       <div class="prog-bad" style="width:${badW}%;"></div>
+                      <div class="prog-unk" style="width:${unkW}%;"></div>
                     </div>
                   </div>
                   <button type="button" class="btn btn-accent btn-sm" data-quiz-topic="${esc(topic)}" style="justify-self:start;">
@@ -2456,15 +3490,155 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
         });
       }
 
+      function renderLearnTab(host) {
+        const items = learnItems(state.learnIncludeMissed);
+        const learned = learnedItems();
+        const reasonPill = (reason) => reason === "unknown"
+          ? `<span class="pill pill-amber">? Don't know</span>`
+          : reason === "missed" ? `<span class="pill pill-coral">✕ Missed</span>` : `<span class="pill pill-accent">+ Added</span>`;
+
+        const card = (it, learnedView) => {
+          const q = it.q;
+          const correctOpt = (q.options || [])[q.correctIndex];
+          const optVisual = Array.isArray(q.optionVisuals) && q.optionVisuals[q.correctIndex] ? vizHtml(q.optionVisuals[q.correctIndex], { compact: true }) : "";
+          const day = String((it.entry && (learnedView ? it.entry.learnedAt : it.entry.addedAt)) || "").slice(0, 10);
+          return `
+            <article class="learn-card ${learnedView ? "is-learned" : it.reason === "missed" ? "is-missed" : ""}">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  ${learnedView ? `<span class="pill pill-green">✓ Learned</span>` : reasonPill(it.reason)}
+                  <span class="pill pill-accent">${esc(q.topic || "General")}</span>
+                  ${q.sourceRef ? `<span class="pill pill-mono">${esc(q.sourceRef)}</span>` : ""}
+                  ${day ? `<span style="font-size:11.5px;color:var(--faint);">${esc(learnedView ? "learned" : "added")} ${esc(day)}</span>` : ""}
+                </div>
+                <div class="learn-actions">
+                  ${learnedView ? `
+                    <button type="button" class="btn btn-sm" data-learn-reopen="${esc(q.id)}">Move back to list</button>
+                  ` : `
+                    <button type="button" class="btn btn-sm" data-learn-teach="${esc(q.id)}">✦ Teach me this</button>
+                    <button type="button" class="btn btn-sm" data-learn-open="${esc(q.id)}">Open question</button>
+                    <button type="button" class="btn btn-sm btn-green" data-learn-done="${esc(q.id)}">✓ Mark learned</button>
+                    <button type="button" class="btn btn-sm" data-learn-remove="${esc(q.id)}" title="Take this off the list without marking it learned">Remove</button>
+                  `}
+                </div>
+              </div>
+              <div style="font-family:var(--font-serif);font-size:16.5px;color:var(--text);line-height:1.42;">${esc(q.prompt)}</div>
+              ${q.visual ? vizHtml(q.visual, { compact: true }) : ""}
+              ${q.codeSnippet ? `<pre class="code-snippet-box">${esc(q.codeSnippet)}</pre>` : ""}
+              <div class="learn-why">
+                ${correctOpt ? `<div><strong>Answer:</strong> ${esc(correctOpt)}</div>` : ""}
+                ${optVisual}
+                <div style="margin-top:4px;"><strong>Why:</strong> ${esc(q.explanation || "Verified against repository source.")}</div>
+                ${q.explanationVisual ? vizHtml(q.explanationVisual, { compact: true, cls: "vz-in-reveal" }) : ""}
+              </div>
+            </article>`;
+        };
+
+        host.innerHTML = `
+          <div class="learn-head" id="learn-head">
+            <div>
+              <h2 style="margin:0;font-size:18px;">To Learn</h2>
+              <div style="font-size:13px;color:var(--muted);">${items.length} item${items.length === 1 ? "" : "s"} you marked "I don't know"${state.learnIncludeMissed ? " or got wrong" : ""}. Build a lesson prompt, paste it into an AI chat, then paste the reply back to clear what you've learned.</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;">
+                <input type="checkbox" id="chk-learn-missed" ${state.learnIncludeMissed ? "checked" : ""} style="accent-color:var(--accent);" />
+                Include missed
+              </label>
+              <button type="button" class="btn btn-accent" id="btn-teach-me" ${!items.length ? "disabled" : ""}>✦ Build Teach-Me Prompt</button>
+            </div>
+          </div>
+
+          <div class="learn-list" id="learn-list">
+            ${items.length ? items.map((it) => card(it, false)).join("") : `
+              <div class="panel panel-pad" style="text-align:center;padding:38px 20px;color:var(--muted);">
+                <div style="font-size:26px;margin-bottom:6px;">🎓</div>
+                <strong style="color:var(--text);display:block;margin-bottom:4px;">Nothing to learn yet</strong>
+                Press <strong>I don't know</strong> (or key <kbd style="font-family:var(--font-mono);">0</kbd>) on a quiz question and it lands here${learned.length ? `. ${learned.length} item${learned.length === 1 ? "" : "s"} already learned below` : ""}.
+              </div>
+            `}
+          </div>
+
+          ${learned.length ? `
+            <details class="learn-learned" style="margin-top:16px;">
+              <summary>Learned (${learned.length})</summary>
+              <div class="learn-list" style="margin-top:8px;">${learned.map((it) => card(it, true)).join("")}</div>
+            </details>
+          ` : ""}
+        `;
+
+        const rerender = () => { markDirty(true); renderCounts(); renderLearnTab(host); };
+        $("chk-learn-missed").onchange = (e) => {
+          state.learnIncludeMissed = e.target.checked;
+          try { localStorage.setItem(LEARN_PREF_KEY, e.target.checked ? "1" : "0"); } catch {}
+          renderCounts();
+          renderLearnTab(host);
+          if (state.aiOpen) syncAiModal();
+        };
+        $("btn-teach-me").onclick = () => {
+          state.teachOnlyId = null;
+          state.promptMode = "teach-me";
+          openAiModal(true);
+        };
+        host.querySelectorAll("[data-learn-teach]").forEach((b) => {
+          b.onclick = () => { state.teachOnlyId = b.getAttribute("data-learn-teach"); state.promptMode = "teach-me"; openAiModal(true); };
+        });
+        host.querySelectorAll("[data-learn-open]").forEach((b) => {
+          b.onclick = () => {
+            const idx = (state.data.questions || []).findIndex((x) => x.id === b.getAttribute("data-learn-open"));
+            state.topicFilter = "All";
+            state.questionIdx = idx >= 0 ? idx : 0;
+            setTab("quiz");
+          };
+        });
+        host.querySelectorAll("[data-learn-done]").forEach((b) => {
+          b.onclick = () => { const id = b.getAttribute("data-learn-done"); const it = items.find((x) => x.q.id === id); setLearnStatus(id, "learned", it && it.reason); rerender(); toast("Marked learned"); };
+        });
+        host.querySelectorAll("[data-learn-remove]").forEach((b) => {
+          b.onclick = () => { const id = b.getAttribute("data-learn-remove"); const it = items.find((x) => x.q.id === id); setLearnStatus(id, "dismissed", it && it.reason); rerender(); toast("Removed from To Learn"); };
+        });
+        host.querySelectorAll("[data-learn-reopen]").forEach((b) => {
+          b.onclick = () => { const e = learnEntry(b.getAttribute("data-learn-reopen")); if (e) { e.status = "active"; delete e.learnedAt; } rerender(); };
+        });
+      }
+
       function renderMain() {
         const host = $("main-host");
         if (state.tab === "quiz") renderQuizTab(host);
         else if (state.tab === "topics") renderTopicsTab(host);
+        else if (state.tab === "learn") renderLearnTab(host);
         else renderFlaggedTab(host);
       }
 
       function buildInstallPrompt() {
         return `Read \`codebase-quiz.html\` (\`<script id="llm-install-instructions">\`) and follow \`## INSTALL\`: inspect the repo & active task, create \`codebase-quiz.js\` with 6–10 project revision questions, patch \`AGENTS.md\`, validate JSON, and return a clickable \`file://\` link.`;
+      }
+
+      const VISUAL_HINT = "Questions may carry an optional `visual` (and `explanationVisual`, or `optionVisuals` parallel to `options`): `{ \"kind\": \"diagram\", \"title\": \"...\", \"layout\": \"LR\" | \"TB\", \"nodes\": [{ \"id\": \"a\", \"label\": \"...\", \"shape\": \"box\" | \"cylinder\" | \"queue\" | \"cloud\", \"style\": \"ghost\" }], \"edges\": [{ \"from\": \"a\", \"to\": \"b\", \"label\": \"...\", \"style\": \"solid\" | \"dashed\" | \"dotted\" }], \"groups\": [{ \"id\": \"g\", \"label\": \"...\", \"contains\": [\"a\"] }], \"highlight\": [\"a\", \"a->b\"] }` or `{ \"kind\": \"ascii\", \"text\": \"...\" }`. Every edge `from`/`to` must be a node id and every group `contains` entry a node or group id. Use a diagram when the shape of the system is the point (cluster setup, which arrow is wrong, what is missing).";
+
+      function teachTargets() {
+        if (state.teachOnlyId) return learnItems(true).filter((i) => i.q.id === state.teachOnlyId);
+        const items = learnItems(state.learnIncludeMissed);
+        return state.aiTopic ? items.filter((i) => i.q.topic === state.aiTopic) : items;
+      }
+
+      function describeQuestionForTeaching(item, answers) {
+        const q = item.q;
+        const a = answers[q.id];
+        const lines = [`### ${q.id} · ${q.topic || "General"}${q.difficulty ? " · " + q.difficulty : ""} — ${item.reason === "unknown" ? "I said \"I don't know\"" : item.reason === "missed" ? "I answered incorrectly" : "I added it to my list"}`];
+        lines.push(`- sourceRef: ${q.sourceRef ? "`" + q.sourceRef + "`" : "(none given)"}`);
+        lines.push(`- Question: ${q.prompt}`);
+        if (q.codeSnippet) lines.push("- Code:", "```", q.codeSnippet, "```");
+        if (q.visual) lines.push("- Diagram shown with the question:", "```text", vzDescribe(q.visual), "```");
+        lines.push("- Options:");
+        (q.options || []).forEach((opt, i) => {
+          const marks = [i === q.correctIndex ? "correct" : "", a && a.chosenIndex === i ? "my wrong answer" : ""].filter(Boolean);
+          lines.push(`  - ${OPTION_LETTERS[i] || i + 1}. ${opt}${marks.length ? "  <- " + marks.join(", ") : ""}`);
+          if (Array.isArray(q.optionVisuals) && q.optionVisuals[i]) lines.push("    ```text", ...vzDescribe(q.optionVisuals[i]).split("\n").map((l) => "    " + l), "    ```");
+        });
+        lines.push(`- Recorded explanation: ${q.explanation || "(none)"}`);
+        if (q.explanationVisual) lines.push("- Diagram shown with the explanation:", "```text", vzDescribe(q.explanationVisual), "```");
+        return lines.join("\n");
       }
 
       function compilePrompt() {
@@ -2498,8 +3672,39 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
           lines.push("Before starting this long coding run, read `codebase-quiz.html` (`#llm-install-instructions`) and populate `codebase-quiz.js` with:");
           lines.push("1. Updated `agentRun` (`taskTitle`, `branch`, `status: \"running\"`, `startedAt`, `filesInScope`).");
           lines.push("2. 6–10 project-specific questions across `Current Task`, `Architecture`, `Data & Invariants`, and `Edge Cases` mixing `multiple-choice`, `code-check`, and `true-false` formats with exact `sourceRef` citations.");
-          lines.push("3. Preserve all existing `answers` and any `flagged` / `flagNote` items. When the task finishes, check flagged items and set `agentRun.status = \"finished\"`.");
+          lines.push("3. Preserve all existing `answers`, `learnList` (To Learn items) and any `flagged` / `flagNote` items. When the task finishes, check flagged items and set `agentRun.status = \"finished\"`.");
+          lines.push("4. " + VISUAL_HINT);
           if (state.extraNote.trim()) lines.push("", "## Upcoming Task Scope", state.extraNote.trim());
+        } else if (state.promptMode === "teach-me") {
+          const targets = teachTargets();
+          const lastId = qs.length ? qs[qs.length - 1].id : "Q-00";
+          lines.push(`# Teach Me — ${proj.name || "Project"}`, "");
+          lines.push(`I'm learning this codebase while my coding agent works. Below are ${targets.length} quiz item${targets.length === 1 ? "" : "s"} I could not answer (\"I don't know\"${state.learnIncludeMissed || state.teachOnlyId ? " or got wrong" : ""}). Teach me the underlying concepts so I can answer them next time.`);
+          if (state.extraNote.trim()) lines.push("", "## Extra Context From Me", state.extraNote.trim());
+          lines.push("", "## What I want from you");
+          lines.push("1. For each item, explain the concept from first principles: what problem it solves, the real data flow step by step (who calls what, what is stored where, in what order), and the failure modes (what breaks, how it would show up, how it is prevented).");
+          lines.push("2. Anchor every explanation to the item's `sourceRef`. If you can read the repository, open that file and symbol and quote what you find; if you cannot, say so plainly instead of guessing. Treat the recorded explanation and any diagram below as claims to verify, and tell me if something looks wrong or out of date.");
+          lines.push("3. Where an item has a diagram, walk me through it node by node and arrow by arrow, and redraw it as a short ASCII sketch if that helps.");
+          lines.push("4. Group items that share a concept so I'm not taught the same thing twice. Keep it short enough to read in a few minutes.");
+          lines.push("5. End each item with ONE short check question for me to answer in chat (do not reveal the answer yet).");
+          lines.push("", "## Reply format");
+          lines.push("Reply in plain English first. Then end with ONE fenced `json` block that I can click **Paste AI Reply** on. Shape:");
+          lines.push("```json", JSON.stringify({
+            questions: [
+              { id: targets.length ? targets[0].q.id : "Q-01", explanation: "A sharper explanation that fixes whatever was unclear or wrong (optional)." },
+              { id: `Q-${String((parseInt(String(lastId).replace(/\D/g, ""), 10) || 0) + 1).padStart(2, "0")}`, topic: "Architecture", format: "multiple-choice", difficulty: "medium", prompt: "A follow-up question that tests the same concept from a new angle", codeSnippet: "", options: ["...", "...", "...", "..."], correctIndex: 0, explanation: "Why", sourceRef: "path/to/file.go:123", flagged: false, flagNote: "", flagResolved: false }
+            ],
+            learnList: []
+          }, null, 2), "```");
+          lines.push("- A `questions` entry whose `id` already exists updates that question (only the fields you include change). A new `id` (continue after `" + lastId + "`) adds a follow-up question to my quiz.");
+          lines.push("- Do NOT put anything in `learnList` in your first reply. After I answer a check question and show I understand the item, end that later reply with `learnList` entries `{ \"id\": \"...\", \"status\": \"learned\" }` to clear it from my To Learn list. Use `\"dismissed\"` only if I tell you to drop an item.");
+          lines.push("- " + VISUAL_HINT);
+          lines.push("", `## Items To Teach (${targets.length})`);
+          if (targets.length) {
+            targets.forEach((it) => lines.push("", describeQuestionForTeaching(it, answers)));
+          } else {
+            lines.push("", "(My To Learn list is empty. Ask me which topic from this project I'd like to be taught.)");
+          }
         } else if (state.promptMode === "deep-dive") {
           lines.push(`# Deep-Dive Codebase Explanation — ${proj.name || "Project"}`, "");
           lines.push("Explain the missed or selected project invariants below clearly using real data flows and failure modes from this codebase.");
@@ -2511,6 +3716,7 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
           lines.push(`# Generate 5 Harder Edge-Case Questions — ${proj.name || "Project"}`, "");
           lines.push("Generate 5 harder `code-check` and `multiple-choice` questions targeting subtle concurrency, migration, or failure edge cases in the files in scope.");
           lines.push("Use unique IDs continuing after existing IDs (`" + qs.map((q) => q.id).join(", ") + "`), valid `topic` (`Current Task`, `Architecture`, `Data & Invariants`, `Edge Cases`), and end with ONE fenced `json` block shaped as `{ \"questions\": [ ... ] }` so I can click **Paste AI Reply**.");
+          lines.push(VISUAL_HINT);
           if (state.extraNote.trim()) lines.push("", "## Focus Area", state.extraNote.trim());
           lines.push("", "## Current Run & Existing Questions", "```json", JSON.stringify({ agentRun: run, existingIds: qs.map((q) => q.id) }, null, 2), "```");
         } else {
@@ -2533,6 +3739,11 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
         sel.innerHTML = `<option value="">All topics</option>` +
           topics.map((t) => `<option value="${esc(t)}" ${state.aiTopic === t ? "selected" : ""}>${esc(t)}</option>`).join("");
         $("ai-goal-grid").querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.promptMode));
+        const teach = state.promptMode === "teach-me";
+        $("teach-missed-row").style.display = teach && !state.teachOnlyId ? "inline-flex" : "none";
+        $("chk-teach-missed").checked = !!state.learnIncludeMissed;
+        $("teach-scope-row").style.display = teach && state.teachOnlyId ? "inline" : "none";
+        $("teach-scope-text").textContent = state.teachOnlyId ? `Teaching only ${state.teachOnlyId}.` : "";
         const text = compilePrompt();
         $("prompt-output").value = text;
         $("prompt-stats").textContent = `${text.length.toLocaleString()} chars`;
@@ -2606,6 +3817,8 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
         const term = String(q || "").trim().toLowerCase();
         const entries = [
           { label: "Action: Send Flagged Steering Notes to Agent", kind: "action", act: "send-flags" },
+          { label: "Action: Open To Learn list", kind: "action", act: "learn" },
+          { label: "Action: Build Teach-Me Prompt for To Learn list", kind: "action", act: "teach-me" },
           { label: "Action: Check Agent for New Questions (Reload .js)", kind: "action", act: "check-agent" },
           { label: "Action: Paste AI Reply", kind: "action", act: "paste" },
           { label: "Action: Save codebase-quiz.js", kind: "action", act: "save" },
@@ -2648,6 +3861,13 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
           return;
         }
 
+        const vzBtn = e.target.closest("[data-vz-toggle]");
+        if (vzBtn) {
+          const fig = vzBtn.closest(".vz");
+          if (fig) vzBtn.textContent = fig.classList.toggle("vz-full") ? "⤡ Fit to width" : "⤢ Full size";
+          return;
+        }
+
         const delRule = e.target.closest("[data-del-rule]");
         if (delRule) {
           const idx = Number(delRule.getAttribute("data-del-rule"));
@@ -2665,6 +3885,8 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
           const kind = cmd.dataset.cmdKind;
           if (kind === "action") {
             if (cmd.dataset.cmdAct === "send-flags") { state.promptMode = "send-flags"; openAiModal(true); }
+            else if (cmd.dataset.cmdAct === "learn") setTab("learn");
+            else if (cmd.dataset.cmdAct === "teach-me") { state.teachOnlyId = null; state.promptMode = "teach-me"; openAiModal(true); }
             else if (cmd.dataset.cmdAct === "check-agent") reloadAgentData(true);
             else if (cmd.dataset.cmdAct === "paste") openPasteModal();
             else if (cmd.dataset.cmdAct === "save") saveSlateJs();
@@ -2684,9 +3906,17 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
       });
 
       // Header & Modal Wire-up
-      $("btn-ask-ai").onclick = () => openAiModal(true);
+      $("btn-ask-ai").onclick = () => { state.teachOnlyId = null; openAiModal(true); };
       $("btn-close-ai").onclick = () => openAiModal(false);
       $("ai-modal").onclick = (e) => { if (e.target === $("ai-modal")) openAiModal(false); };
+      $("chk-teach-missed").onchange = (e) => {
+        state.learnIncludeMissed = e.target.checked;
+        try { localStorage.setItem(LEARN_PREF_KEY, e.target.checked ? "1" : "0"); } catch {}
+        renderCounts();
+        if (state.tab === "learn") renderMain();
+        syncAiModal();
+      };
+      $("btn-teach-scope-reset").onclick = () => { state.teachOnlyId = null; syncAiModal(); };
       $("ai-goal-grid").onclick = (e) => {
         const b = e.target.closest("[data-mode]");
         if (!b) return;
@@ -2844,7 +4074,7 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
       $("cmd-modal").onclick = (e) => { if (e.target === $("cmd-modal")) $("cmd-modal").classList.remove("open"); };
       $("cmd-input").oninput = (e) => renderCmdResults(e.target.value);
 
-      // Guided Tour (6 steps)
+      // Guided Tour (8 steps)
       const TOUR_STEPS = [
         {
           title: "Welcome to Project Revision Quiz",
@@ -2878,6 +4108,24 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
           tip: "Flagged notes collect in the Flagged for Agent tab.",
           tab: "quiz",
           target: "#btn-flag-question",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Say \"I don't know\" Instead of Guessing",
+          body: "Not sure? Press I don't know (or key 0). It is recorded as unknown rather than wrong and the question goes onto your To Learn list with its answer, explanation and diagram.",
+          tip: "Then open To Learn and press Build Teach-Me Prompt.",
+          tab: "quiz",
+          target: "#btn-idk",
+          ai: false,
+          settings: false
+        },
+        {
+          title: "Work Through Your To Learn List",
+          body: "Everything you didn't know collects here. Copy a teach-me prompt into your AI chat, then paste its reply back with Paste AI Reply to refine explanations, add follow-up questions and clear what you've learned.",
+          tip: "Mark learned or Remove items any time.",
+          tab: "learn",
+          target: "#learn-head",
           ai: false,
           settings: false
         },
@@ -3047,7 +4295,11 @@ node -e 'const fs=require("fs"),r=fs.readFileSync("codebase-quiz.js","utf8"); co
           if (!deck.length) return;
           const q = deck[state.questionIdx];
           const numKey = Number(e.key);
-          if (numKey >= 1 && numKey <= 4 && q && !(state.data.answers && state.data.answers[q.id])) {
+          const unanswered = q && !(state.data.answers && state.data.answers[q.id]);
+          if (e.key === "0" && unanswered) {
+            e.preventDefault();
+            answerQuestion(q, null);
+          } else if (numKey >= 1 && numKey <= 4 && q && !(state.data.answers && state.data.answers[q.id])) {
             const idx = numKey - 1;
             if (q.options && idx < q.options.length) {
               e.preventDefault();
