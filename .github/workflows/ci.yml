@@ -37,6 +37,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
+      - name: Capture any missing demo screenshots with Chrome
+        run: node scripts/capture-previews.mjs --missing-only
       - name: Build static gallery with self-contained slate copies
         run: node scripts/build-gallery.mjs --copy-slates --repo-url "https://github.com/${{ github.repository }}"
       - name: Setup Pages

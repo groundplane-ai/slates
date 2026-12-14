@@ -93,7 +93,7 @@
     .mech-file { font-family: var(--font-mono); font-size: 12.5px; font-weight: 650; color: var(--accent); }
     .mech-desc { margin-top: 4px; font-size: 13px; color: var(--muted); }
 
-    .section { display: grid; gap: 16px; }
+    .section { display: grid; gap: 16px; scroll-margin-top: 72px; }
     .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
     .section-head h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
     .section-note { font-size: 13px; color: var(--faint); margin: 0; }
@@ -107,7 +107,7 @@
     }
     .preview-frame {
       position: relative; aspect-ratio: 16 / 10; width: 100%;
-      background: var(--surface-2); border-bottom: 1px solid var(--border);
+      background: var(--surface-2); padding: 0; border: 0; border-bottom: 1px solid var(--border);
       border-radius: 9px 9px 0 0; overflow: hidden; cursor: pointer;
     }
     .preview-frame img {
@@ -189,6 +189,7 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
       padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
     }
+    .anatomy > div { min-width: 0; }
     .anatomy h3 { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
     .anatomy pre {
       margin: 0; background: var(--surface-2); border: 1px solid var(--border);
@@ -230,7 +231,10 @@
       .anatomy { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
-      .mechanism-strip, .featured-grid, .catalog-grid { grid-template-columns: 1fr; }
+      .topbar { position: static; }
+      .topbar-inner { flex-wrap: wrap; gap: 8px; }
+      .section { scroll-margin-top: 12px; }
+      .mechanism-strip, .featured-grid, .catalog-grid { grid-template-columns: minmax(0, 1fr); }
       .input { width: 100%; }
     }
   </style>
@@ -369,9 +373,9 @@ node scripts/test-harness-compat.mjs</pre>
   <script>
     window.__GALLERY_SLATES__ = {
   "specVersion": "1.0",
-  "generatedAt": "2026-12-08T09:34:22.007Z",
+  "generatedAt": "2026-12-14T01:10:47.207Z",
   "baseHref": "..",
-  "heroPreview": null,
+  "heroPreview": "./previews/hero-collage.png",
   "count": 35,
   "slates": [
     {
@@ -415,7 +419,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/adr-atlas.html",
       "fileName": "adr-atlas.html",
       "href": "../slates/adr-atlas.html",
-      "preview": null,
+      "preview": "./previews/adr-atlas.png",
       "sizeKb": 438,
       "features": {
         "hasTour": true,
@@ -469,7 +473,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/api-contracts.html",
       "fileName": "api-contracts.html",
       "href": "../slates/api-contracts.html",
-      "preview": null,
+      "preview": "./previews/api-contracts.png",
       "sizeKb": 572,
       "features": {
         "hasTour": true,
@@ -515,7 +519,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/audit-board.html",
       "fileName": "audit-board.html",
       "href": "../slates/audit-board.html",
-      "preview": null,
+      "preview": "./previews/audit-board.png",
       "sizeKb": 144,
       "features": {
         "hasTour": true,
@@ -562,7 +566,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/book-vault.html",
       "fileName": "book-vault.html",
       "href": "../slates/book-vault.html",
-      "preview": null,
+      "preview": "./previews/book-vault.png",
       "sizeKb": 131,
       "features": {
         "hasTour": true,
@@ -609,7 +613,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/budget-slate.html",
       "fileName": "budget-slate.html",
       "href": "../slates/budget-slate.html",
-      "preview": null,
+      "preview": "./previews/budget-slate.png",
       "sizeKb": 162,
       "features": {
         "hasTour": true,
@@ -659,7 +663,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/codebase-quiz.html",
       "fileName": "codebase-quiz.html",
       "href": "../slates/codebase-quiz.html",
-      "preview": null,
+      "preview": "./previews/codebase-quiz.png",
       "sizeKb": 200,
       "features": {
         "hasTour": true,
@@ -705,7 +709,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/content-studio.html",
       "fileName": "content-studio.html",
       "href": "../slates/content-studio.html",
-      "preview": null,
+      "preview": "./previews/content-studio.png",
       "sizeKb": 128,
       "features": {
         "hasTour": true,
@@ -760,7 +764,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/cost-compare.html",
       "fileName": "cost-compare.html",
       "href": "../slates/cost-compare.html",
-      "preview": null,
+      "preview": "./previews/cost-compare.png",
       "sizeKb": 316,
       "features": {
         "hasTour": true,
@@ -804,7 +808,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/decision-matrix.html",
       "fileName": "decision-matrix.html",
       "href": "../slates/decision-matrix.html",
-      "preview": null,
+      "preview": "./previews/decision-matrix.png",
       "sizeKb": 109,
       "features": {
         "hasTour": true,
@@ -849,7 +853,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/deps-radar.html",
       "fileName": "deps-radar.html",
       "href": "../slates/deps-radar.html",
-      "preview": null,
+      "preview": "./previews/deps-radar.png",
       "sizeKb": 115,
       "features": {
         "hasTour": true,
@@ -904,7 +908,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/eval-scorecard.html",
       "fileName": "eval-scorecard.html",
       "href": "../slates/eval-scorecard.html",
-      "preview": null,
+      "preview": "./previews/eval-scorecard.png",
       "sizeKb": 347,
       "features": {
         "hasTour": true,
@@ -950,7 +954,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/event-slate.html",
       "fileName": "event-slate.html",
       "href": "../slates/event-slate.html",
-      "preview": null,
+      "preview": "./previews/event-slate.png",
       "sizeKb": 196,
       "features": {
         "hasTour": true,
@@ -997,7 +1001,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/family-care.html",
       "fileName": "family-care.html",
       "href": "../slates/family-care.html",
-      "preview": null,
+      "preview": "./previews/family-care.png",
       "sizeKb": 126,
       "features": {
         "hasTour": true,
@@ -1054,7 +1058,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/floorplan-studio.html",
       "fileName": "floorplan-studio.html",
       "href": "../slates/floorplan-studio.html",
-      "preview": null,
+      "preview": "./previews/floorplan-studio.png",
       "sizeKb": 181,
       "features": {
         "hasTour": true,
@@ -1100,7 +1104,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/garden-slate.html",
       "fileName": "garden-slate.html",
       "href": "../slates/garden-slate.html",
-      "preview": null,
+      "preview": "./previews/garden-slate.png",
       "sizeKb": 172,
       "features": {
         "hasTour": true,
@@ -1147,7 +1151,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/gift-slate.html",
       "fileName": "gift-slate.html",
       "href": "../slates/gift-slate.html",
-      "preview": null,
+      "preview": "./previews/gift-slate.png",
       "sizeKb": 135,
       "features": {
         "hasTour": true,
@@ -1193,7 +1197,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/goal-slate.html",
       "fileName": "goal-slate.html",
       "href": "../slates/goal-slate.html",
-      "preview": null,
+      "preview": "./previews/goal-slate.png",
       "sizeKb": 129,
       "features": {
         "hasTour": true,
@@ -1239,7 +1243,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/home-hunt.html",
       "fileName": "home-hunt.html",
       "href": "../slates/home-hunt.html",
-      "preview": null,
+      "preview": "./previews/home-hunt.png",
       "sizeKb": 136,
       "features": {
         "hasTour": true,
@@ -1284,7 +1288,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/incidents.html",
       "fileName": "incidents.html",
       "href": "../slates/incidents.html",
-      "preview": null,
+      "preview": "./previews/incidents.png",
       "sizeKb": 119,
       "features": {
         "hasTour": true,
@@ -1330,7 +1334,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/meal-slate.html",
       "fileName": "meal-slate.html",
       "href": "../slates/meal-slate.html",
-      "preview": null,
+      "preview": "./previews/meal-slate.png",
       "sizeKb": 159,
       "features": {
         "hasTour": true,
@@ -1379,7 +1383,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/orbit-arcade.html",
       "fileName": "orbit-arcade.html",
       "href": "../slates/orbit-arcade.html",
-      "preview": null,
+      "preview": "./previews/orbit-arcade.png",
       "sizeKb": 142,
       "features": {
         "hasTour": true,
@@ -1425,7 +1429,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/pipeline-slate.html",
       "fileName": "pipeline-slate.html",
       "href": "../slates/pipeline-slate.html",
-      "preview": null,
+      "preview": "./previews/pipeline-slate.png",
       "sizeKb": 132,
       "features": {
         "hasTour": true,
@@ -1471,7 +1475,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/qa-matrix.html",
       "fileName": "qa-matrix.html",
       "href": "../slates/qa-matrix.html",
-      "preview": null,
+      "preview": "./previews/qa-matrix.png",
       "sizeKb": 119,
       "features": {
         "hasTour": true,
@@ -1517,7 +1521,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/reno-slate.html",
       "fileName": "reno-slate.html",
       "href": "../slates/reno-slate.html",
-      "preview": null,
+      "preview": "./previews/reno-slate.png",
       "sizeKb": 136,
       "features": {
         "hasTour": true,
@@ -1562,7 +1566,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/review-deck.html",
       "fileName": "review-deck.html",
       "href": "../slates/review-deck.html",
-      "preview": null,
+      "preview": "./previews/review-deck.png",
       "sizeKb": 125,
       "features": {
         "hasTour": true,
@@ -1607,7 +1611,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/rollout-tracker.html",
       "fileName": "rollout-tracker.html",
       "href": "../slates/rollout-tracker.html",
-      "preview": null,
+      "preview": "./previews/rollout-tracker.png",
       "sizeKb": 118,
       "features": {
         "hasTour": true,
@@ -1653,7 +1657,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/slate-hub.html",
       "fileName": "slate-hub.html",
       "href": "../slates/slate-hub.html",
-      "preview": null,
+      "preview": "./previews/slate-hub.png",
       "sizeKb": 136,
       "features": {
         "hasTour": true,
@@ -1708,7 +1712,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/spec-studio.html",
       "fileName": "spec-studio.html",
       "href": "../slates/spec-studio.html",
-      "preview": null,
+      "preview": "./previews/spec-studio.png",
       "sizeKb": 166,
       "features": {
         "hasTour": true,
@@ -1756,7 +1760,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/status-tracker.html",
       "fileName": "status-tracker.html",
       "href": "../slates/status-tracker.html",
-      "preview": null,
+      "preview": "./previews/status-tracker.png",
       "sizeKb": 265,
       "features": {
         "hasTour": true,
@@ -1802,7 +1806,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/study-slate.html",
       "fileName": "study-slate.html",
       "href": "../slates/study-slate.html",
-      "preview": null,
+      "preview": "./previews/study-slate.png",
       "sizeKb": 162,
       "features": {
         "hasTour": true,
@@ -1848,7 +1852,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/trip-slate.html",
       "fileName": "trip-slate.html",
       "href": "../slates/trip-slate.html",
-      "preview": null,
+      "preview": "./previews/trip-slate.png",
       "sizeKb": 166,
       "features": {
         "hasTour": true,
@@ -1894,7 +1898,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/ui-review.html",
       "fileName": "ui-review.html",
       "href": "../slates/ui-review.html",
-      "preview": null,
+      "preview": "./previews/ui-review.png",
       "sizeKb": 154,
       "features": {
         "hasTour": true,
@@ -1944,7 +1948,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/wait-puzzle.html",
       "fileName": "wait-puzzle.html",
       "href": "../slates/wait-puzzle.html",
-      "preview": null,
+      "preview": "./previews/wait-puzzle.png",
       "sizeKb": 128,
       "features": {
         "hasTour": true,
@@ -1991,7 +1995,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "slates/wellness-slate.html",
       "fileName": "wellness-slate.html",
       "href": "../slates/wellness-slate.html",
-      "preview": null,
+      "preview": "./previews/wellness-slate.png",
       "sizeKb": 160,
       "features": {
         "hasTour": true,
@@ -2034,7 +2038,7 @@ node scripts/test-harness-compat.mjs</pre>
       "repoPath": "starter-slate.html",
       "fileName": "starter-slate.html",
       "href": "../starter-slate.html",
-      "preview": null,
+      "preview": "./previews/starter-slate.png",
       "sizeKb": 106,
       "features": {
         "hasTour": true,
@@ -2094,9 +2098,9 @@ node scripts/test-harness-compat.mjs</pre>
 
       function renderPreviewBlock(s, includeHint) {
         if (s.preview) {
-          return '<div class="preview-frame" data-open-preview="' + esc(s.id) + '" title="Open interactive demo for ' + esc(s.name) + '">' +
+          return '<button type="button" class="preview-frame" data-open-preview="' + esc(s.id) + '" aria-label="Open interactive demo for ' + esc(s.name) + '">' +
             '<img src="' + esc(s.preview) + '" alt="' + esc(s.name) + ' preview" loading="lazy" />' +
-          '</div>';
+          '</button>';
         }
         return '<div class="preview-frame" data-open-preview="' + esc(s.id) + '" title="Open interactive demo for ' + esc(s.name) + '">' +
           '<div class="preview-fallback">' +

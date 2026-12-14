@@ -6,11 +6,11 @@
  * and composes a 1600x1000 2x2 hero collage (docs/previews/hero-collage.png) from
  * adr-atlas, eval-scorecard, floorplan-studio, and orbit-arcade.
  *
- * Zero npm dependencies required when a system Chromium/Chrome binary is installed;
- * falls back to playwright / playwright-core if present.
+ * Playwright opens representative demo views. With just system Chrome or
+ * Chromium installed, captures each slate's default view instead.
  *
  * Usage:
- *   node scripts/capture-previews.mjs [--featured-only] [--slate <id>] [--out docs/previews]
+ *   node scripts/capture-previews.mjs [--featured-only] [--slate <id>] [--missing-only] [--out docs/previews]
  */
 
 import fs from "node:fs";
@@ -39,12 +39,24 @@ const COLLAGE_SLATES = [
   { id: "orbit-arcade", label: "orbit-arcade.html · WebGL Shader & 2D Physics" }
 ];
 
+// Use the same controls as a visitor to show the tools behind the overview tabs.
+const DEMO_VIEWS = {
+  "adr-atlas": ['[data-tab="map"]'],
+  "api-contracts": ['[data-tab="consumers"]', '[data-cy-layout="concentric"]'],
+  "eval-scorecard": ['[data-chart-mode="suite"]'],
+  "orbit-arcade": ['#level-pills [data-select-level="4"]'],
+  "qa-matrix": ['[data-tab="coverage"]'],
+  "rollout-tracker": ['[data-tab="parity"]'],
+  "status-tracker": ['[data-tab="tickets"]']
+};
+
 function usage() {
   console.log(`Usage:
   node scripts/capture-previews.mjs [options]
 
 Options:
   --featured-only   Capture only Featured 6 + wait-puzzle + hero-collage.png
+  --missing-only    Skip slates with a PNG or WebP preview already present
   --slate <id>      Capture a single slate by id (for example: adr-atlas)
   --out <dir>       Output directory (default: docs/previews)
   -h, --help        Show this help message`);
@@ -53,6 +65,7 @@ Options:
 function parseArgs(argv) {
   const opts = {
     featuredOnly: false,
+    missingOnly: false,
     slate: "",
     out: path.join(REPO_ROOT, "docs", "previews"),
     help: false
@@ -61,6 +74,7 @@ function parseArgs(argv) {
     const a = argv[i];
     if (a === "-h" || a === "--help") opts.help = true;
     else if (a === "--featured-only") opts.featuredOnly = true;
+    else if (a === "--missing-only") opts.missingOnly = true;
     else if (a === "--slate") opts.slate = argv[++i] || "";
     else if (a === "--out") opts.out = path.resolve(process.cwd(), argv[++i] || "docs/previews");
     else throw new Error(`Unknown option: ${a}`);
@@ -223,9 +237,12 @@ async function main() {
     return;
   }
 
-  const targets = collectTargets(opts);
+  const targets = collectTargets(opts).filter(({ id }) =>
+    !opts.missingOnly || !["png", "webp"].some(ext => fs.existsSync(path.join(opts.out, `${id}.${ext}`)))
+  );
+  if (!targets.length) return;
   const chromeBin = findChromiumBinary();
-  const pw = chromeBin ? null : await tryLoadPlaywright();
+  const pw = await tryLoadPlaywright();
 
   if (!chromeBin && !pw) {
     console.error(
@@ -234,7 +251,7 @@ async function main() {
         "Install Chromium or Playwright first, then re-run:",
         "  sudo apt install chromium        # Debian/Ubuntu",
         "  # or:",
-        "  npx playwright install chromium"
+        "  npm install --no-save playwright && npx playwright install chromium"
       ].join("\n")
     );
     process.exit(1);
@@ -242,41 +259,46 @@ async function main() {
 
   fs.mkdirSync(opts.out, { recursive: true });
 
-  let browser = null;
-  let context = null;
+  // Render standalone copies so a developer's local .js sidecars never appear
+  // in screenshots published to the gallery.
+  const demoDir = fs.mkdtempSync(path.join(os.tmpdir(), "agent-slates-demo-"));
+  let browser;
   try {
-    const takeShot = async (url, outPng, width, height) => {
-      if (chromeBin) {
+    if (pw) {
+      browser = await pw.chromium.launch({ headless: true, executablePath: chromeBin || undefined });
+    }
+    const takeShot = async (url, outPng, width, height, id) => {
+      if (!browser) {
         captureWithChrome(chromeBin, url, outPng, width, height);
         return;
       }
-      if (!browser) {
-        browser = await pw.chromium.launch({ headless: true });
-      }
-      if (!context) {
-        context = await browser.newContext({ viewport: { width, height } });
-      } else {
-        await context.close();
-        context = await browser.newContext({ viewport: { width, height } });
-      }
-      const page = await context.newPage();
+      const page = await browser.newPage({ viewport: { width, height } });
       await page.goto(url, { waitUntil: "load" });
-      await page.waitForTimeout(1400);
-      await page.screenshot({ path: outPng });
+      if (DEMO_VIEWS[id]) {
+        for (const selector of DEMO_VIEWS[id]) {
+          await page.locator(selector).click({ timeout: 5000 });
+        }
+        await page.mouse.move(0, 0);
+      }
+      // Let the force graph, charts and canvas animations settle.
+      if (id) await page.waitForTimeout(1400);
+      await page.screenshot({ path: outPng, animations: "disabled" });
       await page.close();
     };
 
     for (const t of targets) {
       const outPng = path.join(opts.out, `${t.id}.png`);
-      await takeShot(pathToFileURL(t.htmlPath).href, outPng, 1280, 800);
+      const demoPath = path.join(demoDir, path.basename(t.htmlPath));
+      fs.copyFileSync(t.htmlPath, demoPath);
+      await takeShot(pathToFileURL(demoPath).href, outPng, 1280, 800, t.id);
       console.log(`CAPTURED ${path.relative(REPO_ROOT, outPng)}`);
     }
 
-    if (!opts.slate) {
+    if (!opts.slate && !opts.missingOnly) {
       await buildHeroCollage(opts.out, takeShot);
     }
   } finally {
-    if (context) await context.close().catch(() => {});
+    fs.rmSync(demoDir, { recursive: true, force: true });
     if (browser) await browser.close().catch(() => {});
   }
 }

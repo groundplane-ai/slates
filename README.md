@@ -2,7 +2,7 @@
 
 Single-file offline HTML tools that coding agents install, populate, and update beside your repository. Each slate runs over `file://` with strict `connect-src 'none'` CSP, zero build steps, and a plain `.js` sidecar for state.
 
-Open the live gallery: [`docs/index.html`](docs/index.html) (or publish `docs/` via GitHub Pages using [`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
+[Browse the live gallery](https://groundplane-ai.github.io/slates/) or open [`docs/index.html`](docs/index.html) offline. Select a screenshot to try the demo.
 
 ---
 
@@ -39,7 +39,7 @@ No terminal? Upload or attach any slate HTML to ChatGPT or Claude Desktop, pick 
 
 ## Six Slates to Start With
 
-All **34 slates** (`starter-slate.html` + 33 tools under `slates/`) follow Spec v1.0. Six that show the range best:
+All **35 slates** (`starter-slate.html` + 34 tools under `slates/`) follow Spec v1.0. Six that show the range best:
 
 | Slate | Stack | What it is for |
 |---|---|---|
@@ -80,13 +80,16 @@ node scripts/pack-slate.mjs src/my-slate --out slates/my-slate.html
 # Seed codebase-quiz.js or wait-puzzle.js before a multi-minute agent run
 node skills/wait-time-slates/scripts/seed-wait-slate.mjs --slate codebase-quiz --dir .slates --payload quiz.json --copy-html
 
-# Regenerate gallery (and optionally capture Demo Mode screenshots via Chromium/Playwright)
+# Refresh screenshots after UI changes, then rebuild the offline gallery.
+# Add --slate <id> to capture just one demo.
 node scripts/capture-previews.mjs
 node scripts/build-gallery.mjs
 
 # Run 8 automated cross-harness compatibility test suites
 node scripts/test-harness-compat.mjs
 ```
+
+Commit refreshed screenshots under [`docs/previews/`](docs/previews/) with the generated gallery. Playwright opens selected tabs and charts before capture. With only Chrome or Chromium installed, the script captures each demo's opening view. The [Pages workflow](.github/workflows/ci.yml) fills in missing screenshots before deployment.
 
 - [`SPEC.md`](SPEC.md) — Agent Slates v1 specification (manifest, instructions sections, CSP, JSON envelope).
 - [`docs/VENDORING.md`](docs/VENDORING.md) — Inlining CSP-safe libraries and keeping standalone `.html` files LLM-editable.

@@ -357,7 +357,7 @@ function buildGalleryHtml(manifestIndex, docLinks) {
     .mech-file { font-family: var(--font-mono); font-size: 12.5px; font-weight: 650; color: var(--accent); }
     .mech-desc { margin-top: 4px; font-size: 13px; color: var(--muted); }
 
-    .section { display: grid; gap: 16px; }
+    .section { display: grid; gap: 16px; scroll-margin-top: 72px; }
     .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
     .section-head h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
     .section-note { font-size: 13px; color: var(--faint); margin: 0; }
@@ -371,7 +371,7 @@ function buildGalleryHtml(manifestIndex, docLinks) {
     }
     .preview-frame {
       position: relative; aspect-ratio: 16 / 10; width: 100%;
-      background: var(--surface-2); border-bottom: 1px solid var(--border);
+      background: var(--surface-2); padding: 0; border: 0; border-bottom: 1px solid var(--border);
       border-radius: 9px 9px 0 0; overflow: hidden; cursor: pointer;
     }
     .preview-frame img {
@@ -453,6 +453,7 @@ function buildGalleryHtml(manifestIndex, docLinks) {
       background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
       padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
     }
+    .anatomy > div { min-width: 0; }
     .anatomy h3 { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
     .anatomy pre {
       margin: 0; background: var(--surface-2); border: 1px solid var(--border);
@@ -494,7 +495,10 @@ function buildGalleryHtml(manifestIndex, docLinks) {
       .anatomy { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
-      .mechanism-strip, .featured-grid, .catalog-grid { grid-template-columns: 1fr; }
+      .topbar { position: static; }
+      .topbar-inner { flex-wrap: wrap; gap: 8px; }
+      .section { scroll-margin-top: 12px; }
+      .mechanism-strip, .featured-grid, .catalog-grid { grid-template-columns: minmax(0, 1fr); }
       .input { width: 100%; }
     }
   </style>
@@ -677,9 +681,9 @@ node scripts/test-harness-compat.mjs</pre>
 
       function renderPreviewBlock(s, includeHint) {
         if (s.preview) {
-          return '<div class="preview-frame" data-open-preview="' + esc(s.id) + '" title="Open interactive demo for ' + esc(s.name) + '">' +
+          return '<button type="button" class="preview-frame" data-open-preview="' + esc(s.id) + '" aria-label="Open interactive demo for ' + esc(s.name) + '">' +
             '<img src="' + esc(s.preview) + '" alt="' + esc(s.name) + ' preview" loading="lazy" />' +
-          '</div>';
+          '</button>';
         }
         return '<div class="preview-frame" data-open-preview="' + esc(s.id) + '" title="Open interactive demo for ' + esc(s.name) + '">' +
           '<div class="preview-fallback">' +
