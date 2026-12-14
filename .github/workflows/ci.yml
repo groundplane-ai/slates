@@ -40,6 +40,9 @@ jobs:
       - name: Capture any missing demo screenshots with Chrome
         run: node scripts/capture-previews.mjs --missing-only
       - name: Build static gallery with self-contained slate copies
+        env:
+          # Public site token. Forks and local builds should not report to this gallery.
+          CF_WEB_ANALYTICS_TOKEN: ${{ github.repository == 'groundplane-ai/slates' && '289b458ae35a48d980094021dd1216f4' || '' }}
         run: node scripts/build-gallery.mjs --copy-slates --repo-url "https://github.com/${{ github.repository }}"
       - name: Setup Pages
         uses: actions/configure-pages@v5

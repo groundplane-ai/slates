@@ -16,8 +16,14 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
 
-const OFFLINE_CSP =
-  "default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; frame-src 'self' file:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';";
+const BEACON_URL = "https://static.cloudflareinsights.com/beacon.min.js";
+
+function galleryCsp(analyticsEnabled) {
+  const analyticsPolicy = analyticsEnabled
+    ? `script-src 'unsafe-inline' ${BEACON_URL}; connect-src https://cloudflareinsights.com;`
+    : "connect-src 'none';";
+  return `default-src 'self' file: 'unsafe-inline' data:; img-src 'self' file: data: blob:; frame-src 'self' file:; ${analyticsPolicy} form-action 'none'; object-src 'none'; base-uri 'none';`;
+}
 
 const FEATURED_SLATES = [
   {
@@ -254,7 +260,13 @@ function collectSlates(opts) {
   return entries;
 }
 
-function buildGalleryHtml(manifestIndex, docLinks) {
+function buildGalleryHtml(manifestIndex, docLinks, analyticsToken) {
+  if (analyticsToken && !/^[a-f0-9]{32}$/i.test(analyticsToken)) {
+    throw new Error("Invalid Cloudflare Web Analytics site token");
+  }
+  const beacon = analyticsToken
+    ? `\n  <!-- Cloudflare Web Analytics --><script type='module' src='${BEACON_URL}' data-cf-beacon='{"token": "${analyticsToken}"}'></script><!-- End Cloudflare Web Analytics -->`
+    : "";
   const embeddedJson = JSON.stringify(manifestIndex, null, 2).replace(/<\//g, "<\\/");
   const githubHeaderBtn = docLinks.repoUrl
     ? `<a class="nav-link" href="${docLinks.repoUrl}" target="_blank" rel="noopener">GitHub</a>`
@@ -267,7 +279,7 @@ function buildGalleryHtml(manifestIndex, docLinks) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="${OFFLINE_CSP}" />
+  <meta http-equiv="Content-Security-Policy" content="${galleryCsp(!!analyticsToken)}" />
   <title>Agent Slates — Offline single-file HTML tools for coding agents</title>
   <style>
     :root {
@@ -851,7 +863,7 @@ node scripts/test-harness-compat.mjs</pre>
       renderFilters();
       renderCatalog();
     })();
-  </script>
+  </script>${beacon}
 </body>
 </html>
 `;
@@ -877,7 +889,8 @@ function main() {
   const manifestPath = path.join(docsDir, "slates-manifest.json");
   const indexPath = path.join(docsDir, "index.html");
   fs.writeFileSync(manifestPath, JSON.stringify(manifestIndex, null, 2) + "\n", "utf8");
-  fs.writeFileSync(indexPath, buildGalleryHtml(manifestIndex, docLinks), "utf8");
+  const analyticsToken = opts.copySlates ? process.env.CF_WEB_ANALYTICS_TOKEN : "";
+  fs.writeFileSync(indexPath, buildGalleryHtml(manifestIndex, docLinks, analyticsToken), "utf8");
 
   console.log(`GALLERY GENERATED: ${slates.length} slates -> docs/slates-manifest.json & docs/index.html`);
 }
