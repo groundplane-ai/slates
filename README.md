@@ -46,7 +46,7 @@ All **34 slates** (`starter-slate.html` + 33 tools under `slates/`) follow Spec 
 | [`slates/adr-atlas.html`](slates/adr-atlas.html) | D3.js | Interactive force-directed component map, ADR supersede chains, drift flags, and session diffs |
 | [`slates/api-contracts.html`](slates/api-contracts.html) | Cytoscape.js | Producer-to-endpoint-to-consumer blast-radius graph, OpenAPI/SDK drift, and breaking-change windows |
 | [`slates/eval-scorecard.html`](slates/eval-scorecard.html) | Chart.js | Pareto frontier scatter, suite breakdowns, capability radar, and side-by-side LLM failure diffs |
-| [`slates/codebase-quiz.html`](slates/codebase-quiz.html) | Zero-dep | Project revision quizzes seeded by your agent before a >2m run so you stay calibrated with changed files |
+| [`slates/codebase-quiz.html`](slates/codebase-quiz.html) | Zero-dep | Project revision quizzes seeded by your agent before a >2m run so you stay calibrated with changed files; "I don't know" answers build a To Learn list with a teach-me prompt, and questions can carry simple diagrams |
 | [`slates/floorplan-studio.html`](slates/floorplan-studio.html) | Rough.js + Canvas | 2D room layout editor with hand-drawn Sketch and CAD Blueprint modes, clearance checks, and PNG export |
 | [`slates/orbit-arcade.html`](slates/orbit-arcade.html) | WebGL + Canvas | Single-file WebGL nebula shader and 60fps gravity slingshot arcade with a built-in Level Lab |
 
